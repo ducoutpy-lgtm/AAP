@@ -170,4 +170,33 @@ describe('recherche : filtre « Adaptés à votre structure »', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retirer le filtre Adaptés à votre structure' }));
     await waitFor(() => expect(screen.getByText('Appel a4')).toBeInTheDocument());
   });
+
+  // Correction C5 de la relecture du diagnostic public (2026-11-27, décision « Ce soir ») : tout autre filtre réécrivait
+  // l'adresse sans le paramètre pourMaStructure, et le filtre disparaissait sans que l'utilisateur l'ait retiré
+  it('un autre filtre changé le garde ; « Effacer tout » le retire avec les autres', async () => {
+    etat.profil = {
+      structureType: 'etablissement-public',
+      typeEtablissement: 'ehpad',
+      address: { region: 'ile-de-france' },
+    };
+    etat.aap = [
+      appel('a1', ['ile-de-france']),
+      { ...appel('a4', ['ile-de-france']), qualification: { destinataires: ['prive-lucratif'] } },
+    ];
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/aap/search', search: '?pourMaStructure=1' }]}>
+        <SearchAapPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Appel a1')).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('Mots-clés...'), { target: { value: 'Appel' } });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Retirer « Appel »' })).toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Retirer le filtre Adaptés à votre structure' })).toBeInTheDocument();
+    expect(screen.getByText('Appel a1')).toBeInTheDocument();
+    expect(screen.queryByText('Appel a4')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Effacer tout' }));
+    await waitFor(() => expect(screen.getByText('Appel a4')).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: 'Retirer le filtre Adaptés à votre structure' })).toBeNull();
+  });
 });

@@ -82,9 +82,14 @@ export default function SearchAapPage() {
   );
   // Un filtre changé par l'utilisateur retire le message : son nombre est celui de la recherche du profil, pas d'une
   // autre (relecture du 2026-11-27). Le filtre posé par la page d'après le profil ne passe pas ici et le garde.
-  const setFilters = (f: FiltresRecherche) => {
+  // « Adaptés à votre structure » n'est pas un des filtres de FiltresRecherche (il n'entre pas dans les recherches
+  // sauvegardées) : il est recopié à chaque changement d'un autre filtre, sinon il disparaissait sans avoir été retiré
+  // (correction C5 du 2026-11-27) ; seul « Effacer tout » ou « Réinitialiser » le retire avec les autres
+  const setFilters = (f: FiltresRecherche, garderPourMaStructure = true) => {
     setPremiereArrivee(false);
-    setSearchParams(paramsDepuisFiltres(f), { replace: true });
+    const p = paramsDepuisFiltres(f);
+    if (garderPourMaStructure && searchParams.get(PARAM_POUR_MA_STRUCTURE) === '1') p.set(PARAM_POUR_MA_STRUCTURE, '1');
+    setSearchParams(p, { replace: true });
   };
   const setSearchTerm = (q: string) => setFilters({ ...filters, q });
   const retirerFiltre = (cle: keyof FiltresRecherche) => setFilters({ ...filters, [cle]: '' });
@@ -246,7 +251,7 @@ export default function SearchAapPage() {
     }
   };
 
-  const resetFilters = () => setFilters(FILTRES_VIDES);
+  const resetFilters = () => setFilters(FILTRES_VIDES, false);
 
   const aapsAffiches =
     onglet === 'consultees'
