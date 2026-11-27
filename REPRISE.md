@@ -287,6 +287,10 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   archivés). Vague 1 (workflow `troisieme-passe-vague-1`) en cours : si le PC s'est éteint, relire `git status` (fichiers
   des lots non commités : veille.cmd, pyproject.toml, scripts, app/package.json, firebase.json...), relancer les tests de
   chaque lot avant de le commiter. Restent : point 8 (essai imposé), vague 2 (points 11, 14 à 17, 20), relecture, note.
+  19 h : vague 1 terminée et commitée lot par lot (`e21c1a7` à `552c299`, `d95ecd2`) : 358 tests Python, ruff, mypy,
+  309 tests de l'application, 88 tests de règles sous Vitest 4, compilation verts. Proposition `diagnostic-public`
+  acceptée (D1 nationaux gardés, D8 « Essai gratuit de 14 jours ») : code à faire. Ordre retenu : point 8, puis
+  `diagnostic-public`, puis vague 2. Rien n'est poussé ni mis en ligne depuis 15 h 50.
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
