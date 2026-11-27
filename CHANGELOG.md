@@ -26,7 +26,7 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 - Constats mineurs : C7, le message de première arrivée disparaît quand on retire « Adaptés à votre structure » ; C3,
   page Confidentialité exacte (compteur « sans identifiant » et non « anonyme », date d'enregistrement du profil et non
   du diagnostic, suppression du compteur à la main tant qu'elle n'est pas automatisée, trace de l'essai gardée après
-  la suppression du compte). Tests en échec avant. Questions 55 et 56 ouvertes dans .
+  la suppression du compte). Tests en échec avant. Questions 55 et 56 ouvertes dans `docs/A_VALIDER.md`.
 
 ### Ajouté (2026-11-27, changement `diagnostic-public`, accepté par Monsieur DUCOUT)
 - Accueil : diagnostic sans compte (type d'établissement, statut, code postal) et son résultat (nombre d'appels
