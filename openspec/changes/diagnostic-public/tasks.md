@@ -75,7 +75,8 @@ Brief `docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md`. Aucun code avant l'accord de
   relecture adverse.
   (2026-11-27 : contrôles verts ; relecture faite, 10 constats confirmés non corrigés, listés dans `REPRISE.md`
   (entrée de 21 h 30) : C2, C4, C5, C6 importants. 23 h 30 : C2, C4, C5, C6, C3 et C7 corrigés, tests en échec avant,
-  C2 et C6 joués sur les émulateurs ; 385 tests de l'application et 100 de règles verts ; restent C8, C9, C10.)
+  C2 et C6 joués sur les émulateurs ; 385 tests de l'application et 100 de règles verts ; puis C8 (387 tests) ; restent
+  C9, C10.)
 - [ ] 7.3 Mise en ligne sur accord écrit : première vitrine publiée, puis règles et hébergement ; nom du fichier servi
   et lecture du document.
 - [ ] 7.4 Vérification manuelle par Monsieur DUCOUT : un diagnostic sur le vrai site, puis une inscription après

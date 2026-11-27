@@ -39,7 +39,7 @@ vi.mock('firebase/firestore', () => ({
   ),
 }));
 
-import { addDoc } from 'firebase/firestore';
+import { addDoc, getDoc } from 'firebase/firestore';
 import SearchAapPage from './SearchAapPage';
 
 const appel = (id: string, territoires: string[]) => ({
@@ -277,5 +277,29 @@ describe('recherche : « Enregistrer cette recherche » avec le filtre « Adapt�
       'savedSearches',
       expect.objectContaining({ params: 'territory=ile-de-france', userId: 'p1' }),
     );
+  });
+});
+
+// Constat C8 de la relecture du diagnostic public (2026-11-27) : avec « Adaptés à votre structure », un profil illisible
+// (lecture en échec, profil absent) laissait la liste vide sous « Aucun AAP trouvé », sans dire pourquoi
+describe('recherche : filtre « Adaptés à votre structure » sans profil lisible', () => {
+  it.each([
+    ['lecture en échec', () => vi.mocked(getDoc).mockRejectedValueOnce(new Error('hors ligne'))],
+    [
+      'profil absent',
+      () => vi.mocked(getDoc).mockResolvedValueOnce({ exists: () => false, data: () => undefined } as never),
+    ],
+  ])('%s : la page dit que le profil n’a pas pu être lu et comment voir les appels', async (_cas, preparer) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    preparer();
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/aap/search', search: '?pourMaStructure=1' }]}>
+        <SearchAapPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Profil de structure illisible')).toBeInTheDocument();
+    expect(screen.getByText(/Retirez ce filtre pour voir tous les appels/)).toBeInTheDocument();
+    expect(screen.queryByText('Aucun AAP trouvé')).toBeNull();
+    vi.mocked(console.error).mockRestore();
   });
 });

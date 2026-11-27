@@ -106,6 +106,9 @@ export default function SearchAapPage() {
   const [regionProfil, setRegionProfil] = useState('');
   // Profil du compte pour le filtre « Adaptés à votre structure » (règle du diagnostic, décision du 2026-11-27)
   const [profilReco, setProfilReco] = useState<ProfilReco | null>(null);
+  // Profil illisible (lecture en échec, profil absent, compte qui n'est pas candidat) : le filtre « Adaptés à votre
+  // structure » ne peut pas s'appliquer, la page le dit au lieu de « Aucun AAP trouvé » (constat C8 du 2026-11-27)
+  const [profilIllisible, setProfilIllisible] = useState(false);
   const pourMaStructure = searchParams.get(PARAM_POUR_MA_STRUCTURE) === '1';
   const [lienCopie, setLienCopie] = useState('');
   const etiquettes = etiquettesActives(filters);
@@ -199,18 +202,26 @@ export default function SearchAapPage() {
   const montants = totalMontants(filteredAaps);
 
   useEffect(() => {
-    if (!currentUser || userProfile?.userType !== 'porteur') return;
+    if (!currentUser || userProfile?.userType !== 'porteur') {
+      if (userProfile) setProfilIllisible(true);
+      return;
+    }
     getDoc(doc(db, 'porteurProfiles', currentUser.uid))
       .then((snap) => {
         const region = filtresDepuisProfil(snap.data() as PorteurProfile | undefined).territory ?? '';
         setRegionProfil(region);
-        setProfilReco((snap.data() as ProfilReco | undefined) ?? null);
+        const profil = (snap.data() as ProfilReco | undefined) ?? null;
+        setProfilReco(profil);
+        setProfilIllisible(profil === null);
         // Arrivée sans filtre : la recherche part du profil (retour de Monsieur DUCOUT du 2026-10-20 : « je devrais
         // n'avoir que ceux qui me concernent ») ; les étiquettes restent retirables d'une croix
         if (region && searchParams.toString() === '')
           setSearchParams(paramsDepuisFiltres({ ...FILTRES_VIDES, territory: region }), { replace: true });
       })
-      .catch((err) => console.error('Profil porteur non lu :', err));
+      .catch((err) => {
+        console.error('Profil porteur non lu :', err);
+        setProfilIllisible(true);
+      });
     // Au montage et au changement de compte seulement : rejouer à chaque frappe écraserait les filtres choisis
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser, userProfile]);
@@ -270,6 +281,10 @@ export default function SearchAapPage() {
   };
 
   const resetFilters = () => setFilters(FILTRES_VIDES, false);
+
+  // Liste vide avec « Adaptés à votre structure » : profil en cours de lecture, ou illisible (constat C8)
+  const attenteProfil = pourMaStructure && !profilReco && !profilIllisible;
+  const profilManquant = pourMaStructure && !profilReco && profilIllisible;
 
   const aapsAffiches =
     onglet === 'consultees'
@@ -570,14 +585,25 @@ export default function SearchAapPage() {
               <Card className="p-12 text-center">
                 <Search className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-gray-900 mb-2">
-                  {onglet === 'consultees' ? 'Aucune fiche consultée sur ce navigateur' : 'Aucun AAP trouvé'}
+                  {onglet === 'consultees'
+                    ? 'Aucune fiche consultée sur ce navigateur'
+                    : attenteProfil
+                      ? 'Lecture de votre profil…'
+                      : profilManquant
+                        ? 'Profil de structure illisible'
+                        : 'Aucun AAP trouvé'}
                 </h3>
                 <p className="text-gray-600 mb-4">
                   {onglet === 'consultees'
                     ? 'Les fiches que vous ouvrez apparaîtront ici, la plus récente en premier'
-                    : 'Essayez de modifier vos critères de recherche'}
+                    : attenteProfil
+                      ? "Le filtre « Adaptés à votre structure » s'appuie sur votre profil."
+                      : profilManquant
+                        ? "Le filtre « Adaptés à votre structure » s'appuie sur votre profil, qui n'a pas pu être lu. " +
+                          'Retirez ce filtre pour voir tous les appels, ou complétez Mon profil.'
+                        : 'Essayez de modifier vos critères de recherche'}
                 </p>
-                {onglet === 'trouver' && (
+                {onglet === 'trouver' && !attenteProfil && (
                   <Button variant="secondary" onClick={resetFilters}>
                     Réinitialiser les filtres
                   </Button>

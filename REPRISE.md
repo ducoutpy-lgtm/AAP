@@ -330,7 +330,8 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   (403), recréation avec la même fin acceptée (200). C6 joué sur l'émulateur (message affiché, une seule recherche
   enregistrée, `territory=ile-de-france`). Contrôles : lint, types, mise en forme, 385 tests de l'application, 100
   tests de règles, compilation verts. Questions 55 (trace gardée après la suppression du compte) et 56 (purge annuelle
-  du compteur à la main) ouvertes. Restent C8, C9, C10 (mineurs), la tâche 7.1, puis la mise en ligne sur son accord
+  du compteur à la main) ouvertes. C8 fait ensuite (profil illisible dit à l'écran, 387 tests verts). Restent C9, C10
+  (mineurs), la tâche 7.1, puis la mise en ligne sur son accord
   (dimanche conseillé). Rien poussé ni mis en ligne depuis `4bfda73`. Lecture de nuit : 5 / 153 textes à 23 h 30,
   environ 4 minutes par texte (journal `scraping/logs/rattrapage_2026-11-27_nuit.log`).
   Incident sans effet : une commande `python -c "..."` contenant des accents graves a fait lancer `docs/A_VALIDER.md`
