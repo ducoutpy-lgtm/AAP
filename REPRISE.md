@@ -276,7 +276,10 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   Rattrapage des 153 textes en attente : REPORTÉ à une nuit avec le chargeur d'origine (27/11 vers 16 h 30, décision de
   Monsieur DUCOUT « Couper le modèle local » : la batterie se vidait sur secteur, 12 %, chargeur insuffisant, carte
   graphique à 20 W). Modèle qwen3:8b déchargé, qualification arrêtée : 17 fiches qualifiées sur les 20 du champ, 3 en
-  attente (délais dépassés) ; import « à valider » des seules fiches qualifiées.
+  attente (délais dépassés). Import « à valider » fait (décision 5c) : 31 fiches lues, 23 créées (8 expirées, 3 hors
+  champ écartées), sauvegarde préalable `import_veille_locale_2026-11-27_1634.json` (aucune n'existait) ; tri : 8
+  publiées, 14 laissées à relire (dont 2 des 3 non qualifiées, par `--douter` ; la troisième est « à corriger »),
+  sauvegarde `tri_file_2026-11-27_1535.json`. Les 3 non qualifiées attendent la prochaine qualification locale.
 - 2026-11-27, 16 h 50 : troisième passe vers un A (`openspec/changes/troisieme-passe-niveau-a`, 27 points de la note du
   25/11) ; points 5 et 6 faits (`1d5b9c5`) ; vague 1 (9 lots) en cours, chaque lot commité dès qu'il est vert. Décisions :
   essai de 14 jours « L'imposer maintenant », rattrapage « Oui, import et tri ». Le PC peut s'éteindre : reprendre ici.
