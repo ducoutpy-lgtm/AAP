@@ -189,7 +189,9 @@ export default function SearchAapPage() {
     if (!pourMaStructure) return base;
     return profilReco ? adaptesAMaStructure(base, profilReco) : [];
   }, [aaps, searchParams, pourMaStructure, profilReco]);
+  // Retirer ce filtre change aussi le nombre : le message de première arrivée disparaît (constat C7 du 2026-11-27)
   const retirerPourMaStructure = () => {
+    setPremiereArrivee(false);
     const p = new URLSearchParams(searchParams);
     p.delete(PARAM_POUR_MA_STRUCTURE);
     setSearchParams(p, { replace: true });

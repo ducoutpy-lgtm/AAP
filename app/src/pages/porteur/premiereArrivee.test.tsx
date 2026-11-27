@@ -136,6 +136,27 @@ describe('recherche : message de première arrivée', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
+  // Constat C7 de la relecture du diagnostic public (2026-11-27) : retirer « Adaptés à votre structure » élargissait la
+  // liste, mais le message gardait l'ancien nombre (« Vos 2 appels ») au-dessus d'une autre recherche
+  it('filtre « Adaptés à votre structure » retiré : le message disparaît', async () => {
+    etat.profil = {
+      structureType: 'etablissement-public',
+      typeEtablissement: 'ehpad',
+      address: { region: 'ile-de-france' },
+    };
+    render(
+      <MemoryRouter
+        initialEntries={[{ pathname: '/aap/search', search: '?pourMaStructure=1', state: { premiereArrivee: true } }]}
+      >
+        <SearchAapPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent(MESSAGE, { normalizeWhitespace: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer le filtre Adaptés à votre structure' }));
+    await waitFor(() => expect(screen.getByText('Appel a3')).toBeInTheDocument());
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
   it('arrivée ordinaire : aucun message', async () => {
     render(
       <MemoryRouter initialEntries={['/aap/search?territory=ile-de-france']}>
