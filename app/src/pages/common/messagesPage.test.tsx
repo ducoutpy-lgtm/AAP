@@ -106,7 +106,10 @@ describe('page Messages', () => {
     fireEvent.change(champ, { target: { value: 'Bonjour' } });
     fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
     await vi.waitFor(() =>
-      expect(etat.annoncer).toHaveBeenCalledWith("Le message n'a pas pu être envoyé : réessayez dans un instant.", 'erreur'),
+      expect(etat.annoncer).toHaveBeenCalledWith(
+        "Le message n'a pas pu être envoyé : réessayez dans un instant.",
+        'erreur',
+      ),
     );
   });
 });

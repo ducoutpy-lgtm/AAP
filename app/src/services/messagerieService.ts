@@ -65,7 +65,12 @@ export function conversationDeCandidature(c: CandidatureSource) {
 
 /** Une candidature envoyée par l'application ouvre une conversation ; ni un brouillon, ni un suivi externe, ni un
  * participant fantôme (fiche importée, compte supprimé, financeur absent : relecture du 2026-11-27). */
-export function peutEcrire(c: { status?: string; externe?: boolean; porteurId?: string; financeurId?: string }): boolean {
+export function peutEcrire(c: {
+  status?: string;
+  externe?: boolean;
+  porteurId?: string;
+  financeurId?: string;
+}): boolean {
   return (
     !!c.status &&
     c.status !== 'draft' &&

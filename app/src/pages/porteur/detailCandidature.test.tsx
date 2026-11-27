@@ -62,7 +62,9 @@ describe('détail d’une candidature', () => {
     ouvrir({ financeurId: 'f1', documents: [] });
     fireEvent.click(await screen.findByRole('button', { name: 'Écrire au financeur' }));
     expect(await screen.findByText('Page Messages')).toBeInTheDocument();
-    expect(messagerie.ouvrir).toHaveBeenCalledWith(expect.objectContaining({ id: 'c1', porteurId: 'p1', financeurId: 'f1' }));
+    expect(messagerie.ouvrir).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'c1', porteurId: 'p1', financeurId: 'f1' }),
+    );
     cleanup();
     ouvrir({ financeurId: 'f1', externe: true, documents: [] });
     expect(await screen.findByText('Mon projet')).toBeInTheDocument();

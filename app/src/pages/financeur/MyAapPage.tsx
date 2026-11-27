@@ -14,6 +14,7 @@ import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { Plus, Eye, Users, Calendar, Edit, Trash2 } from 'lucide-react';
 import { MessageErreur } from '../../components/ui/MessageErreur';
 import { annoncer } from '../../utils/annonces';
+import { STATUTS_ENVOYES } from '../../utils/candidat';
 
 export default function MyAapPage() {
   const { currentUser } = useAuth();
@@ -35,7 +36,13 @@ export default function MyAapPage() {
       const data = await aapService.getFinanceurAaps(currentUser.uid);
       // Nombre de candidatures compté depuis les candidatures reçues : un candidat ne peut pas modifier l'appel
       // (règles Firestore), le compteur du document reste donc à zéro (financeur-vendable, 2026-10-21)
-      const recues = await getDocs(query(collection(db, 'applications'), where('financeurId', '==', currentUser.uid)));
+      const recues = await getDocs(
+        query(
+          collection(db, 'applications'),
+          where('financeurId', '==', currentUser.uid),
+          where('status', 'in', STATUTS_ENVOYES),
+        ),
+      );
       const parAppel = candidaturesParAppel(recues.docs.map((d) => ({ id: d.id, ...d.data() }) as Application));
       setAaps(data.map((a) => ({ ...a, applicationsCount: parAppel[a.id!] ?? 0 })));
     } catch (error) {

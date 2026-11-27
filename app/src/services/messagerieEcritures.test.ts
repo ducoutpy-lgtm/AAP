@@ -111,7 +111,11 @@ describe('écoutes', () => {
 
   it('conversations : une date illisible ne casse pas la liste', () => {
     const listes: { id: string }[][] = [];
-    ecouterConversations('p1', (c) => listes.push(c), () => {});
+    ecouterConversations(
+      'p1',
+      (c) => listes.push(c),
+      () => {},
+    );
     const t = (s: number) => ({ toMillis: () => s });
     f.instantanes[0](
       instantane([

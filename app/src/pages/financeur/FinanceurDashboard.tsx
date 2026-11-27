@@ -15,6 +15,7 @@ import type { AAP, Application, ApplicationStatus } from '../../types';
 import { COLONNES, dateDe, LIBELLES_STATUTS_CANDIDATURE, resumeFinanceur } from '../../utils/financeur';
 import { formatDateCloture } from '../../utils/datesCloture';
 import { MessageErreur } from '../../components/ui/MessageErreur';
+import { STATUTS_ENVOYES } from '../../utils/candidat';
 
 const COULEURS: Record<ApplicationStatus, 'primary' | 'success' | 'warning' | 'error' | 'gray'> = {
   draft: 'gray',
@@ -39,7 +40,13 @@ export default function FinanceurDashboard() {
       try {
         const [a, c] = await Promise.all([
           getDocs(query(collection(db, 'aap'), where('financeurId', '==', currentUser.uid))),
-          getDocs(query(collection(db, 'applications'), where('financeurId', '==', currentUser.uid))),
+          getDocs(
+            query(
+              collection(db, 'applications'),
+              where('financeurId', '==', currentUser.uid),
+              where('status', 'in', STATUTS_ENVOYES),
+            ),
+          ),
         ]);
         setAaps(a.docs.map((d) => ({ id: d.id, ...d.data() }) as AAP));
         setCandidatures(c.docs.map((d) => ({ id: d.id, ...d.data() }) as Application));

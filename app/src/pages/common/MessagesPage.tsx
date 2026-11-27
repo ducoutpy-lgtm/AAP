@@ -176,9 +176,7 @@ export default function MessagesPage() {
                     <div className="flex items-start justify-between mb-1">
                       <div className="flex items-center gap-2">
                         <User className="h-5 w-5 text-gray-400" />
-                        <span className="font-semibold text-sm text-gray-900">
-                          {getOtherParticipantName()}
-                        </span>
+                        <span className="font-semibold text-sm text-gray-900">{getOtherParticipantName()}</span>
                       </div>
                       {conversation.nonLuPar === uid && <Badge variant="primary">Non lu</Badge>}
                     </div>

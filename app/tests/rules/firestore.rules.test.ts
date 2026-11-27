@@ -253,6 +253,33 @@ describe('candidatures : porteur en brouillon, financeur en évaluation', () => 
     await assertSucceeds(getDoc(doc(financeur(), 'applications/c2')));
   });
 
+  // Troisième passe (2026-11-27, points 5 et 6 de la note du 2026-11-25) : le financeur lisait les brouillons de
+  // candidature et pouvait rendre à une candidature n'importe quel statut, « brouillon » compris (ce qui rouvrait la
+  // modification par le candidat). Ses requêtes de liste filtrent sur les statuts d'une candidature envoyée.
+  it('le financeur ne lit ni ne modifie un brouillon, et ne remet jamais une candidature en brouillon ou envoyée', async () => {
+    const ENVOYEES = ['submitted', 'under_review', 'pending_info', 'shortlisted', 'accepted', 'rejected'];
+    await assertFails(getDoc(doc(financeur(), 'applications/c1')));
+    await assertSucceeds(getDoc(doc(financeur(), 'applications/c2')));
+    await assertFails(getDocs(query(collection(financeur(), 'applications'), where('financeurId', '==', 'f1'))));
+    await assertSucceeds(
+      getDocs(
+        query(
+          collection(financeur(), 'applications'),
+          where('financeurId', '==', 'f1'),
+          where('status', 'in', ENVOYEES),
+        ),
+      ),
+    );
+    await assertFails(updateDoc(doc(financeur(), 'applications/c1'), { status: 'under_review' }));
+    await assertFails(updateDoc(doc(financeur(), 'applications/c2'), { status: 'draft' }));
+    await assertFails(updateDoc(doc(financeur(), 'applications/c2'), { status: 'nimporte' }));
+    // Évaluation enregistrée sans changer de statut (« Sauvegarder le brouillon » de l'évaluation) : permise
+    await assertSucceeds(updateDoc(doc(financeur(), 'applications/c2'), { status: 'submitted', financeurScore: 1 }));
+    await assertSucceeds(updateDoc(doc(financeur(), 'applications/c2'), { status: 'pending_info' }));
+    await assertFails(updateDoc(doc(financeur(), 'applications/c2'), { status: 'submitted' }));
+    await assertSucceeds(getDoc(doc(porteur(), 'applications/c1')));
+  });
+
   it('le porteur supprime un brouillon, pas une candidature soumise ; un compte expiré ne crée rien', async () => {
     await assertSucceeds(deleteDoc(doc(porteur(), 'applications/c1')));
     await assertFails(deleteDoc(doc(porteur(), 'applications/c2')));
@@ -768,7 +795,14 @@ describe('messagerie : une conversation par candidature (question 50)', () => {
     env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), 'conversations/c2'), { ...conversation, lastMessageAt: new Date() });
     });
-  const message = (db: ReturnType<typeof porteur>, id: string, de: string, a: string, contenu = 'Bonjour', fil = 'c2') =>
+  const message = (
+    db: ReturnType<typeof porteur>,
+    id: string,
+    de: string,
+    a: string,
+    contenu = 'Bonjour',
+    fil = 'c2',
+  ) =>
     setDoc(doc(db, `messages/${id}`), {
       conversationId: fil,
       senderId: de,
@@ -787,8 +821,12 @@ describe('messagerie : une conversation par candidature (question 50)', () => {
         externe: true,
       });
     });
-    await assertFails(setDoc(doc(porteur2(), 'conversations/c2'), { ...conversation, participants: ['porteur2', 'f1'] }));
-    await assertFails(setDoc(doc(porteur(), 'conversations/c2'), { ...conversation, participants: ['porteur1', 'porteur2'] }));
+    await assertFails(
+      setDoc(doc(porteur2(), 'conversations/c2'), { ...conversation, participants: ['porteur2', 'f1'] }),
+    );
+    await assertFails(
+      setDoc(doc(porteur(), 'conversations/c2'), { ...conversation, participants: ['porteur1', 'porteur2'] }),
+    );
     await assertFails(setDoc(doc(porteur(), 'conversations/c1'), { ...conversation, applicationId: 'c1' }));
     await assertFails(setDoc(doc(porteur(), 'conversations/c3'), { ...conversation, applicationId: 'c3' }));
     await assertFails(setDoc(doc(porteur(), 'conversations/c2'), { ...conversation, nonLuPar: 'f1', autre: 1 }));
@@ -819,10 +857,22 @@ describe('messagerie : une conversation par candidature (question 50)', () => {
     await assertFails(message(porteur(), 'm16', 'porteur1', 'f1', 'a'.repeat(5001)));
     await assertFails(message(porteur(), 'm17', 'porteur1', 'f1', 'Bonjour', 'c1'));
     await assertSucceeds(
-      getDocs(query(collection(porteur(), 'messages'), where('conversationId', '==', 'c2'), where('receiverId', '==', 'porteur1'))),
+      getDocs(
+        query(
+          collection(porteur(), 'messages'),
+          where('conversationId', '==', 'c2'),
+          where('receiverId', '==', 'porteur1'),
+        ),
+      ),
     );
     await assertFails(
-      getDocs(query(collection(porteur2(), 'messages'), where('conversationId', '==', 'c2'), where('receiverId', '==', 'porteur1'))),
+      getDocs(
+        query(
+          collection(porteur2(), 'messages'),
+          where('conversationId', '==', 'c2'),
+          where('receiverId', '==', 'porteur1'),
+        ),
+      ),
     );
   });
 
@@ -830,21 +880,47 @@ describe('messagerie : une conversation par candidature (question 50)', () => {
   it('relecture : date du serveur, compte actif, participants réels, tiers refusé même avec les bons participants', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, 'applications/importee'), { porteurId: 'porteur1', financeurId: 'scraped', status: 'submitted' });
-      await setDoc(doc(db, 'applications/anonyme'), { porteurId: 'compte-supprime', financeurId: 'f1', status: 'submitted' });
-      await setDoc(doc(db, 'applications/sans-financeur'), { porteurId: 'porteur1', financeurId: '', status: 'submitted' });
+      await setDoc(doc(db, 'applications/importee'), {
+        porteurId: 'porteur1',
+        financeurId: 'scraped',
+        status: 'submitted',
+      });
+      await setDoc(doc(db, 'applications/anonyme'), {
+        porteurId: 'compte-supprime',
+        financeurId: 'f1',
+        status: 'submitted',
+      });
+      await setDoc(doc(db, 'applications/sans-financeur'), {
+        porteurId: 'porteur1',
+        financeurId: '',
+        status: 'submitted',
+      });
     });
     await assertFails(setDoc(doc(porteur2(), 'conversations/c2'), conversation));
     await assertFails(setDoc(doc(financeur(), 'conversations/c2'), { ...conversation, lastMessageAt: 'x' }));
-    await assertFails(setDoc(doc(financeur(), 'conversations/c2'), { ...conversation, lastMessageAt: new Date('9999-01-01') }));
     await assertFails(
-      setDoc(doc(porteur(), 'conversations/importee'), { ...conversation, applicationId: 'importee', participants: ['porteur1', 'scraped'] }),
+      setDoc(doc(financeur(), 'conversations/c2'), { ...conversation, lastMessageAt: new Date('9999-01-01') }),
     );
     await assertFails(
-      setDoc(doc(financeur(), 'conversations/anonyme'), { ...conversation, applicationId: 'anonyme', participants: ['compte-supprime', 'f1'] }),
+      setDoc(doc(porteur(), 'conversations/importee'), {
+        ...conversation,
+        applicationId: 'importee',
+        participants: ['porteur1', 'scraped'],
+      }),
     );
     await assertFails(
-      setDoc(doc(porteur(), 'conversations/sans-financeur'), { ...conversation, applicationId: 'sans-financeur', participants: ['porteur1', ''] }),
+      setDoc(doc(financeur(), 'conversations/anonyme'), {
+        ...conversation,
+        applicationId: 'anonyme',
+        participants: ['compte-supprime', 'f1'],
+      }),
+    );
+    await assertFails(
+      setDoc(doc(porteur(), 'conversations/sans-financeur'), {
+        ...conversation,
+        applicationId: 'sans-financeur',
+        participants: ['porteur1', ''],
+      }),
     );
     await semer();
     await assertFails(updateDoc(doc(financeur(), 'conversations/c2'), { lastMessageAt: 'x' }));
@@ -855,7 +931,11 @@ describe('messagerie : une conversation par candidature (question 50)', () => {
       await updateDoc(doc(ctx.firestore(), 'conversations/c2'), { nonLuPar: 'f1' });
     });
     await assertFails(
-      updateDoc(doc(financeur(), 'conversations/c2'), { lastMessage: 'Rappelez-moi', lastMessageAt: serverTimestamp(), nonLuPar: 'porteur1' }),
+      updateDoc(doc(financeur(), 'conversations/c2'), {
+        lastMessage: 'Rappelez-moi',
+        lastMessageAt: serverTimestamp(),
+        nonLuPar: 'porteur1',
+      }),
     );
     await assertSucceeds(updateDoc(doc(financeur(), 'conversations/c2'), { nonLuPar: null }));
     await env.withSecurityRulesDisabled(async (ctx) => {
@@ -870,8 +950,20 @@ describe('messagerie : une conversation par candidature (question 50)', () => {
     await semer();
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, 'messages/envoye'), { conversationId: 'c2', senderId: 'porteur1', receiverId: 'f1', content: 'Mon budget', read: false });
-      await setDoc(doc(db, 'messages/recu'), { conversationId: 'c2', senderId: 'f1', receiverId: 'porteur1', content: 'Question', read: false });
+      await setDoc(doc(db, 'messages/envoye'), {
+        conversationId: 'c2',
+        senderId: 'porteur1',
+        receiverId: 'f1',
+        content: 'Mon budget',
+        read: false,
+      });
+      await setDoc(doc(db, 'messages/recu'), {
+        conversationId: 'c2',
+        senderId: 'f1',
+        receiverId: 'porteur1',
+        content: 'Question',
+        read: false,
+      });
       await updateDoc(doc(db, 'conversations/c2'), { lastMessage: 'Mon budget' });
     });
     await assertFails(deleteDoc(doc(porteur(), 'messages/envoye')));
@@ -887,7 +979,11 @@ describe('messagerie : une conversation par candidature (question 50)', () => {
   it('la conversation garde ses participants ; l’envoi la met en non lue pour l’autre, la lecture l’efface', async () => {
     await semer();
     await assertSucceeds(
-      updateDoc(doc(porteur(), 'conversations/c2'), { lastMessage: 'Oui', lastMessageAt: serverTimestamp(), nonLuPar: 'f1' }),
+      updateDoc(doc(porteur(), 'conversations/c2'), {
+        lastMessage: 'Oui',
+        lastMessageAt: serverTimestamp(),
+        nonLuPar: 'f1',
+      }),
     );
     await assertSucceeds(updateDoc(doc(financeur(), 'conversations/c2'), { nonLuPar: null }));
     await assertFails(updateDoc(doc(porteur(), 'conversations/c2'), { participants: ['porteur1', 'porteur2'] }));
@@ -901,7 +997,12 @@ describe('messagerie : une conversation par candidature (question 50)', () => {
 // Décision 35 du 2026-11-24 : l'ouverture d'une fiche par un compte connecté ajoute 1 à son compteur de vues ; cette
 // écriture ne permet rien d'autre. Question 52 (« oui » du 2026-11-26) : une vue par compte et par appel ; l'ajout
 // s'accompagne, dans la même écriture, de la marque de vue du compte (`aap/{id}/vues/{uid}`), qui ne s'écrit qu'une fois.
-function ecrireUneVue(db: ReturnType<typeof porteur>, id: string, uid: string, donnees: object = { views: increment(1) }) {
+function ecrireUneVue(
+  db: ReturnType<typeof porteur>,
+  id: string,
+  uid: string,
+  donnees: object = { views: increment(1) },
+) {
   const lot = writeBatch(db);
   lot.set(doc(db, `aap/${id}/vues/${uid}`), { vueLe: serverTimestamp(), uid });
   lot.update(doc(db, `aap/${id}`), donnees);

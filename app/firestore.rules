@@ -274,10 +274,11 @@ service cloud.firestore {
 
     // Candidatures
     match /applications/{applicationId} {
-      // Lecture : porteur propriétaire, financeur de l'AAP, administrateur
+      // Lecture : porteur propriétaire, financeur de l'AAP, administrateur. Troisième passe (2026-11-27, point 5) : le
+      // financeur ne lit plus les brouillons ; ses requêtes de liste filtrent sur les statuts d'une candidature envoyée
       allow read: if isAuthenticated() && (
         resource.data.porteurId == request.auth.uid ||
-        resource.data.financeurId == request.auth.uid ||
+        (resource.data.financeurId == request.auth.uid && resource.data.status != 'draft') ||
         isAdmin()
       );
 
@@ -298,8 +299,12 @@ service cloud.firestore {
         (resource.data.porteurId == request.auth.uid && resource.data.status == 'draft' && figes(['porteurId', 'financeurId'])
           && request.resource.data.status in ['draft', 'submitted']
           && !request.resource.data.diff(resource.data).affectedKeys().hasAny(champsEvaluation())) ||
-        (resource.data.financeurId == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(champsEvaluation().concat(['status', 'updatedAt']))) ||
+        // Troisième passe (2026-11-27, point 6) : jamais sur un brouillon, et un statut changé ne peut être que l'une des
+        // décisions d'évaluation (il pouvait remettre « brouillon » et rouvrir la modification par le candidat)
+        (resource.data.financeurId == request.auth.uid && resource.data.status != 'draft'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(champsEvaluation().concat(['status', 'updatedAt']))
+          && (!('status' in request.resource.data.diff(resource.data).affectedKeys())
+              || request.resource.data.status in ['under_review', 'pending_info', 'shortlisted', 'accepted', 'rejected'])) ||
         // Suppression du compte (question 25, 2026-11-19) : sur une candidature envoyée, le candidat ne peut que
         // remplacer son identifiant par « compte-supprime »
         (resource.data.porteurId == request.auth.uid && request.resource.data.porteurId == 'compte-supprime'

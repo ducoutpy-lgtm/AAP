@@ -8,6 +8,7 @@ import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { BarChart3, TrendingUp, Users, FileText, Eye, Target, Award } from 'lucide-react';
 import { MessageErreur } from '../../components/ui/MessageErreur';
+import { STATUTS_ENVOYES } from '../../utils/candidat';
 
 interface Stats {
   totalAAP: number;
@@ -47,7 +48,11 @@ export default function StatisticsPage() {
       const aaps = aapsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) as (AAP & { id: string })[];
 
       // Load applications
-      const applicationsQuery = query(collection(db, 'applications'), where('financeurId', '==', currentUser.uid));
+      const applicationsQuery = query(
+        collection(db, 'applications'),
+        where('financeurId', '==', currentUser.uid),
+        where('status', 'in', STATUTS_ENVOYES),
+      );
       const applicationsSnapshot = await getDocs(applicationsQuery);
       const applications = applicationsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) as (Application & {
         id: string;

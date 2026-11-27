@@ -120,6 +120,17 @@ export const COLONNES_CANDIDATURES: { cle: ColonneCandidature; libelle: string }
   { cle: 'refusee', libelle: 'Refusée' },
 ];
 
+// Statuts d'une candidature envoyée (troisième passe, 2026-11-27, point 5) : le financeur ne lit pas les brouillons,
+// et ses requêtes de liste doivent le dire à Firestore, qui refuse en entier une requête que les règles ne prouvent pas
+export const STATUTS_ENVOYES: ApplicationStatus[] = [
+  'submitted',
+  'under_review',
+  'pending_info',
+  'shortlisted',
+  'accepted',
+  'rejected',
+];
+
 export const LIBELLES_STATUT_CANDIDATURE: Record<ApplicationStatus, string> = {
   draft: 'Brouillon',
   submitted: 'Envoyée',

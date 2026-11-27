@@ -10,6 +10,7 @@ import { Badge } from '../../components/ui/Badge';
 import { ArrowLeft, FileText, TrendingUp, Filter, Download } from 'lucide-react';
 import { telechargerCsv, versCsv } from '../../utils/csv';
 import { MessageErreur } from '../../components/ui/MessageErreur';
+import { STATUTS_ENVOYES } from '../../utils/candidat';
 
 interface Application {
   id: string;
@@ -65,6 +66,7 @@ export default function ViewApplicationsPage() {
         collection(db, 'applications'),
         where('aapId', '==', aapId),
         where('financeurId', '==', currentUser.uid),
+        where('status', 'in', STATUTS_ENVOYES),
       );
 
       const snapshot = await getDocs(applicationsQuery);

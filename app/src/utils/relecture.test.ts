@@ -128,9 +128,7 @@ describe('horsChamp et messageHorsChamp', () => {
   });
   it('compte les fiches hors champ de la sélection', () => {
     expect(messageHorsChamp([g([]), g([])])).toBe('');
-    expect(messageHorsChamp([g(['hors-champ'])])).toBe(
-      ' Attention : 1 fiche est classée hors champ par le modèle.',
-    );
+    expect(messageHorsChamp([g(['hors-champ'])])).toBe(' Attention : 1 fiche est classée hors champ par le modèle.');
     expect(messageHorsChamp([g(['hors-champ']), g([], 'hors-champ'), g([])])).toBe(
       ' Attention : 2 fiches sont classées hors champ par le modèle.',
     );

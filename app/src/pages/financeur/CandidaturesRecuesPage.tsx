@@ -11,6 +11,7 @@ import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import type { Application } from '../../types';
 import { COLONNES, dateDe, LIBELLES_STATUTS_CANDIDATURE, parColonne } from '../../utils/financeur';
 import { messageErreur } from '../../utils/erreurs';
+import { STATUTS_ENVOYES } from '../../utils/candidat';
 
 const BORDURES: Record<string, string> = {
   submitted: 'border-primary-400',
@@ -30,7 +31,13 @@ export default function CandidaturesRecuesPage() {
     if (!currentUser) return;
     (async () => {
       try {
-        const snap = await getDocs(query(collection(db, 'applications'), where('financeurId', '==', currentUser.uid)));
+        const snap = await getDocs(
+          query(
+            collection(db, 'applications'),
+            where('financeurId', '==', currentUser.uid),
+            where('status', 'in', STATUTS_ENVOYES),
+          ),
+        );
         setCandidatures(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Application));
       } catch (err) {
         console.error('Candidatures non chargées :', err);
