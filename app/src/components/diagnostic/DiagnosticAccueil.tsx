@@ -13,7 +13,13 @@ import { TRIAL_DAYS } from '../../config/stripe';
 import { SANS_DATE } from '../../utils/deadline';
 import { formatDateFr } from '../../utils/relecture';
 import { libelleTerritoire } from '../../utils/territoires';
-import { diagnostiquer, type ReponsesDiagnostic, type ResultatDiagnostic, type Vitrine } from '../../utils/diagnostic';
+import {
+  diagnostiquer,
+  PARAM_POUR_MA_STRUCTURE,
+  type ReponsesDiagnostic,
+  type ResultatDiagnostic,
+  type Vitrine,
+} from '../../utils/diagnostic';
 import { FORMES_JURIDIQUES, TYPES_ETABLISSEMENT } from '../../pages/onboarding/parcours';
 import { compterDiagnostic } from '../../services/compteurDiagnostics';
 
@@ -49,13 +55,20 @@ export function BandeauChiffres({ vitrine }: { vitrine: Vitrine }) {
 }
 
 // Bouton principal, mention de l'essai et lien de connexion. Visiteur déjà connecté : la recherche, sans rien garder
-// (son profil existe déjà)
+// (son profil existe déjà) ; un candidat arrive sur le filtre « Adaptés à votre structure », même règle que le
+// diagnostic (constat C10 du 2026-11-27 : sans filtre, la recherche se réduisait à la seule région du profil)
 function ActionsCompte({ reponses, total }: { reponses: ReponsesDiagnostic | null; total: number }) {
-  const { currentUser } = useAuth();
+  const { currentUser, userProfile } = useAuth();
   const navigate = useNavigate();
   if (currentUser)
     return (
-      <Button type="button" className="mt-4" onClick={() => navigate('/aap/search')}>
+      <Button
+        type="button"
+        className="mt-4"
+        onClick={() =>
+          navigate(userProfile?.userType === 'porteur' ? `/aap/search?${PARAM_POUR_MA_STRUCTURE}=1` : '/aap/search')
+        }
+      >
         Voir mes appels dans la recherche
       </Button>
     );

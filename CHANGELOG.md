@@ -30,6 +30,9 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 - C8 : avec « Adaptés à votre structure », un profil illisible (lecture en échec, profil absent, compte qui n'est pas
   candidat) laissait « Aucun AAP trouvé » ; la page dit « Profil de structure illisible » et comment voir les appels,
   et « Lecture de votre profil… » pendant la lecture. Tests en échec avant, 387 tests verts.
+- C10 : un candidat déjà connecté qui fait le diagnostic de l'accueil arrive sur la recherche « Adaptés à votre
+  structure » (même règle que le diagnostic), et non plus sur la recherche réduite à la seule région. Test en échec
+  avant, 389 tests verts.
 
 ### Ajouté (2026-11-27, changement `diagnostic-public`, accepté par Monsieur DUCOUT)
 - Accueil : diagnostic sans compte (type d'établissement, statut, code postal) et son résultat (nombre d'appels
