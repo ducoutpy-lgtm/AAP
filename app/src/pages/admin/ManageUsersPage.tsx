@@ -10,6 +10,7 @@ import { Badge } from '../../components/ui/Badge';
 import { ArrowLeft, Search, Filter, Download, UserCheck, UserX, Mail, Calendar } from 'lucide-react';
 import { telechargerCsv, versCsv } from '../../utils/csv';
 import { MessageErreur } from '../../components/ui/MessageErreur';
+import { useFenetreConfirmation } from '../../hooks/useFenetreConfirmation';
 import { annoncer } from '../../utils/annonces';
 
 interface UserWithId extends User {
@@ -42,6 +43,8 @@ interface CompteSansDocument extends FicheSuspension {
 export default function ManageUsersPage() {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
+  // Confirmation dans la fenêtre de l'application (troisième passe du plan niveau A, point 12)
+  const { confirmer, fenetre } = useFenetreConfirmation();
   const [users, setUsers] = useState<UserWithId[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<UserWithId[]>([]);
   const [sansDocument, setSansDocument] = useState<CompteSansDocument[]>([]);
@@ -121,7 +124,7 @@ export default function ManageUsersPage() {
   // Écriture groupée (writeBatch) : statut et fiches de suspension passent ensemble ou pas du tout ; une suspension sans
   // fiche laisserait le compte supprimer son document puis le recréer en essai
   const handleSuspendUser = async (user: UserWithId) => {
-    if (!confirm('Êtes-vous sûr de vouloir suspendre cet utilisateur ?')) return;
+    if (!(await confirmer('Êtes-vous sûr de vouloir suspendre cet utilisateur ?'))) return;
 
     try {
       const lot = writeBatch(db);
@@ -433,6 +436,7 @@ export default function ManageUsersPage() {
           </section>
         )}
       </div>
+      {fenetre}
     </div>
   );
 }

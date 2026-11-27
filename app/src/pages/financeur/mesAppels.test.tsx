@@ -1,7 +1,7 @@
 // Bouton « Clôturer » de Mes appels (décision 39 du 2026-11-24) : le tableau de bord annonçait « Modifier, clôturer »,
 // mais rien ne clôturait un appel. Le service et Firestore sont remplacés par des doublures.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 const service = vi.hoisted(() => ({
@@ -26,7 +26,9 @@ import MyAapPage from './MyAapPage';
 describe('Mes appels : clôturer un appel publié', () => {
   afterEach(cleanup);
 
-  it('le bouton « Clôturer » passe l’appel publié en clôturé', async () => {
+  // Confirmation par la fenêtre de l'application (troisième passe du plan niveau A, point 12, 2026-11-27) et non plus
+  // par la fenêtre confirm du navigateur : « Annuler » n'écrit rien, « Confirmer » clôture
+  it('le bouton « Clôturer » demande confirmation dans la fenêtre de l’application, puis clôture l’appel', async () => {
     service.getFinanceurAaps.mockResolvedValue([
       {
         id: 'a1',
@@ -40,8 +42,6 @@ describe('Mes appels : clôturer un appel publié', () => {
       },
     ]);
     service.updateAapStatus.mockResolvedValue(undefined);
-    const confirmation = vi.fn(() => true);
-    vi.stubGlobal('confirm', confirmation);
     render(
       <MemoryRouter>
         <MyAapPage />
@@ -49,7 +49,53 @@ describe('Mes appels : clôturer un appel publié', () => {
     );
     const bouton = await screen.findByRole('button', { name: 'Clôturer' });
     fireEvent.click(bouton);
-    expect(confirmation).toHaveBeenCalled();
+    const fenetre = await screen.findByRole('dialog', { name: 'Confirmation' });
+    expect(fenetre).toHaveTextContent('Clôturer cet appel ? Il ne recevra plus de candidature.');
+    fireEvent.click(within(fenetre).getByRole('button', { name: 'Annuler' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // La suite du gestionnaire (après « await confirmer ») tourne à la micro-tâche suivante : attendre avant de compter
+    // (relecture de la troisième passe, 2026-11-27 : l'assertion synchrone ne prouvait rien)
+    await new Promise((r) => setTimeout(r, 0));
+    expect(service.updateAapStatus).not.toHaveBeenCalled();
+
+    fireEvent.click(bouton);
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Confirmer' }));
     await waitFor(() => expect(service.updateAapStatus).toHaveBeenCalledWith('a1', 'closed'));
+    expect(service.updateAapStatus).toHaveBeenCalledTimes(1);
+  });
+
+  it('« Supprimer » un brouillon : « Annuler » n’efface rien, « Confirmer » l’efface', async () => {
+    service.getFinanceurAaps.mockResolvedValue([
+      {
+        id: 'b1',
+        title: 'Brouillon',
+        description: 'Description',
+        status: 'draft',
+        deadline: null,
+        views: 0,
+        territoriesEligible: [],
+        sectorsTargeted: [],
+      },
+    ]);
+    service.deleteAap.mockResolvedValue(undefined);
+    render(
+      <MemoryRouter>
+        <MyAapPage />
+      </MemoryRouter>,
+    );
+    const bouton = await screen.findByRole('button', { name: 'Supprimer' });
+    fireEvent.click(bouton);
+    const fenetre = await screen.findByRole('dialog', { name: 'Confirmation' });
+    expect(fenetre).toHaveTextContent('Êtes-vous sûr de vouloir supprimer cet AAP ?');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(service.deleteAap).not.toHaveBeenCalled();
+
+    fireEvent.click(bouton);
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Confirmer' }));
+    await waitFor(() => expect(service.deleteAap).toHaveBeenCalledWith('b1'));
+    expect(service.deleteAap).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByText('Brouillon', { selector: 'h3' })).toBeNull());
   });
 });

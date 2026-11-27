@@ -8,6 +8,9 @@ interface ModalProps {
   children: ReactNode;
   footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl';
+  // Identifiant du texte qui décrit la fenêtre (aria-describedby) : la question d'une fenêtre de confirmation est lue
+  // avec son titre quand le focus y entre (troisième passe du plan niveau A, point 12)
+  descriptionId?: string;
 }
 
 // Fenêtre accessible (plan niveau A, lot 3.3, 2026-11-25) : rôle dialog nommé par son titre, croix « Fermer », Échap
@@ -15,7 +18,7 @@ interface ModalProps {
 const FOCALISABLES =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function Modal({ isOpen, onClose, title, children, footer, size = 'md' }: ModalProps) {
+export function Modal({ isOpen, onClose, title, children, footer, size = 'md', descriptionId }: ModalProps) {
   const idTitre = useId();
   const fenetre = useRef<HTMLDivElement>(null);
   const fermer = useRef(onClose);
@@ -84,6 +87,7 @@ export function Modal({ isOpen, onClose, title, children, footer, size = 'md' }:
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? idTitre : undefined}
+          aria-describedby={descriptionId}
           tabIndex={-1}
           className={`relative bg-white rounded-lg shadow-xl ${sizeClasses[size]} w-full`}
         >

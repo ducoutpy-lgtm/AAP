@@ -12,6 +12,7 @@ import { enDate } from '../../utils/dates';
 import CompletePorteurProfile from './CompletePorteurProfile';
 import CompleteFinanceurProfile from './CompleteFinanceurProfile';
 import { Button } from '../../components/ui/Button';
+import { useFenetreConfirmation } from '../../hooks/useFenetreConfirmation';
 import { EDITEUR } from '../legal/editeur';
 import { exporterMesDonnees } from '../../services/exportService';
 import { supprimerMonCompte } from '../../services/suppressionService';
@@ -41,6 +42,8 @@ export default function ProfilPage() {
   const [exportEtat, setExportEtat] = useState<'' | 'en-cours' | 'echec'>('');
   // Suppression du compte (suppression-compte, question 25, 2026-11-19)
   const [suppression, setSuppression] = useState<'' | 'en-cours' | 'reconnexion' | 'echec'>('');
+  // Confirmation dans la fenêtre de l'application (troisième passe du plan niveau A, point 12)
+  const { confirmer, fenetre } = useFenetreConfirmation();
   const supprimerCompte = async () => {
     if (!currentUser || !userProfile) return;
     // Heures du serveur (jeton renouvelé), pas celle du poste (corrections-relecture 3.5)
@@ -56,12 +59,12 @@ export default function ProfilPage() {
       return;
     }
     if (
-      !confirm(
+      !(await confirmer(
         'Supprimer définitivement votre compte ? Votre profil, vos recherches, vos favoris, vos notifications, vos ' +
           'messages envoyés et ' +
           'vos candidatures aux appels importés seront effacés ; les candidatures déjà reçues par un financeur resteront chez ' +
           'lui, sans votre identifiant. Cette action est irréversible.',
-      )
+      ))
     )
       return;
     setSuppression('en-cours');
@@ -190,6 +193,7 @@ export default function ProfilPage() {
           Le compte administrateur n'a pas de profil de structure.
         </div>
       )}
+      {fenetre}
     </div>
   );
 }

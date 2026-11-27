@@ -25,6 +25,15 @@ describe('écrans finis', () => {
     expect(fautifs).toEqual([]);
   });
 
+  // Troisième passe du plan niveau A, point 12 (2026-11-27) : confirmations et saisies par la fenêtre de l'application
+  // (components/ui/FenetreConfirmation.tsx) au lieu des fenêtres confirm et prompt du navigateur
+  it('aucun confirm() ni prompt() dans les sources', () => {
+    const fautifs = Object.entries(SOURCES)
+      .filter(([, texte]) => /\b(confirm|prompt)\(/.test(texte))
+      .map(([chemin]) => chemin);
+    expect(fautifs).toEqual([]);
+  });
+
   it('aucune route vers les écrans vides de l’administration', () => {
     const app = SOURCES['../App.tsx'];
     expect(app).toBeDefined();

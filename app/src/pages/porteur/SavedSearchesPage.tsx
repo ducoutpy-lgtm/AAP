@@ -11,6 +11,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { etiquettesActives, filtresDepuisParams } from '../../utils/recherche';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
+import { useFenetreConfirmation } from '../../hooks/useFenetreConfirmation';
 
 interface RechercheSauvegardee {
   id: string;
@@ -25,6 +26,8 @@ export default function SavedSearchesPage() {
   const [recherches, setRecherches] = useState<RechercheSauvegardee[]>([]);
   const [loading, setLoading] = useState(true);
   const [erreur, setErreur] = useState('');
+  // Confirmation dans la fenêtre de l'application (troisième passe du plan niveau A, point 12)
+  const { confirmer, fenetre } = useFenetreConfirmation();
 
   useEffect(() => {
     if (!currentUser) return;
@@ -51,7 +54,7 @@ export default function SavedSearchesPage() {
   };
 
   const supprimer = async (r: RechercheSauvegardee) => {
-    if (!confirm(`Supprimer la recherche « ${r.name} » ?`)) return;
+    if (!(await confirmer(`Supprimer la recherche « ${r.name} » ?`))) return;
     setErreur('');
     try {
       await deleteDoc(doc(db, 'savedSearches', r.id));
@@ -154,6 +157,7 @@ export default function SavedSearchesPage() {
           </ul>
         )}
       </div>
+      {fenetre}
     </div>
   );
 }

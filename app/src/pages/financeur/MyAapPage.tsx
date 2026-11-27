@@ -13,11 +13,14 @@ import { Badge } from '../../components/ui/Badge';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { Plus, Eye, Users, Calendar, Edit, Trash2 } from 'lucide-react';
 import { MessageErreur } from '../../components/ui/MessageErreur';
+import { useFenetreConfirmation } from '../../hooks/useFenetreConfirmation';
 import { annoncer } from '../../utils/annonces';
 import { STATUTS_ENVOYES } from '../../utils/candidat';
 
 export default function MyAapPage() {
   const { currentUser } = useAuth();
+  // Confirmations dans la fenêtre de l'application (troisième passe du plan niveau A, point 12)
+  const { confirmer, fenetre } = useFenetreConfirmation();
   const [aaps, setAaps] = useState<AAP[]>([]);
   const [loading, setLoading] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
@@ -56,7 +59,7 @@ export default function MyAapPage() {
   // Clôture d'un appel publié par son auteur (décision 39 du 2026-11-24) : seule écriture que les règles laissent passer
   // sans nouvelle validation (statut publié -> clôturé)
   const handleCloturer = async (aapId: string) => {
-    if (!confirm('Clôturer cet appel ? Il ne recevra plus de candidature.')) return;
+    if (!(await confirmer('Clôturer cet appel ? Il ne recevra plus de candidature.'))) return;
     try {
       await aapService.updateAapStatus(aapId, 'closed');
       setAaps((prev) => prev.map((aap) => (aap.id === aapId ? { ...aap, status: 'closed' } : aap)));
@@ -67,7 +70,7 @@ export default function MyAapPage() {
   };
 
   const handleDelete = async (aapId: string) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer cet AAP ?')) return;
+    if (!(await confirmer('Êtes-vous sûr de vouloir supprimer cet AAP ?'))) return;
 
     try {
       await aapService.deleteAap(aapId);
@@ -256,6 +259,7 @@ export default function MyAapPage() {
           </div>
         )}
       </div>
+      {fenetre}
     </div>
   );
 }

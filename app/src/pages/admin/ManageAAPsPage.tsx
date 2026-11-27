@@ -34,6 +34,7 @@ import {
   Tags,
 } from 'lucide-react';
 import { MessageErreur } from '../../components/ui/MessageErreur';
+import { useFenetreConfirmation } from '../../hooks/useFenetreConfirmation';
 import { annoncer } from '../../utils/annonces';
 
 interface AAPWithId extends AAP {
@@ -42,6 +43,9 @@ interface AAPWithId extends AAP {
 
 export default function ManageAAPsPage() {
   const navigate = useNavigate();
+  // Confirmations et motif de rejet dans la fenêtre de l'application (troisième passe du plan niveau A, point 12) ;
+  // saisir rend null sur « Annuler », comme la fenêtre du navigateur qu'elle remplace
+  const { confirmer, saisir, fenetre } = useFenetreConfirmation();
   // Filtres initiaux lus dans l'adresse (administration-controle, 2026-10-20) : la carte « Fiches à contrôler » et,
   // plus tard, l'e-mail de la veille ouvrent la liste déjà filtrée
   const [params] = useSearchParams();
@@ -216,10 +220,14 @@ export default function ManageAAPsPage() {
     }
     // Fiches hors champ de la sélection signalées avant de valider (selection-des-appels, 2026-11-26)
     const alerte = verdict === 'validee' ? messageHorsChamp(aaps.filter((a) => aTraiter.includes(a.id))) : '';
-    if (!confirm(`Confirmer : ${libelle} ${aTraiter.length} fiche${aTraiter.length > 1 ? 's' : ''}${note} ?${alerte}`))
+    if (
+      !(await confirmer(
+        `Confirmer : ${libelle} ${aTraiter.length} fiche${aTraiter.length > 1 ? 's' : ''}${note} ?${alerte}`,
+      ))
+    )
       return;
     const commentaire =
-      verdict === 'rejetee' ? prompt('Motif du rejet (facultatif), appliqué à toute la sélection :') : '';
+      verdict === 'rejetee' ? await saisir('Motif du rejet (facultatif), appliqué à toute la sélection :') : '';
     if (commentaire === null) return;
     setTraitement(true);
     try {
@@ -254,7 +262,7 @@ export default function ManageAAPsPage() {
   };
 
   const handleArchiveAap = async (aapId: string) => {
-    if (!confirm('Êtes-vous sûr de vouloir archiver cet AAP ?')) return;
+    if (!(await confirmer('Êtes-vous sûr de vouloir archiver cet AAP ?'))) return;
 
     try {
       await updateDoc(doc(db, 'aap', aapId), {
@@ -269,7 +277,10 @@ export default function ManageAAPsPage() {
   };
 
   const handleDeleteAap = async (aapId: string) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer définitivement cet AAP ? Cette action est irréversible.')) return;
+    if (
+      !(await confirmer('Êtes-vous sûr de vouloir supprimer définitivement cet AAP ? Cette action est irréversible.'))
+    )
+      return;
 
     try {
       await deleteDoc(doc(db, 'aap', aapId));
@@ -304,7 +315,7 @@ export default function ManageAAPsPage() {
     if (
       fiche &&
       horsChamp(fiche) &&
-      !confirm('Cette fiche est classée hors champ par le modèle. La valider et la publier quand même ?')
+      !(await confirmer('Cette fiche est classée hors champ par le modèle. La valider et la publier quand même ?'))
     )
       return;
     try {
@@ -321,7 +332,7 @@ export default function ManageAAPsPage() {
   };
 
   const handleRejeter = async (aapId: string) => {
-    const commentaire = prompt('Motif du rejet (facultatif) : pas un appel, hors champ, doublon, expiré...');
+    const commentaire = await saisir('Motif du rejet (facultatif) : pas un appel, hors champ, doublon, expiré...');
     if (commentaire === null) return;
     try {
       await updateDoc(doc(db, 'aap', aapId), {
@@ -336,7 +347,7 @@ export default function ManageAAPsPage() {
   };
 
   const handleCloseAap = async (aapId: string) => {
-    if (!confirm('Êtes-vous sûr de vouloir clôturer cet AAP ?')) return;
+    if (!(await confirmer('Êtes-vous sûr de vouloir clôturer cet AAP ?'))) return;
 
     try {
       await updateDoc(doc(db, 'aap', aapId), {
@@ -756,6 +767,7 @@ export default function ManageAAPsPage() {
             </p>
           </div>
         </Modal>
+        {fenetre}
       </div>
     </div>
   );

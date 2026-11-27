@@ -4,7 +4,7 @@
 // fiches suspensions/{uid} et suspensions/email:<adresse en minuscules> que la règle de création de users consulte ; le
 // rétablissement les efface. Firestore et le compte sont remplacés par des doublures.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { lireAnnonces, retirerAnnonce } from '../../utils/annonces';
 
@@ -76,25 +76,31 @@ const bouton = async (conteneur: HTMLElement, icone: string) => {
   await waitFor(() => expect(conteneur.querySelector(icone)).not.toBeNull());
   return conteneur.querySelector(icone)!.closest('button')!;
 };
+// Suspension confirmée dans la fenêtre de l'application (troisième passe du plan niveau A, point 12, 2026-11-27), qui
+// remplace la fenêtre confirm du navigateur que ces tests remplaçaient par une doublure globale
+const repondre = async (reponse: 'Confirmer' | 'Annuler') => {
+  const fenetre = await screen.findByRole('dialog', { name: 'Confirmation' });
+  expect(fenetre).toHaveTextContent('Êtes-vous sûr de vouloir suspendre cet utilisateur ?');
+  fireEvent.click(within(fenetre).getByRole('button', { name: reponse }));
+};
 
 describe('Gestion des utilisateurs : registre des suspensions', () => {
   beforeEach(() => {
     Object.values(firestore.lot).forEach((f) => f.mockReset());
     firestore.lot.commit.mockResolvedValue(undefined);
     firestore.updateDoc.mockReset();
-    vi.stubGlobal('confirm', () => true);
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
-    vi.unstubAllGlobals();
     lireAnnonces().forEach((a) => retirerAnnonce(a.id));
   });
 
   it('suspendre écrit le statut et les deux fiches de suspension dans une même écriture groupée', async () => {
     const { container } = afficher();
     fireEvent.click(await bouton(container, '.lucide-user-x'));
+    await repondre('Confirmer');
     await waitFor(() => expect(firestore.lot.commit).toHaveBeenCalledTimes(1));
     expect(firestore.lot.update).toHaveBeenCalledWith('users/u1', { subscriptionStatus: 'cancelled' });
     const fiche = { uid: 'u1', email: 'candidat@exemple.fr', le: 'maintenant', par: 'admin@exemple.fr' };
@@ -102,6 +108,16 @@ describe('Gestion des utilisateurs : registre des suspensions', () => {
     expect(firestore.lot.set).toHaveBeenCalledWith('suspensions/email:candidat@exemple.fr', fiche);
     expect(firestore.updateDoc).not.toHaveBeenCalled();
     expect(lireAnnonces().map((a) => a.type)).toContain('succes');
+  });
+
+  it('« Annuler » dans la fenêtre de confirmation n’écrit rien', async () => {
+    const { container } = afficher();
+    fireEvent.click(await bouton(container, '.lucide-user-x'));
+    await repondre('Annuler');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(firestore.lot.commit).not.toHaveBeenCalled();
+    expect(firestore.lot.update).not.toHaveBeenCalled();
+    expect(firestore.lot.set).not.toHaveBeenCalled();
   });
 
   it('rétablir remet le compte actif et efface ses deux fiches dans une même écriture groupée', async () => {
@@ -118,6 +134,7 @@ describe('Gestion des utilisateurs : registre des suspensions', () => {
     firestore.lot.commit.mockRejectedValue(Object.assign(new Error('refus'), { code: 'permission-denied' }));
     const { container } = afficher();
     fireEvent.click(await bouton(container, '.lucide-user-x'));
+    await repondre('Confirmer');
     await waitFor(() => expect(lireAnnonces().map((a) => a.type)).toContain('erreur'));
   });
 
