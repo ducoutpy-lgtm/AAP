@@ -1,0 +1,108 @@
+# Intégration continue du dépôt AAP Santé (troisième passe du plan niveau A, point 18, 2026-11-27).
+#
+# Pourquoi : jusqu'ici, les contrôles (lint, types, tests, compilation) n'étaient lancés qu'à la main sur le PC de
+# Monsieur DUCOUT, avant chaque commit. Ce fichier les fait rejouer par GitHub à chaque poussée sur main et à chaque
+# demande de fusion : une régression se voit sur la page du dépôt, même si un contrôle a été oublié en local.
+# Les commandes sont celles du README (section « Commandes de contrôle »), pour qu'un échec ici se reproduise sur le PC.
+#
+# Trois travaux indépendants, lancés en parallèle : application, Python, règles Firebase. Aucun ne lit de secret, aucun
+# n'écrit dans le vrai projet Firebase (les règles sont testées sur l'émulateur, projet fictif demo-aap) et aucun ne
+# déploie quoi que ce soit.
+
+name: Intégration continue
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Lecture seule du dépôt : l'intégration continue n'a rien à écrire sur GitHub.
+permissions:
+  contents: read
+
+# Une nouvelle poussée sur la même branche annule le passage précédent devenu inutile (économie de minutes).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application:
+    name: Application (lint, mise en forme, types, tests, compilation)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    # app/.env n'existe pas ici (jamais commité). Sans ces valeurs, un test qui charge src/config/firebase.ts échoue
+    # (« auth/invalid-api-key », constaté le 2026-11-27 en simulant l'absence du fichier). Valeurs factices : aucune
+    # clé réelle, projet fictif demo-aap comme sur les émulateurs ; aucun test n'appelle Firebase.
+    env:
+      VITE_FIREBASE_API_KEY: cle-factice-integration-continue
+      VITE_FIREBASE_AUTH_DOMAIN: demo-aap.firebaseapp.com
+      VITE_FIREBASE_PROJECT_ID: demo-aap
+      VITE_FIREBASE_STORAGE_BUCKET: demo-aap.appspot.com
+      VITE_FIREBASE_MESSAGING_SENDER_ID: '000000000000'
+      VITE_FIREBASE_APP_ID: '1:000000000000:web:0000000000000000'
+    steps:
+      - uses: actions/checkout@v4
+      # Node 22 : version du PC de développement (v22.23), acceptée par Vite 6 et Vitest 4.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      # npm ci installe exactement les versions du fichier de verrouillage (et échoue s'il ne correspond plus à
+      # package.json), là où npm install pourrait en choisir de plus récentes.
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npx tsc --noEmit -p .
+      - run: npm test
+      - run: npm run build
+
+  python:
+    name: Python (ruff, mypy, pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Python 3.12 : version du .venv du PC et cible déclarée dans pyproject.toml.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            scraping/requirements.txt
+            scripts/requirements.txt
+      # requirements-dev.txt inclut scripts/requirements.txt (jonction Firestore) et scraping/requirements.txt
+      # (collecte), puis ajoute pytest, ruff et mypy : un seul fichier, le même que sur le PC.
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check .
+      # Sans argument, mypy contrôle la liste de modules déclarée dans pyproject.toml (chaîne du lundi).
+      - run: python -m mypy
+      - run: python -X utf8 -m pytest -q
+
+  regles:
+    name: Règles Firestore et Storage (émulateur)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      # Les émulateurs Firebase refusent Java avant la version 21 (même prérequis que sur le PC, app/README.md).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      # Même commande que « npm run test:rules », mais la CLI Firebase est appelée par npx (elle n'est installée
+      # qu'en global sur le PC). Version fixée, celle du PC (15.33.0, publiée le 2026-10-08), pour qu'une nouvelle
+      # version de la CLI ne change pas le résultat sans que le dépôt ait changé.
+      - run: >-
+          npx --yes firebase-tools@15.33.0 emulators:exec --only firestore,storage --project demo-aap
+          "npx vitest run tests/rules --no-file-parallelism"

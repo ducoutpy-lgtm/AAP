@@ -49,3 +49,5 @@ ui-debug.log
 functions/.secret.local
 functions/lib/
 functions/node_modules/
+# Rapport de couverture des tests (npm run test:couverture, regenerable)
+coverage/
