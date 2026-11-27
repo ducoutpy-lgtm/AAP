@@ -291,6 +291,10 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   309 tests de l'application, 88 tests de règles sous Vitest 4, compilation verts. Proposition `diagnostic-public`
   acceptée (D1 nationaux gardés, D8 « Essai gratuit de 14 jours ») : code à faire. Ordre retenu : point 8, puis
   `diagnostic-public`, puis vague 2. Rien n'est poussé ni mis en ligne depuis 15 h 50.
+  19 h 30 : point 8 fait (`e0bde7f`, essai de 14 jours imposé, joué sur les émulateurs). Code de `diagnostic-public`
+  lancé (workflow `diagnostic-public-code` : règle, accueil, compteur, inscription en chaîne ; vitrine en parallèle).
+  Si le PC s'éteint : `git status`, relancer les tests de chaque lot avant de le commiter, puis parcours 6.2, 6.3, 7.1
+  sur les émulateurs ; mise en ligne seulement sur son accord (index, règles, hébergement, première vitrine).
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
