@@ -273,7 +273,13 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   fiches repris en local (`scraping/logs/rattrapage_2026-11-27.log`), puis import « à valider » et tri, sur son accord
   5c. Question 54 « Effacer » appliquée (`4bfda73`). 2026-11-27, « Oui, mets en ligne » : 21 commits poussés, index,
   règles et hébergement en ligne (`index-xsBlYJbR.js`, conversations et messages refusés sans compte).
-  Rattrapage des 153 textes en attente : à faire une nuit où le PC reste branché (« pause » demandée le 26/11).
+  Rattrapage des 153 textes en attente : REPORTÉ à une nuit avec le chargeur d'origine (27/11 vers 16 h 30, décision de
+  Monsieur DUCOUT « Couper le modèle local » : la batterie se vidait sur secteur, 12 %, chargeur insuffisant, carte
+  graphique à 20 W). Modèle qwen3:8b déchargé, qualification arrêtée : 17 fiches qualifiées sur les 20 du champ, 3 en
+  attente (délais dépassés) ; import « à valider » des seules fiches qualifiées.
+- 2026-11-27, 16 h 50 : troisième passe vers un A (`openspec/changes/troisieme-passe-niveau-a`, 27 points de la note du
+  25/11) ; points 5 et 6 faits (`1d5b9c5`) ; vague 1 (9 lots) en cours, chaque lot commité dès qu'il est vert. Décisions :
+  essai de 14 jours « L'imposer maintenant », rattrapage « Oui, import et tri ». Le PC peut s'éteindre : reprendre ici.
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
