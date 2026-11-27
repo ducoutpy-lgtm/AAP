@@ -35,6 +35,9 @@ vi.mock('firebase/firestore', () => ({
   Timestamp: { now: vi.fn(), fromDate: vi.fn() },
 }));
 vi.mock('../services/journalService', () => ({ journaliser: vi.fn() }));
+// Fin de l'essai lue de la trace essais/{uid} (correction C2, 2026-11-27) : jouée contre les règles dans
+// tests/rules/firestore.rules.test.ts
+vi.mock('../services/essaiService', () => ({ finDeLEssai: vi.fn() }));
 
 import {
   createUserWithEmailAndPassword,
@@ -44,6 +47,7 @@ import {
   signInWithEmailAndPassword,
 } from 'firebase/auth';
 import { getDoc, setDoc } from 'firebase/firestore';
+import { finDeLEssai } from '../services/essaiService';
 import { AuthProvider, useAuth } from './AuthContext';
 import { messageErreur } from '../utils/erreurs';
 
@@ -203,6 +207,9 @@ describe('inscription et compte suspendu (question 51)', () => {
       .mockResolvedValue({ user: { uid: 'u9', email: 'n@test.local' } } as never);
     vi.mocked(sendEmailVerification).mockReset().mockResolvedValue(undefined);
     vi.mocked(setDoc).mockReset().mockResolvedValue(undefined);
+    vi.mocked(finDeLEssai)
+      .mockReset()
+      .mockResolvedValue('fin-de-la-trace' as never);
   });
 
   it('compte non suspendu : document users en essai, puis profil vide', async () => {
@@ -212,6 +219,9 @@ describe('inscription et compte suspendu (question 51)', () => {
       'users/u9',
       expect.objectContaining({ email: 'n@test.local', userType: 'porteur', subscriptionStatus: 'trial' }),
     );
+    // Correction C2 : la fin de l'essai est celle de la trace du compte, pas l'horloge du poste
+    expect(finDeLEssai).toHaveBeenCalledWith(simu.db, 'u9');
+    expect(setDoc).toHaveBeenCalledWith('users/u9', expect.objectContaining({ trialEndsAt: 'fin-de-la-trace' }));
     expect(setDoc).toHaveBeenCalledWith('porteurProfiles/u9', expect.objectContaining({ userId: 'u9' }));
   });
 

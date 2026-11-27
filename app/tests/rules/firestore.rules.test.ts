@@ -25,10 +25,12 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  Timestamp,
   updateDoc,
   where,
   writeBatch,
 } from 'firebase/firestore';
+import { finDeLEssai } from '../../src/services/essaiService';
 import { FORMES_JURIDIQUES, TYPES_ETABLISSEMENT } from '../../src/pages/onboarding/parcours';
 import { REGIONS } from '../../src/pages/profile/profilFormulaire';
 
@@ -85,6 +87,12 @@ const porteur = () => env.authenticatedContext('porteur1').firestore();
 const porteur2 = () => env.authenticatedContext('porteur2').firestore();
 const expire = () => env.authenticatedContext('expire').firestore();
 const financeur = () => env.authenticatedContext('f1').firestore();
+
+// Création d'un document users comme AuthContext depuis la correction C2 (2026-11-27) : fin de l'essai lue de la trace
+// essais/{uid}, datée par le serveur
+type Base = ReturnType<typeof porteur>;
+const creerCompte = async (db: Base, uid: string, champs: Record<string, unknown>) =>
+  setDoc(doc(db, `users/${uid}`), { ...champs, trialEndsAt: await finDeLEssai(db, uid) });
 
 describe('aap : consultation publique et actions de l’administrateur', () => {
   // Changement securite-vues-messagerie (question 49, 2026-11-26) : la liste des appels publiés porte aussi la contrainte
@@ -150,8 +158,11 @@ describe('users : propriétaire et administrateur', () => {
 
   it('un compte crée seulement son propre document', async () => {
     const nouveau = env.authenticatedContext('nouveau').firestore();
-    await assertSucceeds(setDoc(doc(nouveau, 'users/nouveau'), { userType: 'porteur', subscriptionStatus: 'trial' }));
-    await assertFails(setDoc(doc(nouveau, 'users/autre'), { userType: 'porteur', subscriptionStatus: 'trial' }));
+    await assertSucceeds(creerCompte(nouveau, 'nouveau', { userType: 'porteur', subscriptionStatus: 'trial' }));
+    const fin = await finDeLEssai(nouveau, 'nouveau');
+    await assertFails(
+      setDoc(doc(nouveau, 'users/autre'), { userType: 'porteur', subscriptionStatus: 'trial', trialEndsAt: fin }),
+    );
   });
 
   it('un visiteur ne lit pas un utilisateur', async () => {
@@ -162,7 +173,10 @@ describe('users : propriétaire et administrateur', () => {
   it('un compte ne se donne jamais le rôle administrateur', async () => {
     await assertFails(updateDoc(doc(porteur(), 'users/porteur1'), { userType: 'admin' }));
     const nouveau = env.authenticatedContext('pirate').firestore();
-    await assertFails(setDoc(doc(nouveau, 'users/pirate'), { userType: 'admin', subscriptionStatus: 'trial' }));
+    const fin = await finDeLEssai(nouveau, 'pirate');
+    await assertFails(
+      setDoc(doc(nouveau, 'users/pirate'), { userType: 'admin', subscriptionStatus: 'trial', trialEndsAt: fin }),
+    );
   });
 
   it('le parcours peut encore passer de porteur à financeur, l’administrateur garde la main', async () => {
@@ -678,8 +692,11 @@ describe('users : le propriétaire ne modifie que ses champs de parcours', () =>
 
   it('un compte neuf naît en essai, pas abonné', async () => {
     const neuf = env.authenticatedContext('neuf').firestore();
-    await assertFails(setDoc(doc(neuf, 'users/neuf'), { userType: 'porteur', subscriptionStatus: 'active' }));
-    await assertSucceeds(setDoc(doc(neuf, 'users/neuf'), { userType: 'porteur', subscriptionStatus: 'trial' }));
+    const fin = await finDeLEssai(neuf, 'neuf');
+    await assertFails(
+      setDoc(doc(neuf, 'users/neuf'), { userType: 'porteur', subscriptionStatus: 'active', trialEndsAt: fin }),
+    );
+    await assertSucceeds(creerCompte(neuf, 'neuf', { userType: 'porteur', subscriptionStatus: 'trial' }));
   });
 });
 
@@ -803,6 +820,65 @@ describe('essai de 14 jours', () => {
       await updateDoc(doc(ctx.firestore(), 'users/porteur1'), { trialEndsAt: new Date(Date.now() + 3 * 86_400_000) });
     });
     await assertSucceeds(setDoc(doc(porteur(), 'applications/essai-en-cours'), candidature));
+  });
+});
+
+// Correction C2 de la relecture du diagnostic public (2026-11-27, décision « Ce soir ») : la création du document users
+// ne bornait pas la fin de l'essai (date choisie par le compte, ou absente : essai sans fin) et effacer puis recréer son
+// document redonnait 14 jours. La fin vaut désormais la date de la trace essais/{uid}, posée par le serveur, plus 14 jours.
+describe('essai de 14 jours : fin bornée à la création (correction C2)', () => {
+  const essai = { userType: 'porteur', subscriptionStatus: 'trial' };
+  const jours = (n: number) => Timestamp.fromMillis(Date.now() + n * 86_400_000);
+
+  it('sans date de fin, ou avec une date choisie par le compte : création refusée', async () => {
+    const neuf = env.authenticatedContext('c2-neuf').firestore();
+    await assertFails(setDoc(doc(neuf, 'users/c2-neuf'), essai));
+    await assertFails(setDoc(doc(neuf, 'users/c2-neuf'), { ...essai, trialEndsAt: null }));
+    await assertFails(setDoc(doc(neuf, 'users/c2-neuf'), { ...essai, trialEndsAt: jours(365) }));
+    await assertFails(setDoc(doc(neuf, 'users/c2-neuf'), { ...essai, trialEndsAt: jours(14) }));
+  });
+
+  it('fin calculée depuis la trace : création acceptée, essai de 14 jours exactement', async () => {
+    const neuf = env.authenticatedContext('c2-ok').firestore();
+    await assertSucceeds(creerCompte(neuf, 'c2-ok', essai));
+    const trace = await getDoc(doc(neuf, 'essais/c2-ok'));
+    const compte = await getDoc(doc(neuf, 'users/c2-ok'));
+    const ecart = (compte.get('trialEndsAt') as Timestamp).toMillis() - (trace.get('debut') as Timestamp).toMillis();
+    expect(ecart).toBe(14 * 86_400_000);
+    // une fin d'une seconde plus tardive est refusée
+    const fin = compte.get('trialEndsAt') as Timestamp;
+    await deleteDoc(doc(neuf, 'users/c2-ok'));
+    await assertFails(
+      setDoc(doc(neuf, 'users/c2-ok'), { ...essai, trialEndsAt: new Timestamp(fin.seconds + 1, fin.nanoseconds) }),
+    );
+  });
+
+  it('effacer puis recréer son document ne redonne pas 14 jours', async () => {
+    const malin = env.authenticatedContext('c2-boucle').firestore();
+    await assertSucceeds(creerCompte(malin, 'c2-boucle', essai));
+    const premiere = (await getDoc(doc(malin, 'users/c2-boucle'))).get('trialEndsAt') as Timestamp;
+    await assertSucceeds(deleteDoc(doc(malin, 'users/c2-boucle')));
+    // la trace ne s'efface ni ne se réécrit
+    await assertFails(deleteDoc(doc(malin, 'essais/c2-boucle')));
+    await assertFails(setDoc(doc(malin, 'essais/c2-boucle'), { debut: serverTimestamp() }));
+    await assertFails(updateDoc(doc(malin, 'essais/c2-boucle'), { debut: serverTimestamp() }));
+    await assertFails(setDoc(doc(malin, 'users/c2-boucle'), { ...essai, trialEndsAt: jours(14) }));
+    // la recréation reste possible, avec la même fin
+    await assertSucceeds(creerCompte(malin, 'c2-boucle', essai));
+    const seconde = (await getDoc(doc(malin, 'users/c2-boucle'))).get('trialEndsAt') as Timestamp;
+    expect(seconde.isEqual(premiere)).toBe(true);
+  });
+
+  it('la trace : date du serveur seule, à son nom seulement, lue par son titulaire et l’administrateur', async () => {
+    const neuf = env.authenticatedContext('c2-trace').firestore();
+    await assertFails(setDoc(doc(neuf, 'essais/c2-trace'), { debut: jours(-30) }));
+    await assertFails(setDoc(doc(neuf, 'essais/c2-trace'), { debut: serverTimestamp(), fin: jours(365) }));
+    await assertFails(setDoc(doc(neuf, 'essais/autre'), { debut: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(neuf, 'essais/c2-trace'), { debut: serverTimestamp() }));
+    await assertSucceeds(getDoc(doc(neuf, 'essais/c2-trace')));
+    await assertSucceeds(getDoc(doc(admin(), 'essais/c2-trace')));
+    await assertFails(getDoc(doc(porteur(), 'essais/c2-trace')));
+    await assertFails(getDoc(doc(visiteur(), 'essais/c2-trace')));
   });
 });
 
@@ -1339,30 +1415,51 @@ describe('comptes suspendus : registre des suspensions (question 51)', () => {
   it('le compte suspendu supprime son document users, mais ne le recrée pas en essai', async () => {
     await suspendre();
     await assertSucceeds(deleteDoc(doc(suspendu(), 'users/porteur1')));
+    const fin = await finDeLEssai(suspendu(), 'porteur1');
     await assertFails(
-      setDoc(doc(suspendu(), 'users/porteur1'), { userType: 'porteur', subscriptionStatus: 'trial', email: ADRESSE }),
+      setDoc(doc(suspendu(), 'users/porteur1'), {
+        userType: 'porteur',
+        subscriptionStatus: 'trial',
+        email: ADRESSE,
+        trialEndsAt: fin,
+      }),
     );
   });
 
   it('par son identifiant seul : fiche suspensions/{uid} sans fiche d’adresse, création refusée', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => setDoc(doc(ctx.firestore(), 'suspensions/porteur9'), FICHE));
     const sansAdresse = env.authenticatedContext('porteur9').firestore();
-    await assertFails(setDoc(doc(sansAdresse, 'users/porteur9'), { userType: 'porteur', subscriptionStatus: 'trial' }));
+    const fin = await finDeLEssai(sansAdresse, 'porteur9');
+    await assertFails(
+      setDoc(doc(sansAdresse, 'users/porteur9'), {
+        userType: 'porteur',
+        subscriptionStatus: 'trial',
+        trialEndsAt: fin,
+      }),
+    );
   });
 
   // Document écrit avec l'adresse du jeton, comme AuthContext : seule la suspension produit le refus
   it('nouvel identifiant, même adresse (casse comprise) : création refusée', async () => {
     await suspendre();
     const meme = env.authenticatedContext('nouvel-id', { email: ADRESSE }).firestore();
+    const finMeme = await finDeLEssai(meme, 'nouvel-id');
     await assertFails(
-      setDoc(doc(meme, 'users/nouvel-id'), { userType: 'porteur', subscriptionStatus: 'trial', email: ADRESSE }),
+      setDoc(doc(meme, 'users/nouvel-id'), {
+        userType: 'porteur',
+        subscriptionStatus: 'trial',
+        email: ADRESSE,
+        trialEndsAt: finMeme,
+      }),
     );
     const majuscules = env.authenticatedContext('autre-id', { email: 'Porteur1@Exemple.FR' }).firestore();
+    const finMajuscules = await finDeLEssai(majuscules, 'autre-id');
     await assertFails(
       setDoc(doc(majuscules, 'users/autre-id'), {
         userType: 'financeur',
         subscriptionStatus: 'trial',
         email: 'Porteur1@Exemple.FR',
+        trialEndsAt: finMajuscules,
       }),
     );
   });
@@ -1372,17 +1469,20 @@ describe('comptes suspendus : registre des suspensions (question 51)', () => {
   // recréait un compte en essai (et le vrai titulaire de l'adresse leurre se trouvait bloqué)
   it('le champ email du document est l’adresse de connexion : adresse leurre ou absente refusée', async () => {
     const malin = env.authenticatedContext('malin', { email: 'malin@exemple.fr' }).firestore();
-    const essai = { userType: 'porteur', subscriptionStatus: 'trial' };
+    const essai = { userType: 'porteur', subscriptionStatus: 'trial', trialEndsAt: await finDeLEssai(malin, 'malin') };
     await assertFails(setDoc(doc(malin, 'users/malin'), { ...essai, email: 'leurre@exemple.fr' }));
     await assertFails(setDoc(doc(malin, 'users/malin'), essai));
     await assertSucceeds(setDoc(doc(malin, 'users/malin'), { ...essai, email: 'malin@exemple.fr' }));
     // Compte de test sans adresse dans son jeton : document sans adresse (ou adresse nulle) accepté, adresse inventée
     // refusée
     const sansAdresse = env.authenticatedContext('sans-adresse').firestore();
-    await assertFails(setDoc(doc(sansAdresse, 'users/sans-adresse'), { ...essai, email: 'leurre@exemple.fr' }));
-    await assertSucceeds(setDoc(doc(sansAdresse, 'users/sans-adresse'), { ...essai, email: null }));
+    const essaiSansAdresse = { ...essai, trialEndsAt: await finDeLEssai(sansAdresse, 'sans-adresse') };
+    await assertFails(
+      setDoc(doc(sansAdresse, 'users/sans-adresse'), { ...essaiSansAdresse, email: 'leurre@exemple.fr' }),
+    );
+    await assertSucceeds(setDoc(doc(sansAdresse, 'users/sans-adresse'), { ...essaiSansAdresse, email: null }));
     await deleteDoc(doc(sansAdresse, 'users/sans-adresse'));
-    await assertSucceeds(setDoc(doc(sansAdresse, 'users/sans-adresse'), essai));
+    await assertSucceeds(setDoc(doc(sansAdresse, 'users/sans-adresse'), essaiSansAdresse));
   });
 
   it('compte rétabli : fiches effacées par l’administrateur, le compte recrée son document', async () => {
@@ -1391,7 +1491,7 @@ describe('comptes suspendus : registre des suspensions (question 51)', () => {
     await assertSucceeds(deleteDoc(doc(admin(), 'suspensions/porteur1')));
     await assertSucceeds(deleteDoc(doc(admin(), `suspensions/email:${ADRESSE}`)));
     await assertSucceeds(
-      setDoc(doc(suspendu(), 'users/porteur1'), { userType: 'porteur', subscriptionStatus: 'trial', email: ADRESSE }),
+      creerCompte(suspendu(), 'porteur1', { userType: 'porteur', subscriptionStatus: 'trial', email: ADRESSE }),
     );
   });
 
@@ -1400,7 +1500,7 @@ describe('comptes suspendus : registre des suspensions (question 51)', () => {
     const libre = env.authenticatedContext('porteur2', { email: 'porteur2@exemple.fr' }).firestore();
     await assertSucceeds(deleteDoc(doc(libre, 'users/porteur2')));
     await assertSucceeds(
-      setDoc(doc(libre, 'users/porteur2'), {
+      creerCompte(libre, 'porteur2', {
         userType: 'porteur',
         subscriptionStatus: 'trial',
         email: 'porteur2@exemple.fr',

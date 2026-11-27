@@ -89,7 +89,8 @@ service cloud.firestore {
 
     // Essai de 14 jours (troisième passe, point 8, décision « L'imposer maintenant » du 2026-11-27) : un essai dont la
     // date de fin est passée ne compte plus ; un essai sans date de fin connue reste ouvert (rien ne dit quand il a
-    // commencé)
+    // commencé). Depuis la correction C2 du 2026-11-27, la création exige cette date et le compte ne la modifie pas :
+    // seuls les comptes créés avant restent sans date
     function hasActiveSubscription() {
       return isAuthenticated() &&
              (userData().subscriptionStatus == 'active'
@@ -120,6 +121,12 @@ service cloud.firestore {
     // suspensions/email:<adresse en minuscules>, écrite avec la première par ManageUsersPage. Le préfixe « email: » la
     // sépare des identifiants de compte dans la même collection, gardée par une seule règle. Minuscules des deux côtés :
     // l'adresse saisie à l'inscription peut différer en casse de celle du compte suspendu.
+    // Fin de l'essai d'un compte neuf (correction C2 de la relecture du diagnostic public, 2026-11-27) : date de la
+    // trace essais/{uid}, posée par le serveur au premier document du compte, plus 14 jours
+    function finDeLEssai(uid) {
+      return get(/databases/$(database)/documents/essais/$(uid)).data.debut + duration.value(14, 'd');
+    }
+
     function estSuspendu() {
       return exists(/databases/$(database)/documents/suspensions/$(request.auth.uid))
         || exists(/databases/$(database)/documents/suspensions/$('email:' + request.auth.token.get('email', '').lower()));
@@ -137,9 +144,13 @@ service cloud.firestore {
       // Le champ email est l'adresse de connexion (contre-vérification du 2026-11-26) : ManageUsersPage écrit la fiche
       // suspensions/email:<adresse> d'après ce champ ; une adresse leurre la mettait sur une autre adresse que celle du
       // compte. Deux valeurs absentes sont égales : un compte sans adresse (compte de test) écrit un document sans adresse
+      // La fin de l'essai vaut celle de la trace essais/{uid} (correction C2, 2026-11-27) : le compte la choisissait, ou
+      // l'omettait (essai sans fin), et effacer puis recréer son document redonnait 14 jours
       allow create: if isOwner(userId) && roleOuvert(request.resource.data.get('userType', ''))
         && request.resource.data.get('subscriptionStatus', 'trial') == 'trial'
-        && request.resource.data.get('email', null) == request.auth.token.get('email', null) && !estSuspendu();
+        && request.resource.data.get('email', null) == request.auth.token.get('email', null) && !estSuspendu()
+        && exists(/databases/$(database)/documents/essais/$(userId))
+        && request.resource.data.get('trialEndsAt', null) == finDeLEssai(userId);
       // Mise à jour : l'administrateur ; le propriétaire seulement sur ses champs de parcours (plan niveau A, lot 1 : il
       // réécrivait son adresse, lue par le courriel du lundi, et pouvait se donner un abonnement ou prolonger son essai),
       // sans toucher au rôle, sauf passage entre porteur et financeur (parcours d'intégration)
@@ -149,6 +160,16 @@ service cloud.firestore {
         && (request.resource.data.get('userType', '') == resource.data.get('userType', '') ||
             (roleOuvert(request.resource.data.get('userType', '')) && roleOuvert(resource.data.get('userType', '')))));
       allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // Trace de l'essai (correction C2 de la relecture du diagnostic public, 2026-11-27, décision « Ce soir ») : la date
+    // du serveur au premier document du compte (services/essaiService.ts). Ni modifiée ni effacée par le compte, même à
+    // la suppression de son compte : effacer puis recréer son document users ne redonne pas 14 jours. Elle ne contient
+    // que cette date ; lue par son titulaire et l'administrateur
+    match /essais/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && request.resource.data.keys().hasOnly(['debut'])
+        && request.resource.data.debut == request.time;
     }
 
     // Registre des suspensions (question 51, 2026-11-26) : suspensions/{uid} et suspensions/email:<adresse>, écrites et

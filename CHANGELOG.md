@@ -5,6 +5,14 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Corrigé (2026-11-27 soir, relecture du diagnostic public, décision « Ce soir »)
+- C2, essai de 14 jours contournable : la création du document `users` acceptait n'importe quelle fin d'essai, ou
+  aucune (essai sans fin), et effacer puis recréer son document redonnait 14 jours. Nouvelle trace `essais/{uid}` (date
+  du serveur au premier document du compte, ni modifiée ni effacée par le compte) ; la règle n'accepte plus qu'une fin
+  égale à cette date plus 14 jours (`services/essaiService.ts`, `AuthContext`). Tests en échec avant (13), 100 tests de
+  règles et 377 de l'application verts ; joué sur les émulateurs (inscription, puis boucle effacer et recréer refusée).
+  Non mis en ligne.
+
 ### Ajouté (2026-11-27, changement `diagnostic-public`, accepté par Monsieur DUCOUT)
 - Accueil : diagnostic sans compte (type d'établissement, statut, code postal) et son résultat (nombre d'appels
   ouverts, échéances, montants connus, trois cartes avec leur raison), à partir du seul document public

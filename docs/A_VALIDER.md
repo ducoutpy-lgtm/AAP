@@ -104,6 +104,11 @@ Questions du 2026-11-21, nées de la relecture de l'application (changement `cor
    messages ni les conversations ; ils gardent l'identifiant du compte supprimé, et l'autre participant les voit encore.
    Effacer les messages envoyés par le compte supprimé / les anonymiser (identifiant remplacé par « compte-supprime »,
    texte gardé pour l'autre participant) / les garder tels quels (à dire dans la page Confidentialité).
+55. (2026-11-27 soir) Trace de l'essai (correction C2) : `essais/{uid}` garde la date du premier document du compte, et
+   rien d'autre. Le compte ne peut pas l'effacer, même en supprimant son compte : sinon, effacer son document puis le
+   recréer redonnerait 14 jours. Après la suppression du compte, il reste donc un identifiant sans compte et une date.
+   La garder (à dire dans la page Confidentialité ; recommandé) / l'effacer plus tard par une fonction serveur à la
+   suppression du compte (fonctions non déployées).
 
 Réponses du 2026-11-13 à 21 h 20 (choix à cocher, relayés par la séance de pilotage) : 17 « Oui, 0,59 € » ; 20 « Oui,
 corriger » (fait : changement `regles-role-protege`, 30 tests de règles verts) ; 21 « Lien site officiel » ; 22 « Avec

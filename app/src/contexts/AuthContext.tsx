@@ -18,6 +18,7 @@ import { doc, getDoc, setDoc, Timestamp } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
 import { User, UserType } from '../types';
 import { journaliser } from '../services/journalService';
+import { finDeLEssai } from '../services/essaiService';
 
 // Journal des actions (suivi-testeurs, 2026-10-21) : une ligne « connexion » après une connexion réussie, avec le rôle
 // lu dans users ; un compte sans document (première connexion Google) n'est pas journalisé ici
@@ -66,8 +67,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   // Document users (essai de 14 jours) et profil vide, pour un compte Firebase donné
   const creerDocumentsDuCompte = async (user: FirebaseUser, userType: UserType) => {
-    const trialEndsAt = new Date();
-    trialEndsAt.setDate(trialEndsAt.getDate() + 14); // 14 jours de trial
+    // Fin de l'essai : date de la trace du compte (posée par le serveur) plus 14 jours, seule valeur que la règle accepte
+    // (correction C2 du 2026-11-27 ; services/essaiService.ts)
+    const trialEndsAt = await finDeLEssai(db, user.uid);
 
     // Refus de la création : le document neuf est celui du compte, au rôle ouvert, en essai et à l'adresse de connexion
     // (user.email, la valeur que la règle compare) ; la règle ne le refuse alors qu'à un compte inscrit au registre des
@@ -80,7 +82,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       createdAt: Timestamp.now(),
       subscriptionStatus: 'trial',
       subscriptionPlan: null,
-      trialEndsAt: Timestamp.fromDate(trialEndsAt),
+      trialEndsAt,
       profileComplete: false,
       notificationPreferences: {
         email: true,
