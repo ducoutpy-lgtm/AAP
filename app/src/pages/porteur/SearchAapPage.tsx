@@ -113,8 +113,24 @@ export default function SearchAapPage() {
   const [enregistrement, setEnregistrement] = useState<{ ok: boolean; texte: string } | null>(null);
   const [enregistrementEnCours, setEnregistrementEnCours] = useState(false);
   const enregistrerRecherche = async () => {
-    const recherche = currentUser ? rechercheAEnregistrer(filters, currentUser.uid) : null;
-    if (!recherche || enregistrementEnCours) return;
+    if (!currentUser || enregistrementEnCours) return;
+    const recherche = rechercheAEnregistrer(filters, currentUser.uid);
+    // « Adaptés à votre structure » n'entre pas dans les recherches sauvegardées (le courriel du lundi ne le connaît
+    // pas) : seul, le bouton ne faisait rien, sans un mot (correction C6 du 2026-11-27) ; avec d'autres filtres, la
+    // recherche s'enregistre sans lui et le message le dit
+    if (!recherche) {
+      if (pourMaStructure)
+        setEnregistrement({
+          ok: false,
+          texte:
+            "Rien à enregistrer. Le filtre « Adaptés à votre structure » n'entre pas dans les alertes du lundi : " +
+            'ajoutez un territoire, une thématique ou des mots-clés, puis enregistrez.',
+        });
+      return;
+    }
+    const sansAdaptes = pourMaStructure
+      ? " Le filtre « Adaptés à votre structure » n'est pas repris dans l'alerte."
+      : '';
     setEnregistrementEnCours(true);
     // L'alerte ne part qu'aux candidats au profil complété qui acceptent les courriels (scraping/alertes.py)
     const alerte = !userProfile?.profileComplete
@@ -132,7 +148,7 @@ export default function SearchAapPage() {
         ),
       );
       if (!deja.empty) {
-        setEnregistrement({ ok: true, texte: `Cette recherche est déjà enregistrée : ${alerte}.` });
+        setEnregistrement({ ok: true, texte: `Cette recherche est déjà enregistrée : ${alerte}.${sansAdaptes}` });
         return;
       }
       await addDoc(collection(db, 'savedSearches'), {
@@ -142,7 +158,7 @@ export default function SearchAapPage() {
       });
       if (currentUser && userProfile)
         await journaliser(currentUser.uid, userProfile.userType, 'recherche-sauvegardee', '', recherche.name);
-      setEnregistrement({ ok: true, texte: `Recherche « ${recherche.name} » enregistrée : ${alerte}.` });
+      setEnregistrement({ ok: true, texte: `Recherche « ${recherche.name} » enregistrée : ${alerte}.${sansAdaptes}` });
     } catch (err) {
       console.error('Error saving search:', err);
       setEnregistrement({ ok: false, texte: "La recherche n'a pas pu être enregistrée. Réessayez dans un instant." });

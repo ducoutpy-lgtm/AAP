@@ -19,18 +19,27 @@ vi.mock('../../services/favorisService', () => ({
   lireFavoris: () => Promise.resolve(new Set<string>()),
   basculerFavori: vi.fn(),
 }));
+// collection et query rendent le nom de la collection : getDocs répond « aucune recherche déjà enregistrée » pour
+// savedSearches (correction C6) et les appels de etat.aap pour aap
 vi.mock('firebase/firestore', () => ({
-  collection: vi.fn(),
-  query: vi.fn(),
+  collection: vi.fn((_db: unknown, nom: string) => nom),
+  query: vi.fn((nom: unknown) => nom),
   where: vi.fn(),
   orderBy: vi.fn(),
   doc: vi.fn(),
-  addDoc: vi.fn(),
-  Timestamp: class {},
+  addDoc: vi.fn(() => Promise.resolve({ id: 's1' })),
+  Timestamp: { now: () => 'maintenant' },
   getDoc: vi.fn(() => Promise.resolve({ exists: () => true, data: () => etat.profil })),
-  getDocs: vi.fn(() => Promise.resolve({ docs: etat.aap.map((a) => ({ id: a.id as string, data: () => a })) })),
+  getDocs: vi.fn((nom: unknown) =>
+    Promise.resolve(
+      nom === 'savedSearches'
+        ? { empty: true, docs: [] }
+        : { docs: etat.aap.map((a) => ({ id: a.id as string, data: () => a })) },
+    ),
+  ),
 }));
 
+import { addDoc } from 'firebase/firestore';
 import SearchAapPage from './SearchAapPage';
 
 const appel = (id: string, territoires: string[]) => ({
@@ -198,5 +207,54 @@ describe('recherche : filtre « Adaptés à votre structure »', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Effacer tout' }));
     await waitFor(() => expect(screen.getByText('Appel a4')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: 'Retirer le filtre Adaptés à votre structure' })).toBeNull();
+  });
+});
+
+// Correction C6 de la relecture du diagnostic public (2026-11-27, décision « Ce soir ») : à l'arrivée après un
+// diagnostic, seule l'étiquette « Adaptés à votre structure » est active ; « Enregistrer cette recherche » ne faisait
+// alors rien, sans un mot (le filtre n'entre pas dans les recherches sauvegardées : le courriel du lundi ne le connaît pas)
+describe('recherche : « Enregistrer cette recherche » avec le filtre « Adaptés à votre structure »', () => {
+  beforeEach(() => {
+    vi.mocked(addDoc).mockClear();
+    etat.profil = {
+      structureType: 'etablissement-public',
+      typeEtablissement: 'ehpad',
+      address: { region: 'ile-de-france' },
+    };
+  });
+
+  it('seul ce filtre actif : rien n’est enregistré, et la page dit pourquoi et quoi faire', async () => {
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/aap/search', search: '?pourMaStructure=1' }]}>
+        <SearchAapPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Appel a1')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer cette recherche' }));
+    expect(
+      await screen.findByText(/Le filtre « Adaptés à votre structure » n'entre pas dans les alertes du lundi/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/ajoutez un territoire, une thématique ou des mots-clés/)).toBeInTheDocument();
+    expect(addDoc).not.toHaveBeenCalled();
+  });
+
+  it('avec un autre filtre : la recherche s’enregistre sans lui, et le message le dit', async () => {
+    render(
+      <MemoryRouter
+        initialEntries={[{ pathname: '/aap/search', search: '?pourMaStructure=1&territory=ile-de-france' }]}
+      >
+        <SearchAapPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Appel a1')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer cette recherche' }));
+    expect(await screen.findByText(/enregistrée : alerte chaque lundi par courriel/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Le filtre « Adaptés à votre structure » n'est pas repris dans l'alerte/),
+    ).toBeInTheDocument();
+    expect(addDoc).toHaveBeenCalledWith(
+      'savedSearches',
+      expect.objectContaining({ params: 'territory=ile-de-france', userId: 'p1' }),
+    );
   });
 });

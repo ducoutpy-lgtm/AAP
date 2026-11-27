@@ -19,6 +19,10 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 - C5, filtre « Adaptés à votre structure » effacé sans le dire : tout autre filtre réécrivait l'adresse sans lui. Il est
   désormais gardé ; « Effacer tout » et « Réinitialiser » le retirent avec les autres. Test en échec avant, 382 tests
   verts.
+- C6, « Enregistrer cette recherche » muet à l'arrivée après un diagnostic (seul le filtre « Adaptés à votre
+  structure », qui n'entre pas dans les alertes du lundi) : la page dit pourquoi rien n'est enregistré et quoi ajouter ;
+  avec d'autres filtres, la recherche s'enregistre sans lui et le message le dit. Tests en échec avant, 384 verts ;
+  joué sur les émulateurs (une seule recherche enregistrée, « territory=ile-de-france »).
 
 ### Ajouté (2026-11-27, changement `diagnostic-public`, accepté par Monsieur DUCOUT)
 - Accueil : diagnostic sans compte (type d'établissement, statut, code postal) et son résultat (nombre d'appels
