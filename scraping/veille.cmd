@@ -55,8 +55,8 @@ echo [%time%] Bilan de l'administrateur :
 "..\.venv\Scripts\python.exe" -u alertes.py --admin
 if %errorlevel% neq 0 call :echec "alertes.py --admin" %errorlevel%
 echo.
-echo [%time%] Chiffres publics de la page Financeurs (statistiquesPubliques/accueil) :
-"..\.venv\Scripts\python.exe" -u ..\scripts\publier_chiffres.py
+echo [%time%] Chiffres publics de la page Financeurs et vitrine de l'accueil (statistiquesPubliques/accueil et vitrine) :
+"..\.venv\Scripts\python.exe" -u ..\scripts\publier_chiffres.py --reel
 if %errorlevel% neq 0 call :echec "publier_chiffres.py" %errorlevel%
 echo.
 echo [%time%] Recopie du journal des couts externes vers l'administration (collection coutsIa) :

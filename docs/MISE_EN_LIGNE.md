@@ -51,8 +51,10 @@ $env:NODE_OPTIONS='--no-network-family-autoselection --dns-result-order=ipv4firs
 1. Ouvrir l'adresse publique sans compte : accueil, « Financeurs » (chiffres présents), « Tarifs », pages légales.
 2. Se connecter avec un compte administrateur : `/admin/testeurs` s'ouvre, « Retours des testeurs » affiche « Aucun
    retour » ou les premiers retours.
-3. Lancer une fois `python scripts/publier_chiffres.py` depuis la racine du dépôt si les chiffres de la page Financeurs
-   manquent (la veille hebdomadaire le refera chaque lundi).
+3. Lancer une fois `python scripts/publier_chiffres.py --reel` depuis la racine du dépôt si les chiffres de la page
+   Financeurs ou la vitrine de l'accueil manquent (la veille hebdomadaire le refera chaque lundi). Sans `--reel`, le
+   script fait un essai à blanc : il annonce les chiffres, le nombre d'appels de la vitrine et sa taille, sans rien
+   écrire (depuis le 2026-11-27, changement `diagnostic-public`).
 4. Noter l'adresse et la date de mise en ligne dans `CHANGELOG.md`.
 
 ## 4. Inviter les trois premiers testeurs

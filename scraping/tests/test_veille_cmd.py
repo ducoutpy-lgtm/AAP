@@ -15,7 +15,8 @@ COMMANDES = [
     '"..\\.venv\\Scripts\\python.exe" -u portail_recherche.py',
     '"..\\.venv\\Scripts\\python.exe" -u funding_tenders.py',
     '"..\\.venv\\Scripts\\python.exe" -u alertes.py --admin',
-    '"..\\.venv\\Scripts\\python.exe" -u ..\\scripts\\publier_chiffres.py',
+    # --reel ajouté le 2026-11-27 (diagnostic-public, tâche 3.2) : publier_chiffres.py fait un essai à blanc sans option
+    '"..\\.venv\\Scripts\\python.exe" -u ..\\scripts\\publier_chiffres.py --reel',
     '"..\\.venv\\Scripts\\python.exe" -u ..\\scripts\\publier_couts.py',
     '"%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe" list >nul 2>&1',
     '"..\\.venv\\Scripts\\python.exe" -u veille_payante.py --reel',

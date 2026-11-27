@@ -922,10 +922,12 @@ Les scripts de `scripts/` n'ont pas tous la même convention (relevé du 2026-11
   écriture) et `creer_admin.py` (crée le compte Firebase Auth et écrit le profil, sans sauvegarde) : sans option, ils
   disent ce qu'ils écriraient et n'écrivent rien. `--dry-run` reste accepté pour les commandes déjà écrites et
   l'emporte sur `--reel`. Aucun fichier `.cmd` ni script ne les lance.
+  Depuis le 2026-11-27 (changement `diagnostic-public`, tâche 3.2), aussi `publier_chiffres.py`, sans sauvegarde (il
+  réécrit deux documents publics recalculés à chaque passage) : sans option, il annonce les chiffres, le nombre d'appels
+  de la vitrine et la taille du document, sans rien écrire ; `veille.cmd` le lance avec `--reel`.
 - **Écrivent en base sans option** : seul `--dry-run` fait un essai à blanc. Toujours lancer d'abord avec `--dry-run`.
   Scripts récurrents, gardés ainsi parce que la chaîne les lance sans option : `import_to_firestore.py`
-  (lancé par `veille_payante.py` et par la chaîne des PDF), `publier_chiffres.py` et `publier_couts.py` (lancés par
-  `veille.cmd`).
+  (lancé par `veille_payante.py` et par la chaîne des PDF) et `publier_couts.py` (lancé par `veille.cmd`).
 - **N'écrivent rien en base** : `doublons.py`, `exporter_fiches_visibles.py` et `pdf_dossier_test.py` (fichiers locaux
   seulement) ; `semer_emulateurs.py` écrit dans les émulateurs du PC, jamais dans le vrai projet.
 - Les migrations déjà jouées sont rangées dans `scripts/migrations_jouees/` (README) et ne se relancent pas.

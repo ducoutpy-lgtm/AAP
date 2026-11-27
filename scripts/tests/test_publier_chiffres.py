@@ -2,6 +2,7 @@
 (2026-11-27) : les comptes de test ne comptent pas parmi les « établissements inscrits ». Pourquoi : la page publique
 annonce ce chiffre à des financeurs ; un compte de test compté comme un établissement serait un chiffre faux. Firestore
 est remplacé par une doublure, aucun réseau."""
+import re
 import sys
 import types
 from datetime import datetime, timezone
@@ -39,6 +40,7 @@ class _FauxFirestore:
     def __init__(self, collections):
         self._collections = collections
         self.ecritures: list = []
+        self.lectures: list = []  # une entrée par collection parcourue (stream), pour compter les lectures complètes
 
     def collection(self, nom):
         faux = self
@@ -56,8 +58,15 @@ class _FauxFirestore:
 
         class _Col:
             def select(self, champs):
-                docs = [types.SimpleNamespace(to_dict=lambda d=d: projeter(d, champs)) for d in faux._collections[nom]]
-                return types.SimpleNamespace(stream=lambda: iter(docs))
+                # L'identifiant du document est porté à part, comme DocumentSnapshot.id (jamais par to_dict)
+                docs = [types.SimpleNamespace(id=d.get("id", str(i)), to_dict=lambda d=d: projeter(d, champs))
+                        for i, d in enumerate(faux._collections[nom])]
+
+                def stream():
+                    faux.lectures.append(nom)
+                    return iter(docs)
+
+                return types.SimpleNamespace(stream=stream)
 
             def document(self, i):
                 return types.SimpleNamespace(set=lambda donnees: faux.ecritures.append((nom, i, donnees)))
@@ -80,3 +89,70 @@ def test_le_script_lit_l_adresse_et_ecarte_les_comptes_de_test(tmp_path, monkeyp
     assert "etablissements inscrits 1," in sortie
     assert "appels suivis 1," in sortie
     assert faux.ecritures == []  # essai à blanc : rien d'écrit
+
+
+# ---------------------------------------------------------------- vitrine publique (diagnostic-public, tâche 3.2)
+# Pourquoi : la vitrine (statistiquesPubliques/vitrine) est écrite à partir de la lecture de la collection aap que le
+# script fait déjà, sans lecture de plus (quota gratuit de 50 000 lectures par jour, épuisé le 2026-11-26) ; depuis la
+# troisième passe (point 21), une écriture en base ne se fait qu'avec --reel.
+
+APPELS = [
+    {"id": "ouvert", "status": "published", "title": "Appel ouvert", "financeurName": "ARS Corse",
+     "deadline": datetime(2099, 1, 15, tzinfo=timezone.utc), "budgetMax": 20000, "budgetMin": 1000,
+     "territoriesEligible": ["corse"], "structureTypeEligible": ["EHPAD"], "description": "Texte long",
+     "qualification": {"destinataires": ["public"], "objets": ["prevention"], "typeAppel": "appel-a-projets"},
+     "validation": {"statut": "validee", "par": "modele", "commentaire": "controle"},
+     "scrapeMetadata": {"source": "ars_corse", "champ": "medico-social", "champRaison": "EHPAD"}},
+    {"id": "proposee", "status": "published", "title": "Appel non relu", "financeurName": "CNSA",
+     "deadline": None, "validation": {"statut": "proposee"}, "scrapeMetadata": {"source": "cnsa"}},
+    {"id": "close", "status": "published", "title": "Appel clos", "financeurName": "CNSA",
+     "deadline": datetime(2000, 1, 1, tzinfo=timezone.utc), "validation": {"statut": "validee"},
+     "scrapeMetadata": {"source": "cnsa"}},
+]
+
+
+def _lancer(options, tmp_path, monkeypatch, capsys):
+    faux = _FauxFirestore({"users": UTILISATEURS, "aap": APPELS})
+    module = types.SimpleNamespace(
+        initialize_app=lambda *a: None,
+        credentials=types.SimpleNamespace(Certificate=lambda k: k),
+        firestore=types.SimpleNamespace(client=lambda: faux),
+    )
+    monkeypatch.setitem(sys.modules, "firebase_admin", module)
+    monkeypatch.setattr(sys, "argv", ["publier_chiffres.py", "--key", str(tmp_path / "cle.json"), *options])
+    code = pc.main()
+    return code, faux, capsys.readouterr().out
+
+
+def test_sans_option_rien_n_est_ecrit_et_la_vitrine_est_annoncee(tmp_path, monkeypatch, capsys):
+    code, faux, sortie = _lancer([], tmp_path, monkeypatch, capsys)
+    assert code == 0
+    assert faux.ecritures == []
+    assert re.search(r"vitrine : 1 appel\(s\), 1 financeur\(s\), \d+ octets", sortie), sortie
+    assert "Essai a blanc" in sortie and "--reel" in sortie
+
+
+def test_avec_reel_accueil_et_vitrine_ecrits_depuis_une_seule_lecture(tmp_path, monkeypatch, capsys):
+    import vitrine  # importé ici et non en tête : sans scripts/vitrine.py, seul ce test échoue, pas tout le fichier
+    code, faux, sortie = _lancer(["--reel"], tmp_path, monkeypatch, capsys)
+    assert code == 0
+    assert [(col, doc) for col, doc, _ in faux.ecritures] == [("statistiquesPubliques", "accueil"),
+                                                              ("statistiquesPubliques", "vitrine")]
+    # Aucune lecture de plus : chaque collection est parcourue une seule fois
+    assert faux.lectures == ["users", "aap"]
+    document = faux.ecritures[1][2]
+    # La doublure ne rend que les champs demandés à select() : ce contenu prouve que la lecture porte tout le contrat
+    assert document["appels"] == [{"id": "ouvert", "titre": "Appel ouvert", "financeur": "ARS Corse",
+                                   "cloture": "2099-01-15", "montantMax": 20000, "territoires": ["corse"],
+                                   "destinataires": ["public"], "objets": ["prevention"], "types": ["EHPAD"],
+                                   "champ": "medico-social"}]
+    assert document["financeurs"] == 1
+    assert f"{vitrine.taille_octets(document)} octets" in sortie
+    assert "Essai a blanc" not in sortie
+
+
+def test_dry_run_l_emporte_sur_reel(tmp_path, monkeypatch, capsys):
+    """--dry-run reste accepté pour les commandes déjà écrites (documentation, VEILLE.md) et l'emporte sur --reel."""
+    code, faux, _ = _lancer(["--reel", "--dry-run"], tmp_path, monkeypatch, capsys)
+    assert code == 0
+    assert faux.ecritures == []
