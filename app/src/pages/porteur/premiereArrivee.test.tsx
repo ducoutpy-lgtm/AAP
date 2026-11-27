@@ -137,3 +137,37 @@ describe('recherche : message de première arrivée', () => {
     expect(screen.queryByText(/Vous recevrez les nouveaux chaque lundi/)).toBeNull();
   });
 });
+
+// Décision de Monsieur DUCOUT du 2026-11-27 (« Mêmes filtres à l'arrivée ») : le diagnostic annonçait 3 appels et la
+// recherche, filtrée sur la seule région, en montrait 10. Le filtre « Adaptés à votre structure » applique la règle
+// du diagnostic (mode diagnostic de evaluerAppel) au profil du compte ; il se retire d'une croix pour élargir.
+describe('recherche : filtre « Adaptés à votre structure »', () => {
+  it('ne garde que les appels que le diagnostic retiendrait, et se retire pour élargir', async () => {
+    etat.profil = {
+      structureType: 'etablissement-public',
+      typeEtablissement: 'ehpad',
+      address: { region: 'ile-de-france' },
+    };
+    const reserveAuxEntreprises = {
+      ...appel('a4', ['ile-de-france']),
+      qualification: { destinataires: ['prive-lucratif'] },
+    };
+    etat.aap = [
+      appel('a1', ['ile-de-france']),
+      appel('a2', ['france']),
+      appel('a3', ['bretagne']),
+      reserveAuxEntreprises,
+    ];
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/aap/search', search: '?pourMaStructure=1' }]}>
+        <SearchAapPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Appel a1')).toBeInTheDocument();
+    expect(screen.getByText('Appel a2')).toBeInTheDocument();
+    expect(screen.queryByText('Appel a3')).toBeNull();
+    expect(screen.queryByText('Appel a4')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer le filtre Adaptés à votre structure' }));
+    await waitFor(() => expect(screen.getByText('Appel a4')).toBeInTheDocument());
+  });
+});

@@ -304,6 +304,8 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   neuf : arrivée sur la recherche filtrée. Écart 3 (diagnostic) contre 10 (recherche) expliqué : filtre du territoire
   seul à l'arrivée ; choix à faire par Monsieur DUCOUT. Restent : dix diagnostics types (7.1), relecture adverse (7.2),
   mise en ligne sur accord (7.3 : index, règles, hébergement, puis première vitrine par `publier_chiffres.py --reel`).
+  21 h : « Mêmes filtres à l'arrivée » (décision relayée) fait : filtre « Adaptés à votre structure », 377 tests ; sur
+  l'émulateur 3 appels comme le diagnostic. Ensuite, sur sa demande : relecture adverse (7.2), puis vague 2.
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 

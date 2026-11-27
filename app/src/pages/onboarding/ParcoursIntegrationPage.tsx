@@ -16,7 +16,6 @@ import { Stepper } from '../../components/ui/Stepper';
 import { TRIAL_DAYS } from '../../config/stripe';
 import { GrilleOffres } from '../../components/offres/GrilleOffres';
 import { libelleTerritoire } from '../../utils/territoires';
-import { FILTRES_VIDES, filtresDepuisProfil, paramsDepuisFiltres } from '../../utils/recherche';
 import type { UserType } from '../../types';
 import type { ReponsesDiagnostic } from '../../utils/diagnostic';
 import {
@@ -40,6 +39,7 @@ import {
 } from './parcours';
 import { messageErreur } from '../../utils/erreurs';
 import { noterFinDuParcours } from '../../utils/finDuParcours';
+import { PARAM_POUR_MA_STRUCTURE } from '../../utils/diagnostic';
 
 const ETAPES = [
   { label: 'Votre structure', description: 'Qui portera le projet ?' },
@@ -111,9 +111,9 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
             : profilPorteurDepuisParcours(f, currentUser.uid, email);
         await setDoc(doc(db, 'porteurProfiles', currentUser.uid), { ...profil, updatedAt: Timestamp.now() });
         if (modeDiagnostic) {
-          // Région inconnue (98000 par exemple) : aucun filtre, la recherche s'ouvre sans paramètre
-          const params = paramsDepuisFiltres({ ...FILTRES_VIDES, ...filtresDepuisProfil(profil) }).toString();
-          arrivee = params ? `/aap/search?${params}` : '/aap/search';
+          // Mêmes filtres que le diagnostic (décision de Monsieur DUCOUT du 2026-11-27) : la recherche s'ouvre sur les
+          // appels qu'il a annoncés, filtre retirable pour élargir
+          arrivee = `/aap/search?${PARAM_POUR_MA_STRUCTURE}=1`;
         }
       } else {
         await setDoc(doc(db, 'financeurProfiles', currentUser.uid), {

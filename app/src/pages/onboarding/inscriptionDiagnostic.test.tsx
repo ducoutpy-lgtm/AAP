@@ -76,7 +76,7 @@ describe('intégration après un diagnostic', () => {
     fireEvent.click(enregistrer);
 
     expect(await screen.findByTestId('arrivee')).toHaveTextContent(
-      '/aap/search?territory=ile-de-france {"premiereArrivee":true}',
+      '/aap/search?pourMaStructure=1 {"premiereArrivee":true}',
     );
     expect(profilEcrit()).toEqual({
       userId: 'u1',
@@ -115,12 +115,14 @@ describe('intégration après un diagnostic', () => {
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Voir mes appels' }));
 
-    expect(await screen.findByTestId('arrivee')).toHaveTextContent('/aap/search?territory=ile-de-france');
+    expect(await screen.findByTestId('arrivee')).toHaveTextContent('/aap/search?pourMaStructure=1');
     expect(compte.creerDocumentUtilisateur).toHaveBeenCalledWith('porteur');
     expect(profilEcrit()).toMatchObject({ origine: 'diagnostic', typeEtablissement: 'ehpad' });
   });
 
-  it('région inconnue (98000) : dite dans le rappel, recherche ouverte sans filtre de territoire', async () => {
+  // Décision du 2026-11-27 (« Mêmes filtres à l'arrivée ») : même une région inconnue s'ouvre sur les critères du
+  // diagnostic (appels nationaux seulement), et non plus sur une recherche sans filtre
+  it('région inconnue (98000) : dite dans le rappel, recherche ouverte sur les critères du diagnostic', async () => {
     sessionStorage.setItem('diagnostic', JSON.stringify({ ...REPONSES, codePostal: '98000' }));
     afficher('porteur');
     expect(
@@ -129,7 +131,9 @@ describe('intégration après un diagnostic', () => {
     fireEvent.change(screen.getByLabelText(/Nom de la structure/), { target: { value: 'EHPAD Les Tilleuls' } });
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Voir mes appels' }));
-    expect(await screen.findByTestId('arrivee')).toHaveTextContent(/^\/aap\/search \{"premiereArrivee":true\}$/);
+    expect(await screen.findByTestId('arrivee')).toHaveTextContent(
+      /^\/aap\/search\?pourMaStructure=1 \{"premiereArrivee":true\}$/,
+    );
     expect(profilEcrit()).toMatchObject({ address: { postalCode: '98000', region: '' } });
   });
 

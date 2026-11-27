@@ -124,3 +124,12 @@ export function diagnostiquer(appels: AppelVitrine[], r: ReponsesDiagnostic): Re
     autres: retenus.length - cartes.length,
   };
 }
+
+// Recherche « Adaptés à votre structure » (décision « Mêmes filtres à l'arrivée » de Monsieur DUCOUT, 2026-11-27) :
+// la même règle que le diagnostic (mode diagnostic de evaluerAppel), appliquée au profil du compte, pour que la
+// recherche montre les appels annoncés par le diagnostic ; un seul paramètre d'adresse, retirable pour élargir.
+export const PARAM_POUR_MA_STRUCTURE = 'pourMaStructure';
+
+export function adaptesAMaStructure<T extends AppelReco>(aaps: T[], profil: ProfilReco): T[] {
+  return aaps.filter((aap) => evaluerAppel(aap, profil, { diagnostic: true }) !== null);
+}

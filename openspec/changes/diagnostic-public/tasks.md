@@ -56,12 +56,15 @@ Brief `docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md`. Aucun code avant l'accord de
   la recherche, puis remplacement par le tableau de bord. Corrigé par une marque « parcours tout juste terminé » hors
   du composant (`utils/finDuParcours.ts`), test en échec avant ; rejoué avec un troisième compte neuf : arrivée sur
   `/aap/search?territory=ile-de-france`, « Vos 10 appels. Vous recevrez les nouveaux chaque lundi... ».)
-- [ ] 6.3 Nombre du diagnostic et nombre de la recherche filtrée comparés pour trois profils sur l'émulateur ; écart
+- [x] 6.3 Nombre du diagnostic et nombre de la recherche filtrée comparés pour trois profils sur l'émulateur ; écart
   expliqué ou corrigé au compte rendu.
   (Un profil mesuré : le diagnostic annonce 3 appels, la recherche filtrée et le tableau de bord en montrent 10.
   Explication : le filtre posé à l'arrivée ne retient que le territoire, alors que le diagnostic applique aussi le
-  statut, le type et le champ. À trancher : poser les mêmes filtres à l'arrivée, ou dire l'écart à l'écran.
-  [À VALIDER - Monsieur DUCOUT])
+  statut, le type et le champ. Décision de Monsieur DUCOUT du 2026-11-27 (« Mêmes filtres à l'arrivée ») : filtre
+  « Adaptés à votre structure » (`?pourMaStructure=1`, même règle que le diagnostic), retirable ; l'arrivée après un
+  diagnostic l'utilise. Tests en échec avant ; sur l'émulateur : 3 appels avec le filtre, comme le diagnostic, 11
+  après l'avoir retiré. Le filtre n'entre pas dans les recherches sauvegardées (le courriel du lundi ne le connaît
+  pas).)
 - [x] 6.4 Page Confidentialité : compteur anonyme et marque d'origine décrits.
 
 ## 7. Vérifications

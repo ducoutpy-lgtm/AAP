@@ -113,7 +113,7 @@ describe('fin du parcours d’intégration : la destination du parcours est tenu
     await laisserFinir();
     expect(compte.refreshUserProfile).toHaveBeenCalled();
     expect(screen.getByTestId('page')).toHaveTextContent(
-      'RECHERCHE /aap/search?territory=ile-de-france {"premiereArrivee":true}',
+      'RECHERCHE /aap/search?pourMaStructure=1 {"premiereArrivee":true}',
     );
   });
 

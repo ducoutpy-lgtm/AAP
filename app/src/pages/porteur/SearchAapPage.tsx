@@ -48,6 +48,8 @@ import {
   type StatutAppel,
 } from '../../utils/recherche';
 import { MessageErreur } from '../../components/ui/MessageErreur';
+import { adaptesAMaStructure, PARAM_POUR_MA_STRUCTURE } from '../../utils/diagnostic';
+import type { ProfilReco } from '../../utils/recommandations';
 
 // Pastille de statut d'une carte (recherche-guidee) : couleur selon l'urgence
 const VARIANT_STATUT: Record<StatutAppel, 'success' | 'warning' | 'gray' | 'primary'> = {
@@ -97,6 +99,9 @@ export default function SearchAapPage() {
   const [consultees] = useState<string[]>(() => fichesConsultees());
   // Région du profil pour « Initialiser à mon profil » (porteur connecté seulement)
   const [regionProfil, setRegionProfil] = useState('');
+  // Profil du compte pour le filtre « Adaptés à votre structure » (règle du diagnostic, décision du 2026-11-27)
+  const [profilReco, setProfilReco] = useState<ProfilReco | null>(null);
+  const pourMaStructure = searchParams.get(PARAM_POUR_MA_STRUCTURE) === '1';
   const [lienCopie, setLienCopie] = useState('');
   const etiquettes = etiquettesActives(filters);
   // Recherche sauvegardée avec alerte du lundi (alertes-recherches-sauvegardees) : candidat connecté seulement
@@ -156,7 +161,18 @@ export default function SearchAapPage() {
   }, [currentUser?.uid, userProfile?.uid]);
   // Filtres communs avec le courriel du lundi (alertes-recherches-sauvegardees) : utils/recherche.ts. Sans choix de
   // statut, les appels clos sont masqués ; une fiche sans montant n'est pas écartée par les montants.
-  const filteredAaps = useMemo(() => resultatsRecherche(aaps, filtresDepuisParams(searchParams)), [aaps, searchParams]);
+  // Avec « Adaptés à votre structure », rien n'est montré avant la lecture du profil : la liste ne passe pas par tous les
+  // appels avant de se réduire (le nombre de première arrivée en dépend)
+  const filteredAaps = useMemo(() => {
+    const base = resultatsRecherche(aaps, filtresDepuisParams(searchParams));
+    if (!pourMaStructure) return base;
+    return profilReco ? adaptesAMaStructure(base, profilReco) : [];
+  }, [aaps, searchParams, pourMaStructure, profilReco]);
+  const retirerPourMaStructure = () => {
+    const p = new URLSearchParams(searchParams);
+    p.delete(PARAM_POUR_MA_STRUCTURE);
+    setSearchParams(p, { replace: true });
+  };
   const montants = totalMontants(filteredAaps);
 
   useEffect(() => {
@@ -165,6 +181,7 @@ export default function SearchAapPage() {
       .then((snap) => {
         const region = filtresDepuisProfil(snap.data() as PorteurProfile | undefined).territory ?? '';
         setRegionProfil(region);
+        setProfilReco((snap.data() as ProfilReco | undefined) ?? null);
         // Arrivée sans filtre : la recherche part du profil (retour de Monsieur DUCOUT du 2026-10-20 : « je devrais
         // n'avoir que ceux qui me concernent ») ; les étiquettes restent retirables d'une croix
         if (region && searchParams.toString() === '')
@@ -316,8 +333,21 @@ export default function SearchAapPage() {
         </div>
 
         {/* Étiquettes des filtres actifs, retirables d'une croix (recherche-guidee) */}
-        {etiquettes.length > 0 && onglet === 'trouver' && (
+        {(etiquettes.length > 0 || pourMaStructure) && onglet === 'trouver' && (
           <div className="flex flex-wrap items-center gap-2 mb-6">
+            {pourMaStructure && (
+              <span className="inline-flex items-center gap-1 bg-primary-50 text-primary-700 border border-primary-200 rounded-full px-3 py-1 text-sm">
+                Adaptés à votre structure
+                <button
+                  type="button"
+                  onClick={retirerPourMaStructure}
+                  aria-label="Retirer le filtre Adaptés à votre structure"
+                  className="hover:text-primary-900"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </span>
+            )}
             {etiquettes.map((e) => (
               <span
                 key={e.cle}
