@@ -478,8 +478,35 @@ def test_doublons_file_garde_la_fiche_relue():
     assert doublons.a_garder(g, RELAIS)[0] == "relue"
 
 
-def test_financeur_reel_d_un_relais_a_l_import():
+# Petit registre et petite table recopiés des vrais fichiers (entrées du 2026-11-27) : le test ne dépend plus de
+# registre.json ni de financeurs.json, qu'un changement de données pouvait casser (audit du plan niveau A, troisième
+# passe, point 20). Constantes du module et non tables reconstruites à chaque test, parce que financeurs._index garde
+# son calcul en cache selon id(table) : une table neuve pourrait reprendre l'identifiant d'une table d'un autre test.
+# Les deux dernières entrées sont les concurrentes de la vraie table, gardées pour que le test prouve toujours le
+# départage : tous les mots de « Horizon Europe – Cluster Santé » sont dans la parenthèse, seule la règle « le premier
+# cité gagne » fait sortir la Commission (sans elle, le nom le plus long l'emporterait) ; le portail a aussi l'alias
+# « Commission européenne », d'où un départage par le nom et un alias partagé par deux entrées (relecture du lot).
+REGISTRE_RELAIS = [
+    {"id": "lyonbiopole", "nom": "Lyonbiopôle Auvergne-Rhône-Alpes – appels à projets", "categorie": "autre",
+     "perimetre": "sante", "connecteur": "", "relais": True},
+]
+FINANCEURS_RELAIS = {
+    "commission-europeenne-financement-sante": {"nom": "Commission européenne", "categorie": "europe",
+                                                "alias": ["Commission européenne", "Commission européenne – financement santé"]},
+    "horizon-europe-cluster-sante-pcn-france": {"nom": "Horizon Europe – Cluster Santé (PCN France)", "categorie": "europe",
+                                                "alias": ["Horizon Europe – Cluster Santé",
+                                                          "Horizon Europe – Cluster Santé (PCN France)", "PCN France"]},
+    "portail-funding-tenders-commission-europeenne": {"nom": "Portail Funding & Tenders (Commission européenne)",
+                                                      "categorie": "europe",
+                                                      "alias": ["Commission européenne", "Portail Funding & Tenders",
+                                                                "Portail Funding & Tenders (Commission européenne)"]},
+}
+
+
+def test_financeur_reel_d_un_relais_a_l_import(monkeypatch):
     """Changement financeur-reel-des-relais : une fiche de Lyonbiopôle (relais) affiche le financeur cité entre parenthèses."""
+    monkeypatch.setattr(imp, "EMETTEURS", financeurs.index_emetteurs(REGISTRE_RELAIS))
+    monkeypatch.setattr(imp, "FINANCEURS", FINANCEURS_RELAIS)
     extrait = ("Lyonbiopôle Auvergne-Rhône-Alpes – appels à projets (appel émis par la Commission européenne, programme "
                "HORIZON EUROPE - CLUSTER SANTE)")
     item = {"titre": "HORIZON-HLTH-2027-01-DISEASE-08: Development of innovative antimicrobials", "financeur": extrait,
