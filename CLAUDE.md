@@ -88,7 +88,7 @@ Son module `src/services/export.ts` pourra être porté dans `app/` quand l'expo
   (tableau de bord, mes appels, nouvel appel, candidatures, évaluation, statistiques), messagerie, notifications,
   calendrier, statistiques d'administration, pages légales rédigées (`src/pages/legal/`, champs d'entreprise à valider).
   Toute l'application est lintée et compilée (`npm run lint`, `npm run build`) ; `npm test` (Vitest, Testing Library,
-  jsdom : utilitaires et pages légales) ; `npm run test:rules` (émulateur Firestore, JDK 21 en tête du PATH, 23 tests).
+  jsdom : utilitaires et pages légales) ; `npm run test:rules` (émulateur Firestore, JDK 21 en tête du PATH ; 88 tests au 2026-11-27, Firestore et Storage).
   Règles Firestore des modules rouvertes en écriture (déploiement après accord). `deadline` nullable et bloc
   `validation` dans le type `AAP`. Fonctions serveur toujours non déployées (Blaze accepté le 2026-10-19 ; le 2026-10-21,
   `firebase functions:secrets:set` répond « Billing account ... is not open » : la facturation n'est pas ouverte, à activer
@@ -149,10 +149,10 @@ Sources opérationnelles : `fondation_de_france` (64 AAP), `ars_idf` (18), `ars_
 | Brique | État | Commentaire |
 |---|---|---|
 | Fusion en un dépôt unique | OK | 2026-10-09 |
-| Appli web : phases 1 à 8 du CDC | OK | auth, profils, AAP, candidature, évaluation, messagerie, admin |
+| Appli web : phases 1 à 8 du CDC | OK | auth, profils, AAP, candidature, évaluation, admin ; messagerie construite le 2026-11-27 seulement (question 50 : la page lisait une collection que rien n'écrivait) |
 | Appli web : Cloud Functions | A FAIRE | écrites dans `app/functions/`, non déployées |
 | Appli web : Stripe | A FAIRE | Price IDs à remplacer, functions à déployer |
-| Appli web : tests | EN COURS | 2026-10-14 (lot 0) : tests des règles Firestore sur l'émulateur (`npm run test:rules`, JDK 21 requis, 13 verts) ; 2026-10-19 (dégel) : 23 tests de règles, `npm test` 12 tests (mention de relecture, territoires, pages légales) ; aucun test de bout en bout |
+| Appli web : tests | EN COURS | 2026-10-14 (lot 0) : tests des règles Firestore sur l'émulateur (`npm run test:rules`, JDK 21 requis, 13 verts) ; 2026-10-19 (dégel) : 23 tests de règles, `npm test` 12 tests ; 2026-11-27 : 88 tests de règles, 288 tests de l'application (Vitest, Testing Library), 335 Python ; aucun test de bout en bout (parcours joués sur les émulateurs) |
 | Appli web : pages placeholder | EN COURS | 2026-10-19 : pages légales rédigées (données d'entreprise à valider), mot de passe oublié fait le 2026-10-15 ; 2026-10-20 (`profil-et-edition-aap`) : édition d'un appel par son auteur et page Mon profil faites (lint, build, `npm test` 18 verts, vérification de Monsieur DUCOUT en attente) ; restent paiements (Stripe) et paramètres admin ; 2026-10-20 après-midi : parcours d'intégration, liste de démarrage et recherche guidée (points 1 à 3 helloDarwin, 39 tests verts, vérification en attente) ; 2026-10-20 fin d'après-midi : gabarit commun, menus, pages publiques, contrôle des fiches en administration (45 tests verts, vérification en attente) |
 | Appli web : dégel des modules | FAIT (code), VÉRIFICATION EN COURS | 2026-10-19 (`degel-application-complete`) : routes, lint, compilation, règles Firestore testées, pages légales, tests ; parcours connectés à jouer par Monsieur DUCOUT avec des comptes de test ; règles à déployer après accord |
 | Scraping : 5 sources | OK | voir ci-dessus |
