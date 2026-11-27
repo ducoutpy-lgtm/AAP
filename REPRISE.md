@@ -323,6 +323,19 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   et `qualifier_fiches.py --qualifier --moteur ollama` sur `results/extraction_veille_locale.json` ; journal
   `scraping/logs/rattrapage_2026-11-27_nuit.log` ; modèle déchargé à la fin. PAS d'import ni de tri : dimanche, essai à
   blanc et sauvegarde. Ensuite : corrections C2, C4, C5, C6 (test en échec d'abord, émulateurs pour C2 et C6).
+  23 h 30 : C2, C4, C5, C6 corrigés et commités (`cbafdf2`, `4fb409a`, `093cd0c`, `12c763d`), chacun avec un test en
+  échec avant ; puis les mineurs C7 (`8d0d695`) et C3 (`fc479e4`, `facb888`). C2 : trace `essais/{uid}` datée par le
+  serveur, fin d'essai = cette date + 14 jours, ni modifiable ni effaçable par le compte (`services/essaiService.ts`) ;
+  sur l'émulateur, inscription acceptée (fin = début + 14 jours exactement) et boucle effacer puis recréer refusée
+  (403), recréation avec la même fin acceptée (200). C6 joué sur l'émulateur (message affiché, une seule recherche
+  enregistrée, `territory=ile-de-france`). Contrôles : lint, types, mise en forme, 385 tests de l'application, 100
+  tests de règles, compilation verts. Questions 55 (trace gardée après la suppression du compte) et 56 (purge annuelle
+  du compteur à la main) ouvertes. Restent C8, C9, C10 (mineurs), la tâche 7.1, puis la mise en ligne sur son accord
+  (dimanche conseillé). Rien poussé ni mis en ligne depuis `4bfda73`. Lecture de nuit : 5 / 153 textes à 23 h 30,
+  environ 4 minutes par texte (journal `scraping/logs/rattrapage_2026-11-27_nuit.log`).
+  Incident sans effet : une commande `python -c "..."` contenant des accents graves a fait lancer `docs/A_VALIDER.md`
+  par le shell ; seules des erreurs « command not found » (fichier lu jusqu'à une erreur de syntaxe ligne 8), aucun
+  fichier modifié ; texte du CHANGELOG rétabli (`facb888`). Leçon : écrire les scripts dans un fichier temporaire.
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
