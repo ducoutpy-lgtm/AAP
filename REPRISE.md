@@ -283,6 +283,10 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
 - 2026-11-27, 16 h 50 : troisième passe vers un A (`openspec/changes/troisieme-passe-niveau-a`, 27 points de la note du
   25/11) ; points 5 et 6 faits (`1d5b9c5`) ; vague 1 (9 lots) en cours, chaque lot commité dès qu'il est vert. Décisions :
   essai de 14 jours « L'imposer maintenant », rattrapage « Oui, import et tri ». Le PC peut s'éteindre : reprendre ici.
+  17 h 30 (plafond levé : « 100 % pour tous ») : points 24, 26, 27 faits (`bd582b1`, `1ee1f60` : 9 changements
+  archivés). Vague 1 (workflow `troisieme-passe-vague-1`) en cours : si le PC s'est éteint, relire `git status` (fichiers
+  des lots non commités : veille.cmd, pyproject.toml, scripts, app/package.json, firebase.json...), relancer les tests de
+  chaque lot avant de le commiter. Restent : point 8 (essai imposé), vague 2 (points 11, 14 à 17, 20), relecture, note.
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
