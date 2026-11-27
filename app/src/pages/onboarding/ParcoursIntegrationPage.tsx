@@ -39,6 +39,7 @@ import {
   type Option,
 } from './parcours';
 import { messageErreur } from '../../utils/erreurs';
+import { noterFinDuParcours } from '../../utils/finDuParcours';
 
 const ETAPES = [
   { label: 'Votre structure', description: 'Qui portera le projet ?' },
@@ -127,6 +128,8 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
       );
       // Réponses du diagnostic effacées une fois le profil enregistré (décision D4) ; gardées si l'écriture échoue
       effacerReponsesDiagnostic();
+      // Marque lue par CompleteProfile, monté de nouveau après la navigation (tâche 6.2)
+      noterFinDuParcours();
       await refreshUserProfile();
       navigate(arrivee, modeDiagnostic ? { state: { premiereArrivee: true } } : undefined);
     } catch (err) {

@@ -52,6 +52,10 @@ vi.mock('../../contexts/AuthContext', async () => {
 });
 
 import CompleteProfile from './CompleteProfile';
+import { oublierFinDuParcours } from '../../utils/finDuParcours';
+
+// Marque de fin du parcours remise à zéro entre les tests : elle vit dans le module, hors du composant
+afterEach(oublierFinDuParcours);
 
 const PORTEUR_A_COMPLETER: Profil = { uid: 'u1', userType: 'porteur', profileComplete: false };
 

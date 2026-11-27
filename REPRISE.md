@@ -300,6 +300,10 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   tableau de bord au lieu de la recherche filtrée (tâche 6.2) ; écart 3 (diagnostic) contre 10 (tableau de bord) à
   expliquer (6.3). Quota à 90 % : restent ce défaut, les dix diagnostics types (7.1), la relecture adverse, la mise en
   ligne sur accord. Vague 2 de la troisième passe (points 11, 14 à 17, 20) non faite.
+  20 h 40 : défaut d'arrivée corrigé (marque de fin du parcours, test en échec avant, 376 tests) et rejoué avec un compte
+  neuf : arrivée sur la recherche filtrée. Écart 3 (diagnostic) contre 10 (recherche) expliqué : filtre du territoire
+  seul à l'arrivée ; choix à faire par Monsieur DUCOUT. Restent : dix diagnostics types (7.1), relecture adverse (7.2),
+  mise en ligne sur accord (7.3 : index, règles, hébergement, puis première vitrine par `publier_chiffres.py --reel`).
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 

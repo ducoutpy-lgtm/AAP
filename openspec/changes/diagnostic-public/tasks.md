@@ -46,16 +46,22 @@ Brief `docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md`. Aucun code avant l'accord de
 
 - [x] 6.1 Réponses gardées en mémoire de session et intégration à un écran (D4, D5), marque d'origine (D6) : tests de
   page en échec, puis verts ; parcours à trois écrans inchangé sans diagnostic (test).
-- [ ] 6.2 Arrivée sur la recherche filtrée et message de première arrivée : parcours complet joué avec un compte neuf
+- [x] 6.2 Arrivée sur la recherche filtrée et message de première arrivée : parcours complet joué avec un compte neuf
   sur l'émulateur.
   (2026-11-27, ÉCHEC constaté : diagnostic EHPAD public 91000 (3 appels), compte neuf, intégration à un écran, profil
   enregistré (Île-de-France), réponses effacées ; mais l'arrivée se fait sur `/dashboard/porteur` et non sur la
   recherche filtrée. Cause non trouvée (course entre la fin du parcours et la redirection de `CompleteProfile`,
-  suspectée) ; la visite directe de la recherche filtrée fonctionne. À corriger avant la mise en ligne.)
+  suspectée) ; la visite directe de la recherche filtrée fonctionne. À corriger avant la mise en ligne.
+  Cause trouvée par relevé de l'historique du navigateur : CompleteProfile monté de nouveau après la navigation vers
+  la recherche, puis remplacement par le tableau de bord. Corrigé par une marque « parcours tout juste terminé » hors
+  du composant (`utils/finDuParcours.ts`), test en échec avant ; rejoué avec un troisième compte neuf : arrivée sur
+  `/aap/search?territory=ile-de-france`, « Vos 10 appels. Vous recevrez les nouveaux chaque lundi... ».)
 - [ ] 6.3 Nombre du diagnostic et nombre de la recherche filtrée comparés pour trois profils sur l'émulateur ; écart
   expliqué ou corrigé au compte rendu.
-  (Un profil mesuré : le diagnostic annonce 3 appels, le tableau de bord du compte créé en annonce 10 ; écart à
-  expliquer.)
+  (Un profil mesuré : le diagnostic annonce 3 appels, la recherche filtrée et le tableau de bord en montrent 10.
+  Explication : le filtre posé à l'arrivée ne retient que le territoire, alors que le diagnostic applique aussi le
+  statut, le type et le champ. À trancher : poser les mêmes filtres à l'arrivée, ou dire l'écart à l'écran.
+  [À VALIDER - Monsieur DUCOUT])
 - [x] 6.4 Page Confidentialité : compteur anonyme et marque d'origine décrits.
 
 ## 7. Vérifications

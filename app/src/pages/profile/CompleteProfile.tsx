@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import ParcoursIntegrationPage from '../onboarding/ParcoursIntegrationPage';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
+import { parcoursVientDeFinir } from '../../utils/finDuParcours';
 
 export default function CompleteProfile() {
   const { userProfile, loading } = useAuth();
@@ -25,7 +26,8 @@ export default function CompleteProfile() {
     }
     if (completALArrivee.current !== null) return;
     completALArrivee.current = Boolean(userProfile?.profileComplete);
-    if (userProfile?.profileComplete) {
+    // Monté de nouveau juste après la fin du parcours (tâche 6.2) : la destination du parcours l'emporte
+    if (userProfile?.profileComplete && !parcoursVientDeFinir()) {
       const dashboardPath =
         userProfile.userType === 'admin'
           ? '/admin'
