@@ -109,6 +109,10 @@ Questions du 2026-11-21, nées de la relecture de l'application (changement `cor
    recréer redonnerait 14 jours. Après la suppression du compte, il reste donc un identifiant sans compte et une date.
    La garder (à dire dans la page Confidentialité ; recommandé) / l'effacer plus tard par une fonction serveur à la
    suppression du compte (fonctions non déployées).
+56. (2026-11-27 soir) Compteur des diagnostics (constat C3) : la page Confidentialité promet une conservation d'un an,
+   mais aucune suppression automatique n'existe. Texte mis en attendant : « supprimées à la main par l'éditeur, une
+   fois par an ». Le garder (geste annuel à votre charge) / écrire un script de purge lancé par la veille (changement
+   OpenSpec à part).
 
 Réponses du 2026-11-13 à 21 h 20 (choix à cocher, relayés par la séance de pilotage) : 17 « Oui, 0,59 € » ; 20 « Oui,
 corriger » (fait : changement `regles-role-protege`, 30 tests de règles verts) ; 21 « Lien site officiel » ; 22 « Avec

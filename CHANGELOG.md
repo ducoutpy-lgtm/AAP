@@ -23,6 +23,10 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
   structure », qui n'entre pas dans les alertes du lundi) : la page dit pourquoi rien n'est enregistré et quoi ajouter ;
   avec d'autres filtres, la recherche s'enregistre sans lui et le message le dit. Tests en échec avant, 384 verts ;
   joué sur les émulateurs (une seule recherche enregistrée, « territory=ile-de-france »).
+- Constats mineurs : C7, le message de première arrivée disparaît quand on retire « Adaptés à votre structure » ; C3,
+  page Confidentialité exacte (compteur « sans identifiant » et non « anonyme », date d'enregistrement du profil et non
+  du diagnostic, suppression du compteur à la main tant qu'elle n'est pas automatisée, trace de l'essai gardée après
+  la suppression du compte). Tests en échec avant. Questions 55 et 56 ouvertes dans .
 
 ### Ajouté (2026-11-27, changement `diagnostic-public`, accepté par Monsieur DUCOUT)
 - Accueil : diagnostic sans compte (type d'établissement, statut, code postal) et son résultat (nombre d'appels

@@ -44,10 +44,23 @@ describe('pages légales', () => {
     // Les rendus des tests précédents restent dans le document (pas de nettoyage automatique, globals: false)
     cleanup();
     rendre(<ConfidentialitePage />);
-    expect(screen.getByText(/Diagnostic de l'accueil et compteur anonyme/).parentElement).toHaveTextContent(
+    expect(screen.getByText(/Diagnostic de l'accueil et compteur des diagnostics/).parentElement).toHaveTextContent(
       /code postal .* n'est pas enregistré.*ni code postal, ni identifiant de compte, ni adresse IP/,
     );
-    expect(screen.getByText(/Origine du compte/).parentElement).toHaveTextContent(/après un diagnostic.*date/);
+    // Constat C3 (relecture du 2026-11-27) : la ligne n'est pas anonyme au sens du RGPD (rapprochable d'un profil créé
+    // juste après, mêmes réponses et dates proches) ; la date gardée dans le profil est celle de son enregistrement
+    expect(screen.queryByText(/compteur anonyme/i)).toBeNull();
+    expect(screen.getByText(/Diagnostic de l'accueil et compteur des diagnostics/).parentElement).toHaveTextContent(
+      /pourrait être rapprochée.*l'éditeur ne fait pas ce rapprochement/,
+    );
+    expect(screen.getByText(/Origine du compte/).parentElement).toHaveTextContent(
+      /après un diagnostic.*date d'enregistrement du profil/,
+    );
+    expect(screen.getByText(/Origine du compte/).parentElement).not.toHaveTextContent(/date du diagnostic/);
+    // Correction C2 : trace de l'essai gardée après la suppression du compte
+    expect(screen.getByText(/Abonnement et paiement/).parentElement).toHaveTextContent(
+      /date de début de l'essai.*après la suppression du compte/,
+    );
     // Réponses gardées dans la mémoire de session de l'onglet pour l'inscription, effacées ensuite
     expect(screen.getByText(/mémoire de session/)).toHaveTextContent(/fermeture de l'onglet/);
   });
@@ -64,7 +77,8 @@ describe('pages légales', () => {
     expect(temoins).not.toHaveTextContent(/ni de mesure d'audience n'est déposé/);
     expect(temoins).toHaveTextContent(/ne compter qu'une fois.*mesure de l'usage du diagnostic/);
     const durees = screen.getByRole('heading', { name: 'Durées de conservation' }).parentElement!;
-    expect(durees).toHaveTextContent(/Compteur anonyme des diagnostics : un an/);
+    // Constat C3 : aucune purge automatique n'existe ; la page dit qui supprime et quand
+    expect(durees).toHaveTextContent(/Compteur des diagnostics : un an.*supprimées à la main par l'éditeur/);
     expect(screen.getByText(/Dernière mise à jour/)).toHaveTextContent('Dernière mise à jour : 27 novembre 2026.');
     // Les deux autres pages gardent leur date
     cleanup();

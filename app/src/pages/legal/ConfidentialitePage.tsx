@@ -35,8 +35,12 @@ export default function ConfidentialitePage() {
         <p>
           <strong>Abonnement et paiement.</strong> Statut de l'essai et de l'abonnement, historique de facturation. Le
           paiement en ligne, lorsqu'il sera ouvert, sera confié à Stripe, qui traite seul les données bancaires ;
-          l'éditeur n'y a pas accès. Base légale : exécution du contrat et obligations comptables.
+          l'éditeur n'y a pas accès. Base légale : exécution du contrat et obligations comptables. La date de début de
+          l'essai gratuit est gardée seule, sans autre donnée, y compris après la suppression du compte, pour qu'un même
+          compte ne recommence pas un essai de 14 jours. Base légale : intérêt légitime.
         </p>
+        {/* Correction C2 du 2026-11-27 (trace essais/{uid}). [À VALIDER — Monsieur DUCOUT] : question 55 de
+            docs/A_VALIDER.md, conservation de cette trace après la suppression du compte */}
         <p>
           <strong>Données de connexion.</strong> Journaux techniques de Firebase (date de connexion, identifiant
           technique, adresse IP). Finalité : sécurité du service. Base légale : intérêt légitime.
@@ -47,23 +51,26 @@ export default function ConfidentialitePage() {
           suivre la phase de test, améliorer le service et assister les utilisateurs. Base légale : intérêt légitime. Ce
           journal n'est lu que par l'éditeur.
         </p>
-        {/* Changement diagnostic-public (tâche 6.4, 2026-11-27) : compteur anonyme (décision D7) et marque d'origine
-            du profil (décision D6) */}
+        {/* Changement diagnostic-public (tâche 6.4, 2026-11-27) : compteur des diagnostics (décision D7) et marque
+            d'origine du profil (décision D6). Constat C3 de la relecture du 2026-11-27 : la ligne était dite
+            « anonyme », alors qu'elle peut être rapprochée d'un profil créé juste après (mêmes réponses, dates
+            proches) ; la date gardée dans le profil est celle de son enregistrement, pas celle du diagnostic */}
         <p>
-          <strong>Diagnostic de l'accueil et compteur anonyme.</strong> Le diagnostic proposé sans compte sur l'accueil
-          demande le type d'établissement, le statut de la structure et le code postal ; le code postal sert seulement à
-          trouver la région, dans le navigateur, et n'est pas enregistré par le diagnostic. Chaque diagnostic calculé
-          ajoute une ligne à un compteur anonyme : type d'établissement, statut, région, nombre d'appels trouvés et date
-          ; cette ligne ne contient ni code postal, ni identifiant de compte, ni adresse IP. Finalité : mesurer l'usage
-          du diagnostic et la part des diagnostics sans résultat. Base légale : intérêt légitime. Ce compteur n'est lu
-          que par l'éditeur.
+          <strong>Diagnostic de l'accueil et compteur des diagnostics.</strong> Le diagnostic proposé sans compte sur
+          l'accueil demande le type d'établissement, le statut de la structure et le code postal ; le code postal sert
+          seulement à trouver la région, dans le navigateur, et n'est pas enregistré par le diagnostic. Chaque
+          diagnostic calculé ajoute une ligne à un compteur sans identifiant : type d'établissement, statut, région,
+          nombre d'appels trouvés et date ; cette ligne ne contient ni code postal, ni identifiant de compte, ni adresse
+          IP. Elle pourrait être rapprochée d'un profil créé juste après le diagnostic (mêmes réponses, dates proches) :
+          l'éditeur ne fait pas ce rapprochement. Finalité : mesurer l'usage du diagnostic et la part des diagnostics
+          sans résultat. Base légale : intérêt légitime. Ce compteur n'est lu que par l'éditeur.
         </p>
         <p>
           <strong>Origine du compte.</strong> Quand un compte est créé après un diagnostic, ses réponses (type
           d'établissement, statut, code postal et région) sont reprises dans son profil comme si elles avaient été
-          saisies à l'inscription, et le profil garde la mention « créé après un diagnostic » avec la date du
-          diagnostic. Finalité : mesurer la part des comptes créés après un diagnostic. Base légale : intérêt légitime.
-          Cette mention est conservée et supprimée avec le profil.
+          saisies à l'inscription, et le profil garde la mention « créé après un diagnostic » avec la date
+          d'enregistrement du profil. Finalité : mesurer la part des comptes créés après un diagnostic. Base légale :
+          intérêt légitime. Cette mention est conservée et supprimée avec le profil.
         </p>
         <p>
           <strong>Fiches d'appels à projets.</strong> Les fiches sont extraites de pages publiques des financeurs. Elles
@@ -94,8 +101,9 @@ export default function ConfidentialitePage() {
           suppression demandée plus tôt. Candidatures et évaluations : cinq ans après la clôture de l'appel, au titre de
           la preuve. Messages : trois ans après le dernier échange ; ceux qu'un compte a envoyés sont effacés à sa
           suppression. Données de facturation : dix ans (obligation comptable). Journaux de connexion et journal d'usage
-          : un an. Compteur anonyme des diagnostics : un an. Fiches d'appels à projets : tant que l'appel est utile aux
-          utilisateurs ; les coordonnées d'un contact sont retirées sur demande.
+          : un an. Compteur des diagnostics : un an ; tant que cette suppression n'est pas automatisée, les lignes de
+          plus d'un an sont supprimées à la main par l'éditeur, une fois par an. Fiches d'appels à projets : tant que
+          l'appel est utile aux utilisateurs ; les coordonnées d'un contact sont retirées sur demande.
         </p>
       </Section>
 
@@ -139,10 +147,11 @@ export default function ConfidentialitePage() {
         <p>
           Le diagnostic de l'accueil se sert aussi de la mémoire de session du navigateur, à deux fins : garder les
           trois réponses jusqu'à l'inscription, pour le visiteur qui crée son compte ; noter les diagnostics déjà
-          comptés, pour ne compter qu'une fois un même diagnostic dans le compteur anonyme décrit plus haut. Cette
-          seconde marque sert donc à la mesure de l'usage du diagnostic, par l'éditeur seul : elle ne contient que le
-          type d'établissement, le statut et la région, aucun identifiant, et ne quitte pas le navigateur. Ces données
-          disparaissent à la fermeture de l'onglet ; les réponses sont effacées dès que le profil est enregistré.
+          comptés, pour ne compter qu'une fois un même diagnostic dans le compteur des diagnostics décrit plus haut.
+          Cette seconde marque sert donc à la mesure de l'usage du diagnostic, par l'éditeur seul : elle ne contient que
+          le type d'établissement, le statut et la région, aucun identifiant, et ne quitte pas le navigateur. Ces
+          données disparaissent à la fermeture de l'onglet ; les réponses sont effacées dès que le profil est
+          enregistré.
         </p>
       </Section>
 
