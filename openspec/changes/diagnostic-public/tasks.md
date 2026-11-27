@@ -14,40 +14,49 @@ Brief `docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md`. Aucun code avant l'accord de
 
 ## 2. Règle de sélection
 
-- [ ] 2.1 Option « diagnostic » de `evaluerAppel` (D1) et fonction pure `app/src/utils/diagnostic.ts` (profil depuis les
+- [x] 2.1 Option « diagnostic » de `evaluerAppel` (D1) et fonction pure `app/src/utils/diagnostic.ts` (profil depuis les
   trois réponses, décompte, échéances, sans date, montants, trois cartes triées) : tests Vitest en échec, puis verts.
-- [ ] 2.2 Cas limites (aucun appel, un à trois, montants rares, région inconnue, type « autre ») : tests Vitest verts.
+- [x] 2.2 Cas limites (aucun appel, un à trois, montants rares, région inconnue, type « autre ») : tests Vitest verts.
 
 ## 3. Vitrine
 
-- [ ] 3.1 `scripts/vitrine.py` (fonction pure : appels publiés, validés, non clos ; liste compacte ; financeurs ; date) :
+- [x] 3.1 `scripts/vitrine.py` (fonction pure : appels publiés, validés, non clos ; liste compacte ; financeurs ; date) :
   tests pytest en échec, puis verts, dont « Proposée », « à corriger », rejeté et clos absents.
-- [ ] 3.2 `publier_chiffres.py` écrit aussi la vitrine, sans lecture de plus, essai à blanc par défaut : test pytest
+- [x] 3.2 `publier_chiffres.py` écrit aussi la vitrine, sans lecture de plus, essai à blanc par défaut : test pytest
   avec un faux Firestore ; document lu sur l'émulateur, taille mesurée au compte rendu.
+  (2026-11-27, `253b07b` : sur l'émulateur, 11 appels, 3 623 octets ; `veille.cmd` passe `--reel`.)
 
 ## 4. Accueil
 
-- [ ] 4.1 Composant du diagnostic et du résultat, textes de la section 5 : tests Testing Library (résultat, aucun appel,
+- [x] 4.1 Composant du diagnostic et du résultat, textes de la section 5 : tests Testing Library (résultat, aucun appel,
   un à trois, code postal invalide, indisponible).
-- [ ] 4.2 Bandeau de chiffres et corrections de l'accueil (deux textes, carte administrateur en pied de page) : test de
+- [x] 4.2 Bandeau de chiffres et corrections de l'accueil (deux textes, carte administrateur en pied de page) : test de
   page ; une seule lecture constatée dans l'outil réseau sur l'émulateur.
+  (Lecture unique prouvée par le test de page ; l'outil réseau ne distingue pas les lectures dans le canal de
+  Firestore : non prouvée sur l'émulateur.)
 
 ## 5. Compteur anonyme
 
-- [ ] 5.1 Règle `diagnostics` (D7) : tests de règles en échec, puis verts (lecture, modification, suppression refusées
+- [x] 5.1 Règle `diagnostics` (D7) : tests de règles en échec, puis verts (lecture, modification, suppression refusées
   hors administrateur ; clé hors liste refusée ; création valide acceptée).
-- [ ] 5.2 Écriture du compteur à chaque diagnostic calculé (une fois par onglet) et ligne dans `/admin/testeurs` :
+- [x] 5.2 Écriture du compteur à chaque diagnostic calculé (une fois par onglet) et ligne dans `/admin/testeurs` :
   tests de page verts ; parcours sur l'émulateur, trois diagnostics comptés.
 
 ## 6. Inscription après un diagnostic
 
-- [ ] 6.1 Réponses gardées en mémoire de session et intégration à un écran (D4, D5), marque d'origine (D6) : tests de
+- [x] 6.1 Réponses gardées en mémoire de session et intégration à un écran (D4, D5), marque d'origine (D6) : tests de
   page en échec, puis verts ; parcours à trois écrans inchangé sans diagnostic (test).
 - [ ] 6.2 Arrivée sur la recherche filtrée et message de première arrivée : parcours complet joué avec un compte neuf
   sur l'émulateur.
+  (2026-11-27, ÉCHEC constaté : diagnostic EHPAD public 91000 (3 appels), compte neuf, intégration à un écran, profil
+  enregistré (Île-de-France), réponses effacées ; mais l'arrivée se fait sur `/dashboard/porteur` et non sur la
+  recherche filtrée. Cause non trouvée (course entre la fin du parcours et la redirection de `CompleteProfile`,
+  suspectée) ; la visite directe de la recherche filtrée fonctionne. À corriger avant la mise en ligne.)
 - [ ] 6.3 Nombre du diagnostic et nombre de la recherche filtrée comparés pour trois profils sur l'émulateur ; écart
   expliqué ou corrigé au compte rendu.
-- [ ] 6.4 Page Confidentialité : compteur anonyme et marque d'origine décrits.
+  (Un profil mesuré : le diagnostic annonce 3 appels, le tableau de bord du compte créé en annonce 10 ; écart à
+  expliquer.)
+- [x] 6.4 Page Confidentialité : compteur anonyme et marque d'origine décrits.
 
 ## 7. Vérifications
 

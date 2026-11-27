@@ -5,6 +5,20 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Ajouté (2026-11-27, changement `diagnostic-public`, accepté par Monsieur DUCOUT)
+- Accueil : diagnostic sans compte (type d'établissement, statut, code postal) et son résultat (nombre d'appels
+  ouverts, échéances, montants connus, trois cartes avec leur raison), à partir du seul document public
+  `statistiquesPubliques/vitrine`, écrit par `publier_chiffres.py` chaque lundi ; compteur anonyme `diagnostics` et sa
+  ligne dans `/admin/testeurs` ; inscription après un diagnostic en un écran ; page Confidentialité. Défaut connu :
+  l'arrivée après l'inscription se fait sur le tableau de bord, pas sur la recherche filtrée (tâche 6.2).
+
+### Modifié (2026-11-27, troisième passe du plan niveau A)
+- Essai de 14 jours imposé (décision « L'imposer maintenant ») ; veille robuste (dossier logs, codes d'erreur) ; scripts
+  d'écriture sur `--reel` ; mypy étendu ; comptes de test hors des chiffres publics ; Vite 6 et Vitest 4, couverture,
+  intégration continue (non lancée) ; en-têtes de sécurité (politique de contenu en signalement) ; mot de passe de 8
+  caractères ; fenêtre de confirmation de l'application ; le financeur ne lit ni ne modifie un brouillon de candidature ;
+  9 changements OpenSpec archivés. Rien n'est mis en ligne depuis le 2026-11-27, 15 h 50.
+
 ### Mis en ligne (2026-11-27, sur l'accord de Monsieur DUCOUT, « Oui, mets en ligne »)
 - 21 commits envoyés sur GitHub (`5c7bfe4..4bfda73`). Index Firestore (dont `vues.uid`, portée groupe), règles
   Firestore (« released rules firestore.rules ») et hébergement mis en ligne : https://aapi-11bc3.web.app sert

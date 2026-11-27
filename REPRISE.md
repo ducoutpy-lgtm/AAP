@@ -295,6 +295,11 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   lancé (workflow `diagnostic-public-code` : règle, accueil, compteur, inscription en chaîne ; vitrine en parallèle).
   Si le PC s'éteint : `git status`, relancer les tests de chaque lot avant de le commiter, puis parcours 6.2, 6.3, 7.1
   sur les émulateurs ; mise en ligne seulement sur son accord (index, règles, hébergement, première vitrine).
+  20 h : diagnostic commité (`253b07b`, `21fc202`) : 369 tests Python, 374 de l'application, 96 de règles verts ;
+  parcours émulateur joué : diagnostic (3 appels), compteur écrit, intégration à un écran ; DÉFAUT : arrivée sur le
+  tableau de bord au lieu de la recherche filtrée (tâche 6.2) ; écart 3 (diagnostic) contre 10 (tableau de bord) à
+  expliquer (6.3). Quota à 90 % : restent ce défaut, les dix diagnostics types (7.1), la relecture adverse, la mise en
+  ligne sur accord. Vague 2 de la troisième passe (points 11, 14 à 17, 20) non faite.
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
