@@ -19,13 +19,26 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 CLE = RACINE / "scripts" / "serviceAccountKey.json"
 
+# Comptes de test (troisieme passe du plan niveau A, point 23, 2026-11-27) : la page publique annonce le nombre
+# d'etablissements a des financeurs, un compte de test n'en est pas un. Liste de CLAUDE.md (section Volet application
+# web) ; les comptes des emulateurs (scripts/semer_emulateurs.py) finissent par @test.local.
+COMPTES_TEST = {"magnus.link1973@gmail.com", "alexavs.martin@gmail.com", "test@test.com"}
+
+
+def compte_de_test(email: str | None) -> bool:
+    """Vrai pour un compte de test connu ou d'emulateur. Sans adresse, rien ne le prouve : le compte reste compte."""
+    adresse = (email or "").strip().lower()
+    return adresse in COMPTES_TEST or adresse.endswith("@test.local")
+
 
 def chiffres(users: list[dict], aaps: list[dict], maintenant: datetime) -> dict:
-    """Comptes a publier (fonction pure, testee) : etablissements = comptes porteurs ; appels suivis = fiches publiees
-    (non archivees) ; financeurs = noms canoniques distincts des fiches publiees ; sources = sites d'origine distincts."""
+    """Comptes a publier (fonction pure, testee) : etablissements = comptes porteurs hors comptes de test ; appels
+    suivis = fiches publiees (non archivees) ; financeurs = noms canoniques distincts des fiches publiees ; sources =
+    sites d'origine distincts."""
     publies = [a for a in aaps if a.get("status") == "published"]
     return {
-        "etablissementsInscrits": sum(1 for u in users if u.get("userType") == "porteur"),
+        "etablissementsInscrits": sum(1 for u in users
+                                      if u.get("userType") == "porteur" and not compte_de_test(u.get("email"))),
         "appelsSuivis": len(publies),
         "financeursDistincts": len({a.get("financeurName") for a in publies if a.get("financeurName")}),
         "sourcesSuivies": len({(a.get("scrapeMetadata") or {}).get("source") for a in publies if (a.get("scrapeMetadata") or {}).get("source")}),
@@ -44,7 +57,8 @@ def main() -> int:
     from firebase_admin import credentials, firestore
     firebase_admin.initialize_app(credentials.Certificate(args.key), {"projectId": args.projet} if args.projet else None)
     db = firestore.client()
-    users = [d.to_dict() for d in db.collection("users").select(["userType"]).stream()]
+    # L'adresse est lue pour ecarter les comptes de test (point 23) ; le document users/{uid} la porte (AuthContext)
+    users = [d.to_dict() for d in db.collection("users").select(["userType", "email"]).stream()]
     aaps = [d.to_dict() for d in db.collection("aap").select(["status", "financeurName", "scrapeMetadata.source"]).stream()]
     c = chiffres(users, aaps, datetime.now(timezone.utc))
     print(f"etablissements inscrits {c['etablissementsInscrits']}, appels suivis {c['appelsSuivis']}, "
