@@ -73,6 +73,8 @@ Brief `docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md`. Aucun code avant l'accord de
   hors sujet.
 - [ ] 7.2 Lint, types, mise en forme, tests de l'application, tests de règles, tests Python, ruff et mypy verts ;
   relecture adverse.
+  (2026-11-27 : contrôles verts ; relecture faite, 10 constats confirmés non corrigés, listés dans `REPRISE.md`
+  (entrée de 21 h 30) : C2, C4, C5, C6 importants.)
 - [ ] 7.3 Mise en ligne sur accord écrit : première vitrine publiée, puis règles et hébergement ; nom du fichier servi
   et lecture du document.
 - [ ] 7.4 Vérification manuelle par Monsieur DUCOUT : un diagnostic sur le vrai site, puis une inscription après

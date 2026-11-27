@@ -306,6 +306,17 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   mise en ligne sur accord (7.3 : index, règles, hébergement, puis première vitrine par `publier_chiffres.py --reel`).
   21 h : « Mêmes filtres à l'arrivée » (décision relayée) fait : filtre « Adaptés à votre structure », 377 tests ; sur
   l'émulateur 3 appels comme le diagnostic. Ensuite, sur sa demande : relecture adverse (7.2), puis vague 2.
+  21 h 30 : relecture adverse du diagnostic faite (workflow `revue-diagnostic-public`, 16 agents) : 10 constats
+  confirmés, 4 réfutés, AUCUN CORRIGÉ (quota et contexte épuisés). À corriger avant la mise en ligne, test en échec
+  d'abord : C2 (important) essai de 14 jours contournable (création de `users` sans borne sur `trialEndsAt`, et
+  effacer puis recréer son document redonne 14 jours) ; C4 (important) type « Autre » ou statut sans destinataire :
+  nombre du diagnostic différent de celui du filtre ; C5 (important) tout autre filtre efface sans le dire « Adaptés à
+  votre structure » ; C6 (important) « Enregistrer cette recherche » ne fait rien à l'arrivée après un diagnostic ;
+  C3 page Confidentialité inexacte (« anonyme », « date du diagnostic », purge d'un an non prévue) ; C7 message de
+  première arrivée gardé après le retrait du filtre ; C8 liste vide sans explication si le profil n'est pas lu ; C9
+  retour arrière dans les 10 secondes après la fin du parcours ; C10 visiteur connecté envoyé sur la seule région.
+  C1 : un relecteur a vidé l'émulateur par erreur (ressemer avant tout parcours). Détail : sortie du workflow
+  (journal `wf_2e74e008-a97`). Vague 2 non commencée. Mise en ligne : en attente de son choix et de ces corrections.
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
