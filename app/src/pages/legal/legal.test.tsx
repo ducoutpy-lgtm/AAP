@@ -57,9 +57,10 @@ describe('pages légales', () => {
       /après un diagnostic.*date d'enregistrement du profil/,
     );
     expect(screen.getByText(/Origine du compte/).parentElement).not.toHaveTextContent(/date du diagnostic/);
-    // Correction C2 : trace de l'essai gardée après la suppression du compte
+    // Correction C2 : trace de l'essai gardée après la suppression du compte (question 55, « La garder », 2026-11-28 :
+    // « Elle ne contient ni nom ni adresse ... La page Confidentialité le dira »)
     expect(screen.getByText(/Abonnement et paiement/).parentElement).toHaveTextContent(
-      /date de début de l'essai.*après la suppression du compte/,
+      /date de début de l'essai.*sans nom ni adresse.*après la suppression du compte/,
     );
     // Réponses gardées dans la mémoire de session de l'onglet pour l'inscription, effacées ensuite
     expect(screen.getByText(/mémoire de session/)).toHaveTextContent(/fermeture de l'onglet/);

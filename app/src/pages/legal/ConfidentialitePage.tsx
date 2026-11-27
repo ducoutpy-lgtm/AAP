@@ -36,11 +36,11 @@ export default function ConfidentialitePage() {
           <strong>Abonnement et paiement.</strong> Statut de l'essai et de l'abonnement, historique de facturation. Le
           paiement en ligne, lorsqu'il sera ouvert, sera confié à Stripe, qui traite seul les données bancaires ;
           l'éditeur n'y a pas accès. Base légale : exécution du contrat et obligations comptables. La date de début de
-          l'essai gratuit est gardée seule, sans autre donnée, y compris après la suppression du compte, pour qu'un même
-          compte ne recommence pas un essai de 14 jours. Base légale : intérêt légitime.
+          l'essai gratuit est gardée seule, sans nom ni adresse, y compris après la suppression du compte, pour qu'un
+          même compte ne puisse pas recommencer un essai de 14 jours. Base légale : intérêt légitime.
         </p>
-        {/* Correction C2 du 2026-11-27 (trace essais/{uid}). [À VALIDER — Monsieur DUCOUT] : question 55 de
-            docs/A_VALIDER.md, conservation de cette trace après la suppression du compte */}
+        {/* Correction C2 du 2026-11-27 (trace essais/{uid}) ; conservation après la suppression du compte décidée par
+            Monsieur DUCOUT le 2026-11-28 (question 55, « La garder ») */}
         <p>
           <strong>Données de connexion.</strong> Journaux techniques de Firebase (date de connexion, identifiant
           technique, adresse IP). Finalité : sécurité du service. Base légale : intérêt légitime.

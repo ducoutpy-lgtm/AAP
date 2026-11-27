@@ -104,15 +104,6 @@ Questions du 2026-11-21, nées de la relecture de l'application (changement `cor
    messages ni les conversations ; ils gardent l'identifiant du compte supprimé, et l'autre participant les voit encore.
    Effacer les messages envoyés par le compte supprimé / les anonymiser (identifiant remplacé par « compte-supprime »,
    texte gardé pour l'autre participant) / les garder tels quels (à dire dans la page Confidentialité).
-55. (2026-11-27 soir) Trace de l'essai (correction C2) : `essais/{uid}` garde la date du premier document du compte, et
-   rien d'autre. Le compte ne peut pas l'effacer, même en supprimant son compte : sinon, effacer son document puis le
-   recréer redonnerait 14 jours. Après la suppression du compte, il reste donc un identifiant sans compte et une date.
-   La garder (à dire dans la page Confidentialité ; recommandé) / l'effacer plus tard par une fonction serveur à la
-   suppression du compte (fonctions non déployées).
-56. (2026-11-27 soir) Compteur des diagnostics (constat C3) : la page Confidentialité promet une conservation d'un an,
-   mais aucune suppression automatique n'existe. Texte mis en attendant : « supprimées à la main par l'éditeur, une
-   fois par an ». Le garder (geste annuel à votre charge) / écrire un script de purge lancé par la veille (changement
-   OpenSpec à part).
 
 Réponses du 2026-11-13 à 21 h 20 (choix à cocher, relayés par la séance de pilotage) : 17 « Oui, 0,59 € » ; 20 « Oui,
 corriger » (fait : changement `regles-role-protege`, 30 tests de règles verts) ; 21 « Lien site officiel » ; 22 « Avec
@@ -161,6 +152,8 @@ conférences lancée en tâche de fond avec `--plafond 3.463` (journal `scraping
 | 2026-11-27 | Changement `diagnostic-public` (brief du jour) | Questions à boutons dans la conversation, vers 18 h : proposition « Oui, commence » ; règle de sélection D1 « Garder les nationaux » (appels nationaux non contredits gardés, la région en premier) ; texte D8 « Essai gratuit de 14 jours, sans carte bancaire. » (au lieu de « Gratuit pendant la période de test », l'essai étant imposé) |
 | 2026-11-27 | Point 8 de la note du 2026-11-25 (essai de 14 jours jamais appliqué) et import du rattrapage | Questions à boutons dans la conversation, vers 16 h 45 : essai « L'imposer maintenant » (après 14 jours, plus d'accès aux fonctions connectées, comptes de test compris, paiement non branché : conséquence dite dans la question) ; rattrapage des 153 textes « Oui, import et tri » (le 28/11 au matin : essai à blanc, sauvegarde, import « à valider », tri automatique ; fiches relues par lui non touchées) |
 | 2026-11-27 | 54. Messagerie et suppression du compte | Choix à boutons dans la séance de pilotage, vers 15 h 45, relayé : « Effacer (Recommandé) » (libellé lu : « Ses messages disparaissent ; l'autre personne ne garde que les siens ») ; appliqué le jour même : messages envoyés par le compte effacés à sa suppression, aperçu de ses conversations vidé, page Confidentialité et confirmation de suppression mises à jour |
+| 2026-11-28 | 55. Trace de l'essai `essais/{uid}` après la suppression du compte (correction C2) | Choix à boutons dans la séance de pilotage, nuit du 27 au 28, relayé : « La garder (Recommandé) » (libellé lu : « Elle ne contient ni nom ni adresse, et c'est la seule façon d'empêcher quelqu'un de recréer un compte pour obtenir 14 jours de plus. La page Confidentialité le dira. ») ; page Confidentialité mise à jour le 2026-11-28 |
+| 2026-11-28 | 56. Suppression annuelle du compteur des diagnostics (constat C3) | Choix à boutons dans la séance de pilotage, nuit du 27 au 28, relayé : « Un script, lancé par la veille (Recommandé) » (libellé lu : « La recherche du lundi efface d'elle-même ce qui a plus d'un an. Vous n'avez rien à vous rappeler, et la promesse est tenue. ») ; changement OpenSpec `purge-compteur-diagnostics` |
 | 2026-11-13 | 16. Veille sur batterie (la tâche refusait de démarrer sur batterie et s'arrêtait si le PC y passait) | « Oui, autorise-la » : réglages « DisallowStartIfOnBatteries » et « StopIfGoingOnBatteries » passés à faux ; action, déclencheur et limite de quatre heures inchangés |
 
 Les réponses du 2026-11-13 (questions 1, 2, 3 bis, 3 ter, 5, 6, 7, 8, 11) ont été données par choix à cocher dans la
