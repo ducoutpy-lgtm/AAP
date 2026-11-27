@@ -93,7 +93,8 @@ def sources_confirmees(registre: list[dict], ids: set[str] | None = None) -> lis
     rang = {f: i for i, f in enumerate(ORDRE_FAMILLES)}
     retenues = [s for s in registre if (s.get("qualification") or {}).get("verdict") == "rubrique-confirmee"
                 and (ids is None or s["id"] in ids)]
-    return sorted(retenues, key=lambda s: rang.get(s.get("categorie"), len(ORDRE_FAMILLES)))
+    # Défaut "" plutôt que None pour le contrôle des types (mypy) : ni l'un ni l'autre n'est une famille, même rang
+    return sorted(retenues, key=lambda s: rang.get(s.get("categorie", ""), len(ORDRE_FAMILLES)))
 
 
 def liens_web(liens: list[dict], vus: set[str], pdf: bool = False) -> list[dict]:
@@ -143,7 +144,8 @@ def rubriques(ids: set[str] | None = None) -> list[dict]:
 
 def liens_par_source(sources: list[dict], pdf: bool = False) -> dict[str, list[dict]]:
     """Liens web uniques de chaque source, dans l'ordre de traitement (une adresse va à la première source)."""
-    vus, resultat = set(), {}
+    vus: set[str] = set()
+    resultat: dict[str, list[dict]] = {}
     for s in sources:
         donnees = echantillon._charger_ou_signaler(DOSSIER / s["id"] / "liens.json")  # absent ou coupé : aucun lien
         liens = donnees["liens"] if donnees is not None else []
@@ -292,10 +294,12 @@ def main() -> int:
     if args.bilan:
         nb_liens = sum(len(l) for l in liens_par_source(sources).values())
         nb_textes = len(echantillon.fiches_disponibles(sources))
-        fiches = echantillon._charger_liste(SORTIE)
+        # « produites » et non « fiches » : ce nom désigne plus haut les textes à extraire (couples source, chemin),
+        # un autre type pour le contrôle des types (mypy)
+        produites = echantillon._charger_liste(SORTIE)
         refusees = echantillon._charger_liste(SORTIE.with_name(SORTIE.stem + "_non_aap.json"))
         echecs = echantillon._charger_liste(SORTIE.with_name(SORTIE.stem + ".errors.json"))
-        print(bilan(len(sources), nb_liens, nb_textes, fiches, refusees, echecs))
+        print(bilan(len(sources), nb_liens, nb_textes, produites, refusees, echecs))
     if not any([args.collecter, args.extraire, args.bilan]):
         parser.print_help()
     return 0

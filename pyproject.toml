@@ -29,6 +29,10 @@ mypy_path = ["scraping", "scripts"]
 explicit_package_bases = true
 # Modules contrôlés (« python -m mypy » sans argument) : ceux que lance veille.cmd chaque lundi ; les modules qu'ils
 # importent sont lus pour les types, mais leurs propres écarts ne sont pas encore signalés (périmètre à élargir)
+# Troisième passe (2026-11-27, point 19) : les deux portails lancés par veille.cmd, et l'extraction locale et l'import
+# que lance veille_payante.py
 files = ["scraping/alertes.py", "scraping/courriel.py", "scraping/rejeu.py", "scraping/veille_payante.py",
-         "scripts/publier_chiffres.py", "scripts/publier_couts.py", "scripts/trier_file.py"]
+         "scraping/portail_recherche.py", "scraping/funding_tenders.py", "scraping/extraction_locale.py",
+         "scripts/publier_chiffres.py", "scripts/publier_couts.py", "scripts/trier_file.py",
+         "scripts/import_to_firestore.py"]
 follow_imports = "silent"

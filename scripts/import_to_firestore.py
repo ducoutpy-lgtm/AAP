@@ -132,7 +132,9 @@ def appliquer_verdict(doc: dict, verdict: dict | None) -> dict:
     fiche est « proposee ». L'etiquette a-verifier decoule du statut (instruction 3) ; « rejetee » archive.
     """
     d = dict(doc)
-    v = (verdict or {}).get("verdict")
+    # Verdict absent ramené à {} une fois pour toutes : mypy voyait verdict.get(...) possible sur None plus bas
+    verdict = verdict or {}
+    v = verdict.get("verdict")
     if v in STATUTS_VALIDATION:
         d["validation"] = {"statut": STATUTS_VALIDATION[v], "commentaire": verdict.get("commentaire", ""),
                            "date": verdict.get("date", ""), "par": RELECTEUR}
@@ -509,7 +511,8 @@ def to_app_aap(item: dict, source_name: str, now: datetime) -> dict | None:
     # L'etiquette a-verifier n'est plus posee ici d'apres le moteur : elle decoule du statut de validation
     # (appliquer_verdict), seule source de la fiabilite d'une fiche (lot 0, instruction 3).
 
-    doc = {
+    # Annoté dict : sans cela, mypy déduit le type des valeurs du contenu et refuse doc["scrapeMetadata"][...] = ... plus bas
+    doc: dict = {
         "financeurId": SCRAPED_FINANCEUR_ID,
         "financeurName": nom_canonique or financeur,
         "title": titre,
@@ -555,8 +558,10 @@ def to_app_aap(item: dict, source_name: str, now: datetime) -> dict | None:
             # Rejeu (rejeu-collecte-veille) : derniere vue sur la page source quand le rejeu l'a notee, sinon l'import
             "derniereVueLe": (item.get("scrape_metadata") or {}).get("vue_rubrique_le") or now.isoformat(),
             "absences": int((item.get("scrape_metadata") or {}).get("absences") or 0),
+            # Dossier Storage = identifiant du document (adresse de l'appel), comme dans main() : l'ancienne signature
+            # (titre, financeur, date) rangeait le fichier hors du dossier de son appel (troisième passe, point 22)
             "fichiersJoints": [
-                piece_jointe(f, f"scraped-{signature(titre, financeur, item.get('date_cloture'))}")
+                piece_jointe(f, identifiant(item.get("url_source") or ""))
                 for f in item.get("fichiers_joints") or []
             ],
             "importedAt": now,
