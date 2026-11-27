@@ -1,0 +1,59 @@
+# Tasks
+
+Brief `docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md`. Aucun code avant l'accord de Monsieur DUCOUT sur cette proposition
+(et ses choix D1 et D8 de `design.md`). Chaque correction de comportement : un test en échec d'abord.
+
+## 1. Préalable
+
+- [x] 1.1 Décompte sur les fichiers locaux, par région et par statut (tâche 1 du brief) : tableau au compte rendu du
+  2026-11-27 ; 108 couples sur 108 non vides avec la règle du brief (critère : 80 %), 304 appels ouverts dans la
+  projection locale, vitrine estimée à 100 Ko.
+- [ ] 1.2 Accord de Monsieur DUCOUT sur la proposition, D1 (règle de sélection) et D8 (texte de l'essai).
+
+## 2. Règle de sélection
+
+- [ ] 2.1 Option « diagnostic » de `evaluerAppel` (D1) et fonction pure `app/src/utils/diagnostic.ts` (profil depuis les
+  trois réponses, décompte, échéances, sans date, montants, trois cartes triées) : tests Vitest en échec, puis verts.
+- [ ] 2.2 Cas limites (aucun appel, un à trois, montants rares, région inconnue, type « autre ») : tests Vitest verts.
+
+## 3. Vitrine
+
+- [ ] 3.1 `scripts/vitrine.py` (fonction pure : appels publiés, validés, non clos ; liste compacte ; financeurs ; date) :
+  tests pytest en échec, puis verts, dont « Proposée », « à corriger », rejeté et clos absents.
+- [ ] 3.2 `publier_chiffres.py` écrit aussi la vitrine, sans lecture de plus, essai à blanc par défaut : test pytest
+  avec un faux Firestore ; document lu sur l'émulateur, taille mesurée au compte rendu.
+
+## 4. Accueil
+
+- [ ] 4.1 Composant du diagnostic et du résultat, textes de la section 5 : tests Testing Library (résultat, aucun appel,
+  un à trois, code postal invalide, indisponible).
+- [ ] 4.2 Bandeau de chiffres et corrections de l'accueil (deux textes, carte administrateur en pied de page) : test de
+  page ; une seule lecture constatée dans l'outil réseau sur l'émulateur.
+
+## 5. Compteur anonyme
+
+- [ ] 5.1 Règle `diagnostics` (D7) : tests de règles en échec, puis verts (lecture, modification, suppression refusées
+  hors administrateur ; clé hors liste refusée ; création valide acceptée).
+- [ ] 5.2 Écriture du compteur à chaque diagnostic calculé (une fois par onglet) et ligne dans `/admin/testeurs` :
+  tests de page verts ; parcours sur l'émulateur, trois diagnostics comptés.
+
+## 6. Inscription après un diagnostic
+
+- [ ] 6.1 Réponses gardées en mémoire de session et intégration à un écran (D4, D5), marque d'origine (D6) : tests de
+  page en échec, puis verts ; parcours à trois écrans inchangé sans diagnostic (test).
+- [ ] 6.2 Arrivée sur la recherche filtrée et message de première arrivée : parcours complet joué avec un compte neuf
+  sur l'émulateur.
+- [ ] 6.3 Nombre du diagnostic et nombre de la recherche filtrée comparés pour trois profils sur l'émulateur ; écart
+  expliqué ou corrigé au compte rendu.
+- [ ] 6.4 Page Confidentialité : compteur anonyme et marque d'origine décrits.
+
+## 7. Vérifications
+
+- [ ] 7.1 Dix diagnostics types joués à l'écran sur l'émulateur : liste des dix cas et des trois appels montrés, aucun
+  hors sujet.
+- [ ] 7.2 Lint, types, mise en forme, tests de l'application, tests de règles, tests Python, ruff et mypy verts ;
+  relecture adverse.
+- [ ] 7.3 Mise en ligne sur accord écrit : première vitrine publiée, puis règles et hébergement ; nom du fichier servi
+  et lecture du document.
+- [ ] 7.4 Vérification manuelle par Monsieur DUCOUT : un diagnostic sur le vrai site, puis une inscription après
+  diagnostic avec un compte de test.
