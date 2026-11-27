@@ -8,7 +8,8 @@ const TRADUCTIONS: Record<string, string> = {
   'auth/user-not-found': 'Adresse ou mot de passe incorrect.',
   'auth/invalid-email': 'Adresse électronique invalide.',
   'auth/email-already-in-use': 'Un compte existe déjà avec cette adresse.',
-  'auth/weak-password': 'Mot de passe trop faible : 6 caractères au moins.',
+  // Limite de l'inscription (8, point 9 de la troisième passe), plus stricte que celle de Firebase (6)
+  'auth/weak-password': 'Mot de passe trop faible : 8 caractères au moins.',
   'auth/popup-closed-by-user': 'Fenêtre de connexion fermée avant la fin : recommencez.',
   'auth/cancelled-popup-request': 'Fenêtre de connexion fermée avant la fin : recommencez.',
   'auth/popup-blocked': 'Le navigateur a bloqué la fenêtre de connexion : autorisez-la, puis recommencez.',

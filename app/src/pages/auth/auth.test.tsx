@@ -90,11 +90,21 @@ describe('inscription', () => {
     expect(compte.signup).not.toHaveBeenCalled();
   });
 
-  it('mot de passe de moins de 6 caractères : message, aucun compte créé', () => {
+  // Troisième passe du plan niveau A, point 9 (2026-11-27) : six caractères suffisaient, ce qui laisse passer des mots
+  // de passe trop faciles à deviner ; huit au moins désormais. Sept caractères (un de moins que la limite) sont refusés,
+  // huit sont acceptés, et l'aide sous le champ annonce la même limite que le contrôle.
+  it('mot de passe de moins de 8 caractères : message, aucun compte créé', () => {
     ouvrir('/signup');
-    remplir('c@test.local', 'abc', 'abc');
-    expect(screen.getByText(/au moins 6 caractères/)).toBeInTheDocument();
+    remplir('c@test.local', 'abcdefg', 'abcdefg');
     expect(compte.signup).not.toHaveBeenCalled();
+    expect(screen.getByText('Le mot de passe doit contenir au moins 8 caractères')).toBeInTheDocument();
+    expect(screen.getByText('Minimum 8 caractères')).toBeInTheDocument();
+  });
+
+  it('mot de passe de 8 caractères exactement : compte créé', async () => {
+    ouvrir('/signup');
+    remplir('c@test.local', 'abcdefgh', 'abcdefgh');
+    await waitFor(() => expect(compte.signup).toHaveBeenCalledWith('c@test.local', 'abcdefgh', 'porteur'));
   });
 });
 

@@ -14,6 +14,10 @@ describe('messageErreur', () => {
     expect(messageErreur(firebase('unavailable'), 'x')).toMatch(/connexion/i);
     // Inscription refusée par le registre des suspensions (question 51, 2026-11-26), code posé par AuthContext
     expect(messageErreur(firebase('compte-suspendu'), 'x')).toMatch(/suspendu/);
+    // Point 9 de la troisième passe (2026-11-27) : le message annonce la limite de l'inscription (8), pas celle de Firebase (6)
+    expect(messageErreur(firebase('auth/weak-password'), 'x')).toBe(
+      'Mot de passe trop faible : 8 caractères au moins.',
+    );
   });
 
   it('garde un message français écrit par l’application, remplace un message technique par le message prévu', () => {

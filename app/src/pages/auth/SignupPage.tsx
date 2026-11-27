@@ -36,8 +36,10 @@ export default function SignupPage() {
       return;
     }
 
-    if (password.length < 6) {
-      setError('Le mot de passe doit contenir au moins 6 caractères');
+    // Huit caractères au moins (troisième passe du plan niveau A, point 9, 2026-11-27) : le minimum de Firebase (six)
+    // laisse passer des mots de passe trop faciles à deviner ; huit est la limite demandée par la note du 2026-11-25.
+    if (password.length < 8) {
+      setError('Le mot de passe doit contenir au moins 8 caractères');
       return;
     }
 
@@ -139,7 +141,7 @@ export default function SignupPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              helperText="Minimum 6 caractères"
+              helperText="Minimum 8 caractères"
             />
 
             <Input
