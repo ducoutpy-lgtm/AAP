@@ -317,6 +317,12 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   retour arrière dans les 10 secondes après la fin du parcours ; C10 visiteur connecté envoyé sur la seule région.
   C1 : un relecteur a vidé l'émulateur par erreur (ressemer avant tout parcours). Détail : sortie du workflow
   (journal `wf_2e74e008-a97`). Vague 2 non commencée. Mise en ligne : en attente de son choix et de ces corrections.
+  21 h 50 (relance de la séance de pilotage : « Ce soir » pour C2, C4, C5, C6 ; « Oui, cette nuit » pour le rattrapage) :
+  rattrapage de nuit lancé en tâche de fond, modèle local, zéro euro, borné à 11 h (vers 8 h 45 le 28/11) :
+  `timeout 39600` sur `extraction_locale.py --extraire --sans-pdf`, puis `verification.py --verifier --moteur ollama`
+  et `qualifier_fiches.py --qualifier --moteur ollama` sur `results/extraction_veille_locale.json` ; journal
+  `scraping/logs/rattrapage_2026-11-27_nuit.log` ; modèle déchargé à la fin. PAS d'import ni de tri : dimanche, essai à
+  blanc et sauvegarde. Ensuite : corrections C2, C4, C5, C6 (test en échec d'abord, émulateurs pour C2 et C6).
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
