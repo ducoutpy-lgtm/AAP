@@ -121,5 +121,10 @@ suspensions »). Ordre : sécurité d'abord. Chaque lot : test en échec d'abord
 
 ## 6. Clôture
 
-- [ ] 6.1 Documentation (README, CHANGELOG, `CLAUDE.md`), `REPRISE.md` pour ce qui ne serait pas fini avant le 29/11.
-- [ ] 6.2 Une question à boutons : envoi et mise en ligne.
+- [x] 6.1 Documentation (README, CHANGELOG, `CLAUDE.md`), `REPRISE.md` pour ce qui ne serait pas fini avant le 29/11.
+- [x] 6.2 Une question à boutons : envoi et mise en ligne.
+  (2026-11-27, « Oui, mets en ligne » à la question à boutons de la séance : 21 commits poussés (`5c7bfe4..4bfda73`) ;
+  index (`firestore.indexes.json`, dont `vues.uid` en portée groupe), puis règles (« released rules firestore.rules »)
+  et hébergement mis en ligne. Contrôle : https://aapi-11bc3.web.app sert `assets/index-xsBlYJbR.js`, identique à la
+  compilation ; sans compte, `conversations` et `messages` refusés (403), deux appels publiés et validés lus. Parcours
+  connectés non rejoués sur le vrai projet (réservés à Monsieur DUCOUT).)

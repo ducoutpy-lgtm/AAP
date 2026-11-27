@@ -271,7 +271,8 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   `react-router-dom` 7, 0 faille) et 50 (`ce7fa23`, messagerie, relecture adverse 11 constats dont 9 corrigés) faits.
   La veille du 26/11 s'est arrêtée pendant la qualification (6 sur 20), sans import : contrôle et qualification des 31
   fiches repris en local (`scraping/logs/rattrapage_2026-11-27.log`), puis import « à valider » et tri, sur son accord
-  5c. 19 commits non poussés ; mise en ligne (index `vues.uid`, règles, hébergement) sur son accord. Question 54 ouverte.
+  5c. Question 54 « Effacer » appliquée (`4bfda73`). 2026-11-27, « Oui, mets en ligne » : 21 commits poussés, index,
+  règles et hébergement en ligne (`index-xsBlYJbR.js`, conversations et messages refusés sans compte).
   Rattrapage des 153 textes en attente : à faire une nuit où le PC reste branché (« pause » demandée le 26/11).
 
 ## 2026-11-13 : relance du projet (à lire en premier)

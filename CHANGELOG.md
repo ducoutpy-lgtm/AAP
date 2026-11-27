@@ -5,6 +5,13 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Mis en ligne (2026-11-27, sur l'accord de Monsieur DUCOUT, « Oui, mets en ligne »)
+- 21 commits envoyés sur GitHub (`5c7bfe4..4bfda73`). Index Firestore (dont `vues.uid`, portée groupe), règles
+  Firestore (« released rules firestore.rules ») et hébergement mis en ligne : https://aapi-11bc3.web.app sert
+  `assets/index-xsBlYJbR.js`, identique à la compilation. Sans compte : conversations et messages refusés (403), appels
+  publiés et validés lisibles. En ligne : une vue par compte, messagerie, `firebase` 12 et `react-router-dom` 7, marques
+  et messages effacés avec le compte.
+
 ### Ajouté (2026-11-27, changement `securite-vues-messagerie`, question 50 « construire »)
 - Messagerie : une conversation par candidature envoyée, entre le candidat et le financeur, ouverte par « Écrire au
   financeur » (détail de la candidature) ou « Écrire au candidat » (évaluation) ; messages de 1 à 5 000 caractères,
