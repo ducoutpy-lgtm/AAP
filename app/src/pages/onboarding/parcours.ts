@@ -2,6 +2,7 @@
 // helloDarwin). Pourquoi un fichier à part : les listes du secteur, la déduction de la région et la complétude des
 // écrans se testent par Vitest sans React ni Firebase ; la page ParcoursIntegrationPage ne fait que les afficher.
 import type { UserType } from '../../types';
+import type { ReponsesDiagnostic } from '../../utils/diagnostic';
 
 export interface Option {
   value: string;
@@ -293,6 +294,43 @@ export function profilPorteurDepuisParcours(f: FormulaireParcours, userId: strin
     },
     contactPerson: { firstName: '', lastName: '', email },
   };
+}
+
+// Réponses du diagnostic de l'accueil reprises à l'inscription (changement diagnostic-public, décisions D4 à D6,
+// 2026-11-27). Mémoire de session du navigateur, clé écrite par l'accueil : jamais dans l'adresse, qui se partage et
+// se journalise ; elle disparaît avec l'onglet.
+export const CLE_DIAGNOSTIC = 'diagnostic';
+
+// Réponses gardées, ou null si elles manquent, sont illisibles ou sortent des listes du parcours : une valeur inconnue
+// enregistrée dans le profil fausserait les recommandations, le parcours à trois écrans reprend alors la main
+export function reponsesDiagnosticGardees(): ReponsesDiagnostic | null {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(CLE_DIAGNOSTIC) ?? 'null') as Partial<ReponsesDiagnostic> | null;
+    const type = TYPES_ETABLISSEMENT.flatMap((g) => g.options).find((o) => o.value === r?.type)?.value;
+    const statut = FORMES_JURIDIQUES.find((o) => o.value === r?.statut)?.value;
+    const codePostal = typeof r?.codePostal === 'string' ? r.codePostal.trim() : '';
+    if (type && statut && /^\d{5}$/.test(codePostal)) return { type, statut, codePostal };
+  } catch {
+    // mémoire de session indisponible (navigation privée stricte) ou contenu illisible : parcours à trois écrans
+  }
+  return null;
+}
+
+// Effacées une fois le profil enregistré (décision D4) : elles ne doivent pas resservir à un autre compte de l'onglet
+export function effacerReponsesDiagnostic(): void {
+  try {
+    sessionStorage.removeItem(CLE_DIAGNOSTIC);
+  } catch {
+    // mémoire de session indisponible : rien n'y a été gardé
+  }
+}
+
+// Profil d'un compte créé après un diagnostic : mêmes champs que le parcours, ville vide (décision D5, elle se complète
+// dans Mon profil) et marque d'origine (décision D6, lue par /admin/testeurs) ; la date du diagnostic, prise au
+// serveur, est ajoutée par la page (ce fichier reste sans Firebase)
+export function profilPorteurDepuisDiagnostic(r: ReponsesDiagnostic, nom: string, userId: string, email: string) {
+  const f = { ...PARCOURS_VIDE, nom, forme: r.statut, codePostal: r.codePostal, typeEtablissement: r.type };
+  return { ...profilPorteurDepuisParcours(f, userId, email), origine: 'diagnostic' as const };
 }
 
 export function profilFinanceurDepuisParcours(f: FormulaireParcours, userId: string, email: string) {

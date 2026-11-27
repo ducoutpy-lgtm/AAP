@@ -163,6 +163,13 @@ export function PiedDePage() {
                   Contact
                 </Link>
               </li>
+              {/* Accès administrateur, retiré du haut de l'accueil (diagnostic-public, 2026-11-27) : la page de connexion
+                  s'ouvre si besoin, puis ramène à l'administration */}
+              <li>
+                <Link to="/admin" className="hover:text-white">
+                  Administration
+                </Link>
+              </li>
             </ul>
           </div>
           <div>

@@ -194,6 +194,39 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Compteur anonyme des diagnostics de l'accueil (changement diagnostic-public, décision D7, 2026-11-27) : tout
+    // visiteur, sans compte, crée un document par diagnostic calculé ; l'administrateur seul le lit (page Testeurs) ;
+    // personne ne le modifie ni ne le supprime. Clés et valeurs fermées : ni identifiant de compte, ni code postal, ni
+    // texte libre, pour qu'aucune donnée personnelle n'y entre et qu'un abus ne puisse y écrire que des valeurs du
+    // parcours. Listes reprises de TYPES_ETABLISSEMENT et FORMES_JURIDIQUES (src/pages/onboarding/parcours.ts) et des
+    // régions de regionDepuisCodePostal ('' : région inconnue, appels nationaux seulement) ; le test de règles « toutes
+    // les valeurs des listes » échoue si l'une change sans l'autre. Le nombre d'envois par visiteur ne se borne pas par
+    // une règle Firestore (même limite que messagesContact) : un document par onglet côté application, App Check plus tard.
+    function diagnosticValide() {
+      let d = request.resource.data;
+      let cles = ['type', 'statut', 'region', 'trouves', 'creeLe'];
+      return d.keys().hasAll(cles) && d.keys().hasOnly(cles)
+        && d.type in ['mco', 'smr', 'psychiatrie', 'had', 'usld', 'centre-sante', 'msp', 'cpts', 'ehpad', 'ssiad',
+                      'residence-autonomie', 'accueil-jour', 'ime', 'sessad', 'esat', 'fam-mas', 'foyer-vie',
+                      'samsah-savs', 'addictologie', 'precarite', 'protection-enfance', 'prevention', 'recherche',
+                      'autre']
+        && d.statut in ['etablissement-public', 'espic', 'association', 'fondation', 'prive-lucratif', 'gcs',
+                        'collectivite', 'exercice-coordonne', 'laboratoire', 'entreprise', 'autre']
+        && d.region in ['', 'auvergne-rhone-alpes', 'bourgogne-franche-comte', 'bretagne', 'centre-val-de-loire', 'corse',
+                        'grand-est', 'hauts-de-france', 'ile-de-france', 'normandie', 'nouvelle-aquitaine', 'occitanie',
+                        'pays-de-la-loire', 'provence-alpes-cote-d-azur', 'guadeloupe', 'martinique', 'guyane',
+                        'la-reunion', 'mayotte']
+        && d.trouves is int && d.trouves >= 0 && d.trouves <= 2000
+        // Date du serveur seulement : une date choisie fausserait le décompte par période (taux de la section 10 du brief)
+        && d.creeLe == request.time;
+    }
+
+    match /diagnostics/{diagnosticId} {
+      allow create: if diagnosticValide();
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
     // Coûts des appels au modèle depuis les fonctions serveur (candidature-depuis-pdf, 2026-10-21) : le serveur écrit
     // avec le SDK admin (hors de ces règles), l'administrateur lit, personne d'autre
     match /coutsIa/{ligneId} {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { lienSur } from '../../utils/liens';
 import { addDoc, collection, query, where, orderBy, getDocs, doc, getDoc, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
@@ -72,9 +72,26 @@ export default function SearchAapPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filters: FiltresRecherche = filtresDepuisParams(searchParams);
   const searchTerm = filters.q;
-  const setFilters = (f: FiltresRecherche) => setSearchParams(paramsDepuisFiltres(f), { replace: true });
+  // Première arrivée après une inscription par le diagnostic de l'accueil (changement diagnostic-public, tâche 6.1) :
+  // marque lue une fois, au montage, car toute réécriture de l'adresse par les filtres efface l'état de navigation
+  const location = useLocation();
+  const [premiereArrivee, setPremiereArrivee] = useState(
+    () => (location.state as { premiereArrivee?: boolean } | null)?.premiereArrivee === true,
+  );
+  // Un filtre changé par l'utilisateur retire le message : son nombre est celui de la recherche du profil, pas d'une
+  // autre (relecture du 2026-11-27). Le filtre posé par la page d'après le profil ne passe pas ici et le garde.
+  const setFilters = (f: FiltresRecherche) => {
+    setPremiereArrivee(false);
+    setSearchParams(paramsDepuisFiltres(f), { replace: true });
+  };
   const setSearchTerm = (q: string) => setFilters({ ...filters, q });
   const retirerFiltre = (cle: keyof FiltresRecherche) => setFilters({ ...filters, [cle]: '' });
+  // Marque retirée de l'historique une fois lue : un rechargement ou un retour arrière ne réaffiche pas le message
+  useEffect(() => {
+    if (premiereArrivee) navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    // au montage seulement : la marque n'est lue qu'une fois
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // Onglet « Consultées » : dernières fiches ouvertes sur ce navigateur
   const [onglet, setOnglet] = useState<'trouver' | 'consultees'>('trouver');
   const [consultees] = useState<string[]>(() => fichesConsultees());
@@ -280,6 +297,22 @@ export default function SearchAapPage() {
             </Button>
             {lienCopie && <span className="text-sm text-gray-600">{lienCopie}</span>}
           </div>
+          {/* Texte de la section 5 du brief diagnostic-public ; nombre de la recherche affichée. [À VALIDER — Monsieur
+              DUCOUT] : hors du brief, « Votre appel. » pour un seul appel (accord, comme « Créer mon compte et voir
+              l'appel » de l'accueil) ; pour zéro, le texte du brief est gardé tel quel (« Vos 0 appels. »). */}
+          {premiereArrivee && (
+            <p
+              role="status"
+              className="mt-4 p-3 rounded-lg text-sm border bg-primary-50 border-primary-200 text-primary-700"
+            >
+              {filteredAaps.length === 1 ? 'Votre appel.' : `Vos ${filteredAaps.length} appels.`} Vous recevrez les
+              nouveaux chaque lundi par courriel ; réglage dans{' '}
+              <Link to="/profil" className="underline">
+                Mon profil
+              </Link>
+              .
+            </p>
+          )}
         </div>
 
         {/* Étiquettes des filtres actifs, retirables d'une croix (recherche-guidee) */}

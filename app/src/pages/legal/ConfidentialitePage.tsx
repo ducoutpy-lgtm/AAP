@@ -6,7 +6,8 @@ import { EDITEUR } from './editeur';
 
 export default function ConfidentialitePage() {
   return (
-    <LegalLayout titre="Politique de confidentialité">
+    // Date propre à cette page : modifiée seule les 16, 19 et 27 novembre 2026, sans que la date commune ait suivi
+    <LegalLayout titre="Politique de confidentialité" miseAJour="27 novembre 2026">
       <Section titre="Responsable du traitement">
         <p>
           {EDITEUR.raisonSociale}, {EDITEUR.siege}, représentée par son président, est responsable des traitements
@@ -46,6 +47,24 @@ export default function ConfidentialitePage() {
           suivre la phase de test, améliorer le service et assister les utilisateurs. Base légale : intérêt légitime. Ce
           journal n'est lu que par l'éditeur.
         </p>
+        {/* Changement diagnostic-public (tâche 6.4, 2026-11-27) : compteur anonyme (décision D7) et marque d'origine
+            du profil (décision D6) */}
+        <p>
+          <strong>Diagnostic de l'accueil et compteur anonyme.</strong> Le diagnostic proposé sans compte sur l'accueil
+          demande le type d'établissement, le statut de la structure et le code postal ; le code postal sert seulement à
+          trouver la région, dans le navigateur, et n'est pas enregistré par le diagnostic. Chaque diagnostic calculé
+          ajoute une ligne à un compteur anonyme : type d'établissement, statut, région, nombre d'appels trouvés et date
+          ; cette ligne ne contient ni code postal, ni identifiant de compte, ni adresse IP. Finalité : mesurer l'usage
+          du diagnostic et la part des diagnostics sans résultat. Base légale : intérêt légitime. Ce compteur n'est lu
+          que par l'éditeur.
+        </p>
+        <p>
+          <strong>Origine du compte.</strong> Quand un compte est créé après un diagnostic, ses réponses (type
+          d'établissement, statut, code postal et région) sont reprises dans son profil comme si elles avaient été
+          saisies à l'inscription, et le profil garde la mention « créé après un diagnostic » avec la date du
+          diagnostic. Finalité : mesurer la part des comptes créés après un diagnostic. Base légale : intérêt légitime.
+          Cette mention est conservée et supprimée avec le profil.
+        </p>
         <p>
           <strong>Fiches d'appels à projets.</strong> Les fiches sont extraites de pages publiques des financeurs. Elles
           peuvent contenir le nom et les coordonnées professionnelles d'un contact désigné par le financeur. Finalité :
@@ -75,8 +94,8 @@ export default function ConfidentialitePage() {
           suppression demandée plus tôt. Candidatures et évaluations : cinq ans après la clôture de l'appel, au titre de
           la preuve. Messages : trois ans après le dernier échange ; ceux qu'un compte a envoyés sont effacés à sa
           suppression. Données de facturation : dix ans (obligation comptable). Journaux de connexion et journal d'usage
-          : un an. Fiches d'appels à projets : tant que l'appel est utile aux utilisateurs ; les coordonnées d'un
-          contact sont retirées sur demande.
+          : un an. Compteur anonyme des diagnostics : un an. Fiches d'appels à projets : tant que l'appel est utile aux
+          utilisateurs ; les coordonnées d'un contact sont retirées sur demande.
         </p>
       </Section>
 
@@ -106,11 +125,24 @@ export default function ConfidentialitePage() {
         </p>
       </Section>
 
+      {/* Relecture du 2026-11-27 : la section affirmait des témoins limités à l'authentification et aucun témoin de
+          mesure, alors que la mémoire de session sert aussi à ne compter qu'une fois un diagnostic. [À VALIDER — Monsieur
+          DUCOUT] : qualification au regard de l'article 82 de la loi Informatique et Libertés non tranchée (réponses
+          gardées à la demande du visiteur ; marque de comptage pour la mesure de l'éditeur seul, sans identifiant), et
+          durée d'un an du compteur anonyme proposée, alignée sur le journal d'usage. */}
       <Section titre="Témoins de connexion">
         <p>
-          Le service n'utilise que les témoins strictement nécessaires à l'authentification et au maintien de la
-          session. Aucun outil de mesure d'audience n'est utilisé pendant la phase de test, et aucun témoin publicitaire
-          ni de mesure d'audience n'est déposé.
+          Le service utilise les témoins strictement nécessaires à l'authentification et au maintien de la session.
+          Aucun témoin publicitaire n'est déposé, et aucun outil de mesure d'audience d'un tiers n'est utilisé pendant
+          la phase de test.
+        </p>
+        <p>
+          Le diagnostic de l'accueil se sert aussi de la mémoire de session du navigateur, à deux fins : garder les
+          trois réponses jusqu'à l'inscription, pour le visiteur qui crée son compte ; noter les diagnostics déjà
+          comptés, pour ne compter qu'une fois un même diagnostic dans le compteur anonyme décrit plus haut. Cette
+          seconde marque sert donc à la mesure de l'usage du diagnostic, par l'éditeur seul : elle ne contient que le
+          type d'établissement, le statut et la région, aucun identifiant, et ne quitte pas le navigateur. Ces données
+          disparaissent à la fermeture de l'onglet ; les réponses sont effacées dès que le profil est enregistré.
         </p>
       </Section>
 

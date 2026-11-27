@@ -1,9 +1,11 @@
 // Parcours d'intégration après l'inscription (changement parcours-integration, 2026-10-20, point 1 du relevé
 // helloDarwin) : un écran d'accueil puis trois écrans courts (structure, détails, offre). Les réponses deviennent le
 // profil ; le formulaire long reste disponible sur /profil pour compléter le reste plus tard.
+// Après un diagnostic de l'accueil (changement diagnostic-public, décisions D4 à D6, 2026-11-27) : un seul écran pour
+// un candidat, ses trois réponses étant déjà connues ; pas d'écran d'offres (l'essai démarre à la création du compte).
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { doc, setDoc, Timestamp } from 'firebase/firestore';
+import { doc, serverTimestamp, setDoc, Timestamp } from 'firebase/firestore';
 import { Target } from 'lucide-react';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -14,21 +16,27 @@ import { Stepper } from '../../components/ui/Stepper';
 import { TRIAL_DAYS } from '../../config/stripe';
 import { GrilleOffres } from '../../components/offres/GrilleOffres';
 import { libelleTerritoire } from '../../utils/territoires';
+import { FILTRES_VIDES, filtresDepuisProfil, paramsDepuisFiltres } from '../../utils/recherche';
 import type { UserType } from '../../types';
+import type { ReponsesDiagnostic } from '../../utils/diagnostic';
 import {
   BUDGETS,
+  effacerReponsesDiagnostic,
   etapeComplete,
   FORMES_JURIDIQUES,
   PARCOURS_VIDE,
   profilFinanceurDepuisParcours,
+  profilPorteurDepuisDiagnostic,
   profilPorteurDepuisParcours,
   PUBLICS,
+  reponsesDiagnosticGardees,
   regionDepuisCodePostal,
   SECTEURS_FINANCES,
   TAILLES,
   TYPES_ETABLISSEMENT,
   TYPES_ORGANISATION,
   type FormulaireParcours,
+  type Option,
 } from './parcours';
 import { messageErreur } from '../../utils/erreurs';
 
@@ -38,13 +46,33 @@ const ETAPES = [
   { label: 'Votre offre', description: 'Essai gratuit ou abonnement' },
 ];
 
+// Rappel des réponses reprises (texte de la section 5 du brief diagnostic-public) ; une région inconnue de
+// l'application (code postal 98000 par exemple) est dite telle quelle plutôt que laissée vide.
+// [À VALIDER — Monsieur DUCOUT] : « région non reconnue » n'est pas au brief pour cet écran (l'accueil dit « région non
+// reconnue, appels nationaux seulement », mais la recherche ouverte ensuite n'a pas de filtre de territoire).
+function rappelDiagnostic(r: ReponsesDiagnostic): string {
+  const libelle = (options: Option[], v: string) => options.find((o) => o.value === v)?.label ?? v;
+  const region = regionDepuisCodePostal(r.codePostal);
+  const type = libelle(
+    TYPES_ETABLISSEMENT.flatMap((g) => g.options),
+    r.type,
+  );
+  return `Nous avons repris vos réponses : ${type}, ${libelle(FORMES_JURIDIQUES, r.statut)}, ${
+    region ? libelleTerritoire(region) : 'région non reconnue'
+  }. Il manque le nom de votre structure.`;
+}
+
 // roleInitial absent = compte sans document utilisateur (connexion Google) : le rôle est demandé à l'accueil
 export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?: 'porteur' | 'financeur' }) {
   const { currentUser, creerDocumentUtilisateur, refreshUserProfile } = useAuth();
   const navigate = useNavigate();
   const [ecran, setEcran] = useState(0); // 0 = accueil, 1 à 3 = étapes
   const [cguAcceptees, setCguAcceptees] = useState(false);
-  const [role, setRole] = useState<'porteur' | 'financeur' | ''>(roleInitial ?? '');
+  // Réponses du diagnostic, lues une fois : un compte financeur n'en a pas l'usage (le diagnostic décrit un candidat)
+  const [diagnostic] = useState(() => (roleInitial === 'financeur' ? null : reponsesDiagnosticGardees()));
+  // Compte Google sans rôle après un diagnostic : « Candidat » présélectionné, le choix « Financeur » reste offert.
+  // [À VALIDER — Monsieur DUCOUT] : autre lecture possible, écran unique réservé à un compte déjà candidat.
+  const [role, setRole] = useState<'porteur' | 'financeur' | ''>(roleInitial ?? (diagnostic ? 'porteur' : ''));
   const [f, setF] = useState<FormulaireParcours>(PARCOURS_VIDE);
   const [enregistrement, setEnregistrement] = useState(false);
   const [erreur, setErreur] = useState('');
@@ -59,6 +87,7 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
 
   const region = regionDepuisCodePostal(f.codePostal);
   const roleChoisi = role as UserType;
+  const modeDiagnostic = diagnostic !== null && role === 'porteur';
 
   // Enregistre le profil (et le document utilisateur s'il manque), puis ouvre la destination
   const terminer = async (destination: string) => {
@@ -68,11 +97,23 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
     try {
       if (!roleInitial) await creerDocumentUtilisateur(role);
       const email = currentUser.email ?? '';
+      let arrivee = destination;
       if (role === 'porteur') {
-        await setDoc(doc(db, 'porteurProfiles', currentUser.uid), {
-          ...profilPorteurDepuisParcours(f, currentUser.uid, email),
-          updatedAt: Timestamp.now(),
-        });
+        // Après un diagnostic : profil tiré des réponses, date du diagnostic posée par le serveur (décision D6) ;
+        // arrivée sur la recherche filtrée selon ce profil, avec la marque de première arrivée (hors de l'adresse)
+        const profil =
+          modeDiagnostic && diagnostic
+            ? {
+                ...profilPorteurDepuisDiagnostic(diagnostic, f.nom, currentUser.uid, email),
+                diagnosticLe: serverTimestamp(),
+              }
+            : profilPorteurDepuisParcours(f, currentUser.uid, email);
+        await setDoc(doc(db, 'porteurProfiles', currentUser.uid), { ...profil, updatedAt: Timestamp.now() });
+        if (modeDiagnostic) {
+          // Région inconnue (98000 par exemple) : aucun filtre, la recherche s'ouvre sans paramètre
+          const params = paramsDepuisFiltres({ ...FILTRES_VIDES, ...filtresDepuisProfil(profil) }).toString();
+          arrivee = params ? `/aap/search?${params}` : '/aap/search';
+        }
       } else {
         await setDoc(doc(db, 'financeurProfiles', currentUser.uid), {
           ...profilFinanceurDepuisParcours(f, currentUser.uid, email),
@@ -84,8 +125,10 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
         { profileComplete: true, cguAccepteLe: Timestamp.now() },
         { merge: true },
       );
+      // Réponses du diagnostic effacées une fois le profil enregistré (décision D4) ; gardées si l'écriture échoue
+      effacerReponsesDiagnostic();
       await refreshUserProfile();
-      navigate(destination);
+      navigate(arrivee, modeDiagnostic ? { state: { premiereArrivee: true } } : undefined);
     } catch (err) {
       setErreur(messageErreur(err, "Erreur lors de l'enregistrement"));
     } finally {
@@ -103,9 +146,13 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
           {ecran === 0 ? (
             <>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">Bienvenue sur AAP Santé</h1>
-              <p className="text-gray-600">
-                Trois questions courtes pour trouver les appels à projets faits pour votre structure.
-              </p>
+              {modeDiagnostic && diagnostic ? (
+                <p className="text-gray-600">{rappelDiagnostic(diagnostic)}</p>
+              ) : (
+                <p className="text-gray-600">
+                  Trois questions courtes pour trouver les appels à projets faits pour votre structure.
+                </p>
+              )}
             </>
           ) : (
             <p className="text-sm text-gray-500">Étape {ecran} sur 3</p>
@@ -150,6 +197,15 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
                   </div>
                 </div>
               )}
+              {/* Après un diagnostic, seul le nom manque ; la ville se complète dans Mon profil (décision D5) */}
+              {modeDiagnostic && (
+                <Input
+                  label="Nom de la structure"
+                  value={f.nom}
+                  onChange={(e) => champ('nom', e.target.value)}
+                  required
+                />
+              )}
               <label className="flex items-start gap-3 text-sm text-gray-700">
                 <input
                   type="checkbox"
@@ -170,9 +226,21 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
                 </span>
               </label>
               <div className="flex justify-end">
-                <Button onClick={() => setEcran(1)} disabled={!cguAcceptees || !role}>
-                  Commencer
-                </Button>
+                {/* [À VALIDER — Monsieur DUCOUT] : le brief ne donne pas le bouton de cet écran ; « Voir mes appels » est
+                    repris du bouton de l'accueil */}
+                {modeDiagnostic ? (
+                  <Button
+                    onClick={() => terminer('/aap/search')}
+                    loading={enregistrement}
+                    disabled={!cguAcceptees || f.nom.trim() === ''}
+                  >
+                    Voir mes appels
+                  </Button>
+                ) : (
+                  <Button onClick={() => setEcran(1)} disabled={!cguAcceptees || !role}>
+                    Commencer
+                  </Button>
+                )}
               </div>
             </div>
           )}

@@ -104,8 +104,20 @@ export function manquesDuProfil(p: ProfilReco): string[] {
   return manques;
 }
 
+// Option « diagnostic » (changement diagnostic-public, décision D1 du 2026-11-27, « Garder les nationaux ») : le
+// diagnostic de l'accueil n'a que trois réponses, sans objets du projet. Il garde les appels nationaux non contredits,
+// ignore les objets du projet et ne compte que la région ou « france » (région inconnue : nationaux seulement, territoire
+// non précisé écarté) ; les autres exclusions restent celles des recommandations.
+export interface OptionsEvaluation {
+  diagnostic?: boolean;
+}
+
 // null : appel écarté (non contrôlé, clos, autre région, destinataires ou établissements qui contredisent le profil)
-export function evaluerAppel<T extends AppelReco>(aap: T, p: ProfilReco): Recommandation<T> | null {
+export function evaluerAppel<T extends AppelReco>(
+  aap: T,
+  p: ProfilReco,
+  { diagnostic = false }: OptionsEvaluation = {},
+): Recommandation<T> | null {
   if (!visiblePubliquement(aap)) return null;
   const jours = getDaysUntilDeadline(aap.deadline);
   if (jours !== null && jours < 0) return null;
@@ -116,7 +128,7 @@ export function evaluerAppel<T extends AppelReco>(aap: T, p: ProfilReco): Recomm
   const region = regionDuProfil(p);
   const territoires = (aap.territoriesEligible ?? []).filter((t) => t && t !== 'non-precise');
   let national = false;
-  if (!region) aVerifier.push('Région de votre structure inconnue');
+  if (!region && !diagnostic) aVerifier.push('Région de votre structure inconnue');
   else if (territoires.includes(region)) {
     points += 3;
     raisons.push(`Appel de votre région (${libelleTerritoire(region)})`);
@@ -124,7 +136,7 @@ export function evaluerAppel<T extends AppelReco>(aap: T, p: ProfilReco): Recomm
     national = true;
     points += 1;
     raisons.push('Appel national, ouvert à toutes les régions');
-  } else if (territoires.length === 0) aVerifier.push('Territoire non précisé sur la fiche');
+  } else if (territoires.length === 0 && !diagnostic) aVerifier.push('Territoire non précisé sur la fiche');
   else return null;
 
   const destinataires = aap.qualification?.destinataires ?? [];
@@ -150,7 +162,8 @@ export function evaluerAppel<T extends AppelReco>(aap: T, p: ProfilReco): Recomm
   } else if (codesProfil.length > 0 && codesFiche.length > 0 && codesFiche.every((c) => CODES_CONNUS.has(c)))
     return null;
 
-  const objets = (aap.qualification?.objets ?? []).filter((o) => (p.objetsProjet ?? []).includes(o));
+  const objetsProjet = diagnostic ? [] : (p.objetsProjet ?? []);
+  const objets = (aap.qualification?.objets ?? []).filter((o) => objetsProjet.includes(o));
   if (objets.length > 0) {
     points += 2;
     raisons.push(`Finance : ${objets.map(libelleObjet).join(', ')} (un de vos objets)`);
@@ -177,7 +190,7 @@ export function evaluerAppel<T extends AppelReco>(aap: T, p: ProfilReco): Recomm
     objetsFiche.includes('recherche-innovation') &&
     objetsFiche.every((o) => o === 'recherche-innovation' || o === 'autre');
   const faitDeLaRecherche =
-    (p.objetsProjet ?? []).includes('recherche-innovation') ||
+    objetsProjet.includes('recherche-innovation') ||
     p.typeEtablissement === 'recherche' ||
     p.structureType === 'laboratoire';
   // Horizon Europe finance des consortiums de recherche (tirage du 2026-11-19 : cinq appels sur vingt proposés à des
@@ -189,7 +202,9 @@ export function evaluerAppel<T extends AppelReco>(aap: T, p: ProfilReco): Recomm
     // Un appel national ne se recommande que sur un élément concret commun (« Première Usine » de Bpifrance, ouvert
     // aux associations, proposé à un EHPAD le 2026-11-13) ; un appel de la région sans domaine connu reste, avec réserve.
     // Question 29 (a) : le champ seul ne suffit plus pour un appel national (type d'établissement cité ou objet commun)
-    if (national) return null;
+    // Diagnostic (D1) : un appel national non contredit est gardé, sans quoi presque seuls les appels de la région
+    // seraient comptés (décompte local du 2026-11-27 : 1 à 22 appels régionaux par région, 40 à 96 avec les nationaux)
+    if (national && !diagnostic) return null;
     if (!champEgal && champ !== '' && (champFiche === 'sante' || champFiche === 'medico-social')) return null;
     if (!champEgal && (champFiche === '' || champFiche === 'incertain'))
       aVerifier.push("Domaine de l'appel non précisé");

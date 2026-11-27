@@ -1,30 +1,53 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Target, TrendingUp, Shield, Zap, Users, Building2, Landmark, Eye } from 'lucide-react';
+import { doc, getDoc } from 'firebase/firestore';
+import { Search, Target, TrendingUp, Shield, Zap, Users, Building2, Landmark } from 'lucide-react';
+import { db } from '../../config/firebase';
 import { STRIPE_PLANS } from '../../config/stripe'; // seule source des montants (financeur-vendable, 2026-10-21)
+import { BandeauChiffres, DiagnosticAccueil, type LectureVitrine } from '../../components/diagnostic/DiagnosticAccueil';
+import type { Vitrine } from '../../utils/diagnostic';
 
 // Accueil (navigation-et-pages-publiques, 2026-10-20) : l'en-tête et le pied de page viennent du gabarit commun ; le
-// choix du profil se fait dès le premier écran (retour de Monsieur DUCOUT).
+// choix du profil se fait dès le premier écran (retour de Monsieur DUCOUT). Depuis le 2026-11-27 (diagnostic-public) :
+// diagnostic sans compte en haut de page ; l'accès administrateur est passé dans le pied de page.
 const PROFILS = [
   { icone: Building2, titre: 'Je cherche des financements', texte: 'Établissement sanitaire ou médico-social, association, collectivité : trouvez les appels qui vous concernent et candidatez.', lien: '/signup?type=porteur', bouton: 'Créer mon compte candidat' },
   { icone: Landmark, titre: 'Je finance des projets', texte: 'ARS, caisse, fondation, collectivité, entreprise : publiez vos appels et recevez les candidatures.', lien: '/signup?type=financeur', bouton: 'Créer mon compte financeur' },
-  { icone: Eye, titre: "J'administre la plateforme", texte: 'Contrôle des fiches issues de la veille, comptes, statistiques : accès réservé.', lien: '/login', bouton: 'Connexion administrateur' },
 ];
 
 export default function LandingPage() {
+  // Une seule lecture par affichage, celle du document public de la vitrine : le bandeau et le diagnostic en sont
+  // calculés (décision D3), sans lecture de la collection aap
+  const [lecture, setLecture] = useState<LectureVitrine>({ etat: 'en-cours' });
+  const lue = useRef(false);
+  useEffect(() => {
+    // React.StrictMode (main.tsx) lance deux fois cet effet en développement : sans cette garde, deux lectures
+    if (lue.current) return;
+    lue.current = true;
+    getDoc(doc(db, 'statistiquesPubliques', 'vitrine'))
+      .then((s) => setLecture(s.exists() ? { etat: 'lue', vitrine: s.data() as Vitrine } : { etat: 'echec' }))
+      .catch((err) => {
+        console.error('Vitrine non lue :', err);
+        setLecture({ etat: 'echec' });
+      });
+  }, []);
+
   return (
     <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-primary-50 to-secondary-50">
+      {/* Hero Section : diagnostic sans compte */}
+      <section className="py-16 bg-gradient-to-br from-primary-50 to-secondary-50">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-5xl font-bold text-gray-900 mb-6">
-              Trouvez les meilleurs appels à projets en France
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+              Quels appels à projets pour votre établissement ?
             </h1>
-            <p className="text-xl text-gray-600 mb-10">
-              Les appels à projets de la santé et du médico-social, relus et qualifiés, en un seul endroit
+            <p className="text-xl text-gray-600 mb-6">
+              Trois réponses, vingt secondes, sans compte : nous vous montrons les appels ouverts en santé et médico-social qui concernent votre structure.
             </p>
+            {lecture.etat === 'lue' && <BandeauChiffres vitrine={lecture.vitrine} />}
           </div>
-          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          <DiagnosticAccueil lecture={lecture} />
+          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mt-10">
             {PROFILS.map(p => {
               const Icone = p.icone;
               return (
@@ -85,7 +108,7 @@ export default function LandingPage() {
               <Zap className="h-12 w-12 text-primary-600 mb-4" />
               <h3 className="text-xl font-semibold mb-2">Alertes personnalisées</h3>
               <p className="text-gray-600">
-                Recevez des notifications dès qu'un AAP correspond à vos critères
+                Chaque lundi, un courriel avec les nouveaux appels qui correspondent à votre structure et à vos recherches sauvegardées.
               </p>
             </div>
 
@@ -93,7 +116,7 @@ export default function LandingPage() {
               <Target className="h-12 w-12 text-primary-600 mb-4" />
               <h3 className="text-xl font-semibold mb-2">Candidature et suivi</h3>
               <p className="text-gray-600">
-                Candidatez depuis la fiche, pré-remplissez le dossier à partir de votre PDF, suivez chaque réponse
+                Candidatez sur le site officiel du financeur et suivez tous vos dossiers au même endroit.
               </p>
             </div>
           </div>

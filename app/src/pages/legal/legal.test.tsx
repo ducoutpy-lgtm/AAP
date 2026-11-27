@@ -1,7 +1,7 @@
 // Tests de rendu des pages légales (changement degel-application-complete 5.1) : texte présent, aucune mention
 // « en cours de développement », champs à valider signalés. Rendu dans jsdom avec un routeur en mémoire.
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import MentionsLegalesPage from './MentionsLegalesPage';
 import CguPage from './CguPage';
@@ -36,6 +36,42 @@ describe('pages légales', () => {
     // Décisions de Monsieur DUCOUT du 2026-11-13 appliquées : plus rien en suspens, emplacement vérifié écrit en clair
     expect(screen.queryAllByText(/À VALIDER/)).toHaveLength(0);
     expect(screen.getAllByText(/comptes de connexion .* États-Unis/).length).toBeGreaterThan(0);
+  });
+
+  // Changement diagnostic-public (tâche 6.4, 2026-11-27) : deux traitements nouveaux, le compteur anonyme des
+  // diagnostics de l'accueil et la marque d'origine du profil d'un compte créé après un diagnostic
+  it('la politique de confidentialité décrit le compteur anonyme des diagnostics et la marque d’origine', () => {
+    // Les rendus des tests précédents restent dans le document (pas de nettoyage automatique, globals: false)
+    cleanup();
+    rendre(<ConfidentialitePage />);
+    expect(screen.getByText(/Diagnostic de l'accueil et compteur anonyme/).parentElement).toHaveTextContent(
+      /code postal .* n'est pas enregistré.*ni code postal, ni identifiant de compte, ni adresse IP/,
+    );
+    expect(screen.getByText(/Origine du compte/).parentElement).toHaveTextContent(/après un diagnostic.*date/);
+    // Réponses gardées dans la mémoire de session de l'onglet pour l'inscription, effacées ensuite
+    expect(screen.getByText(/mémoire de session/)).toHaveTextContent(/fermeture de l'onglet/);
+  });
+
+  // Relecture du 2026-11-27 : la section des témoins se contredisait (« n'utilise que les témoins ... de
+  // l'authentification », « aucun témoin ... de mesure d'audience ») alors que la mémoire de session sert aussi à ne
+  // compter qu'une fois un diagnostic ; aucune durée n'était donnée pour le compteur ; la date de mise à jour, commune
+  // aux trois pages, n'avait pas suivi les changements de cette page
+  it('confidentialité : témoins sans contradiction, durée du compteur, date de mise à jour de la page', () => {
+    cleanup();
+    rendre(<ConfidentialitePage />);
+    const temoins = screen.getByRole('heading', { name: 'Témoins de connexion' }).parentElement!;
+    expect(temoins).not.toHaveTextContent(/n'utilise que les témoins strictement nécessaires/);
+    expect(temoins).not.toHaveTextContent(/ni de mesure d'audience n'est déposé/);
+    expect(temoins).toHaveTextContent(/ne compter qu'une fois.*mesure de l'usage du diagnostic/);
+    const durees = screen.getByRole('heading', { name: 'Durées de conservation' }).parentElement!;
+    expect(durees).toHaveTextContent(/Compteur anonyme des diagnostics : un an/);
+    expect(screen.getByText(/Dernière mise à jour/)).toHaveTextContent('Dernière mise à jour : 27 novembre 2026.');
+    // Les deux autres pages gardent leur date
+    cleanup();
+    rendre(<CguPage />);
+    expect(screen.getByText(/Dernière mise à jour/)).toHaveTextContent(
+      `Dernière mise à jour : ${EDITEUR.dateMiseAJour}.`,
+    );
   });
 
   it('les conditions générales et les mentions légales ne laissent plus rien en suspens', () => {

@@ -18,7 +18,17 @@ export function Section({ titre, children }: { titre: string; children: ReactNod
   );
 }
 
-export function LegalLayout({ titre, children }: { titre: string; children: ReactNode }) {
+// miseAJour : date propre à une page modifiée seule (la politique de confidentialité depuis le 2026-11-27) ; les autres
+// pages gardent la date commune d'editeur.ts
+export function LegalLayout({
+  titre,
+  children,
+  miseAJour = EDITEUR.dateMiseAJour,
+}: {
+  titre: string;
+  children: ReactNode;
+  miseAJour?: string;
+}) {
   return (
     <div className="min-h-screen bg-gray-50 py-12">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -27,7 +37,7 @@ export function LegalLayout({ titre, children }: { titre: string; children: Reac
         </Link>
         <h1 className="text-3xl font-bold text-gray-900 mt-4 mb-2">{titre}</h1>
         <p className="text-sm text-gray-500 mb-8">
-          {EDITEUR.nomService}, édité par {EDITEUR.raisonSociale}. Dernière mise à jour : {EDITEUR.dateMiseAJour}.
+          {EDITEUR.nomService}, édité par {EDITEUR.raisonSociale}. Dernière mise à jour : {miseAJour}.
         </p>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">{children}</div>
         <nav className="mt-8 text-sm text-gray-600 flex flex-wrap gap-4">

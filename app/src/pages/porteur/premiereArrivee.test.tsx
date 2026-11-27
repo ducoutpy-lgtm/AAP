@@ -1,0 +1,139 @@
+// Première arrivée sur la recherche après une inscription par le diagnostic de l'accueil (changement diagnostic-public,
+// tâche 6.1, 2026-11-27) : la page dit combien d'appels la recherche filtrée montre et rappelle le courriel du lundi.
+// Le nombre est celui de la recherche affichée, pas celui du diagnostic (risque noté dans design.md). Firestore, le
+// compte et le journal sont remplacés par des doublures.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+
+const etat = vi.hoisted(() => ({
+  compte: { currentUser: { uid: 'p1' }, userProfile: { uid: 'p1', userType: 'porteur', profileComplete: true } },
+  profil: {} as Record<string, unknown>,
+  aap: [] as Record<string, unknown>[],
+}));
+vi.mock('../../config/firebase', () => ({ db: {} }));
+vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => etat.compte }));
+vi.mock('../../services/journalService', () => ({ journaliser: vi.fn() }));
+vi.mock('../../hooks/useMarquerDemarrage', () => ({ useMarquerDemarrage: vi.fn() }));
+vi.mock('../../services/favorisService', () => ({
+  lireFavoris: () => Promise.resolve(new Set<string>()),
+  basculerFavori: vi.fn(),
+}));
+vi.mock('firebase/firestore', () => ({
+  collection: vi.fn(),
+  query: vi.fn(),
+  where: vi.fn(),
+  orderBy: vi.fn(),
+  doc: vi.fn(),
+  addDoc: vi.fn(),
+  Timestamp: class {},
+  getDoc: vi.fn(() => Promise.resolve({ exists: () => true, data: () => etat.profil })),
+  getDocs: vi.fn(() => Promise.resolve({ docs: etat.aap.map((a) => ({ id: a.id as string, data: () => a })) })),
+}));
+
+import SearchAapPage from './SearchAapPage';
+
+const appel = (id: string, territoires: string[]) => ({
+  id,
+  title: `Appel ${id}`,
+  description: 'Description',
+  status: 'published',
+  financeurName: 'Financeur',
+  deadline: null,
+  validation: { statut: 'validee', commentaire: '', date: '2026-11-20', par: 'modele' },
+  territoriesEligible: territoires,
+  sectorsTargeted: [],
+});
+const MESSAGE = 'Vos 2 appels. Vous recevrez les nouveaux chaque lundi par courriel ; réglage dans Mon profil.';
+
+beforeEach(() => {
+  // Deux appels pour l'Île-de-France (un régional, un national), un pour la Bretagne
+  etat.aap = [appel('a1', ['ile-de-france']), appel('a2', ['france']), appel('a3', ['bretagne'])];
+  etat.profil = { address: { region: 'ile-de-france' } };
+});
+afterEach(cleanup);
+
+describe('recherche : message de première arrivée', () => {
+  it('arrivée après l’intégration, recherche filtrée sur la région : nombre de la recherche et courriel du lundi', async () => {
+    render(
+      <MemoryRouter
+        initialEntries={[
+          { pathname: '/aap/search', search: '?territory=ile-de-france', state: { premiereArrivee: true } },
+        ]}
+      >
+        <SearchAapPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent(MESSAGE, { normalizeWhitespace: true });
+    expect(screen.getByRole('link', { name: 'Mon profil' })).toHaveAttribute('href', '/profil');
+  });
+
+  // La page pose elle-même le filtre du profil quand l'adresse n'en porte aucun ; cette réécriture de l'adresse efface
+  // l'état de navigation : le message doit rester, avec le nombre de la recherche filtrée
+  it('filtre posé par la page d’après le profil : le message reste et suit le nombre filtré', async () => {
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/aap/search', state: { premiereArrivee: true } }]}>
+        <SearchAapPage />
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(MESSAGE));
+  });
+
+  // Relecture du 2026-11-27 : la marque restait dans l'historique, un rechargement (F5) ou un retour arrière
+  // réaffichait le message
+  it('marque retirée de l’historique une fois lue : le message reste affiché, l’état de navigation est vide', async () => {
+    function EtatNavigation() {
+      return <p data-testid="etat">{JSON.stringify(useLocation().state ?? null)}</p>;
+    }
+    render(
+      <MemoryRouter
+        initialEntries={[
+          { pathname: '/aap/search', search: '?territory=ile-de-france', state: { premiereArrivee: true } },
+        ]}
+      >
+        <Routes>
+          <Route
+            path="/aap/search"
+            element={
+              <>
+                <SearchAapPage />
+                <EtatNavigation />
+              </>
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent(MESSAGE, { normalizeWhitespace: true });
+    await waitFor(() => expect(screen.getByTestId('etat')).toHaveTextContent('null'));
+    expect(screen.getByRole('status')).toBeInTheDocument();
+  });
+
+  // Le nombre du message est celui de la recherche du profil : un filtre changé ensuite par l'utilisateur retire le
+  // message plutôt que de lui faire annoncer « Vos 3 appels » pour une autre recherche
+  it('filtre changé par l’utilisateur : le message disparaît', async () => {
+    render(
+      <MemoryRouter
+        initialEntries={[
+          { pathname: '/aap/search', search: '?territory=ile-de-france', state: { premiereArrivee: true } },
+        ]}
+      >
+        <SearchAapPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent(MESSAGE, { normalizeWhitespace: true });
+    fireEvent.click(screen.getByRole('button', { name: /^Retirer / }));
+    await waitFor(() => expect(screen.getByText('Appel a3')).toBeInTheDocument());
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('arrivée ordinaire : aucun message', async () => {
+    render(
+      <MemoryRouter initialEntries={['/aap/search?territory=ile-de-france']}>
+        <SearchAapPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Appel a1')).toBeInTheDocument();
+    expect(screen.queryByText(/Vous recevrez les nouveaux chaque lundi/)).toBeNull();
+  });
+});

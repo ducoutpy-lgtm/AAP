@@ -1,7 +1,7 @@
 // Page Testeurs de l'administration (jour 4 du plan MVP, changement suivi-testeurs, 2026-10-21) : qui utilise
 // l'application et ce que chacun y fait, d'après la collection journal.
 import { Fragment, useEffect, useState } from 'react';
-import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
+import { collection, getCountFromServer, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { MessageCircle, Users } from 'lucide-react';
 import { db } from '../../config/firebase';
 import { Card } from '../../components/ui/Card';
@@ -26,6 +26,15 @@ const ROLES: Record<UserType, string> = { porteur: 'Candidat', financeur: 'Finan
 const dateFr = (d: Date | null) => (d ? d.toLocaleDateString('fr-FR') : '-');
 const dateHeureFr = (d: Date) =>
   d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const s = (n: number) => (n > 1 ? 's' : '');
+
+// Ligne des diagnostics de l'accueil (diagnostic-public, tâche 5.2) : pas de pourcentage sans diagnostic
+function ligneDiagnostics(c: { tous: number; sansResultat: number }, apresDiagnostic: number): string {
+  const part =
+    c.tous > 0 ? `, dont ${c.sansResultat} sans résultat (${Math.round((c.sansResultat / c.tous) * 100)} %)` : '';
+  const comptes = `${apresDiagnostic} compte${s(apresDiagnostic)} créé${s(apresDiagnostic)} après un diagnostic`;
+  return `${c.tous} diagnostic${s(c.tous)} de l'accueil${part} · ${comptes}`;
+}
 
 export default function TesteursPage() {
   const [resumes, setResumes] = useState<ResumeCompte[]>([]);
@@ -34,17 +43,37 @@ export default function TesteursPage() {
   const [ouvert, setOuvert] = useState<string | null>(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
+  const [diagnostics, setDiagnostics] = useState<{ tous: number; sansResultat: number } | null>(null);
+  const [apresDiagnostic, setApresDiagnostic] = useState(0);
 
   useEffect(() => {
     (async () => {
       try {
-        const [utilisateurs, porteurs, financeurs, lignes, avis] = await Promise.all([
+        // Compteur anonyme des diagnostics (diagnostic-public, D7) : comptage par agrégat, une lecture facturée par
+        // tranche de 1 000 documents au lieu d'une par diagnostic (quota de 50 000 lectures par jour épuisé le
+        // 2026-11-26). Échec isolé : une règle diagnostics pas encore en ligne ne doit pas vider toute la page.
+        const collectionDiagnostics = collection(db, 'diagnostics');
+        const comptesDiagnostics = Promise.all([
+          getCountFromServer(collectionDiagnostics),
+          getCountFromServer(query(collectionDiagnostics, where('trouves', '==', 0))),
+        ]).then(
+          ([tous, sansResultat]) => ({ tous: tous.data().count, sansResultat: sansResultat.data().count }),
+          (err) => {
+            console.error('Compteur des diagnostics non chargé :', err);
+            return null;
+          },
+        );
+        const [utilisateurs, porteurs, financeurs, lignes, avis, compteDiagnostics] = await Promise.all([
           getDocs(collection(db, 'users')),
           getDocs(collection(db, 'porteurProfiles')),
           getDocs(collection(db, 'financeurProfiles')),
           getDocs(query(collection(db, 'journal'), orderBy('le', 'desc'), limit(5000))),
           getDocs(query(collection(db, 'retours'), orderBy('le', 'desc'), limit(200))),
+          comptesDiagnostics,
         ]);
+        setDiagnostics(compteDiagnostics);
+        // Comptes créés après un diagnostic : marque d'origine du profil (décision D6), écrite par l'intégration
+        setApresDiagnostic(porteurs.docs.filter((d) => d.data().origine === 'diagnostic').length);
         setRetours(lesPlusRecents(avis.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Retour, 'id'>) }))));
         const structures = new Map<string, string>();
         porteurs.docs.forEach((d) => structures.set(d.id, d.data().structureName ?? ''));
@@ -138,6 +167,15 @@ export default function TesteursPage() {
             </Card>
           ))}
         </div>
+
+        {/* Diagnostics de l'accueil : compteur anonyme, aucun diagnostic n'est relié à un compte précis */}
+        <Card className="!p-4 mb-8">
+          {diagnostics ? (
+            <p className="text-gray-800">{ligneDiagnostics(diagnostics, apresDiagnostic)}</p>
+          ) : (
+            <p className="text-gray-500">Compteur des diagnostics non chargé.</p>
+          )}
+        </Card>
 
         <Card className="!p-0 overflow-x-auto">
           <table className="min-w-full text-sm">

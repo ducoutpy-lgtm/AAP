@@ -16,6 +16,7 @@ import {
   collectionGroup,
   deleteDoc,
   doc,
+  getCountFromServer,
   getDoc,
   getDocs,
   increment,
@@ -28,6 +29,8 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
+import { FORMES_JURIDIQUES, TYPES_ETABLISSEMENT } from '../../src/pages/onboarding/parcours';
+import { REGIONS } from '../../src/pages/profile/profilFormulaire';
 
 const regles = readFileSync(fileURLToPath(new URL('../../firestore.rules', import.meta.url)), 'utf8');
 
@@ -1403,5 +1406,85 @@ describe('comptes suspendus : registre des suspensions (question 51)', () => {
         email: 'porteur2@exemple.fr',
       }),
     );
+  });
+});
+
+// Compteur anonyme des diagnostics de l'accueil (changement diagnostic-public, décision D7, tâche 5.1, 2026-11-27) :
+// un visiteur sans compte crée un document par diagnostic calculé ; ni identifiant, ni code postal, ni texte libre.
+// Les listes viennent du parcours d'intégration et de Mon profil : si une valeur y est ajoutée sans l'être à la règle,
+// le test « toutes les valeurs des listes » échoue, au lieu d'un compteur muet en ligne.
+describe('diagnostics : compteur anonyme (diagnostic-public, D7)', () => {
+  const diagnostic = (champs: Record<string, unknown> = {}) => ({
+    type: 'ehpad',
+    statut: 'etablissement-public',
+    region: 'ile-de-france',
+    trouves: 12,
+    creeLe: serverTimestamp(),
+    ...champs,
+  });
+
+  it('un visiteur sans compte et un compte connecté créent un diagnostic valide', async () => {
+    await assertSucceeds(setDoc(doc(visiteur(), 'diagnostics/d1'), diagnostic()));
+    await assertSucceeds(setDoc(doc(porteur(), 'diagnostics/d2'), diagnostic()));
+    // Région inconnue (98000) : région vide, appels nationaux seulement ; aucun appel trouvé : 0
+    await assertSucceeds(setDoc(doc(visiteur(), 'diagnostics/d3'), diagnostic({ region: '', trouves: 0 })));
+    await assertSucceeds(setDoc(doc(visiteur(), 'diagnostics/d4'), diagnostic({ trouves: 2000 })));
+  });
+
+  it('toutes les valeurs des listes du parcours et de Mon profil sont acceptées', async () => {
+    const types = TYPES_ETABLISSEMENT.flatMap((g) => g.options.map((o) => o.value));
+    const statuts = FORMES_JURIDIQUES.map((o) => o.value);
+    const regions = REGIONS.map((r) => r.value);
+    for (const type of types)
+      await assertSucceeds(setDoc(doc(visiteur(), `diagnostics/t-${type}`), diagnostic({ type })));
+    for (const statut of statuts)
+      await assertSucceeds(setDoc(doc(visiteur(), `diagnostics/s-${statut}`), diagnostic({ statut })));
+    for (const region of regions)
+      await assertSucceeds(setDoc(doc(visiteur(), `diagnostics/r-${region}`), diagnostic({ region })));
+  });
+
+  it('clé hors liste ou clé manquante refusée (code postal, identifiant de compte)', async () => {
+    await assertFails(setDoc(doc(visiteur(), 'diagnostics/cp'), diagnostic({ codePostal: '91000' })));
+    await assertFails(setDoc(doc(porteur(), 'diagnostics/uid'), diagnostic({ userId: 'porteur1' })));
+    const incomplet: Record<string, unknown> = diagnostic();
+    delete incomplet.trouves;
+    await assertFails(setDoc(doc(visiteur(), 'diagnostics/incomplet'), incomplet));
+  });
+
+  it('valeur hors des listes fermées refusée', async () => {
+    await assertFails(setDoc(doc(visiteur(), 'diagnostics/type'), diagnostic({ type: 'clinique-de-luxe' })));
+    await assertFails(setDoc(doc(visiteur(), 'diagnostics/statut'), diagnostic({ statut: 'secte' })));
+    await assertFails(setDoc(doc(visiteur(), 'diagnostics/region'), diagnostic({ region: 'france' })));
+    await assertFails(setDoc(doc(visiteur(), 'diagnostics/vide'), diagnostic({ type: '' })));
+  });
+
+  it('nombre d’appels trouvés : entier de 0 à 2 000 seulement', async () => {
+    await assertFails(setDoc(doc(visiteur(), 'diagnostics/negatif'), diagnostic({ trouves: -1 })));
+    await assertFails(setDoc(doc(visiteur(), 'diagnostics/trop'), diagnostic({ trouves: 2001 })));
+    await assertFails(setDoc(doc(visiteur(), 'diagnostics/decimal'), diagnostic({ trouves: 1.5 })));
+    await assertFails(setDoc(doc(visiteur(), 'diagnostics/texte'), diagnostic({ trouves: '12' })));
+  });
+
+  it('date de création : celle du serveur seulement', async () => {
+    await assertFails(setDoc(doc(visiteur(), 'diagnostics/date'), diagnostic({ creeLe: new Date(2026, 0, 1) })));
+  });
+
+  it('lecture, modification et suppression refusées hors administrateur ; l’administrateur lit et compte', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) =>
+      setDoc(doc(ctx.firestore(), 'diagnostics/d1'), { ...diagnostic(), creeLe: new Date() }),
+    );
+    await assertFails(getDoc(doc(visiteur(), 'diagnostics/d1')));
+    await assertFails(getDoc(doc(porteur(), 'diagnostics/d1')));
+    await assertFails(getDocs(collection(porteur(), 'diagnostics')));
+    await assertFails(getCountFromServer(collection(financeur(), 'diagnostics')));
+    await assertFails(updateDoc(doc(porteur(), 'diagnostics/d1'), { trouves: 0 }));
+    await assertFails(deleteDoc(doc(visiteur(), 'diagnostics/d1')));
+    await assertSucceeds(getDoc(doc(admin(), 'diagnostics/d1')));
+    await assertSucceeds(getDocs(collection(admin(), 'diagnostics')));
+    // Comptage par agrégat (page Testeurs) : une lecture facturée par tranche de 1 000 documents, pas une par document
+    await assertSucceeds(getCountFromServer(query(collection(admin(), 'diagnostics'), where('trouves', '==', 0))));
+    // Même l'administrateur ne réécrit ni n'efface un compteur
+    await assertFails(updateDoc(doc(admin(), 'diagnostics/d1'), { trouves: 0 }));
+    await assertFails(deleteDoc(doc(admin(), 'diagnostics/d1')));
   });
 });
