@@ -781,6 +781,28 @@ describe('contact et messagerie : champs bornés', () => {
 // Question 50 (« construire » de Monsieur DUCOUT, 2026-11-26) : la page Messages lisait une collection `conversations`
 // que rien n'écrivait ni ne couvrait. Une conversation par candidature envoyée (identifiant = celui de la candidature),
 // entre ses deux seuls participants ; les messages restent dans `messages` (export des données personnelles).
+// Troisième passe (2026-11-27, point 8, « L'imposer maintenant ») : un essai dont la date de fin est passée ne compte
+// plus comme un abonnement actif (il n'était appliqué nulle part) ; un essai sans date de fin connue reste ouvert.
+describe('essai de 14 jours', () => {
+  it('essai terminé : plus de création de candidature ; essai en cours : création acceptée', async () => {
+    const candidature = {
+      porteurId: 'porteur1',
+      financeurId: 'f1',
+      aapId: 'ouvert-f1',
+      status: 'draft',
+      projectTitle: 'Projet',
+    };
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'users/porteur1'), { trialEndsAt: new Date(Date.now() - 86_400_000) });
+    });
+    await assertFails(setDoc(doc(porteur(), 'applications/essai-fini'), candidature));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'users/porteur1'), { trialEndsAt: new Date(Date.now() + 3 * 86_400_000) });
+    });
+    await assertSucceeds(setDoc(doc(porteur(), 'applications/essai-en-cours'), candidature));
+  });
+});
+
 describe('messagerie : une conversation par candidature (question 50)', () => {
   const conversation = {
     participants: ['porteur1', 'f1'],

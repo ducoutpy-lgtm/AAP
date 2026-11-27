@@ -10,6 +10,7 @@ import { Check, AlertCircle } from 'lucide-react';
 import { loadStripe } from '@stripe/stripe-js/pure';
 import { messageErreur } from '../../utils/erreurs';
 import { EDITEUR } from '../legal/editeur';
+import { enDate } from '../../utils/dates';
 
 export default function SelectPlanPage() {
   const { userProfile } = useAuth();
@@ -108,6 +109,10 @@ export default function SelectPlanPage() {
           'Support prioritaire',
         ];
 
+  const finEssai = enDate(userProfile.trialEndsAt);
+  const essaiTermine =
+    userProfile.subscriptionStatus === 'trial' && finEssai !== null && finEssai.getTime() <= Date.now();
+
   return (
     <div className="min-h-screen bg-gray-50 py-12">
       <div className="container mx-auto px-4">
@@ -115,8 +120,15 @@ export default function SelectPlanPage() {
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-gray-900 mb-4">Choisissez votre formule</h1>
           <p className="text-xl text-gray-600">{TRIAL_DAYS} jours d'essai gratuit • Aucune carte bancaire requise</p>
-          {userProfile.subscriptionStatus === 'trial' && userProfile.trialEndsAt && (
+          {userProfile.subscriptionStatus === 'trial' && userProfile.trialEndsAt && !essaiTermine && (
             <p className="mt-2 text-sm text-primary-600">Votre période d'essai est en cours</p>
+          )}
+          {/* Essai de 14 jours imposé (troisième passe, point 8, 2026-11-27) : la garde d'abonnement renvoie ici un essai
+              terminé ; la page ne dit plus « en cours » et ne propose plus de le continuer */}
+          {essaiTermine && finEssai && (
+            <p className="mt-2 text-sm text-error-700">
+              Votre période d'essai s'est terminée le {finEssai.toLocaleDateString('fr-FR')}.
+            </p>
           )}
         </div>
 
@@ -200,7 +212,7 @@ export default function SelectPlanPage() {
         </div>
 
         {/* Skip for now (if in trial) */}
-        {userProfile.subscriptionStatus === 'trial' && (
+        {userProfile.subscriptionStatus === 'trial' && !essaiTermine && (
           <div className="text-center">
             <button onClick={handleSkipTrial} className="text-gray-600 hover:text-gray-900 underline">
               Continuer avec la période d'essai

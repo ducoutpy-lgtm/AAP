@@ -87,9 +87,14 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
+    // Essai de 14 jours (troisième passe, point 8, décision « L'imposer maintenant » du 2026-11-27) : un essai dont la
+    // date de fin est passée ne compte plus ; un essai sans date de fin connue reste ouvert (rien ne dit quand il a
+    // commencé)
     function hasActiveSubscription() {
       return isAuthenticated() &&
-             (userData().subscriptionStatus == 'active' || userData().subscriptionStatus == 'trial');
+             (userData().subscriptionStatus == 'active'
+              || (userData().subscriptionStatus == 'trial'
+                  && (!('trialEndsAt' in userData()) || userData().trialEndsAt > request.time)));
     }
 
     function isAdmin() {

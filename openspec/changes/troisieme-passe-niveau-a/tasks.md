@@ -22,7 +22,13 @@ son accord direct.
 - [x] 1.4 (10) Dépendances de développement vulnérables (vite, vitest).
   (`27e75c8` : Vite 6, Vitest 4 ; 0 alerte critique ; 8 alertes restent, hors vite et vitest (minimatch par
   @typescript-eslint 6, glob par sucrase) ; 309 tests et 88 tests de règles sous Vitest 4 verts.)
-- [ ] 1.5 (8) Essai de 14 jours : question à Monsieur DUCOUT.
+- [x] 1.5 (8) Essai de 14 jours : question à Monsieur DUCOUT.
+  (2026-11-27, « L'imposer maintenant » : la garde d'abonnement envoie vers les offres un essai dont la date de fin est
+  passée (administrateur exempté, essai sans date gardé ouvert) ; les règles ne comptent plus un tel essai comme actif ;
+  la page des offres dit « Votre période d'essai s'est terminée le ... » et ne propose plus de continuer l'essai.
+  Tests en échec avant (garde, règles, page des offres) ; 312 tests de l'application, 89 de règles ; parcours sur les
+  émulateurs avec un essai fini la veille. En ligne, les comptes en essai de plus de 14 jours, comptes de test compris,
+  perdront l'accès dès la mise en ligne ; le paiement n'est pas branché.)
 
 ## 2. Chaîne du lundi
 
