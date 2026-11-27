@@ -9,14 +9,17 @@ Ce que fait le script, pour chaque fiche controlee (scrape_metadata.verification
   1. calcule la decision (scraping/verification.decision_du_modele) : validee, rejetee ou a_corriger, et les
      corrections lisibles (dates, montants) lues sur la page par le modele ;
   2. retrouve le document (identifiant derive de l'adresse) ; passe si verdict humain ou brouillon hors champ ;
-  3. --dry-run : affiche les comptes et cinq exemples, n'ecrit rien ;
-  4. sinon : sauvegarde JSON dans scripts/sauvegardes/controle_<date>.json, puis ecrit validation (au nom du
+  3. sans option (essai a blanc) : affiche les comptes et cinq exemples, n'ecrit rien ;
+  4. avec --reel : sauvegarde JSON dans scripts/sauvegardes/controle_<date>.json, puis ecrit validation (au nom du
      modele), tags, les champs corriges (deadline, publicationDate, budgetMin, budgetMax, budgetTotal) et
      status = archived pour une fiche rejetee. Rien d'autre n'est touche.
 
 Usage :
-  python scripts/appliquer_controle.py --dry-run
   python scripts/appliquer_controle.py
+  python scripts/appliquer_controle.py --reel
+
+Essai a blanc par defaut depuis le 2026-11-27 (point 21 de la note du 2026-11-25) : un lancement sans option ecrivait
+en base. --dry-run reste accepte pour les commandes deja ecrites et l'emporte sur --reel.
 """
 from __future__ import annotations
 
@@ -60,6 +63,7 @@ def _serialisable(valeur):
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Decision du controle du modele appliquee aux fiches de la base.")
+    parser.add_argument("--reel", action="store_true", help="ecrire en base (sinon essai a blanc)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--key", default=str(imp.DEFAULT_KEY))
     args = parser.parse_args()
@@ -112,8 +116,8 @@ def main() -> int:
     print(f"{len(a_ecrire)} fiches a mettre a jour")
     for ident, d, maj in a_ecrire[:5]:
         print(f"  {ident}  {(d.get('title') or '')[:55]}  -> {maj['validation']['statut']} : {maj['validation']['commentaire'][:90]}")
-    if args.dry_run:
-        print("Essai a blanc : rien n'a ete ecrit.")
+    if args.dry_run or not args.reel:
+        print("Essai a blanc : rien n'a ete ecrit (option --reel pour ecrire).")
         return 0
     if not a_ecrire:
         return 0

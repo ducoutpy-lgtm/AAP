@@ -184,3 +184,6 @@ def test_veille_md_donne_la_commande_exacte_de_l_essai_a_blanc_de_peremption():
     assert "`python scripts/perimer_fiches.py --dry-run`" in texte
     script = (Path(__file__).resolve().parents[2] / "scripts" / "perimer_fiches.py").read_text(encoding="utf-8")
     assert 'add_argument("--dry-run"' in script
+    # Point 21 (2026-11-27) : le script n'ecrit plus qu'avec --reel ; la commande d'ecriture citee doit le porter.
+    assert "`python scripts/perimer_fiches.py --reel`" in texte
+    assert 'add_argument("--reel"' in script

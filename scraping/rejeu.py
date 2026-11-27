@@ -130,7 +130,7 @@ def rapport_markdown(journaux: dict[str, list[dict]], perimables: list[dict], au
     lignes += ["", f"## Fiches absentes de leur page depuis au moins {SEUIL_PEREMPTION} rejeux", "",
                "À passer « à corriger » par `scripts/perimer_fiches.py`, depuis la racine du dépôt (environnement `.venv`) : "
                "d'abord l'essai à blanc `python scripts/perimer_fiches.py --dry-run`, qui n'écrit rien ; puis, seulement "
-               "avec l'accord de Monsieur DUCOUT, `python scripts/perimer_fiches.py`, qui sauvegarde les fiches dans "
+               "avec l'accord de Monsieur DUCOUT, `python scripts/perimer_fiches.py --reel`, qui sauvegarde les fiches dans "
                "`scripts/sauvegardes/` puis écrit dans Firestore.", ""]
     lignes += [f"- {(f.get('titre') or '')[:80]} ({(f.get('scrape_metadata') or {}).get('source', '')}, {(f.get('scrape_metadata') or {}).get('absences')} absences, "
                f"vue le {(f.get('scrape_metadata') or {}).get('vue_rubrique_le', '')[:10]}) : {f.get('url_source', '')}" for f in perimables] or ["Aucune."]

@@ -317,11 +317,11 @@ importée clôturée, `scrapeMetadata` refusé au financeur. Choix à confirmer 
 
 **Espace d'administration et compte administrateur** (changement `acces-administration`, 2026-10-15) : `/admin`,
 `/admin/aaps` et `/admin/utilisateurs` sont réservés aux comptes dont `users/{uid}.userType` vaut `admin`. Aucun compte de
-ce type n'existait et l'inscription est fermée : le script `scripts/creer_admin.py --email <adresse>` (essai à blanc avec
-`--dry-run`) crée le compte Firebase Auth sans mot de passe, ou le retrouve, et écrit le profil avec le rôle admin. Le mot
-de passe se choisit ensuite par « Mot de passe oublié ? » sur `/login` : la page `/reset-password` envoie l'e-mail de
-réinitialisation de Firebase. Le fournisseur Google est activé depuis le 2026-10-19 : le bouton « Google » de la page de
-connexion fonctionne.
+ce type n'existait et l'inscription est fermée : le script `scripts/creer_admin.py --email <adresse> --reel` (sans
+`--reel`, essai à blanc depuis le 2026-11-27) crée le compte Firebase Auth sans mot de passe, ou le retrouve, et écrit le
+profil avec le rôle admin. Le mot de passe se choisit ensuite par « Mot de passe oublié ? » sur `/login` : la page
+`/reset-password` envoie l'e-mail de réinitialisation de Firebase. Le fournisseur Google est activé depuis le
+2026-10-19 : le bouton « Google » de la page de connexion fonctionne.
 
 **Suivi de la validation dans la modération des AAP** (`/admin/aaps`, 2026-10-19, instruction 12 du rapport de critique) :
 quatre compteurs cliquables (proposée non relue, à corriger, validée, rejetée) comptent les fiches par `validation.statut`,

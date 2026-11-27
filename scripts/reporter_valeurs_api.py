@@ -11,12 +11,16 @@ Ce que fait le script, pour chaque fiche de results/extraction_api.json presente
   2. passe si la fiche porte un verdict humain, si elle est en brouillon hors champ, ou si la fiche API n'a pas
      ete controlee par le modele (close) : une fiche validee ne redescend jamais en « proposee » ;
   3. compare les champs metier et la validation ; ne retient que ce qui change ;
-  4. --dry-run : comptes par champ et cinq exemples, rien d'ecrit ;
-  5. sinon : sauvegarde JSON dans scripts/sauvegardes/valeurs_api_<date>.json, puis ecriture des seuls champs changes.
+  4. sans option (essai a blanc) : comptes par champ et cinq exemples, rien d'ecrit ;
+  5. avec --reel : sauvegarde JSON dans scripts/sauvegardes/valeurs_api_<date>.json, puis ecriture des seuls champs
+     changes.
 
 Usage :
-  python scripts/reporter_valeurs_api.py --dry-run
   python scripts/reporter_valeurs_api.py
+  python scripts/reporter_valeurs_api.py --reel
+
+Essai a blanc par defaut depuis le 2026-11-27 (point 21 de la note du 2026-11-25) : un lancement sans option ecrivait
+en base. --dry-run reste accepte pour les commandes deja ecrites et l'emporte sur --reel.
 """
 from __future__ import annotations
 
@@ -70,6 +74,7 @@ def ecarts(existant: dict, nouveau: dict) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Valeurs de l'API reportees sur les fiches validees par le modele.")
+    parser.add_argument("--reel", action="store_true", help="ecrire en base (sinon essai a blanc)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--key", default=str(imp.DEFAULT_KEY))
     args = parser.parse_args()
@@ -121,8 +126,8 @@ def main() -> int:
         detail = "; ".join(f"{k}: {_comparable(d.get(k))!s:.40} -> {_comparable(v)!s:.40}" for k, v in maj.items()
                            if k not in ("validation", "tags", "description"))
         print(f"  {ident}  {(d.get('title') or '')[:50]}  | {detail[:150]}")
-    if args.dry_run:
-        print("Essai a blanc : rien n'a ete ecrit.")
+    if args.dry_run or not args.reel:
+        print("Essai a blanc : rien n'a ete ecrit (option --reel pour ecrire).")
         return 0
     if not a_ecrire:
         return 0

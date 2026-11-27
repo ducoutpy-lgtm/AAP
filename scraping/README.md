@@ -593,7 +593,7 @@ python rejeu.py --collecter [--limite N]              # texte des liens nouveaux
 python rejeu.py --marquer                             # vue_rubrique_le et absences sur les fiches des résultats (sauvegarde)
 python rejeu.py --rapport                             # VEILLE.md : sources relues, nouveaux, disparus, fiches à péremption
 python extraction_locale.py --extraire --moteur api --dry-run   # devis des textes nouveaux, puis accord avant --extraire
-python ../scripts/perimer_fiches.py --dry-run         # fiches publiées absentes depuis 2 rejeux -> « à corriger » (accord)
+python ../scripts/perimer_fiches.py                   # fiches publiées absentes depuis 2 rejeux -> « à corriger » (à blanc ; --reel après accord)
 ```
 
 `veille.cmd` enchaîne relecture, collecte, marquage, rapport, puis, depuis le 2026-11-13 (changement
@@ -644,7 +644,7 @@ modèle relève des nuances, n'est pas bloquante) ou dont les doutes portent sur
 page (corrections appliquées, valeurs inventées retirées) ; rejette (archive) une page qui ne décrit pas un appel
 précis ; laisse « à corriger » un doute sur le titre, le financeur ou le territoire. Un verdict de Monsieur DUCOUT
 l'emporte toujours. L'import applique cette décision aux nouvelles fiches ; `scripts/appliquer_controle.py` l'applique
-aux fiches déjà en base (sauvegarde, essai à blanc). L'outil de validation ne présente plus que les fiches restantes
+aux fiches déjà en base (essai à blanc par défaut, sauvegarde puis écriture avec `--reel`). L'outil de validation ne présente plus que les fiches restantes
 (hors champ et fiches tranchées écartées : 6 sur 486 le 2026-10-15).
 
 ```bash
@@ -916,11 +916,14 @@ Les scripts de `scripts/` n'ont pas tous la même convention (relevé du 2026-11
 
 - **À blanc sans option, écriture seulement avec `--reel`**, après une sauvegarde JSON dans `scripts/sauvegardes/` :
   `anonymiser_journal.py`, `corriger_financeur_relais.py`, `depublier_non_controlees.py`, `rejeter_doublons.py`,
-  `trier_file.py` (lancé avec `--reel` par `veille_payante.py` et par la chaîne des PDF).
+  `trier_file.py` (lancé avec `--reel` par `veille_payante.py` et par la chaîne des PDF). Depuis le 2026-11-27 (point 21
+  de la note du 2026-11-25, test `scripts/tests/test_ecritures_sur_reel.py`), aussi les scripts ponctuels
+  `appliquer_controle.py`, `migrer_champ.py`, `perimer_fiches.py`, `reporter_valeurs_api.py` (sauvegarde JSON avant
+  écriture) et `creer_admin.py` (crée le compte Firebase Auth et écrit le profil, sans sauvegarde) : sans option, ils
+  disent ce qu'ils écriraient et n'écrivent rien. `--dry-run` reste accepté pour les commandes déjà écrites et
+  l'emporte sur `--reel`. Aucun fichier `.cmd` ni script ne les lance.
 - **Écrivent en base sans option** : seul `--dry-run` fait un essai à blanc. Toujours lancer d'abord avec `--dry-run`.
-  Scripts ponctuels : `appliquer_controle.py`, `migrer_champ.py`, `perimer_fiches.py`, `reporter_valeurs_api.py`
-  (sauvegarde JSON avant écriture) et `creer_admin.py` (crée le compte Firebase Auth et écrit le profil, sans
-  sauvegarde). Scripts récurrents, gardés ainsi parce que la chaîne les lance sans option : `import_to_firestore.py`
+  Scripts récurrents, gardés ainsi parce que la chaîne les lance sans option : `import_to_firestore.py`
   (lancé par `veille_payante.py` et par la chaîne des PDF), `publier_chiffres.py` et `publier_couts.py` (lancés par
   `veille.cmd`).
 - **N'écrivent rien en base** : `doublons.py`, `exporter_fiches_visibles.py` et `pdf_dossier_test.py` (fichiers locaux
@@ -938,10 +941,11 @@ Réglages dans `pyproject.toml` à la racine du dépôt ; outils installés par 
 .venv\Scripts\python.exe -m mypy
 ```
 
-Chaque fichier de test se lance aussi seul (`pytest scraping/tests/test_validation.py`). mypy contrôle sept modules de la
+Chaque fichier de test se lance aussi seul (`pytest scraping/tests/test_validation.py`). mypy contrôle onze modules de la
 chaîne du lundi, liste `files` de `pyproject.toml` : `alertes.py`, `courriel.py` (importé par `alertes.py`), `rejeu.py`,
-`veille_payante.py`, `publier_chiffres.py`, `publier_couts.py` et `trier_file.py` (lancé par `veille_payante.py`) ;
-`portail_recherche.py` et `funding_tenders.py`, lancés par `veille.cmd`, n'y sont pas ; ruff ne contrôle pas la
+`veille_payante.py`, `portail_recherche.py` et `funding_tenders.py` (lancés par `veille.cmd`, ajoutés le 2026-11-27),
+`publier_chiffres.py`, `publier_couts.py`, et `trier_file.py`, `extraction_locale.py` et `import_to_firestore.py`
+(lancés par `veille_payante.py`, les deux derniers ajoutés le 2026-11-27) ; ruff ne contrôle pas la
 longueur des lignes ni les noms courts (style du code existant). La
 reprise sur erreur de l'API (429, 529, 5xx) est testée par un faux client (`tests/test_extractor_reprise.py`), sans
 coût. Les filtres des recherches enregistrées sont rejoués sur les mêmes cas que l'application

@@ -8,8 +8,11 @@ Une fiche portant son verdict n'est jamais touchee ; l'import ne reecrit pas val
 cette migration a part, avec essai a blanc et sauvegarde.
 
 Usage :
-  python scripts/perimer_fiches.py --dry-run
-  python scripts/perimer_fiches.py
+  python scripts/perimer_fiches.py          # essai a blanc : compte et exemples, rien n'est ecrit
+  python scripts/perimer_fiches.py --reel   # sauvegarde JSON, puis ecriture (accord de Monsieur DUCOUT)
+
+Essai a blanc par defaut depuis le 2026-11-27 (point 21 de la note du 2026-11-25) : un lancement sans option ecrivait
+en base. --dry-run reste accepte pour les commandes deja ecrites (VEILLE.md, documentation) et l'emporte sur --reel.
 """
 from __future__ import annotations
 
@@ -47,6 +50,7 @@ def _serialisable(valeur):
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Fiches absentes de leur page depuis deux rejeux -> a corriger.")
+    parser.add_argument("--reel", action="store_true", help="ecrire en base (sinon essai a blanc)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--key", default=str(imp.DEFAULT_KEY))
     args = parser.parse_args()
@@ -71,8 +75,8 @@ def main() -> int:
     print(f"{len(a_ecrire)} fiches publiees a passer « a corriger » ; {humains} absentes mais avec verdict humain, conservees")
     for ident, d, maj in a_ecrire[:10]:
         print(f"  {ident}  {(d.get('title') or '')[:60]}  | {maj['validation']['commentaire']}")
-    if args.dry_run:
-        print("Essai a blanc : rien n'a ete ecrit.")
+    if args.dry_run or not args.reel:
+        print("Essai a blanc : rien n'a ete ecrit (option --reel pour ecrire).")
         return 0
     if not a_ecrire:
         return 0

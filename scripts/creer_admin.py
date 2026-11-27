@@ -8,8 +8,11 @@ Le mot de passe n'est jamais saisi ici : il se choisit par « Mot de passe oubli
 (e-mail envoye par Firebase). Rien n'est affiche d'autre que l'adresse et l'identifiant du compte.
 
 Usage :
-  python scripts/creer_admin.py --email adresse@exemple.fr --dry-run
-  python scripts/creer_admin.py --email adresse@exemple.fr [--nom "Prenom NOM"]
+  python scripts/creer_admin.py --email adresse@exemple.fr                            # essai a blanc
+  python scripts/creer_admin.py --email adresse@exemple.fr [--nom "Prenom NOM"] --reel
+
+Essai a blanc par defaut depuis le 2026-11-27 (point 21 de la note du 2026-11-25) : un lancement sans option creait le
+compte et ecrivait le profil. --dry-run reste accepte pour les commandes deja ecrites et l'emporte sur --reel.
 """
 from __future__ import annotations
 
@@ -46,6 +49,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Cree ou promeut un compte administrateur de l'application.")
     parser.add_argument("--email", required=True)
     parser.add_argument("--nom", default="", help="nom affiche du compte (facultatif)")
+    parser.add_argument("--reel", action="store_true", help="creer le compte et ecrire le profil (sinon essai a blanc)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--key", default=str(DEFAULT_KEY))
     args = parser.parse_args()
@@ -70,8 +74,8 @@ def main() -> int:
     existant = ref.get().to_dict() if ref is not None and ref.get().exists else None
     print("Profil users existant :", f"role « {existant.get('userType')} »" if existant else "aucun")
     print(f"Apres : role « {ROLE} », profil complet, pas d'essai ni d'abonnement")
-    if args.dry_run:
-        print("Essai a blanc : rien n'a ete ecrit.")
+    if args.dry_run or not args.reel:
+        print("Essai a blanc : rien n'a ete ecrit (option --reel pour ecrire).")
         return 0
 
     if utilisateur is None:

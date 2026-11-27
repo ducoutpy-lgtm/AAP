@@ -7,13 +7,16 @@ par une operation unique, apres sauvegarde et accord de Monsieur DUCOUT. Un verd
 Ce que fait le script :
   1. lit les fiches classees hors-champ dans les fichiers de resultats que lit l'import (scrape_metadata.champ) ;
   2. retrouve dans la collection aap les fiches publiees correspondantes (identifiant derive de l'adresse) ;
-  3. --dry-run : affiche le compte et cinq exemples, n'ecrit rien ;
-  4. sinon : sauvegarde JSON dans scripts/sauvegardes/champ_publiees_<date>.json, puis status = draft,
+  3. sans option (essai a blanc) : affiche le compte et cinq exemples, n'ecrit rien ;
+  4. avec --reel : sauvegarde JSON dans scripts/sauvegardes/champ_publiees_<date>.json, puis status = draft,
      validation = a_corriger « hors champ (modele) », etiquette hors-champ (rien d'autre n'est touche).
 
 Usage :
-  python scripts/migrer_champ.py --dry-run
   python scripts/migrer_champ.py
+  python scripts/migrer_champ.py --reel
+
+Essai a blanc par defaut depuis le 2026-11-27 (point 21 de la note du 2026-11-25) : un lancement sans option ecrivait
+en base. --dry-run reste accepte pour les commandes deja ecrites et l'emporte sur --reel.
 """
 from __future__ import annotations
 
@@ -41,6 +44,7 @@ def _serialisable(valeur):
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Fiches publiees classees hors champ -> brouillon a corriger.")
+    parser.add_argument("--reel", action="store_true", help="ecrire en base (sinon essai a blanc)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--key", default=str(DEFAULT_KEY))
     args = parser.parse_args()
@@ -70,8 +74,8 @@ def main() -> int:
     print(f"{len(a_migrer)} fiches publiees a repasser en brouillon ; {verdict_humain} publiees avec verdict humain, conservees")
     for ident, d, fiche in a_migrer[:5]:
         print(f"  {ident}  {(d.get('title') or '')[:60]}  | {(fiche.get('scrape_metadata') or {}).get('champ_raison', '')[:60]}")
-    if args.dry_run:
-        print("Essai a blanc : rien n'a ete ecrit.")
+    if args.dry_run or not args.reel:
+        print("Essai a blanc : rien n'a ete ecrit (option --reel pour ecrire).")
         return 0
     if not a_migrer:
         return 0

@@ -30,8 +30,8 @@ npm run dev                   # http://localhost:3000
 
 Côté console Firebase (projet `aapi-11bc3`) : activer Authentication (E-mail/Mot de passe), créer Firestore
 et publier `app/firestore.rules`, activer Storage et publier `app/storage.rules`.
-Compte administrateur : `.venv\Scripts\python scripts/creer_admin.py --email <adresse>` (essai à blanc avec
-`--dry-run`), puis choix du mot de passe par « Mot de passe oublié ? » sur `/login`.
+Compte administrateur : `.venv\Scripts\python scripts/creer_admin.py --email <adresse> --reel` (sans `--reel`,
+essai à blanc depuis le 2026-11-27), puis choix du mot de passe par « Mot de passe oublié ? » sur `/login`.
 
 ### 2. Scraping
 
@@ -95,8 +95,8 @@ relit chaque fiche publiable à côté de sa page et liste les champs douteux ; 
 `scrapeMetadata.verification`. Depuis le 2026-10-15 à midi (décision de Monsieur DUCOUT), ce contrôle vaut relecture :
 une fiche sans doute, ou corrigeable d'après la page (dates, montants), est validée au nom du modèle ; une page qui
 n'est pas un appel est rejetée ; un doute sur le titre, le financeur ou le territoire reste à relire. Les fiches déjà en
-base ont reçu cette décision par `scripts/appliquer_controle.py` (essai à blanc avec `--dry-run` ; sans option, il
-écrit après sauvegarde) ; l'outil de validation ne présente plus que les fiches restantes.
+base ont reçu cette décision par `scripts/appliquer_controle.py` (essai à blanc sans option depuis le 2026-11-27 ;
+avec `--reel`, il écrit après sauvegarde) ; l'outil de validation ne présente plus que les fiches restantes.
 L'import est rejouable : un second passage met à jour sans dupliquer. Règles depuis le 2026-10-14 (changement
 `organisation-donnees-validees`) : identifiant du document dérivé de l'adresse de l'appel (deux moteurs, un
 seul document) ; sur un document existant, `status`, `publishedAt` et `validation` ne sont jamais réécrits
