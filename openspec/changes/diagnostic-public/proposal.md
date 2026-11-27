@@ -50,9 +50,8 @@ l'accueil).
 - Règles Firestore : collection `diagnostics` ; `statistiquesPubliques/{docId}` couvre déjà la lecture publique.
 - Scripts : `scripts/publier_chiffres.py` écrit aussi la vitrine depuis la lecture qu'il fait déjà (aucune lecture
   de plus le lundi).
-- Point à trancher : l'essai de 14 jours est imposé depuis la décision du 2026-11-27 (point 8 de la troisième passe),
-  alors que le diagnostic annonce « Gratuit pendant la période de test, sans carte bancaire. » [À VALIDER - Monsieur
-  DUCOUT]
+- Texte de l'essai : l'essai de 14 jours étant imposé (point 8 de la troisième passe), le diagnostic dit « Essai
+  gratuit de 14 jours, sans carte bancaire. » (choix de Monsieur DUCOUT du 2026-11-27, au lieu du texte du brief).
 
 ## Coût estimé
 

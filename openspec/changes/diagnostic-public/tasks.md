@@ -8,7 +8,9 @@ Brief `docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md`. Aucun code avant l'accord de
 - [x] 1.1 Décompte sur les fichiers locaux, par région et par statut (tâche 1 du brief) : tableau au compte rendu du
   2026-11-27 ; 108 couples sur 108 non vides avec la règle du brief (critère : 80 %), 304 appels ouverts dans la
   projection locale, vitrine estimée à 100 Ko.
-- [ ] 1.2 Accord de Monsieur DUCOUT sur la proposition, D1 (règle de sélection) et D8 (texte de l'essai).
+- [x] 1.2 Accord de Monsieur DUCOUT sur la proposition, D1 (règle de sélection) et D8 (texte de l'essai).
+  (2026-11-27, questions à boutons : « Oui, commence » ; D1 « Garder les nationaux » ; D8 « Essai gratuit de 14
+  jours ».)
 
 ## 2. Règle de sélection
 

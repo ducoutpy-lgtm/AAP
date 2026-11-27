@@ -29,7 +29,7 @@ anonyme ; les taux de la section 10 du brief se calculent par période).
 
 ## Decisions
 
-### D1. Règle de sélection : `evaluerAppel` en mode diagnostic [À VALIDER - Monsieur DUCOUT]
+### D1. Règle de sélection : `evaluerAppel` en mode diagnostic (validé le 2026-11-27, « Garder les nationaux »)
 
 Le diagnostic appelle `evaluerAppel` avec un profil construit des trois réponses et une option « diagnostic » qui :
 garde les appels nationaux non contredits (au lieu de `if (national) return null`) ; compte tout appel non écarté, sans
@@ -40,7 +40,8 @@ recherche. Les trois cartes reprennent les raisons produites par `evaluerAppel`.
 
 Pourquoi : une seule règle (cas déjà vu entre `recherche.ts` et `alertes.py`), et un résultat non vide. Alternative
 écartée : `evaluerAppel` tel quel ; mesure du décompte local : de 1 (Guadeloupe) à 22 (Auvergne-Rhône-Alpes) appels
-régionaux par région, contre 40 à 96 avec les nationaux. À valider : le choix entre ces deux ordres de grandeur.
+régionaux par région, contre 40 à 96 avec les nationaux. Choix de Monsieur DUCOUT du 2026-11-27 : garder les
+nationaux non contredits, la région en premier dans les trois cartes.
 
 ### D2. Vitrine écrite par `publier_chiffres.py`
 
@@ -77,10 +78,11 @@ Création sans compte : clés `type`, `statut`, `region`, `trouves`, `creeLe` se
 parcours (types, formes juridiques, régions ou vide) ; `trouves` entier de 0 à 2 000 ; `creeLe` = date du serveur ;
 lecture par l'administrateur seul ; ni modification ni suppression. Un document par diagnostic calculé et par onglet.
 
-### D8. Texte de l'essai [À VALIDER - Monsieur DUCOUT]
+### D8. Texte de l'essai (validé le 2026-11-27, « Essai gratuit de 14 jours »)
 
 Le brief demande « Gratuit pendant la période de test, sans carte bancaire. » ; l'essai de 14 jours est imposé depuis la
-décision du 2026-11-27 (point 8 de la troisième passe). Proposition : « Essai gratuit de 14 jours, sans carte bancaire. »
+décision du 2026-11-27 (point 8 de la troisième passe). Texte retenu par Monsieur DUCOUT : « Essai gratuit de 14
+jours, sans carte bancaire. »
 
 ## Risks / Trade-offs
 
