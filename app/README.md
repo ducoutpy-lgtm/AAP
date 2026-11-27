@@ -289,10 +289,10 @@ porteur (`/dashboard/porteur`, `/aap/:id/candidater`, `/mes-candidatures`, `/rec
 serveur (notifications automatiques, alertes e-mail, paiement) restent non déployées tant que le forfait Blaze n'est pas
 confirmé. Les règles Firestore rouvrent les écritures des collections des modules (profils, candidatures, recherches,
 favoris, notifications, messages ; création d'un appel par un financeur abonné à son nom) et restent testées sur
-l'émulateur (`npm run test:rules`, 23 tests au dégel, 55 au 2026-11-25). Pages légales rédigées dans `src/pages/legal/` (mentions légales, CGU,
+l'émulateur (`npm run test:rules`, 23 tests au dégel, 88 au 2026-11-27). Pages légales rédigées dans `src/pages/legal/` (mentions légales, CGU,
 politique de confidentialité) avec les données d'entreprise à valider surlignées. Tests : `npm test` (Vitest,
-Testing Library, jsdom) couvre `utils/relecture.ts`, `utils/territoires.ts` et le rendu des pages légales, sans aucun
-appel Firebase. La session ne crée aucun compte sur le vrai projet : les parcours connectés sont vérifiés par Monsieur
+Testing Library, jsdom ; 309 tests au 2026-11-27) couvre les utilitaires, les services et le rendu de nombreuses pages,
+Firebase remplacé par des doublures ; `npm run test:couverture` mesure la couverture (dossier `coverage/`, ignoré). La session ne crée aucun compte sur le vrai projet : les parcours connectés sont vérifiés par Monsieur
 DUCOUT avec des comptes de test.
 
 **Plan niveau A** (changement `niveau-a`, audit du 2026-11-24, corrections des 24 et 25 novembre) : connexion qui attend
@@ -431,7 +431,8 @@ firebase hosting:channel:deploy staging
 
 Ce projet suit les phases de développement définies dans le cahier des charges (25 semaines).
 
-**Phase actuelle:** Phase 1 - Fondations (Semaines 1-3)
+**État au 2026-11-27 :** application complète en test (voir le tableau d'avancement de `CLAUDE.md` et `REPRISE.md`) ;
+le découpage en phases du cahier des charges n'est plus suivi.
 
 ## License
 
@@ -444,4 +445,4 @@ Pour signaler un bug ou demander de l'aide, créer une issue dans le repository.
 ---
 
 **Version:** 1.0.0
-**Date:** Novembre 2025
+**Date:** 2026-11-27

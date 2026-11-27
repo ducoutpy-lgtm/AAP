@@ -13,21 +13,32 @@ son accord direct.
   `STATUTS_ENVOYES` ; index `applications` (financeurId, status) et (aapId, financeurId, status) ajoutés par prudence,
   l'émulateur n'en exigeant pas. Parcours sur les émulateurs : « Candidatures reçues » 4, tableau de bord 4, candidatures
   d'un appel 2, statistiques 4, console sans erreur.)
-- [ ] 1.2 (4) En-têtes de sécurité dans `app/firebase.json`.
-- [ ] 1.3 (9) Mot de passe de 8 caractères au moins à l'inscription.
-- [ ] 1.4 (10) Dépendances de développement vulnérables (vite, vitest).
+- [x] 1.2 (4) En-têtes de sécurité dans `app/firebase.json`.
+  (2026-11-27, `988e54f` : X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy ; politique de
+  contenu en mode signalement (Report-Only), à imposer après un contrôle sur le vrai site ; test en échec avant. Non
+  vérifié dans un navigateur : le serveur Vite n'envoie pas ces en-têtes, effet après mise en ligne.)
+- [x] 1.3 (9) Mot de passe de 8 caractères au moins à l'inscription.
+  (`b0406ed` ; la règle de Firebase Authentication reste à 6 caractères côté serveur : réglage de la console, non fait.)
+- [x] 1.4 (10) Dépendances de développement vulnérables (vite, vitest).
+  (`27e75c8` : Vite 6, Vitest 4 ; 0 alerte critique ; 8 alertes restent, hors vite et vitest (minimatch par
+  @typescript-eslint 6, glob par sucrase) ; 309 tests et 88 tests de règles sous Vitest 4 verts.)
 - [ ] 1.5 (8) Essai de 14 jours : question à Monsieur DUCOUT.
 
 ## 2. Chaîne du lundi
 
-- [ ] 2.1 (2, 3) `veille.cmd` : dossier `logs` créé, codes d'erreur notés, bilan honnête.
+- [x] 2.1 (2, 3) `veille.cmd` : dossier `logs` créé, codes d'erreur notés, bilan honnête.
+  (`e21c1a7` : test statique en échec avant (3 sur 4) ; copie factice jouée par l'agent (codes notés, bilan juste).
+  Limites : le code de sortie de la tâche Windows reste 0 ; `chaine_pdf_locale.cmd` a le même défaut du dossier logs.)
 - [ ] 2.2 (1) Preuve d'exécution complète (veille du 26/11, reprise du 27/11, rattrapage).
 
 ## 3. Interface
 
 - [ ] 3.1 (11) Contraste des textes d'erreur et des textes gris.
-- [ ] 3.2 (12) Fenêtres natives `confirm()` et `prompt()` remplacées par une fenêtre de l'application.
-- [ ] 3.3 (13) Échec d'un favori annoncé à l'écran.
+- [x] 3.2 (12) Fenêtres natives `confirm()` et `prompt()` remplacées par une fenêtre de l'application.
+  (`552c299` : 12 appels (10 confirm, 2 prompt) ; fenêtre accessible ; tests d'annulation renforcés après relecture,
+  prouvés par une page volontairement fautive (1 échec). Recherches sauvegardées et suppression du compte sans test de
+  page dédié ; non joué sur les émulateurs.)
+- [x] 3.3 (13) Échec d'un favori annoncé à l'écran. (`b0406ed`, test en échec avant.)
 
 ## 4. Code
 
@@ -38,19 +49,26 @@ son accord direct.
 
 ## 5. Outillage et tests
 
-- [ ] 5.1 (18) Intégration continue et mesure de couverture.
-- [ ] 5.2 (19) mypy sur les scripts lancés par la veille.
+- [x] 5.1 (18) Intégration continue et mesure de couverture.
+  (`27e75c8` : `.github/workflows/ci.yml`, jamais lancé sur GitHub (rien n'est poussé) ; `npm run test:couverture`.)
+- [x] 5.2 (19) mypy sur les scripts lancés par la veille. (`6bd3983` : 11 fichiers, « no issues found ».)
 - [ ] 5.3 (20) Pages rendues en test, avertissements `act()`, test du relais sans les vrais fichiers.
+  (2026-11-27 : test du relais fait, `d373e57`, prouvé par mutant ; pages et `act()` restent pour la vague 2.)
 
 ## 6. Scripts de jonction
 
-- [ ] 6.1 (21) Écritures en base sur `--reel` seulement.
-- [ ] 6.2 (22) Chemin Storage de l'import.
-- [ ] 6.3 (23) Comptes de test exclus des chiffres publics.
+- [x] 6.1 (21) Écritures en base sur `--reel` seulement.
+  (`9d84714` : 5 scripts, 15 tests en échec avant. Restent sans `--reel` : `import_to_firestore.py`,
+  `publier_chiffres.py`, `publier_couts.py`, lancés par la veille avec `--dry-run` en option : les changer modifierait
+  la chaîne du lundi.)
+- [x] 6.2 (22) Chemin Storage de l'import. (`6bd3983`, test en échec avant ; Storage inactif, non joué.)
+- [x] 6.3 (23) Comptes de test exclus des chiffres publics. (`fef7174`, test avec faux Firestore.)
 
 ## 7. Documentation et clôture
 
-- [ ] 7.1 (24, 25) `CLAUDE.md` et `app/README.md` corrigés.
+- [x] 7.1 (24, 25) `CLAUDE.md` et `app/README.md` corrigés.
+  (2026-11-27 : `CLAUDE.md` (`bd582b1`) ; `app/README.md` : nombre des tests de règles et de l'application, phase et date
+  périmées.)
 - [x] 7.2 (26) Changements OpenSpec terminés archivés ; spec de consultation corrigée.
   (2026-11-27 : les 9 changements dont toutes les cases étaient cochées archivés par `openspec archive --yes` et
   fusionnés dans `openspec/specs/` (16 spécifications) ; 4 d'entre eux mis au format exigé (en-tête « ADDED », phrase
