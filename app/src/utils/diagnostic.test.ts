@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { evaluerAppel } from './recommandations';
 import {
+  adaptesAMaStructure,
   appelDepuisVitrine,
   diagnostiquer,
   profilDepuisReponses,
@@ -237,5 +238,33 @@ describe('diagnostiquer', () => {
     expect(r.total).toBe(1);
     expect(ids(r.cartes)).toEqual(['tous']);
     expect(r.cartes[0].raisons).toContain('Ouvert à toute structure');
+  });
+});
+
+// Correction C4 de la relecture du diagnostic public (2026-11-27, décision « Ce soir ») : pour le type « Autre » ou un
+// statut sans destinataire déduit, le diagnostic ne comptait que les appels ouverts à toute structure, mais le filtre
+// « Adaptés à votre structure » de la recherche gardait aussi les autres : le nombre annoncé et la liste montrée
+// différaient pour le même profil
+describe('diagnostic et filtre « Adaptés à votre structure » : même nombre', () => {
+  const appels = [
+    entree('tous', { destinataires: ['tous'], champ: 'sante' }),
+    entree('associations', { destinataires: ['prive-non-lucratif'], champ: 'sante' }),
+    entree('public', { champ: 'sante' }),
+    entree('non-precise', { destinataires: [], champ: 'sante' }),
+    national('national', { destinataires: ['tous'], champ: 'sante' }),
+    entree('bretagne', { territoires: ['bretagne'], destinataires: ['tous'] }),
+  ];
+  const cas: [string, ReponsesDiagnostic][] = [
+    ['type « autre »', { type: 'autre', statut: 'association', codePostal: '91000' }],
+    ['statut sans destinataire', { type: 'msp', statut: 'exercice-coordonne', codePostal: '91000' }],
+    ['EHPAD public', ehpadPublic91],
+    ['centre de santé associatif', { type: 'centre-sante', statut: 'association', codePostal: '91000' }],
+  ];
+  it.each(cas)('%s : le filtre retient les appels comptés par le diagnostic', (_nom, reponses) => {
+    const diagnostic = diagnostiquer(appels, reponses);
+    const parId = new Map(appels.map((e) => [appelDepuisVitrine(e), e.id]));
+    const filtres = adaptesAMaStructure([...parId.keys()], profilDepuisReponses(reponses)).map((a) => parId.get(a));
+    expect(filtres).toHaveLength(diagnostic.total);
+    expect(filtres).toEqual(expect.arrayContaining(ids(diagnostic.cartes)));
   });
 });

@@ -12,6 +12,10 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
   égale à cette date plus 14 jours (`services/essaiService.ts`, `AuthContext`). Tests en échec avant (13), 100 tests de
   règles et 377 de l'application verts ; joué sur les émulateurs (inscription, puis boucle effacer et recréer refusée).
   Non mis en ligne.
+- C4, nombre du diagnostic différent de la liste filtrée pour le type « Autre » ou un statut sans destinataire : le
+  diagnostic ne comptait que les appels ouverts à toute structure, le filtre « Adaptés à votre structure » gardait les
+  autres. Une seule fonction de sélection pour les deux (`retenuPourLaStructure`, `utils/diagnostic.ts`) ; test en
+  échec avant sur les deux cas, 381 tests de l'application verts.
 
 ### Ajouté (2026-11-27, changement `diagnostic-public`, accepté par Monsieur DUCOUT)
 - Accueil : diagnostic sans compte (type d'établissement, statut, code postal) et son résultat (nombre d'appels

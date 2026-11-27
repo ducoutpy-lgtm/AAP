@@ -93,19 +93,25 @@ export function appelDepuisVitrine(e: AppelVitrine): AppelReco {
   };
 }
 
+// Règle de sélection commune au diagnostic et à la recherche « Adaptés à votre structure » : une seule fonction, pour
+// que le nombre annoncé par le diagnostic soit celui de la liste montrée (correction C4 du 2026-11-27 : le cas
+// indéterminé n'était appliqué que par le diagnostic).
+// Type « autre » ou statut sans destinataire déduit (exercice coordonné, autre) : rien ne permet de comparer l'appel à
+// la structure ; seuls les appels ouverts à toute structure sont retenus (brief, section 4.3), et evaluerAppel en
+// donne la raison « Ouvert à toute structure »
+export function retenuPourLaStructure<T extends AppelReco>(aap: T, profil: ProfilReco) {
+  const indetermine = profil.typeEtablissement === 'autre' || destinatairesDuProfil(profil.structureType).length === 0;
+  if (indetermine && !(aap.qualification?.destinataires ?? []).includes('tous')) return null;
+  return evaluerAppel(aap, profil, { diagnostic: true });
+}
+
 export function diagnostiquer(appels: AppelVitrine[], r: ReponsesDiagnostic): ResultatDiagnostic {
   const profil = profilDepuisReponses(r);
   const region = profil.address?.region ?? '';
-  // Type « autre » ou statut sans destinataire déduit (exercice coordonné, autre) : rien ne permet de comparer l'appel à
-  // la structure ; seuls les appels ouverts à toute structure sont comptés (brief, section 4.3), et evaluerAppel en
-  // donne la raison « Ouvert à toute structure »
-  const indetermine = r.type === 'autre' || destinatairesDuProfil(r.statut).length === 0;
-  const retenus: CarteDiagnostic[] = appels
-    .filter((e) => !indetermine || e.destinataires.includes('tous'))
-    .flatMap((e) => {
-      const reco = evaluerAppel(appelDepuisVitrine(e), profil, { diagnostic: true });
-      return reco ? [{ appel: e, jours: getDaysUntilDeadline(reco.aap.deadline), raisons: reco.raisons }] : [];
-    });
+  const retenus: CarteDiagnostic[] = appels.flatMap((e) => {
+    const reco = retenuPourLaStructure(appelDepuisVitrine(e), profil);
+    return reco ? [{ appel: e, jours: getDaysUntilDeadline(reco.aap.deadline), raisons: reco.raisons }] : [];
+  });
 
   // Cartes : la région d'abord, puis les nationaux ; à rang égal la clôture la plus proche, une fiche sans date après
   const horsRegion = (c: CarteDiagnostic) => (region !== '' && c.appel.territoires.includes(region) ? 0 : 1);
@@ -131,5 +137,5 @@ export function diagnostiquer(appels: AppelVitrine[], r: ReponsesDiagnostic): Re
 export const PARAM_POUR_MA_STRUCTURE = 'pourMaStructure';
 
 export function adaptesAMaStructure<T extends AppelReco>(aaps: T[], profil: ProfilReco): T[] {
-  return aaps.filter((aap) => evaluerAppel(aap, profil, { diagnostic: true }) !== null);
+  return aaps.filter((aap) => retenuPourLaStructure(aap, profil) !== null);
 }
