@@ -4,6 +4,9 @@
 
 ### Requirement: Seules les fiches douteuses restent dans la file
 
+`trier_file.py --reel` SHALL publier une fiche « Proposée » sans motif de doute et SHALL laisser dans la file, avec
+son motif, toute fiche qui en a au moins un.
+
 #### Scenario: fiche sûre
 - **WHEN** une fiche « Proposée » a été contrôlée comme un appel, sans doute hors description, dans le champ santé ou
   médico-social, non close et sans doublon
@@ -18,6 +21,9 @@
 - **THEN** le tri ne la modifie jamais
 
 ### Requirement: Doublons
+
+Le tri SHALL regrouper les fiches d'un même appel, garder celle que désigne `doublons.a_garder` et rejeter les
+autres, sans regrouper deux appels distincts d'un même financeur.
 
 #### Scenario: même appel, une date manquante
 - **WHEN** deux fiches portent « Fondation Béatrice Denys », les années 2026-2027, l'une sans date de clôture

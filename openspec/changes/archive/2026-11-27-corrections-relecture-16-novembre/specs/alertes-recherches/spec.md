@@ -21,6 +21,9 @@ Une mise à jour d'une recherche sauvegardée, d'un favori ou d'une notification
 
 ### Requirement: Un candidat en erreur n'arrête pas l'envoi
 
+Une erreur dans la composition du courriel d'un candidat SHALL être écrite au journal sans arrêter l'envoi aux
+candidats suivants.
+
 #### Scenario: donnée imprévue
 - **WHEN** la composition du courriel d'un candidat lève une erreur
 - **THEN** l'erreur est écrite dans le journal et les candidats suivants reçoivent leur courriel

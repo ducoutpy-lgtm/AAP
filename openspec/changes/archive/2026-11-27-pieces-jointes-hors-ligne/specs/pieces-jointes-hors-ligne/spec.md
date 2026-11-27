@@ -1,10 +1,4 @@
-# pieces-jointes-hors-ligne Specification
-
-## Purpose
-
-Que le site en ligne ne rediffuse aucune pièce jointe de financeur tant que le droit de le faire n'est pas établi.
-
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Aucune copie de pièce jointe en ligne
 

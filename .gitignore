@@ -64,3 +64,9 @@ decisions.tsv
 
 # === Anciens documents de départ : contiennent des clés d'API en clair (2026-11-13) ===
 docs/AAP Santé document intial/
+
+# Documents bureautiques posés à la racine par Monsieur DUCOUT (présentations, tableaux) : gardés sur le poste, hors
+# du dépôt (troisième passe du plan niveau A, point 27, 2026-11-27)
+/*.pptx
+/*.xlsx
+/*.pdf

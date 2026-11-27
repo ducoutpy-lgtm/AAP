@@ -1,9 +1,7 @@
 # alertes-courriel Specification
 
 ## Purpose
-
-Que la veille prévienne par courriel : l'administrateur de ce qu'il a à contrôler, chaque candidat des appels qui le
-concernent. Vérifiable par Monsieur DUCOUT en lisant les courriels reçus (ou écrits à blanc).
+TBD - created by archiving change alertes-courriel. Update Purpose after archive.
 
 ## Requirements
 
@@ -49,3 +47,8 @@ recevoir ces courriels. Un candidat sans appel SHALL recevoir un courriel court 
 
 Lecture de `VEILLE.md`, sélection des fiches d'un candidat, composition des deux courriels et écriture à blanc SHALL
 être des fonctions testées par pytest.
+
+#### Scenario: Tests sans réseau
+
+- **WHEN** la session lance `pytest scraping/tests/test_alertes.py`
+- **THEN** les tests passent sans connexion au serveur d'envoi ni à Firestore

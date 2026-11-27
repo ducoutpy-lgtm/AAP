@@ -51,6 +51,13 @@ son accord direct.
 ## 7. Documentation et clôture
 
 - [ ] 7.1 (24, 25) `CLAUDE.md` et `app/README.md` corrigés.
-- [ ] 7.2 (26) Changements OpenSpec terminés archivés ; spec de consultation corrigée.
-- [ ] 7.3 (27) Fichiers bureautiques de la racine ignorés par Git.
+- [x] 7.2 (26) Changements OpenSpec terminés archivés ; spec de consultation corrigée.
+  (2026-11-27 : les 9 changements dont toutes les cases étaient cochées archivés par `openspec archive --yes` et
+  fusionnés dans `openspec/specs/` (16 spécifications) ; 4 d'entre eux mis au format exigé (en-tête « ADDED », phrase
+  d'exigence tirée des scénarios, un scénario ajouté). Les changements qui gardent une case ouverte, le plus souvent la
+  vérification de Monsieur DUCOUT, ne sont pas archivés : ce serait déclarer faite une vérification qu'il n'a pas
+  faite. Spec `consultation-aap-scrapes` corrigée par ce changement (recherche et fiche réservées aux comptes connectés
+  depuis le 2026-10-20), fusionnée à son archivage.)
+- [x] 7.3 (27) Fichiers bureautiques de la racine ignorés par Git.
+  (2026-11-27 : `/*.pptx`, `/*.xlsx`, `/*.pdf` dans `.gitignore` ; les 5 fichiers restent sur le poste.)
 - [ ] 7.4 Relecture adverse, note indépendante, CHANGELOG, `REPRISE.md`.
