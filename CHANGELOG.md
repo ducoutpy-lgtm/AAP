@@ -5,6 +5,14 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Ajouté (2026-11-28, changement `purge-compteur-diagnostics`, question 56 « Un script, lancé par la veille »)
+- `scripts/purger_diagnostics.py` supprime les lignes du compteur des diagnostics de l'accueil créées il y a plus de
+  365 jours, en ne lisant que celles-là ; essai à blanc par défaut, `--reel` supprime ; lancé par `veille.cmd` chaque
+  lundi après les chiffres publics. Page Confidentialité : suppression automatique chaque lundi au-delà d'un an (au lieu
+  d'un geste à la main). Tests en échec avant ; passage sur l'émulateur (une ligne de 400 jours supprimée, celles de
+  364 jours et du jour gardées). Question 55 « La garder » : la page dit que la trace de l'essai ne contient ni nom ni
+  adresse. Non mis en ligne.
+
 ### Corrigé (2026-11-27 soir, relecture du diagnostic public, décision « Ce soir »)
 - C2, essai de 14 jours contournable : la création du document `users` acceptait n'importe quelle fin d'essai, ou
   aucune (essai sans fin), et effacer puis recréer son document redonnait 14 jours. Nouvelle trace `essais/{uid}` (date

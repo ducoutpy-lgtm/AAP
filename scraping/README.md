@@ -925,6 +925,11 @@ Les scripts de `scripts/` n'ont pas tous la même convention (relevé du 2026-11
   Depuis le 2026-11-27 (changement `diagnostic-public`, tâche 3.2), aussi `publier_chiffres.py`, sans sauvegarde (il
   réécrit deux documents publics recalculés à chaque passage) : sans option, il annonce les chiffres, le nombre d'appels
   de la vitrine et la taille du document, sans rien écrire ; `veille.cmd` le lance avec `--reel`.
+  Depuis le 2026-11-28 (changement `purge-compteur-diagnostics`, question 56 « Un script, lancé par la veille »), aussi
+  `purger_diagnostics.py`, sans sauvegarde (elle garderait les lignes au-delà de la durée promise) : il supprime les
+  lignes du compteur des diagnostics de l'accueil (collection `diagnostics`) créées il y a plus de 365 jours, en ne
+  lisant que celles-là ; sans option, il annonce leur nombre ; `veille.cmd` le lance avec `--reel` après les chiffres
+  publics.
 - **Écrivent en base sans option** : seul `--dry-run` fait un essai à blanc. Toujours lancer d'abord avec `--dry-run`.
   Scripts récurrents, gardés ainsi parce que la chaîne les lance sans option : `import_to_firestore.py`
   (lancé par `veille_payante.py` et par la chaîne des PDF) et `publier_couts.py` (lancé par `veille.cmd`).
@@ -943,10 +948,10 @@ Réglages dans `pyproject.toml` à la racine du dépôt ; outils installés par 
 .venv\Scripts\python.exe -m mypy
 ```
 
-Chaque fichier de test se lance aussi seul (`pytest scraping/tests/test_validation.py`). mypy contrôle onze modules de la
+Chaque fichier de test se lance aussi seul (`pytest scraping/tests/test_validation.py`). mypy contrôle douze modules de la
 chaîne du lundi, liste `files` de `pyproject.toml` : `alertes.py`, `courriel.py` (importé par `alertes.py`), `rejeu.py`,
 `veille_payante.py`, `portail_recherche.py` et `funding_tenders.py` (lancés par `veille.cmd`, ajoutés le 2026-11-27),
-`publier_chiffres.py`, `publier_couts.py`, et `trier_file.py`, `extraction_locale.py` et `import_to_firestore.py`
+`publier_chiffres.py`, `publier_couts.py`, `purger_diagnostics.py` (ajouté le 2026-11-28), et `trier_file.py`, `extraction_locale.py` et `import_to_firestore.py`
 (lancés par `veille_payante.py`, les deux derniers ajoutés le 2026-11-27) ; ruff ne contrôle pas la
 longueur des lignes ni les noms courts (style du code existant). La
 reprise sur erreur de l'API (429, 529, 5xx) est testée par un faux client (`tests/test_extractor_reprise.py`), sans

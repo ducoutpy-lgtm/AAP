@@ -17,6 +17,9 @@ COMMANDES = [
     '"..\\.venv\\Scripts\\python.exe" -u alertes.py --admin',
     # --reel ajouté le 2026-11-27 (diagnostic-public, tâche 3.2) : publier_chiffres.py fait un essai à blanc sans option
     '"..\\.venv\\Scripts\\python.exe" -u ..\\scripts\\publier_chiffres.py --reel',
+    # Ajouté le 2026-11-28 (purge-compteur-diagnostics, question 56 « Un script, lancé par la veille ») : lignes du
+    # compteur des diagnostics de plus d'un an
+    '"..\\.venv\\Scripts\\python.exe" -u ..\\scripts\\purger_diagnostics.py --reel',
     '"..\\.venv\\Scripts\\python.exe" -u ..\\scripts\\publier_couts.py',
     '"%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe" list >nul 2>&1',
     '"..\\.venv\\Scripts\\python.exe" -u veille_payante.py --reel',
@@ -61,7 +64,7 @@ def test_chaque_etape_note_son_code_en_cas_d_echec():
         script = lignes[i].split(" -u ", 1)[1].split()[0].split("\\")[-1]
         assert etiquette.startswith(script), (etiquette, script)
         etiquettes.append(etiquette)
-    assert len(etiquettes) == 8 and len(set(etiquettes)) == 8  # alertes.py --candidats et --admin distinguées
+    assert len(etiquettes) == 9 and len(set(etiquettes)) == 9  # alertes.py --candidats et --admin distinguées
     # Le sous-programme compte l'échec et écrit l'étape et son code (la sortie va au journal en mode auto)
     debut = lignes.index(":echec")
     corps = [l.strip() for l in lignes[debut:] if _active(l)]

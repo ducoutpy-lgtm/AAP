@@ -78,8 +78,10 @@ describe('pages légales', () => {
     expect(temoins).not.toHaveTextContent(/ni de mesure d'audience n'est déposé/);
     expect(temoins).toHaveTextContent(/ne compter qu'une fois.*mesure de l'usage du diagnostic/);
     const durees = screen.getByRole('heading', { name: 'Durées de conservation' }).parentElement!;
-    // Constat C3 : aucune purge automatique n'existe ; la page dit qui supprime et quand
-    expect(durees).toHaveTextContent(/Compteur des diagnostics : un an.*supprimées à la main par l'éditeur/);
+    // Question 56 (« Un script, lancé par la veille », 2026-11-28, changement purge-compteur-diagnostics) : suppression
+    // automatique chaque lundi, plus de geste à la main
+    expect(durees).toHaveTextContent(/Compteur des diagnostics : un an.*supprimées automatiquement chaque lundi/);
+    expect(durees).not.toHaveTextContent(/à la main/);
     expect(screen.getByText(/Dernière mise à jour/)).toHaveTextContent('Dernière mise à jour : 27 novembre 2026.');
     // Les deux autres pages gardent leur date
     cleanup();

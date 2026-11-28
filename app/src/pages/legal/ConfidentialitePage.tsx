@@ -101,9 +101,9 @@ export default function ConfidentialitePage() {
           suppression demandée plus tôt. Candidatures et évaluations : cinq ans après la clôture de l'appel, au titre de
           la preuve. Messages : trois ans après le dernier échange ; ceux qu'un compte a envoyés sont effacés à sa
           suppression. Données de facturation : dix ans (obligation comptable). Journaux de connexion et journal d'usage
-          : un an. Compteur des diagnostics : un an ; tant que cette suppression n'est pas automatisée, les lignes de
-          plus d'un an sont supprimées à la main par l'éditeur, une fois par an. Fiches d'appels à projets : tant que
-          l'appel est utile aux utilisateurs ; les coordonnées d'un contact sont retirées sur demande.
+          : un an. Compteur des diagnostics : un an ; les lignes de plus d'un an sont supprimées automatiquement chaque
+          lundi. Fiches d'appels à projets : tant que l'appel est utile aux utilisateurs ; les coordonnées d'un contact
+          sont retirées sur demande.
         </p>
       </Section>
 

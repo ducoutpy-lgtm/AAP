@@ -59,6 +59,10 @@ echo [%time%] Chiffres publics de la page Financeurs et vitrine de l'accueil (st
 "..\.venv\Scripts\python.exe" -u ..\scripts\publier_chiffres.py --reel
 if %errorlevel% neq 0 call :echec "publier_chiffres.py" %errorlevel%
 echo.
+echo [%time%] Purge du compteur des diagnostics de l'accueil (lignes de plus d'un an, question 56 du 2026-11-28) :
+"..\.venv\Scripts\python.exe" -u ..\scripts\purger_diagnostics.py --reel
+if %errorlevel% neq 0 call :echec "purger_diagnostics.py" %errorlevel%
+echo.
 echo [%time%] Recopie du journal des couts externes vers l'administration (collection coutsIa) :
 "..\.venv\Scripts\python.exe" -u ..\scripts\publier_couts.py
 if %errorlevel% neq 0 call :echec "publier_couts.py" %errorlevel%
