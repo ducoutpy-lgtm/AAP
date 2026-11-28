@@ -357,6 +357,12 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   5) contrôle : inscription d'un compte de test sur le vrai site, document `essais/{uid}` présent.
   Lecture de nuit : voir `scraping/logs/rattrapage_2026-11-27_nuit.log` ; import et tri dimanche (essai à blanc,
   sauvegarde).
+  Lecture de nuit terminée le 28/11 à 8 h 36, borne de 11 h atteinte (la ligne de fin dit « code 0 » à tort : la
+  commande lisait le code de `date`) : extraction des 153 textes finie (114 réussites dont 83 nouvelles, 72 pages
+  refusées, 6 échecs) ; contrôle fini (51 fiches vérifiées, sauvegarde `verification_2026-11-28_0512`) ;
+  qualification arrêtée par la borne à 17 fiches sur 56 (fichier `results/extraction_veille_locale.json` lisible, 114
+  entrées, écrit à 8 h 31). Reste : finir la qualification (39 fiches, modèle local), puis import et tri dimanche avec
+  essai à blanc et sauvegarde.
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
