@@ -4,7 +4,7 @@
 // Sans réponses, le parcours à trois écrans reste celui d'avant. Firestore et le compte sont remplacés par des doublures.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
 const appels = vi.hoisted(() => ({ setDoc: vi.fn() }));
 vi.mock('../../config/firebase', () => ({ db: {} }));
@@ -199,5 +199,38 @@ describe('intégration sans diagnostic : parcours à trois écrans inchangé', (
     sessionStorage.setItem('diagnostic', JSON.stringify({ ...REPONSES, codePostal: '910' }));
     afficher('porteur');
     expect(screen.getByText(ACCUEIL_TROIS_ECRANS)).toBeInTheDocument();
+  });
+});
+
+// Constat C9 de la relecture du diagnostic public (2026-11-27) : la fin du parcours ajoutait une entrée à l'historique ;
+// un retour arrière dans les 10 secondes (marque « parcours tout juste terminé ») rouvrait le parcours d'un profil déjà
+// complet au lieu de le renvoyer au tableau de bord. L'arrivée remplace désormais l'entrée du parcours.
+describe('fin du parcours et retour arrière', () => {
+  function ArriveeAvecRetour() {
+    const navigate = useNavigate();
+    return (
+      <button type="button" onClick={() => navigate(-1)}>
+        Retour arrière
+      </button>
+    );
+  }
+
+  it('après l’arrivée, le retour arrière mène à la page d’avant le parcours, pas au parcours', async () => {
+    sessionStorage.setItem('diagnostic', JSON.stringify(REPONSES));
+    render(
+      <MemoryRouter initialEntries={['/avant', '/complete-profile']} initialIndex={1}>
+        <Routes>
+          <Route path="/avant" element={<p>Page d’avant le parcours</p>} />
+          <Route path="/complete-profile" element={<ParcoursIntegrationPage roleInitial="porteur" />} />
+          <Route path="/aap/search" element={<ArriveeAvecRetour />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByLabelText(/Nom de la structure/), { target: { value: 'EHPAD Les Tilleuls' } });
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Voir mes appels' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Retour arrière' }));
+    expect(await screen.findByText('Page d’avant le parcours')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Nom de la structure/)).toBeNull();
   });
 });

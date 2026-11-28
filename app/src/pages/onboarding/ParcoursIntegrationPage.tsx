@@ -131,7 +131,9 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
       // Marque lue par CompleteProfile, monté de nouveau après la navigation (tâche 6.2)
       noterFinDuParcours();
       await refreshUserProfile();
-      navigate(arrivee, modeDiagnostic ? { state: { premiereArrivee: true } } : undefined);
+      // L'arrivée remplace l'entrée du parcours dans l'historique : un retour arrière ne rouvre pas le parcours d'un profil
+      // devenu complet (constat C9 du 2026-11-27 : dans les 10 secondes de la marque, rien ne le renvoyait ailleurs)
+      navigate(arrivee, { replace: true, ...(modeDiagnostic ? { state: { premiereArrivee: true } } : {}) });
     } catch (err) {
       setErreur(messageErreur(err, "Erreur lors de l'enregistrement"));
     } finally {
