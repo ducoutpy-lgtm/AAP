@@ -338,6 +338,25 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   Incident sans effet : une commande `python -c "..."` contenant des accents graves a fait lancer `docs/A_VALIDER.md`
   par le shell ; seules des erreurs « command not found » (fichier lu jusqu'à une erreur de syntaxe ligne 8), aucun
   fichier modifié ; texte du CHANGELOG rétabli (`facb888`). Leçon : écrire les scripts dans un fichier temporaire.
+- 2026-11-28, vers 0 h 15 (réponses de Monsieur DUCOUT relayées par la séance de pilotage : 55 « La garder », 56 « Un
+  script, lancé par la veille ») : reportées dans `docs/A_VALIDER.md` (tranchées) ; page Confidentialité (trace sans nom
+  ni adresse ; compteur supprimé automatiquement chaque lundi) ; changement OpenSpec `purge-compteur-diagnostics`
+  (`scripts/purger_diagnostics.py`, tests en échec avant, émulateur : seule la ligne de 400 jours supprimée), branché
+  dans `veille.cmd` avec `--reel` : ACTIF dès la veille du lundi 1er décembre sur le vrai projet (0 ligne attendue, la
+  collection n'y existe pas encore ; une lecture). C9 corrigé (`3e24cfd`). Relecture adverse (2 relecteurs) : purge sans
+  défaut ; C2, défaut important confirmé et corrigé : les comptes créés avant C2 n'avaient pas de trace et pouvaient
+  encore effacer puis recréer leur document pour un nouvel essai -> `scripts/poser_traces_essai.py` (`80342d8`, testé,
+  joué sur l'émulateur). Défaut mineur noté, non corrigé : un onglet ouvert avant la mise en ligne (ancien client en
+  cache) qui inscrit un compte après la mise en ligne des règles reçoit « Compte suspendu » à tort.
+  Contrôles : 390 tests de l'application, 383 Python, ruff, mypy (12 modules) verts ; règles inchangées depuis C2 (100
+  verts). Rien poussé ni mis en ligne depuis `4bfda73`.
+  PLAN DE MISE EN LIGNE (dimanche, sur son accord direct) : 1) `python scripts/poser_traces_essai.py` (essai à blanc),
+  puis `--reel` (liste gardée dans `scripts/sauvegardes/`) ; 2) poussée des commits ; 3) index, puis règles et
+  hébergement dans une seule commande (`firebase deploy --only firestore:rules,hosting` depuis `app/`), pour réduire la
+  fenêtre où l'ancien client et les nouvelles règles se croisent ; 4) première vitrine `publier_chiffres.py --reel` ;
+  5) contrôle : inscription d'un compte de test sur le vrai site, document `essais/{uid}` présent.
+  Lecture de nuit : voir `scraping/logs/rattrapage_2026-11-27_nuit.log` ; import et tri dimanche (essai à blanc,
+  sauvegarde).
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
