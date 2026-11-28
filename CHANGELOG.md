@@ -43,6 +43,10 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
   avant, 389 tests verts.
 - C9 : la fin du parcours d'intégration remplace son entrée dans l'historique ; un retour arrière ne rouvre plus le
   parcours d'un profil déjà complet. Test en échec avant, 390 tests verts.
+- Relecture adverse de C2 (2026-11-28) : les comptes créés avant la correction n'avaient pas de trace d'essai et
+  pouvaient encore effacer puis recréer leur document pour 14 jours de plus. `scripts/poser_traces_essai.py` pose leur
+  trace, datée de leur création, sans réécrire une trace existante ; essai à blanc par défaut. Testé (8 tests) et joué
+  sur l'émulateur ; pas encore lancé sur le vrai projet (avant la mise en ligne des règles, sur accord).
 
 ### Ajouté (2026-11-27, changement `diagnostic-public`, accepté par Monsieur DUCOUT)
 - Accueil : diagnostic sans compte (type d'établissement, statut, code postal) et son résultat (nombre d'appels

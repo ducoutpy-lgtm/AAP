@@ -930,6 +930,10 @@ Les scripts de `scripts/` n'ont pas tous la même convention (relevé du 2026-11
   lignes du compteur des diagnostics de l'accueil (collection `diagnostics`) créées il y a plus de 365 jours, en ne
   lisant que celles-là ; sans option, il annonce leur nombre ; `veille.cmd` le lance avec `--reel` après les chiffres
   publics.
+  Depuis le 2026-11-28 (relecture adverse de la correction C2), aussi `poser_traces_essai.py`, script ponctuel à lancer
+  une fois sur le vrai projet avant la mise en ligne des règles de C2 : il pose la trace `essais/{uid}` des comptes
+  créés avant C2 (datée de leur création), sans jamais réécrire une trace existante ; `--reel` garde la liste des traces
+  posées dans `scripts/sauvegardes/`. Aucun fichier `.cmd` ne le lance.
 - **Écrivent en base sans option** : seul `--dry-run` fait un essai à blanc. Toujours lancer d'abord avec `--dry-run`.
   Scripts récurrents, gardés ainsi parce que la chaîne les lance sans option : `import_to_firestore.py`
   (lancé par `veille_payante.py` et par la chaîne des PDF) et `publier_couts.py` (lancé par `veille.cmd`).

@@ -76,8 +76,11 @@ Brief `docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md`. Aucun code avant l'accord de
   (2026-11-27 : contrôles verts ; relecture faite, 10 constats confirmés non corrigés, listés dans `REPRISE.md`
   (entrée de 21 h 30) : C2, C4, C5, C6 importants. 23 h 30 : C2, C4, C5, C6, C3 et C7 corrigés, tests en échec avant,
   C2 et C6 joués sur les émulateurs ; 385 tests de l'application et 100 de règles verts ; puis C8 et C10 (389 tests) ;
-  reste C9.)
-- [ ] 7.3 Mise en ligne sur accord écrit : première vitrine publiée, puis règles et hébergement ; nom du fichier servi
-  et lecture du document.
+  2026-11-28 : C9 (390 tests) ; relecture adverse de C2 et de la purge : purge sans défaut ; C2, les comptes créés
+  avant la correction n'ont pas de trace et pouvaient encore effacer puis recréer leur document pour un nouvel essai :
+  `scripts/poser_traces_essai.py` (tests en échec avant, 8 verts ; émulateur : 7 traces posées, trace existante
+  intacte, relance sans effet) ; à lancer sur le vrai projet avant les règles, sur accord.)
+- [ ] 7.3 Mise en ligne sur accord écrit : `scripts/poser_traces_essai.py` (essai à blanc puis `--reel`), première
+  vitrine publiée, puis règles et hébergement dans une seule commande ; nom du fichier servi et lecture du document.
 - [ ] 7.4 Vérification manuelle par Monsieur DUCOUT : un diagnostic sur le vrai site, puis une inscription après
   diagnostic avec un compte de test.
