@@ -1,7 +1,21 @@
 // Page « Appels externes » de l'administration (changement suivi-couts-externes, 2026-10-21) : chaque appel à un
 // service payant (Haiku aujourd'hui), ce qu'il a coûté, et le coût par appel qualifié.
+// Quota de lectures (note du 2026-11-29, point 1) : la page lisait jusqu'à 10 000 lignes de coutsIa (8 512 au
+// 2026-11-26) et toutes les fiches publiées à chaque ouverture. Elle lit désormais les LIMITE_DETAIL derniers appels ;
+// le cumul et le nombre d'appels depuis le début sont des agrégats (somme et comptage, une lecture par tranche de 1 000
+// documents, sans filtre donc sans index composé), les fiches qualifiées un comptage.
 import { useEffect, useState } from 'react';
-import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
+import {
+  collection,
+  getAggregateFromServer,
+  getCountFromServer,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  sum,
+  where,
+} from 'firebase/firestore';
 import { Coins } from 'lucide-react';
 import { db } from '../../config/firebase';
 import { Card } from '../../components/ui/Card';
@@ -11,17 +25,19 @@ import {
   cumuls,
   dateCout,
   euros3,
+  fenetreDetail,
   libelleEtape,
+  LIMITE_DETAIL,
   parCle,
-  parSemaine,
   PLAFOND_EUROS,
   type LigneCout,
 } from '../../utils/couts';
-import { visiblePubliquement } from '../../utils/relecture';
 import { messageErreur } from '../../utils/erreurs';
 
 export default function CoutsExternesPage() {
   const [lignes, setLignes] = useState<LigneCout[]>([]);
+  // Depuis le début, sur toute la collection (agrégats)
+  const [depuisLeDebut, setDepuisLeDebut] = useState({ total: 0, appels: 0 });
   const [fichesQualifiees, setFichesQualifiees] = useState(0);
   const [etape, setEtape] = useState('');
   const [modele, setModele] = useState('');
@@ -31,9 +47,20 @@ export default function CoutsExternesPage() {
   useEffect(() => {
     (async () => {
       try {
-        const [couts, aaps] = await Promise.all([
-          getDocs(query(collection(db, 'coutsIa'), orderBy('le', 'desc'), limit(10000))),
-          getDocs(query(collection(db, 'aap'), where('status', '==', 'published'))),
+        // Fiches qualifiées : publiées et validées, celles que montrent la recherche et les listes publiques (règle de
+        // lecture des listes) ; une ancienne fiche publiée sans bloc de validation n'y figure pas
+        const coutsIa = collection(db, 'coutsIa');
+        const [couts, appels, somme, qualifiees] = await Promise.all([
+          getDocs(query(coutsIa, orderBy('le', 'desc'), limit(LIMITE_DETAIL))),
+          getCountFromServer(coutsIa),
+          getAggregateFromServer(coutsIa, { total: sum('coutEuros') }),
+          getCountFromServer(
+            query(
+              collection(db, 'aap'),
+              where('status', '==', 'published'),
+              where('validation.statut', '==', 'validee'),
+            ),
+          ),
         ]);
         // Les lignes écrites par la fonction serveur avant le 2026-10-21 n'ont que « fonction » : on la lit comme étape
         setLignes(
@@ -42,7 +69,8 @@ export default function CoutsExternesPage() {
             return { id: d.id, ...x, source: x.source ?? 'application', etape: x.etape ?? x.fonction ?? 'inconnue' };
           }),
         );
-        setFichesQualifiees(aaps.docs.filter((d) => visiblePubliquement(d.data())).length);
+        setDepuisLeDebut({ total: somme.data().total, appels: appels.data().count });
+        setFichesQualifiees(qualifiees.data().count);
       } catch (err) {
         console.error('Coûts non chargés :', err);
         setErreur(messageErreur(err, 'Chargement impossible'));
@@ -54,12 +82,13 @@ export default function CoutsExternesPage() {
 
   if (chargement) return <LoadingSpinner fullScreen />;
 
+  // Mois, étapes, modèles, semaines et table : sur les lignes lues (fenêtre) ; cumul et appels : depuis le début
   const c = cumuls(lignes);
+  const { tronquee, moisComplet, semaines } = fenetreDetail(lignes, depuisLeDebut.appels);
   const etapes = parCle(lignes, (l) => l.etape);
   const modeles = parCle(lignes, (l) => l.modele);
-  const semaines = parSemaine(lignes).slice(-12);
   const maxSemaine = Math.max(...semaines.map((s) => s.cout), 0.000001);
-  const parFiche = coutParFicheQualifiee(c.total, fichesQualifiees);
+  const parFiche = coutParFicheQualifiee(depuisLeDebut.total, fichesQualifiees);
   const filtrees = lignes
     .filter((l) => (!etape || l.etape === etape) && (!modele || l.modele === modele))
     .slice(0, 200);
@@ -84,12 +113,15 @@ export default function CoutsExternesPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <Card className="!p-4">
             <p className="text-sm text-gray-600">Cumul depuis le début</p>
-            <p className="text-2xl font-bold text-gray-900">{euros3(c.total)}</p>
-            <p className="text-xs text-gray-500">{c.appels.toLocaleString('fr-FR')} appels</p>
+            <p className="text-2xl font-bold text-gray-900">{euros3(depuisLeDebut.total)}</p>
+            <p className="text-xs text-gray-500">{depuisLeDebut.appels.toLocaleString('fr-FR')} appels</p>
           </Card>
           <Card className="!p-4">
             <p className="text-sm text-gray-600">Mois en cours, plafond {PLAFOND_EUROS} €</p>
-            <p className="text-2xl font-bold text-gray-900">{euros3(c.mois)}</p>
+            <p className="text-2xl font-bold text-gray-900">
+              {moisComplet ? '' : 'au moins '}
+              {euros3(c.mois)}
+            </p>
             <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
               <div
                 className={`h-full ${partMois > 80 ? 'bg-error-500' : 'bg-primary-600'}`}
@@ -109,6 +141,14 @@ export default function CoutsExternesPage() {
             <p className="text-xs text-gray-500">cumul rapporté aux fiches visibles</p>
           </Card>
         </div>
+
+        {tronquee && (
+          <p className="mb-4 text-sm text-gray-600">
+            Détail calculé sur les {lignes.length.toLocaleString('fr-FR')} derniers appels, sur{' '}
+            {depuisLeDebut.appels.toLocaleString('fr-FR')} au total (mois en cours, étapes, modèles, semaines et table)
+            ; le cumul depuis le début porte sur tous les appels.
+          </p>
+        )}
 
         <div className="grid lg:grid-cols-3 gap-6 mb-6">
           <Card>

@@ -74,6 +74,25 @@ export function parSemaine(lignes: LigneCout[]): { semaine: string; cout: number
     .sort((a, b) => a.semaine.localeCompare(b.semaine));
 }
 
+// Fenêtre de détail (note du 2026-11-29, point 1, quota de 50 000 lectures par jour) : la page ne lit que les
+// LIMITE_DETAIL derniers appels ; le cumul et le nombre d'appels depuis le début viennent d'agrégats sur toute la
+// collection. Fenêtre tronquée quand elle ne tient pas tous les appels : le mois en cours n'est complet que si la plus
+// ancienne ligne lue le précède (strictement : d'autres lignes du même instant peuvent manquer), et la semaine la plus
+// ancienne, peut-être partielle, est écartée de la courbe (douze semaines au plus).
+export const LIMITE_DETAIL = 2000;
+
+export function fenetreDetail(lignes: LigneCout[], appelsTotal: number, maintenant = new Date()) {
+  const tronquee = lignes.length < appelsTotal;
+  const debutMois = new Date(maintenant.getFullYear(), maintenant.getMonth(), 1).getTime();
+  const plusAncienne = Math.min(...lignes.map((l) => dateCout(l).getTime()));
+  const semaines = parSemaine(lignes);
+  return {
+    tronquee,
+    moisComplet: !tronquee || plusAncienne < debutMois,
+    semaines: (tronquee ? semaines.slice(1) : semaines).slice(-12),
+  };
+}
+
 // Coût par appel qualifié : tout ce qui a été dépensé rapporté aux fiches publiées et validées ; null sans fiche
 export function coutParFicheQualifiee(total: number, fichesQualifiees: number): number | null {
   return fichesQualifiees > 0 ? total / fichesQualifiees : null;
