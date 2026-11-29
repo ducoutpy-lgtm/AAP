@@ -5,6 +5,22 @@ tranchée est déplacée en bas avec sa réponse et sa date.
 
 ## Ouvertes
 
+Choix par défaut du 2026-11-29, à revoir (plan jusqu'au 30/11 à 21 h 30 validé une fois par Monsieur DUCOUT,
+bouton « Valider le plan », après sa règle « demande un plan, c'est insupportable de valider toutes les 5 minutes ») :
+appliqués sans nouvelle question ; à revoir quand il le souhaite.
+
+- D1. Relecture adverse de la vague 2 : constats importants corrigés (test en échec avant), mineurs notés seulement.
+- D2. Contraste : teintes plus foncées de la palette pour le texte (erreur 700, alerte 800, gris 500 ou 600) ; icônes
+  inchangées.
+- D3. Types : type `AAP` inchangé (règle du projet), alias commun « appel avec identifiant » seulement.
+- D4. « Compte suspendu » affiché à tort : aucun changement de code. Il ne touche qu'un onglet ouvert avant la mise en
+  ligne du 2026-11-29 ; le nouveau code ne peut pas atteindre un ancien onglet.
+- D5. Veille automatique du lundi 30/11 à 8 h : laissée telle quelle (import, tri, chiffres, purge du compteur).
+- D6. Les 39 fiches restantes : même règle que le 29/11 (import « à valider », tri, non qualifiées gardées en file).
+- D7. Une vérification lourde en échec lundi : aucune mise en ligne, compte rendu.
+- D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
+  30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
+
 3. (2026-10-27) Relire la file « Proposée, non relue » de `/admin/aaps` (121 fiches au 2026-11-13, même nombre que le
    2026-10-28, dont 24 appels européens de santé du connecteur Funding & Tenders, titres en anglais). Les appels signalés
    urgents le 2026-10-28 (novap, Idéa'Dom, Émergence du Cancéropôle Nord-Ouest, CGSS Martinique, CFPPA Aisne) sont clos

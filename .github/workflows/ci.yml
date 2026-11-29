@@ -79,6 +79,10 @@ jobs:
       - run: python -m ruff check .
       # Sans argument, mypy contrôle la liste de modules déclarée dans pyproject.toml (chaîne du lundi).
       - run: python -m mypy
+      # Deux tests de la découverte lisent une vraie page dans Chromium (shadow DOM, balise base) : le paquet playwright
+      # ne contient pas le navigateur, il s'installe ici (exécution du 29/11 à 9 h 47 : seuls ces deux tests échouaient,
+      # « Executable doesn't exist »).
+      - run: python -m playwright install --with-deps chromium
       - run: python -X utf8 -m pytest -q
 
   regles:

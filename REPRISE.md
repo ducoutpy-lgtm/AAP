@@ -419,6 +419,18 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   114 fiches, 45 qualifiées, dernière écriture 11 h 26 ; écriture atomique) ; 11 fiches qualifiées avant l'arrêt, dont
   10 de l'encart désormais archivé. Règle retenue : après l'arrêt d'une tâche de fond, vérifier `tasklist` et tuer
   les processus enfants par leur numéro avant de dire « arrêté ». Plus aucun traitement Ollama avant lundi.
+- 2026-11-29, 11 h 50 : PLAN VALIDÉ UNE FOIS par Monsieur DUCOUT (bouton « Valider le plan » ; sa règle : un seul plan,
+  plus de validation toutes les cinq minutes). Choix par défaut D1 à D8 notés « à revoir » dans `docs/A_VALIDER.md` et
+  appliqués sans nouvelle question. Plan :
+  AUJOURD'HUI (batterie : tests ciblés, ni Ollama ni émulateur) : vague 2 de la troisième passe (en cours) et sa
+  relecture adverse ; intégration continue réparée (navigateur Playwright installé dans la tâche Python : l'exécution
+  du 29/11 à 9 h 47 a eu l'application et les règles vertes, Python en échec sur 2 tests faute de navigateur) ;
+  documentation ; BOUTON GROUPÉ VERS 19 H : poussée vers GitHub seulement, puis lecture du résultat de l'intégration
+  continue.
+  LUNDI 30/11 (chargeur) : veille de 8 h inchangée ; matin : parcours sur les émulateurs des pages changées et tâche 7.1 ;
+  qualification des 39 fiches (borne, contrôle des processus à l'arrêt) ; « Compte suspendu » à tort : pas de code
+  (D4) ; BOUTON GROUPÉ VERS 20 H si tout est vert : import et tri, vitrine, poussée, mise en ligne du site ; sinon
+  rien ; clôture avant 21 h 30.
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
