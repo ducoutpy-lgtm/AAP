@@ -4,7 +4,7 @@ import { collection, query, where, getDocs, doc, getDoc, Timestamp } from 'fireb
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
 import { AAP, ApplicationStatus, CandidatureRecue } from '../../types';
-import { Button } from '../../components/ui/Button';
+import { Button, LienBouton } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { ArrowLeft, FileText, TrendingUp, Filter, Download } from 'lucide-react';
@@ -302,11 +302,8 @@ export default function ViewApplicationsPage() {
         ) : (
           <div className="space-y-4">
             {filteredApplications.map((application) => (
-              <Card
-                key={application.id}
-                className="p-6 hover:shadow-lg transition-shadow cursor-pointer"
-                onClick={() => navigate(`/aap/${aapId}/candidature/${application.id}/evaluer`)}
-              >
+              // Carte sans rôle de bouton (note du 2026-11-29, constat 10) : le lien « Évaluer » la couvre (after:absolute)
+              <Card key={application.id} className="relative p-6 hover:shadow-lg transition-shadow">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
@@ -341,7 +338,14 @@ export default function ViewApplicationsPage() {
                   )}
 
                   <div className="flex items-center justify-end">
-                    <Button size="sm">Évaluer</Button>
+                    <LienBouton
+                      to={`/aap/${aapId}/candidature/${application.id}/evaluer`}
+                      size="sm"
+                      aria-label={`Évaluer « ${application.projectTitle} »`}
+                      className="after:absolute after:inset-0"
+                    >
+                      Évaluer
+                    </LienBouton>
                   </div>
                 </div>
               </Card>

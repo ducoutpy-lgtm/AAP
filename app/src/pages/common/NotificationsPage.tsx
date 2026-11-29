@@ -231,12 +231,13 @@ export default function NotificationsPage() {
         ) : (
           <div className="space-y-2">
             {filteredNotifications.map((notification) => (
+              // Carte sans rôle de bouton (note du 2026-11-29, constat 10) : le bouton du titre la couvre
+              // (after:absolute), « Marquer comme lue » et la corbeille passent au-dessus (relative z-10)
               <Card
                 key={notification.id}
-                className={`p-4 transition-all cursor-pointer hover:shadow-md ${
+                className={`relative p-4 transition-all hover:shadow-md ${
                   !notification.read ? 'bg-blue-50 border-l-4 border-l-primary-600' : ''
                 }`}
-                onClick={() => handleNotificationClick(notification)}
               >
                 <div className="flex items-start gap-4">
                   {/* Icon */}
@@ -249,7 +250,13 @@ export default function NotificationsPage() {
                         <h3
                           className={`text-sm font-semibold ${!notification.read ? 'text-gray-900' : 'text-gray-700'}`}
                         >
-                          {notification.title}
+                          <button
+                            type="button"
+                            onClick={() => handleNotificationClick(notification)}
+                            className="text-left after:absolute after:inset-0"
+                          >
+                            {notification.title}
+                          </button>
                         </h3>
                         {!notification.read && (
                           <span className="flex h-2 w-2">
@@ -273,10 +280,8 @@ export default function NotificationsPage() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              markAsRead(notification.id);
-                            }}
+                            className="relative z-10"
+                            onClick={() => markAsRead(notification.id)}
                             aria-label={`Marquer comme lue la notification « ${notification.title} »`}
                           >
                             <Check className="h-4 w-4" />
@@ -285,10 +290,8 @@ export default function NotificationsPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deleteNotification(notification.id);
-                          }}
+                          className="relative z-10"
+                          onClick={() => deleteNotification(notification.id)}
                           aria-label={`Supprimer la notification « ${notification.title} »`}
                         >
                           <Trash2 className="h-4 w-4 text-error-500" />

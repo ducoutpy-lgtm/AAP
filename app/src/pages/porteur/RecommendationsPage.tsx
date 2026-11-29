@@ -1,7 +1,7 @@
 // Recommandations d'appels pour le candidat (changement recommandations-profil, 2026-11-13, semaine 2 du plan) : règles
 // de app/src/utils/recommandations.ts, raisons et réserves affichées, bandeau quand le profil est incomplet.
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -112,12 +112,14 @@ export default function RecommendationsPage() {
               const jours = getDaysUntilDeadline(aap.deadline);
               const urgent = jours !== null && jours <= 7;
               return (
-                <Card
-                  key={aap.id}
-                  className="p-6 hover:shadow-lg transition-shadow cursor-pointer"
-                  onClick={() => navigate(`/aap/${aap.id}`)}
-                >
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">{aap.title}</h3>
+                // Carte sans rôle de bouton (note du 2026-11-29, constat 10) : le lien du titre la couvre
+                // (after:absolute), « Candidater » passe au-dessus (relative z-10)
+                <Card key={aap.id} className="relative p-6 hover:shadow-lg transition-shadow">
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                    <Link to={`/aap/${aap.id}`} className="after:absolute after:inset-0">
+                      {aap.title}
+                    </Link>
+                  </h3>
                   {aap.financeurName && (
                     <div className="flex items-center gap-2 text-sm text-gray-600 mb-4">
                       <Building className="h-4 w-4" />
@@ -172,9 +174,8 @@ export default function RecommendationsPage() {
                   <div className="mt-4">
                     {/* Fiche importée : candidature sur le site officiel (question 21, 2026-11-13) */}
                     <Button
-                      className="w-full"
-                      onClick={(e) => {
-                        e.stopPropagation();
+                      className="relative z-10 w-full"
+                      onClick={() => {
                         // Adresse passée par lienSur (relecture du 2026-11-25, constat 46) : seule une adresse web s'ouvre
                         if (candidatureSurSiteOfficiel(aap)) {
                           const lien = lienSur(aap.externalUrl);

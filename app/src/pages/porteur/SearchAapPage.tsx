@@ -640,14 +640,9 @@ export default function SearchAapPage() {
                   const isUrgent = daysLeft !== null && !closed && daysLeft <= 7;
 
                   return (
-                    <Card
-                      key={aap.id}
-                      className="p-6 hover:shadow-lg transition-shadow cursor-pointer"
-                      // Adresse de la recherche, filtres compris, pour « Retour à la recherche » (corrections-relecture 3.2)
-                      onClick={() =>
-                        navigate(`/aap/${aap.id}`, { state: { retour: `/aap/search?${searchParams.toString()}` } })
-                      }
-                    >
+                    // Carte sans rôle de bouton (note du 2026-11-29, constat 10) : le lien du titre la couvre
+                    // (after:absolute), le favori et l'annonce officielle passent au-dessus (relative z-10)
+                    <Card key={aap.id} className="relative p-6 hover:shadow-lg transition-shadow">
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex-1">
                           <div className="mb-2">
@@ -655,7 +650,16 @@ export default function SearchAapPage() {
                               {LIBELLES_STATUT[statutAppel(aap)]}
                             </Badge>
                           </div>
-                          <h3 className="text-xl font-semibold text-gray-900 mb-2">{aap.title}</h3>
+                          <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                            {/* Adresse de la recherche, filtres compris, pour « Retour à la recherche » (corrections-relecture 3.2) */}
+                            <Link
+                              to={`/aap/${aap.id}`}
+                              state={{ retour: `/aap/search?${searchParams.toString()}` }}
+                              className="after:absolute after:inset-0"
+                            >
+                              {aap.title}
+                            </Link>
+                          </h3>
                           <div className="flex items-center gap-2 text-sm text-gray-600 mb-3">
                             <Building className="h-4 w-4" />
                             <span>{aap.financeurName || 'Non spécifié'}</span>
@@ -666,10 +670,8 @@ export default function SearchAapPage() {
                           size="sm"
                           aria-label={favoris.has(aap.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}
                           aria-pressed={favoris.has(aap.id)}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            basculer(aap.id);
-                          }}
+                          className="relative z-10"
+                          onClick={() => basculer(aap.id)}
                         >
                           <Heart className={`h-5 w-5 ${favoris.has(aap.id) ? 'fill-current text-error-500' : ''}`} />
                         </Button>
@@ -689,8 +691,7 @@ export default function SearchAapPage() {
                               href={lienSur(aap.externalUrl)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="text-primary-600 hover:underline inline-flex items-center gap-1 font-medium"
+                              className="relative z-10 text-primary-600 hover:underline inline-flex items-center gap-1 font-medium"
                             >
                               Annonce officielle
                               <ExternalLink className="h-4 w-4" />

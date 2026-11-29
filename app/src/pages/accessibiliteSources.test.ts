@@ -94,6 +94,18 @@ describe('sources : accessibilité', () => {
     expect(imbriques.map(repere)).toEqual([]);
   });
 
+  // Carte cliquable (rôle de bouton, activableAuClavier) qui contient un bouton ou un lien (cœur des favoris, « Annonce
+  // officielle », « Évaluer ») : éléments interactifs imbriqués, annoncés « bouton » avec tout le texte de la carte, et
+  // une frappe dans l'élément intérieur qui remontait à la carte (note du 2026-11-29, application, constat 10). Le lien
+  // du titre couvre la carte (after:absolute after:inset-0), les autres commandes passent au-dessus (relative z-10).
+  it('aucune carte cliquable ne contient de bouton ni de lien', () => {
+    const imbriques = elements('Card').filter(
+      (e) =>
+        /\bonClick=/.test(e.balise) && /<(Button|button|a|Link|LienBouton|LienExterneBouton)(?=[\s>])/.test(e.contenu),
+    );
+    expect(imbriques.map(repere)).toEqual([]);
+  });
+
   // Bandeau d'erreur (fond rouge clair, texte rouge) : affiché sans rôle, il n'était pas lu par un lecteur d'écran à son
   // apparition ; l'utilisateur aveugle ne savait pas pourquoi rien ne se passait. Rôle « alert », ou un rôle calculé
   // quand le même bandeau dit aussi un succès (« status »).
