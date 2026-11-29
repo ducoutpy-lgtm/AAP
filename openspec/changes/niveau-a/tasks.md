@@ -23,9 +23,13 @@ local par lot vérifié.
   et ses types, `react-hook-form`, `recharts`, `@sentry/react`, `@sentry/tracing`, `@tanstack/react-query` retirés ;
   vulnérabilités de production de 20 (2 critiques, 7 élevées) à 13 (0 critique, 5 élevées) ; 172 tests, 53 tests de
   règles et compilation verts.)
-- [ ] 1.5 Mises à niveau majeures restantes : `firebase` 10 vers 12 et `react-router-dom` 6 vers 7 (les 13
+- [x] 1.5 Mises à niveau majeures restantes : `firebase` 10 vers 12 et `react-router-dom` 6 vers 7 (les 13
   vulnérabilités restantes) ; correctif proposé par npm inutilisable (`firebase` 9.14.0) ; parcours complets sur les
   émulateurs avant de conclure.
+  (Fait le 2026-11-27 par le chantier 53, changement `securite-vues-messagerie`, question 53 « oui » : `firebase`
+  12.19.0, `react-router-dom` 7.18.5 (`app/package.json`), `npm audit --omit=dev` 13 failles avant, 0 après, parcours des
+  trois rôles sur les émulateurs verts ; CHANGELOG, section « Sécurité (2026-11-27) » ; en ligne le 2026-11-27,
+  `index-xsBlYJbR.js`. Case cochée le 2026-11-29, note du jour, documentation, constat 3.)
 
 ## 2. Chaîne du lundi
 
@@ -175,7 +179,9 @@ local par lot vérifié.
   `9bbd9c9`, `7b7f6c0`, `1cae3d0`, `c7f5f26`, `c4beabe`. Retour sur une consigne de la session (montants : un point suivi
   de trois chiffres lu en milliers) sur avis bloquant : la seule valeur réelle devenait 1 000 fois trop grande.
 - [x] 7.5 Documentation finale (CHANGELOG, README, `CLAUDE.md`), questions 44 à 53 dans `docs/A_VALIDER.md`.
-- [ ] 7.6 Laissés à une décision de Monsieur DUCOUT (questions 49 à 53) : lecture des appels non publiés par tout compte
+- [x] 7.6 Laissés à une décision de Monsieur DUCOUT (questions 49 à 53) : lecture des appels non publiés par tout compte
   en essai ; messagerie sans règle `conversations` ; suspension contournable en recréant son document `users` ; vues
   gonflables par des ouvertures répétées ; mises à niveau majeures (1.5).
+  (Tranchées le 2026-11-26 vers 11 h 10, choix à cocher de la séance de pilotage : `docs/A_VALIDER.md`, section
+  « Tranchées », ligne « 44 à 53 » ; décisions appliquées les 26 et 27 novembre. Case cochée le 2026-11-29.)
 

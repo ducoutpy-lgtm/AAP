@@ -71,7 +71,9 @@ son accord direct.
 ## 5. Outillage et tests
 
 - [x] 5.1 (18) Intégration continue et mesure de couverture.
-  (`27e75c8` : `.github/workflows/ci.yml`, jamais lancé sur GitHub (rien n'est poussé) ; `npm run test:couverture`.)
+  (`27e75c8` : `.github/workflows/ci.yml` ; `npm run test:couverture`. Lancé sur GitHub le 2026-11-29 à 9 h 47, après la
+  poussée `4bfda73..de1d323` : application et règles vertes, Python en échec sur 2 tests faute de navigateur, voir
+  `REPRISE.md`.)
 - [x] 5.2 (19) mypy sur les scripts lancés par la veille. (`6bd3983` : 11 fichiers, « no issues found ».)
 - [x] 5.3 (20) Pages rendues en test, avertissements `act()`, test du relais sans les vrais fichiers.
   (2026-11-27 : test du relais fait, `d373e57`, prouvé par mutant ; pages et `act()` restent pour la vague 2.)
@@ -84,9 +86,9 @@ son accord direct.
 ## 6. Scripts de jonction
 
 - [x] 6.1 (21) Écritures en base sur `--reel` seulement.
-  (`9d84714` : 5 scripts, 15 tests en échec avant. Restent sans `--reel` : `import_to_firestore.py`,
-  `publier_chiffres.py`, `publier_couts.py`, lancés par la veille avec `--dry-run` en option : les changer modifierait
-  la chaîne du lundi.)
+  (`9d84714` : 5 scripts, 15 tests en échec avant. `publier_chiffres.py` a `--reel` depuis `253b07b` (2026-11-27,
+  `scraping/veille.cmd` le lance avec `--reel`). Restent sans `--reel` : `import_to_firestore.py` et `publier_couts.py`,
+  lancés par la veille avec `--dry-run` en option : les changer modifierait la chaîne du lundi.)
 - [x] 6.2 (22) Chemin Storage de l'import. (`6bd3983`, test en échec avant ; Storage inactif, non joué.)
 - [x] 6.3 (23) Comptes de test exclus des chiffres publics. (`fef7174`, test avec faux Firestore.)
 

@@ -9,4 +9,7 @@
   « Supprimer mon compte », confirmation, retour à `/` ; émulateur relu : compte de connexion supprimé, document `users` et
   profil absents, 4 candidatures au financeur de test gardées avec `porteurId` « compte-supprime ». Le cas « connexion
   ancienne » repose sur le test de `connexionRecente`, pas joué à l'écran.)
-- [ ] 2.2 Documentation ; règles et hébergement mis en ligne sur accord de Monsieur DUCOUT.
+- [x] 2.2 Documentation ; règles et hébergement mis en ligne sur accord de Monsieur DUCOUT.
+  (Mis en ligne le 2026-11-20 à 20 h 20 sur son accord : https://aapi-11bc3.web.app sert `assets/index-BHWkCLGZ.js`,
+  règles Firestore publiées (suppression du compte et champs figés) ; CHANGELOG, section « Mis en ligne (2026-11-20,
+  20 h 20) ». Case cochée le 2026-11-29.)

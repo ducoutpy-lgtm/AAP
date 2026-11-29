@@ -71,7 +71,7 @@ Brief `docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md`. Aucun code avant l'accord de
 
 - [ ] 7.1 Dix diagnostics types joués à l'écran sur l'émulateur : liste des dix cas et des trois appels montrés, aucun
   hors sujet.
-- [ ] 7.2 Lint, types, mise en forme, tests de l'application, tests de règles, tests Python, ruff et mypy verts ;
+- [x] 7.2 Lint, types, mise en forme, tests de l'application, tests de règles, tests Python, ruff et mypy verts ;
   relecture adverse.
   (2026-11-27 : contrôles verts ; relecture faite, 10 constats confirmés non corrigés, listés dans `REPRISE.md`
   (entrée de 21 h 30) : C2, C4, C5, C6 importants. 23 h 30 : C2, C4, C5, C6, C3 et C7 corrigés, tests en échec avant,
@@ -79,7 +79,7 @@ Brief `docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md`. Aucun code avant l'accord de
   2026-11-28 : C9 (390 tests) ; relecture adverse de C2 et de la purge : purge sans défaut ; C2, les comptes créés
   avant la correction n'ont pas de trace et pouvaient encore effacer puis recréer leur document pour un nouvel essai :
   `scripts/poser_traces_essai.py` (tests en échec avant, 8 verts ; émulateur : 7 traces posées, trace existante
-  intacte, relance sans effet) ; à lancer sur le vrai projet avant les règles, sur accord.)
+  intacte, relance sans effet) ; lancé sur le vrai projet le 2026-11-29 avant les règles : voir 7.3.)
 - [x] 7.3 Mise en ligne sur accord écrit : `scripts/poser_traces_essai.py` (essai à blanc puis `--reel`), première
   vitrine publiée, puis règles et hébergement dans une seule commande ; nom du fichier servi et lecture du document.
   (2026-11-29, accord direct de Monsieur DUCOUT à boutons, « Oui, et prolonger les 3 » : 5 traces posées (relance : 0),
