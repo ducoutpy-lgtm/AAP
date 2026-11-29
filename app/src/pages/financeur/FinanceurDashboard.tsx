@@ -12,7 +12,14 @@ import { Badge } from '../../components/ui/Badge';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { ListeDemarrage } from '../../components/demarrage/ListeDemarrage';
 import type { AAP, Application, ApplicationStatus } from '../../types';
-import { COLONNES, dateDe, LIBELLES_STATUTS_CANDIDATURE, resumeFinanceur } from '../../utils/financeur';
+import {
+  COLONNES,
+  dateDe,
+  LIBELLES_STATUTS_CANDIDATURE,
+  presentationEtatAppel,
+  resumeFinanceur,
+  type PresentationEtatAppel,
+} from '../../utils/financeur';
 import { formatDateCloture } from '../../utils/datesCloture';
 import { MessageErreur } from '../../components/ui/MessageErreur';
 import { STATUTS_ENVOYES } from '../../utils/candidat';
@@ -64,6 +71,11 @@ export default function FinanceurDashboard() {
   if (erreurChargement) return <MessageErreur />;
   const r = resumeFinanceur(aaps, candidatures);
   const titres = Object.fromEntries(aaps.map((a) => [a.id, a.title]));
+  // État vu par l'auteur, validation comprise : « Publié » seulement si l'appel est visible des candidats (relecture du
+  // 2026-11-29, choix D20)
+  const etats: Record<string, PresentationEtatAppel> = Object.fromEntries(
+    aaps.map((a) => [a.id, presentationEtatAppel(a)]),
+  );
   const echeance = r.prochaineEcheance ? dateDe(r.prochaineEcheance.deadline) : null;
 
   return (
@@ -85,8 +97,9 @@ export default function FinanceurDashboard() {
             <p className="text-sm text-gray-600">Appels publiés</p>
             <p className="text-2xl font-bold text-gray-900">{r.publies}</p>
             <p className="text-xs text-gray-500">
-              {r.brouillons} brouillon{r.brouillons > 1 ? 's' : ''}, {r.enAttente} en attente de validation, {r.clos}{' '}
-              clos
+              {r.brouillons} brouillon{r.brouillons > 1 ? 's' : ''}, {r.enAttente} en attente de contrôle,{' '}
+              {r.aCorriger > 0 ? `${r.aCorriger} à corriger, ` : ''}
+              {r.clos} clos
             </p>
           </Card>
           <Card className="!p-4">
@@ -139,10 +152,9 @@ export default function FinanceurDashboard() {
                         {a.views || 0} vues
                         {dateDe(a.deadline) ? ` · clôture le ${formatDateCloture(dateDe(a.deadline)!)}` : ''}
                       </p>
+                      {etats[a.id!].aide && <p className="text-xs text-warning-700">{etats[a.id!].aide}</p>}
                     </div>
-                    <Badge variant={a.status === 'published' ? 'success' : a.status === 'draft' ? 'gray' : 'warning'}>
-                      {a.status === 'published' ? 'Publié' : a.status === 'draft' ? 'Brouillon' : 'Clos'}
-                    </Badge>
+                    <Badge variant={etats[a.id!].variant}>{etats[a.id!].libelle}</Badge>
                   </li>
                 ))}
               </ul>

@@ -173,3 +173,57 @@ describe('Mes appels : état affiché à l’auteur', () => {
     expect(screen.queryByText('archived')).toBeNull();
   });
 });
+
+// Relecture du 2026-11-29 (choix par défaut D20, à revoir) : la recherche des candidats ne montre que les appels publiés
+// et validés ; l'auteur doit savoir qu'un appel « publié » mais non contrôlé reste invisible, et le filtre « Publiés » ne
+// doit compter que les appels visibles
+describe('Mes appels : appel en attente de contrôle ou à corriger', () => {
+  afterEach(cleanup);
+
+  const appel = (id: string, title: string, statut: string | null, commentaire = '') => ({
+    id,
+    title,
+    description: 'Description',
+    status: 'published',
+    ...(statut ? { validation: { statut, commentaire, date: '2026-11-29', par: 'Monsieur DUCOUT' } } : {}),
+    deadline: null,
+    views: 0,
+    territoriesEligible: [],
+    sectorsTargeted: [],
+  });
+
+  it('phrase sur la visibilité, commentaire de l’administrateur, filtre « Publiés » limité aux appels validés', async () => {
+    service.getFinanceurAaps.mockResolvedValue([
+      appel('p1', 'Appel proposé', 'proposee'),
+      appel('s1', 'Appel sans bloc', null),
+      appel('c1', 'Appel à corriger', 'a_corriger', 'Préciser le montant.'),
+      appel('v1', 'Appel validé', 'validee'),
+    ]);
+    render(
+      <MemoryRouter>
+        <MyAapPage />
+      </MemoryRouter>,
+    );
+    const carte = (titre: string) => screen.getByRole('heading', { name: titre }).closest('.card') as HTMLElement;
+    await screen.findByRole('heading', { name: 'Appel proposé' });
+
+    for (const titre of ['Appel proposé', 'Appel sans bloc']) {
+      expect(within(carte(titre)).getByText('En attente de contrôle')).toBeInTheDocument();
+      expect(
+        within(carte(titre)).getByText('Visible des candidats après le contrôle de l’administrateur.'),
+      ).toBeInTheDocument();
+    }
+    expect(within(carte('Appel à corriger')).getByText('À corriger')).toBeInTheDocument();
+    expect(
+      within(carte('Appel à corriger')).getByText(/Commentaire de l’administrateur : Préciser le montant\./),
+    ).toBeInTheDocument();
+    expect(within(carte('Appel validé')).getByText('Publié')).toBeInTheDocument();
+    expect(within(carte('Appel validé')).queryByText(/Visible des candidats/)).toBeNull();
+
+    const filtre = screen.getByRole('button', { name: 'Publiés (1)' });
+    fireEvent.click(filtre);
+    expect(screen.getByRole('heading', { name: 'Appel validé' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Appel proposé' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Appel à corriger' })).toBeNull();
+  });
+});
