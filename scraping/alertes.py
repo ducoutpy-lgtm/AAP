@@ -3,8 +3,9 @@
 Deux courriels, après la veille du lundi :
   --admin     : à Monsieur DUCOUT, le bilan de la veille (sources relues, liens nouveaux, disparus) et l'état de la
                 base (fiches nouvelles de la semaine, fiches à contrôler) avec le lien direct vers la liste à contrôler.
-  --candidats : à chaque candidat au profil complet qui accepte les courriels, les appels publiés depuis sept jours qui
-                concernent sa région (ou nationaux) et sa famille de structure, dix au plus, avec le lien de chaque fiche.
+  --candidats : à chaque candidat au profil complet qui accepte les courriels, jamais à un compte suspendu, les appels
+                publiés depuis sept jours qui concernent sa région (ou nationaux) et sa famille de structure, dix au
+                plus, avec le lien de chaque fiche.
 
 Lecture seule sur Firestore (compte de service). Sans boîte d'envoi configurée, ou avec --dry-run, les courriels sont
 écrits dans logs/courriels/ pour relecture. Usage :
@@ -337,11 +338,21 @@ def lire_candidats(db, connexion=adresse_de_connexion) -> list[tuple[dict, dict,
 
     Destinataire = adresse de connexion Firebase, et seulement si elle est vérifiée (plan niveau A, lot 1, 2026-11-24) :
     users.email est écrit par le compte lui-même, et le courriel du lundi servait de relais d'envoi vers l'adresse de son
-    choix. Les comptes Google sont vérifiés d'office ; un compte par mot de passe l'est par le lien reçu à l'inscription."""
+    choix. Les comptes Google sont vérifiés d'office ; un compte par mot de passe l'est par le lien reçu à l'inscription.
+
+    Jamais à un compte suspendu (note du 2026-11-29, point 11, choix D12) : registre suspensions/{uid} et
+    suspensions/email:<adresse en minuscules>, mêmes chemins que estSuspendu (firestore.rules). Le registre est lu une
+    fois pour tous les candidats (une lecture par fiche, deux par compte suspendu, une au moins s'il est vide) plutôt que
+    deux lectures par candidat. L'identifiant écarte le compte avant même la lecture de son adresse de connexion ;
+    l'adresse, juste après elle ; le profil et les recherches d'un compte suspendu ne sont jamais lus."""
+    suspensions = {s.id for s in db.collection("suspensions").stream()}
     resultat = []
     for u in db.collection("users").where("userType", "==", "porteur").stream():
         compte = u.to_dict()
         if not compte.get("profileComplete"):
+            continue
+        if u.id in suspensions:
+            print(f"candidat {u.id} : compte suspendu, pas de courriel")
             continue
         try:
             adresse, verifiee = connexion(u.id)
@@ -349,6 +360,9 @@ def lire_candidats(db, connexion=adresse_de_connexion) -> list[tuple[dict, dict,
             print(f"candidat {u.id} : adresse de connexion illisible ({type(e).__name__}), pas de courriel")
             continue
         if not adresse or not verifiee:
+            continue
+        if f"email:{adresse.lower()}" in suspensions:
+            print(f"candidat {u.id} : compte suspendu, pas de courriel")
             continue
         compte["email"] = adresse
         if (compte.get("notificationPreferences") or {}).get("email") is False:

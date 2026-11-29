@@ -403,6 +403,34 @@ def test_compte_a_l_adresse_illisible_note_au_journal(capsys):
     assert "candidat panne : adresse de connexion illisible (TimeoutError)" in capsys.readouterr().out
 
 
+
+def test_un_compte_suspendu_ne_recoit_plus_le_courriel_du_lundi(capsys):
+    """Note indépendante du 2026-11-29, point 11, choix D12 : la suspension ne coupait pas le courriel du lundi. Registre
+    des suspensions (ManageUsersPage, firestore.rules estSuspendu) : suspensions/{uid} et suspensions/email:<adresse en
+    minuscules>. Le registre est lu une fois pour tous les candidats ; un compte suspendu n'a ni son adresse de connexion
+    (si son identifiant suffit), ni son profil, ni ses recherches lus."""
+    candidat = {"userType": "porteur", "profileComplete": True}
+    base = _Base({
+        "users": {"suspendu": dict(candidat), "par-adresse": dict(candidat), "ok": dict(candidat)},
+        "porteurProfiles": {"suspendu": {"structureName": "A"}, "par-adresse": {"structureName": "B"},
+                            "ok": {"structureName": "C"}},
+        "suspensions": {"suspendu": {"uid": "suspendu", "email": "s@exemple.fr"},
+                        "email:s@exemple.fr": {"uid": "suspendu", "email": "s@exemple.fr"},
+                        "email:adresse@exemple.fr": {"uid": "ancien-compte", "email": "adresse@exemple.fr"}},
+    })
+    lues = []
+    collection = base.collection
+    base.collection = lambda nom: lues.append(nom) or collection(nom)
+    adresses_lues = []
+    comptes = {"suspendu": ("s@exemple.fr", True), "par-adresse": ("Adresse@Exemple.fr", True), "ok": ("ok@exemple.fr", True)}
+    candidats = a.lire_candidats(base, lambda uid: adresses_lues.append(uid) or comptes[uid])
+    assert [c["email"] for c, _, _ in candidats] == ["ok@exemple.fr"]
+    assert lues.count("suspensions") == 1 and lues.count("porteurProfiles") == 1 and lues.count("savedSearches") == 1
+    assert "suspendu" not in adresses_lues
+    sortie = capsys.readouterr().out
+    assert "candidat suspendu : compte suspendu, pas de courriel" in sortie
+    assert "candidat par-adresse : compte suspendu, pas de courriel" in sortie
+
 def _lancer(monkeypatch, tmp_path, envoyes, *options):
     """Lance main() comme veille.cmd, sur une base factice : une fiche publiée il y a deux jours, un candidat de
     Normandie ; les courriels partent dans `envoyes` (destinataire, sujet, texte)."""
