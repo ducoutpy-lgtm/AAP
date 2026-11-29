@@ -194,7 +194,8 @@ def appliquer_qualification(doc: dict, item: dict, today: date) -> dict:
     """Qualification du modele (scraping/qualifier_fiches.py, jour 2 du plan MVP) portee sur le document (fonction
     pure) : bloc qualification (destinataires, type d'appel, objets, date d'ouverture, auteur, date), startDate depuis
     la date d'ouverture, pieces attendues reprises si la fiche n'en avait pas ; une fiche classee hors champ par la
-    qualification, sans verdict humain, passe en brouillon a corriger (meme regle que le champ)."""
+    qualification, sans verdict humain, est rejetee et archivee d'office (meme regle que le champ, depuis le
+    2026-11-26)."""
     q = (item.get("scrape_metadata") or {}).get("qualification")
     if not q:
         return doc

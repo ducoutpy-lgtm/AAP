@@ -208,7 +208,7 @@ lucratif, collectivités, recherche, tous), son type (appel à projets, à candi
 ce qu'il finance, quand il ouvre et quelles pièces il attend. Le modèle relit chaque fiche publiable à côté du texte
 de sa page et répond à choix fermés ; il redit aussi le champ (santé, médico-social, hors champ) pour rattraper les
 appels hors santé validés à tort. Réponses dans `scrape_metadata.qualification`, reprises par l'import (bloc
-`qualification`, `startDate`, pièces attendues, brouillon si hors champ). Un même appel présent dans le passage local
+`qualification`, `startDate`, pièces attendues ; hors champ : rejetée et archivée d'office, voir ci-dessous). Un même appel présent dans le passage local
 et le passage API n'est qualifié qu'une fois.
 
 ```bash
@@ -577,8 +577,11 @@ python champ.py --rapport                                             # CHAMP.md
 ```
 
 Le champ est écrit dans `scrape_metadata` de chaque fiche (`champ`, `champ_raison`, `champ_modele`, `champ_le`,
-`champ_source`) et repris par l'import dans `scrapeMetadata` : une fiche `hors-champ` entre en brouillon à corriger,
-jamais publiée sans verdict ; le verdict « hors champ » de la validation quotidienne (touche 7) la rejette. Ne pas
+`champ_source`) et repris par l'import dans `scrapeMetadata` : une fiche classée hors champ par le modèle ou par la
+qualification, sans verdict humain, est rejetée et archivée d'office à l'import depuis le 2026-11-26
+(`validation.statut` = `rejetee`, commentaire « hors champ (modèle), écartée d'office » ou « hors champ
+(qualification), écartée d'office ») ; elle se retrouve sous le filtre « Rejetée » de `/admin/aaps`. Le verdict « hors
+champ » de la validation quotidienne (touche 7) la rejette aussi. Ne pas
 classer `results/extraction_locale.json` pendant qu'un passage d'extraction tourne : il réécrit ce fichier à chaque fiche.
 
 V4 par l'API (changement `extraction-api-v4`, décision de Monsieur DUCOUT du 2026-10-19 : « garde la V3, crée la V4 avec

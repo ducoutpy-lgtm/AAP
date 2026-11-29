@@ -73,8 +73,12 @@ le lot 0 du 2026-10-14), l'étiquette `sans-date-cloture` et le badge « À vér
 clôture non précisée » et la classe après les appels datés (décision de Monsieur DUCOUT du 2026-10-14 au soir, qui
 remplace le brouillon du lot 0 ; les brouillons existants ont été publiés le 2026-10-14 par
 `scripts/migrations_jouees/publier_sans_date.py`, migration jouée qui ne se relance pas). Une fiche classée hors champ
-par le modèle (`scrapeMetadata.champ`, changement `filtre-champ-sante`) entre en brouillon à corriger, jamais publiée sans verdict ; `scripts/migrer_champ.py` repasse en brouillon les fiches
-publiées avant le filtre ; le verdict « hors champ » de la validation quotidienne (touche 7) rejette la fiche.
+par le modèle (`scrapeMetadata.champ`, changement `filtre-champ-sante`) ou par la qualification, sans verdict humain,
+est rejetée et archivée d'office à l'import depuis le 2026-11-26 (changement `selection-des-appels` :
+`validation.statut` = `rejetee`, commentaire « hors champ (modèle), écartée d'office » ou « hors champ (qualification),
+écartée d'office ») ; elle se retrouve sous le filtre « Rejetée » de `/admin/aaps`, et un verdict humain l'emporte
+toujours. `scripts/migrer_champ.py` est une migration historique (octobre 2026) : elle repassait en brouillon les
+fiches publiées avant le filtre. Le verdict « hors champ » de la validation quotidienne (touche 7) rejette la fiche.
 Nettoyage des financeurs et des territoires (changement `nettoyage-financeurs-territoires`, 2026-10-14 au soir,
 constat de Monsieur DUCOUT : « base sale ») : `scrapeMetadata.source` est l'émetteur du registre (`sourceNom` son nom,
 `fichier` le fichier de résultats d'origine) ; `financeurName` est le nom canonique de `scraping/sources/financeurs.json`
