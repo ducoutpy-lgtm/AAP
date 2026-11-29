@@ -99,7 +99,7 @@ describe('statistiques du financeur', () => {
   // jour à minuit (new Date(année, mois + 1, 0)), et la comparaison « envoyée le <= fin du mois » écarte toute
   // candidature envoyée le dernier jour du mois après 0 h : elle ne compte dans aucun mois (constaté : « oct. 0 » pour
   // une candidature du 31 octobre à 15 h).
-  it.skip('candidature envoyée le dernier jour du mois dans la journée : comptée dans ce mois', async () => {
+  it('candidature envoyée le dernier jour du mois dans la journée : comptée dans ce mois', async () => {
     etat.donnees.applications = [{ status: 'submitted', submittedAt: le('2026-10-31T15:00:00') }];
     render(<StatisticsPage />);
     expect(await screen.findByRole('heading', { name: 'Statistiques' })).toBeInTheDocument();
@@ -110,7 +110,7 @@ describe('statistiques du financeur', () => {
   // date du jour (date.setMonth(mois - i)). Un 31, un mois sans 31 jours déborde sur le suivant : le 31 décembre,
   // « 31 septembre » devient le 1er octobre et « 31 novembre » le 1er décembre ; « oct. » et « déc. » apparaissent deux
   // fois (clés React en double) et septembre et novembre disparaissent du tableau (constaté : « sept. » introuvable).
-  it.skip('le 31 décembre : les six mois de juillet à décembre, chacun une fois', async () => {
+  it('le 31 décembre : les six mois de juillet à décembre, chacun une fois', async () => {
     vi.setSystemTime(new Date('2026-12-31T12:00:00'));
     const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
     render(<StatisticsPage />);

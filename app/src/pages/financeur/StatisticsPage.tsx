@@ -80,17 +80,20 @@ export default function StatisticsPage() {
         .slice(0, 5);
 
       // Applications over time (last 6 months)
+      // Mois calculés depuis le premier jour du mois courant (défauts constatés par les tests de la tâche 5.3 le
+      // 2026-11-29) : reculer le mois de la date du jour débordait un 31 (« 31 septembre » devenait le 1er octobre), et
+      // la fin de mois au dernier jour à minuit écartait les candidatures envoyées ce jour-là. Borne de fin exclue :
+      // le premier jour du mois suivant.
       const applicationsOverTime: { month: string; count: number }[] = [];
+      const maintenant = new Date();
       for (let i = 5; i >= 0; i--) {
-        const date = new Date();
-        date.setMonth(date.getMonth() - i);
-        const monthName = date.toLocaleDateString('fr-FR', { month: 'short' });
-        const monthStart = new Date(date.getFullYear(), date.getMonth(), 1);
-        const monthEnd = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+        const monthStart = new Date(maintenant.getFullYear(), maintenant.getMonth() - i, 1);
+        const nextMonthStart = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 1);
+        const monthName = monthStart.toLocaleDateString('fr-FR', { month: 'short' });
 
         const count = applications.filter((app) => {
           const submittedAt = enDate(app.submittedAt);
-          return !!submittedAt && submittedAt >= monthStart && submittedAt <= monthEnd;
+          return !!submittedAt && submittedAt >= monthStart && submittedAt < nextMonthStart;
         }).length;
 
         applicationsOverTime.push({ month: monthName, count });
