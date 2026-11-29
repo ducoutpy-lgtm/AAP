@@ -72,6 +72,13 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
   n'apparaît pas dans la recherche, mais le bouton « Valider et publier » ne le traite pas
   (`scripts/valider_publiees_sans_bloc.py` lui ajoute le bloc). Le motif d'un rejet reste non montré au financeur ;
   aucune page de l'administration n'écrit `a_corriger` (seuls les scripts de contrôle des fiches importées). À revoir.
+- D21. Portail européen Funding & Tenders (défaut relevé le 29/11 avec `daf5233`) : le contrôle et la qualification
+  d'un appel sont repris du fichier précédent, par identifiant du portail, seulement si son titre, son financeur et sa
+  description n'ont pas changé, comme pour appelsprojetsrecherche.fr (même fonction) ; sinon la fiche repasse par la
+  chaîne, en séance, modèle local d'abord. Le champ n'est jamais repris : le connecteur le pose d'après l'identifiant.
+  Une simple retouche du texte sur le portail suffit à refaire le contrôle et la qualification ; un changement de dates
+  ou de montants seul ne fait rien repasser (données structurées, dont le contrôle ne tient pas compte). Mesure sur le
+  fichier du 26/11 : 24 qualifications sur 24 gardées à export inchangé (aucun contrôle dans ce fichier). À revoir.
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 

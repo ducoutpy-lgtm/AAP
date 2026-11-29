@@ -11,6 +11,10 @@ Ce fichier liste les changements notables apportés au POC AAP Santé.
   du jour y figurent le jour même, et non au rapport du lundi suivant.
 - `champ.py` : les mesures d'exactitude (`exactitude_*.json`) sont ignorées, comme par l'import ; un classement sans
   `--fichier` les prenait pour des fiches.
+- `funding_tenders.py` : le contrôle et la qualification d'un appel ne sont repris du fichier précédent que si son
+  titre, son financeur et sa description n'ont pas changé, comme pour `portail_recherche.py` (fonction commune
+  `fichiers_resultats.reprendre_enrichissements`) ; un appel réécrit sous le même identifiant gardait l'ancien verdict
+  (choix D21, à revoir). Fichier du 2026-11-26 : 24 qualifications sur 24 gardées à export inchangé.
 
 ### Modifié (2026-11-29, vague 2 de la troisième passe et changement `encart-repete`)
 - `echantillon.py` découpé en cinq modules (`consignes_extraction.py`, `controle_echantillon.py`, `couts.py`,
