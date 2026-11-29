@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation, useParams, useNavigate } from 'react-router-dom';
 import { lienSur } from '../../utils/liens';
 import { addDoc, collection, doc, getDoc, Timestamp } from 'firebase/firestore';
@@ -88,17 +88,13 @@ export default function AapDetailPage() {
     });
   }, [aap]);
 
-  useEffect(() => {
-    if (aapId) {
-      memoriserFicheConsultee(aapId);
-      loadAap();
-    }
-    // Fonction redéfinie à chaque rendu : la lister relancerait l'effet en boucle (chargement ou filtrage voulu
-    // seulement quand les valeurs listées changent).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aapId]);
-
-  const loadAap = async () => {
+  // Identifiant et type du compte lus par le chargement plutôt que les objets : l'identité du profil change à chaque
+  // relecture (useMarquerDemarrage ci-dessus en déclenche une à la première ouverture), la fiche serait relue et
+  // l'ouverture journalisée deux fois. Lecture mémorisée (useCallback) : l'effet qui suit ne la relance qu'au changement
+  // d'appel ou de compte, jamais à chaque rendu
+  const uid = currentUser?.uid;
+  const typeCompte = userProfile?.userType;
+  const loadAap = useCallback(async () => {
     if (!aapId) return;
 
     try {
@@ -108,18 +104,17 @@ export default function AapDetailPage() {
         const lue = aapDoc.data() as AAP;
         // Fiche que la page refuse d'afficher (« AAP non trouvé ») : ni journal ni vue (relecture du 2026-11-25,
         // constats 2 et 43 : l'ouverture d'un appel publié mais « Proposée » gonflait le compteur du financeur)
-        const consultable = ficheConsultable(lue, userProfile?.userType, currentUser?.uid);
+        const consultable = ficheConsultable(lue, typeCompte, uid);
         // Journal des actions (suivi-testeurs) : fiche ouverte par un compte connecté
-        if (currentUser && userProfile && consultable)
-          journaliser(currentUser.uid, userProfile.userType, 'fiche', aapId, lue.title);
+        if (uid && typeCompte && consultable) journaliser(uid, typeCompte, 'fiche', aapId, lue.title);
         // Compteur de vues (décision 35 du 2026-11-24) : appel publié ouvert par un autre compte que son auteur ou
         // l'administrateur ; un échec n'empêche pas la lecture de la fiche
         if (
           consultable &&
-          currentUser &&
-          userProfile &&
-          userProfile.userType !== 'admin' &&
-          lue.financeurId !== currentUser.uid &&
+          uid &&
+          typeCompte &&
+          typeCompte !== 'admin' &&
+          lue.financeurId !== uid &&
           lue.status === 'published' &&
           vueComptee.current !== aapId
         ) {
@@ -127,7 +122,7 @@ export default function AapDetailPage() {
           // Question 52 : une fiche déjà vue par ce compte est refusée par les règles (marque déjà écrite) ; ce refus
           // attendu n'est pas une erreur, toute autre reste signalée
           aapService
-            .incrementViews(aapId, currentUser.uid)
+            .incrementViews(aapId, uid)
             .catch((err) => err?.code !== 'permission-denied' && console.warn('Vue non comptée :', err));
         }
       }
@@ -136,7 +131,14 @@ export default function AapDetailPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [aapId, uid, typeCompte]);
+
+  useEffect(() => {
+    if (aapId) {
+      memoriserFicheConsultee(aapId);
+      loadAap();
+    }
+  }, [aapId, loadAap]);
 
   const formatDate = (date: Date | Timestamp): string => {
     const dateObj = date instanceof Date ? date : date.toDate();
