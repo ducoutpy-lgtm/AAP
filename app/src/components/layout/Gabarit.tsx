@@ -51,11 +51,19 @@ function TitreEtFocus() {
 }
 
 // Lien d'évitement (note du 2026-11-29, constat 12) : premier arrêt de la touche Tab, invisible tant qu'il n'a pas le
-// focus ; il saute l'en-tête et le menu jusqu'au contenu principal
+// focus ; il saute l'en-tête et le menu jusqu'au contenu principal. Il place le focus sans suivre l'ancre (relecture du
+// 2026-11-29, constat 8) : suivie, elle ajoutait une entrée d'historique sans état, « Retour » revenait sur la même page
+// puis ne faisait plus rien, et l'état de navigation lu par le routeur (filtres de la recherche, page demandée avant la
+// connexion, confirmation d'envoi) était perdu. L'attribut href reste : sans lui, l'élément ne serait plus un lien
+// atteint par la touche Tab.
 function LienEvitement() {
   return (
     <a
       href={`#${ID_CONTENU}`}
+      onClick={(e) => {
+        e.preventDefault();
+        document.getElementById(ID_CONTENU)?.focus();
+      }}
       className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-primary-700 focus:shadow"
     >
       Aller au contenu
