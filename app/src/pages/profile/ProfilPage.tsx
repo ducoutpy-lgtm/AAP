@@ -78,7 +78,9 @@ export default function ProfilPage() {
       window.location.assign('/');
     } catch (err) {
       console.error('Compte non supprimé :', err);
-      setSuppression('echec');
+      // Connexion devenue trop ancienne pendant la confirmation : le service l'a revérifiée avant toute écriture
+      // (point 9 de la note du 2026-11-29), rien n'est effacé ; il suffit de se reconnecter
+      setSuppression((err as { code?: string })?.code === 'auth/requires-recent-login' ? 'reconnexion' : 'echec');
     }
   };
   const telechargerMesDonnees = async () => {

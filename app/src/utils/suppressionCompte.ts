@@ -27,6 +27,8 @@ export function connexionRecente(derniereConnexion: string | undefined, maintena
 // connexion (authTime) et l'heure d'émission d'un jeton tout juste renouvelé (issuedAtTime). L'horloge du poste, qui
 // pouvait avancer ou retarder de quelques minutes, n'intervient plus. Le contrôle reste préalable : le compte de
 // connexion est effacé en dernier, et un refus de Firebase à cette étape laisserait un compte sans données.
-export function connexionRecenteSelonServeur(jeton: { authTime: string; issuedAtTime: string }): boolean {
-  return connexionRecente(jeton.authTime, new Date(jeton.issuedAtTime));
+// Marge (point 9 de la note du 2026-11-29) : temps réservé aux effacements qui précèdent celui du compte de connexion ;
+// la connexion doit rester récente jusqu'à cette dernière étape, pas seulement au moment du contrôle.
+export function connexionRecenteSelonServeur(jeton: { authTime: string; issuedAtTime: string }, margeMs = 0): boolean {
+  return connexionRecente(jeton.authTime, new Date(new Date(jeton.issuedAtTime).getTime() + margeMs));
 }

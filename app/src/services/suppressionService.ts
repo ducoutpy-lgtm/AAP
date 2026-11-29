@@ -4,7 +4,11 @@ import { deleteUser, type User } from 'firebase/auth';
 import { collection, collectionGroup, deleteDoc, doc, getDocs, query, updateDoc, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import type { UserType } from '../types';
-import { ANONYME, planDeSuppression } from '../utils/suppressionCompte';
+import { ANONYME, connexionRecenteSelonServeur, planDeSuppression } from '../utils/suppressionCompte';
+
+// Temps réservé aux effacements des données avant celui du compte de connexion (une minute, large : quelques secondes
+// suffisent d'ordinaire)
+const MARGE_EFFACEMENTS_MS = 60 * 1000;
 
 async function supprimerLesSiens(chemin: string, uid: string) {
   const snap = await getDocs(query(collection(db, chemin), where('userId', '==', uid)));
@@ -13,6 +17,16 @@ async function supprimerLesSiens(chemin: string, uid: string) {
 
 export async function supprimerMonCompte(utilisateur: User, role: UserType): Promise<void> {
   const uid = utilisateur.uid;
+  // Point 9 de la note du 2026-11-29 : connexion récente revérifiée ici, après la fenêtre de confirmation et avant la
+  // première écriture. Vérifiée seulement avant cette fenêtre, elle pouvait expirer pendant que le compte hésitait :
+  // les données étaient effacées, puis Firebase refusait d'effacer le compte de connexion (suppression partielle). Le
+  // refus porte le code de Firebase, que la page traduit par « reconnectez-vous ». Le compte de connexion ne peut pas
+  // être effacé en premier : sans lui, les règles refuseraient tous les effacements qui suivent.
+  if (!connexionRecenteSelonServeur(await utilisateur.getIdTokenResult(true), MARGE_EFFACEMENTS_MS)) {
+    throw Object.assign(new Error('Connexion trop ancienne pour supprimer le compte'), {
+      code: 'auth/requires-recent-login',
+    });
+  }
   const candidatures = await getDocs(query(collection(db, 'applications'), where('porteurId', '==', uid)));
   const plan = planDeSuppression(
     candidatures.docs.map((d) => ({

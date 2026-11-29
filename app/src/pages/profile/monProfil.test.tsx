@@ -10,7 +10,12 @@ const etat = vi.hoisted(() => ({
   enPanne: false,
   // Objets stables d'un rendu à l'autre, comme ceux du vrai contexte : la page relit son profil quand ils changent
   compte: {
-    currentUser: { uid: 'p1' },
+    // Jeton renouvelé : connexion d'il y a une minute, selon le serveur (contrôle fait avant la fenêtre de confirmation)
+    currentUser: {
+      uid: 'p1',
+      getIdTokenResult: () =>
+        Promise.resolve({ authTime: '2026-11-29T10:00:00Z', issuedAtTime: '2026-11-29T10:01:00Z' }),
+    },
     userProfile: {
       uid: 'p1',
       email: 'p1@test.local',
@@ -43,6 +48,7 @@ vi.mock('../../services/exportService', () => ({ exporterMesDonnees: vi.fn() }))
 vi.mock('../../services/suppressionService', () => ({ supprimerMonCompte: vi.fn() }));
 
 import ProfilPage from './ProfilPage';
+import { supprimerMonCompte } from '../../services/suppressionService';
 
 const ouvrir = () =>
   render(
@@ -83,6 +89,27 @@ describe('Mon profil : lecture du profil de structure', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     expect(await screen.findByText('Formulaire de EHPAD des Tilleuls')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
+    erreur.mockRestore();
+  });
+});
+
+// Point 9 de la note du 2026-11-29 : la connexion récente est revérifiée par le service après la fenêtre de
+// confirmation ; son refus (code de Firebase « auth/requires-recent-login ») demande de se reconnecter, et non le
+// message d'échec générique
+describe('Mon profil : suppression du compte', () => {
+  afterEach(cleanup);
+
+  it('connexion devenue trop ancienne pendant la confirmation : la page demande de se reconnecter', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(supprimerMonCompte).mockRejectedValueOnce(
+      Object.assign(new Error('Connexion trop ancienne'), { code: 'auth/requires-recent-login' }),
+    );
+    ouvrir();
+    fireEvent.click(await screen.findByRole('button', { name: 'Supprimer mon compte' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmer' }));
+    expect(await screen.findByText(/la suppression demande une connexion récente/)).toBeInTheDocument();
+    expect(screen.queryByText(/La suppression n'a pas abouti/)).toBeNull();
+    expect(supprimerMonCompte).toHaveBeenCalledTimes(1);
     erreur.mockRestore();
   });
 });
