@@ -30,23 +30,23 @@ const CAS: CasType[] = [
   {
     nom: 'EHPAD public, Évry (91)',
     reponses: { type: 'ehpad', statut: 'etablissement-public', codePostal: '91000' },
-    total: 13,
+    total: 12, // 13 avant la piste 3 : UEEA des Hauts-de-Seine (« IME, autre ») écartée
     sous30: 2,
-    cartes: ['scraped-2a9520a7545de3b8', 'scraped-ab28d624007657fb', 'scraped-1d9df07eaa59b5e9'],
+    cartes: ['scraped-2a9520a7545de3b8', 'scraped-1d9df07eaa59b5e9', 'scraped-d7dd5770f98f448c'],
   },
   {
     nom: 'SSIAD associatif, Lyon (69)',
     reponses: { type: 'ssiad', statut: 'association', codePostal: '69003' },
-    total: 16,
+    total: 15, // 16 avant la piste 3 : plateformes de répit (« EHPAD, autre ») écartées
     sous30: 2,
-    cartes: ['scraped-0e3bbefb31a7881f', 'scraped-2e93f4cbcafbd970', 'scraped-5af00b6c8742edf5'],
+    cartes: ['scraped-0e3bbefb31a7881f', 'scraped-2e93f4cbcafbd970', 'scraped-ce6c83274c5661db'],
   },
   {
     nom: 'IME associatif, Marseille (13)',
     reponses: { type: 'ime', statut: 'association', codePostal: '13008' },
-    total: 14,
-    sous30: 2,
-    cartes: ['scraped-943da9b0db871523', 'scraped-918a947ea3bbc3a6', 'scraped-cda9442ced57dbd2'],
+    total: 13, // 14 avant la piste 3 : SAFEE (« EHPAD, autre »), qui clôturait sous 30 jours, écartée
+    sous30: 1,
+    cartes: ['scraped-918a947ea3bbc3a6', 'scraped-cda9442ced57dbd2', 'scraped-01bc31063285438a'],
   },
   {
     nom: 'Centre de santé municipal, Toulouse (31)',
@@ -65,7 +65,7 @@ const CAS: CasType[] = [
   {
     nom: 'Clinique privée lucrative MCO, Bordeaux (33)',
     reponses: { type: 'mco', statut: 'prive-lucratif', codePostal: '33000' },
-    total: 37,
+    total: 35, // 37 avant la piste 3 : deux fiches « SSIAD, IME, autre » (et HAD, EHPAD) écartées
     sous30: 5,
     cartes: ['scraped-1fef1fae4d8f0c79', 'scraped-5cbc9dd207b36b15', 'scraped-64df8d9856507a8d'],
   },
@@ -79,14 +79,14 @@ const CAS: CasType[] = [
   {
     nom: 'Centre hospitalier public MCO, Strasbourg (67)',
     reponses: { type: 'mco', statut: 'etablissement-public', codePostal: '67000' },
-    total: 51,
+    total: 49, // 51 avant la piste 3 : les deux mêmes fiches que la clinique
     sous30: 6,
     cartes: ['scraped-041501c1d991c078', 'scraped-460e1b98948c4125', 'scraped-478e599ae148b91f'],
   },
   {
     nom: 'SMR privé non lucratif (ESPIC), Rouen (76)',
     reponses: { type: 'smr', statut: 'espic', codePostal: '76000' },
-    total: 44,
+    total: 42, // 44 avant la piste 3 : les deux mêmes fiches que la clinique
     sous30: 9,
     cartes: ['scraped-25759148cf8e5c65', 'scraped-abbcd23dff386ceb', 'scraped-e17f9fc8688e0109'],
   },

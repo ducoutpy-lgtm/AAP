@@ -156,10 +156,13 @@ export function evaluerAppel<T extends AppelReco>(
   const codesProfil = CODES_PAR_TYPE[p.typeEtablissement ?? ''] ?? [];
   const codesFiche = (aap.structureTypeEligible ?? []).map((c) => c.trim().toUpperCase()).filter(Boolean);
   const cites = codesFiche.filter((c) => codesProfil.includes(c));
+  // Piste 3 des dix diagnostics types (docs/DIAGNOSTICS_TYPES.md, choix D19 du 2026-11-29) : « autre » ne dit rien du
+  // public visé et ne compte plus ; une fiche « IME, autre » est écartée pour un EHPAD, une fiche « autre » seule reste
+  const codesNommes = codesFiche.filter((c) => c !== 'AUTRE');
   if (cites.length > 0) {
     points += 3;
     raisons.push(`Cite votre type d'établissement (${cites[0]})`);
-  } else if (codesProfil.length > 0 && codesFiche.length > 0 && codesFiche.every((c) => CODES_CONNUS.has(c)))
+  } else if (codesProfil.length > 0 && codesNommes.length > 0 && codesNommes.every((c) => CODES_CONNUS.has(c)))
     return null;
 
   const objetsProjet = diagnostic ? [] : (p.objetsProjet ?? []);

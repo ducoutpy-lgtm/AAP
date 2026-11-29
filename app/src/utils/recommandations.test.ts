@@ -85,6 +85,18 @@ describe('evaluerAppel', () => {
     expect(champ?.raisons).toContain('Appel du médico-social, comme votre établissement');
   });
 
+  // Piste 3 des dix diagnostics types (docs/DIAGNOSTICS_TYPES.md, choix D19 du 2026-11-29) : « autre » parmi les types
+  // cités empêchait l'exclusion par type (unité pour enfants autistes « IME, autre » montrée à un EHPAD)
+  it("« autre » parmi les types cités n'empêche plus l'exclusion par un type connu d'un autre établissement", () => {
+    expect(evaluerAppel(appel('a', { structureTypeEligible: ['IME', 'autre'] }), ehpad as never)).toBeNull();
+    expect(evaluerAppel(appel('b', { structureTypeEligible: [' Autre ', 'MAS'] }), ehpad as never)).toBeNull();
+    // « autre » seul, ou avec un type non répertorié : rien ne contredit le profil, la fiche reste
+    expect(evaluerAppel(appel('c', { structureTypeEligible: ['autre'] }), ehpad as never)).not.toBeNull();
+    expect(
+      evaluerAppel(appel('d', { structureTypeEligible: ['IME', 'handicap', 'autre'] }), ehpad as never),
+    ).not.toBeNull();
+  });
+
   it('écarte un champ ou un objet qui contredit le profil, garde une fiche sans domaine avec réserve', () => {
     const recherche = { destinataires: ['prive-non-lucratif'], objets: ['recherche-innovation'] };
     expect(
