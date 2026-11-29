@@ -50,6 +50,19 @@ function TitreEtFocus() {
   return null;
 }
 
+// Lien d'évitement (note du 2026-11-29, constat 12) : premier arrêt de la touche Tab, invisible tant qu'il n'a pas le
+// focus ; il saute l'en-tête et le menu jusqu'au contenu principal
+function LienEvitement() {
+  return (
+    <a
+      href={`#${ID_CONTENU}`}
+      className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-primary-700 focus:shadow"
+    >
+      Aller au contenu
+    </a>
+  );
+}
+
 // Retour : page précédente s'il y en a une, sinon l'accueil ou le tableau de bord
 function BoutonRetour({ versDefaut }: { versDefaut: string }) {
   const navigate = useNavigate();
@@ -257,6 +270,7 @@ function HabillageConnecte({ role }: { role: 'porteur' | 'financeur' | 'admin' }
 
   return (
     <div className="min-h-screen flex bg-gray-50">
+      <LienEvitement />
       {menuOuvert && (
         <div
           className="fixed inset-0 z-40 bg-black/30 md:hidden"
@@ -306,6 +320,8 @@ function HabillageConnecte({ role }: { role: 'porteur' | 'financeur' | 'admin' }
                     // « Donner mon avis » reçoit la page d'où l'on vient (mise-en-ligne-testeurs, 2026-10-21)
                     state={e.adresse === '/retour' ? { page: pathname } : undefined}
                     title={e.libelle}
+                    // Entrée active annoncée par un lecteur d'écran, pas seulement par sa couleur (constat 12)
+                    aria-current={estActive ? 'page' : undefined}
                     className={`flex items-center gap-3 px-4 py-2 text-sm ${
                       estActive
                         ? 'bg-primary-50 text-primary-700 font-medium border-r-2 border-primary-600'
@@ -398,6 +414,7 @@ export default function Gabarit() {
         <HabillageConnecte role={userProfile.userType} />
       ) : (
         <div className="min-h-screen flex flex-col">
+          <LienEvitement />
           <EnTetePublic />
           <main id={ID_CONTENU} tabIndex={-1} className="flex-1 focus:outline-none">
             <LimiteErreur key={pathname}>
