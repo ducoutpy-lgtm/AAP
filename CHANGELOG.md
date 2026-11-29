@@ -5,6 +5,16 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Modifié (2026-11-29 soir, pistes des dix diagnostics types, choix par défaut D19)
+- Règle de sélection partagée (diagnostic, filtre « Adaptés à votre structure », recommandations) : « autre » parmi les
+  types cités n'empêche plus l'exclusion par un type connu (piste 3, `135deb9`) ; pour un profil indéterminé, appels
+  dont les objets comptent la recherche écartés, sauf profil de recherche (piste 4, lecture large à valider,
+  `c759620`) ; raison « Ouvert à votre statut : privé non lucratif (...) » au lieu de « Ouvert aux Privé non lucratif
+  (...), votre statut » (piste 7, `880af63`). Dix diagnostics recalculés (`3ca1786`) : 9 cartes pertinentes, 10
+  discutables, 11 hors sujet sur 30 (8 / 7 / 15 avant). Piste 1 préparée, non exécutée (`d99e36b`) : 13 fiches qui ne
+  sont pas des financements listées dans `scraping/sources/fiches_non_financement.json`, rejetées par
+  `scripts/nettoyer_selection.py --base` (motif « pas un financement ») au bouton groupé du 30/11.
+
 ### Ajouté (2026-11-29 soir, diagnostic public, tâche 7.1, partie contenu)
 - Dix diagnostics types calculés sur la vitrine figée du 29/11 (`app/src/test/diagnosticsTypes.test.ts`, propriétés de
   D1 vérifiées) et jugés dans `docs/DIAGNOSTICS_TYPES.md` : 8 cartes pertinentes, 7 discutables, 15 hors sujet sur 30 ;

@@ -486,6 +486,16 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   hors sujet sur 30 ; choix D19 (pistes 3, 4, 7 en code ; piste 1 dans le bouton de lundi). Écart 291 / 298 de la tâche
   7.3 expliqué : vitrine republiée après le tri de 10 h. Ensuite, une tâche à la fois : statut « Publié » côté
   financeur, verdicts du portail européen, formats OpenSpec.
+  Soir, D19 appliqué en local (`135deb9` à `d99e36b`, tests ciblés seulement) : pistes 3, 4 et 7 en code, dix
+  diagnostics recalculés (9 pertinentes, 10 discutables, 11 hors sujet ; lecture large de la piste 4 à lui dire : MSP
+  21 -> 5 appels, structure « autre » 19 -> 3). PISTE 1 POUR LE BOUTON GROUPÉ DU 30/11 (après l'import et le tri,
+  avant la republication de la vitrine ; une lecture complète de la collection `aap`), depuis la racine :
+  `.venv/Scripts/python.exe -X utf8 scripts/nettoyer_selection.py --base` (essai à blanc : attendu « Liste « pas un
+  financement » : 13 fiches, dont 0 absentes de la base », les 13 fiches de `scraping/sources/fiches_non_financement.json`
+  à modifier avec le motif « pas un financement », une fiche relue par lui listée « RELUE, non touchée » ; toute autre
+  ligne à modifier, marché public, page bloquée, encart ou relais, à lui montrer avant d'écrire), puis sur son accord
+  `.venv/Scripts/python.exe -X utf8 scripts/nettoyer_selection.py --base --reel` (sauvegarde
+  `scripts/sauvegardes/selection_base_<date>.json` avant l'écriture).
 - 2026-11-29, vers 16 h : point 15 (documentation, choix D15) fait en local, sans code : `docs/A_VALIDER.md` (section
   « Ouvertes » réduite aux questions 18 et 19 et aux gestes 5 et 9, D1 à D15 gardés), `docs/FEUILLE_DE_ROUTE.md` (état au
   2026-11-29, relevé des 68 changements OpenSpec ouverts), `app/README.md` (React Router 7, Firebase 12, messagerie,
