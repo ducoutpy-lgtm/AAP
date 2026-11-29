@@ -407,6 +407,18 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
      « encart-repete » de l'import, motif du nettoyage) ; puis sa vérification 3.2 dans `/admin/aaps`.
   11 h 30 : `encart-repete` fait (`481b29b`, 38 tests ciblés verts) ; sur son accord direct (« Oui, archiver les
   17 »), 17 fiches de l'encart archivées, sauvegarde `selection_base_2026-11-29_1128.json`, relance : 0 à modifier.
+- 2026-11-29, 11 h 30, INCIDENT BATTERIE (73 % -> 26 % entre 10 h 41 et 11 h 26, sur secteur) : la qualification locale
+  lancée à 10 h 59 tournait encore, carte graphique à 100 %, alors que la session l'avait déclarée « arrêtée avant la
+  première fiche » vers 11 h. Cause : un seul lancement (une seule ligne de début au journal
+  `scraping/logs/qualification_2026-11-29.log`), pas une relance ; l'arrêt de la tâche de fond (TaskStop) n'a tué
+  que l'interpréteur Git Bash, pas ses processus enfants (deux `timeout` et `python qualifier_fiches.py`) ;
+  `ollama stop` a déchargé le modèle, que la requête suivante du script a rechargé. La session a affirmé l'arrêt sans
+  contrôler les processus (règle « preuve avant affirmation » non tenue). La séance de pilotage a arrêté les processus
+  15604, 25924, 25912, 28612 et déchargé le modèle à 11 h 26. Contrôle de la session : plus aucun python ni timeout
+  (tasklist), aucun modèle chargé (ollama ps vide) ; `results/extraction_veille_locale.json` intact (JSON lisible,
+  114 fiches, 45 qualifiées, dernière écriture 11 h 26 ; écriture atomique) ; 11 fiches qualifiées avant l'arrêt, dont
+  10 de l'encart désormais archivé. Règle retenue : après l'arrêt d'une tâche de fond, vérifier `tasklist` et tuer
+  les processus enfants par leur numéro avant de dire « arrêté ». Plus aucun traitement Ollama avant lundi.
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
