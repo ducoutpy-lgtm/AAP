@@ -55,13 +55,31 @@ describe('espace financeur', () => {
     expect(r.prochaineEcheance?.id).toBe('b'); // la plus proche des échéances à venir
   });
 
+  // Relecture du 2026-11-29 au soir (D20) : la prochaine échéance ne retient que les appels visibles des candidats,
+  // publiés ET validés ; un appel en attente de contrôle ou à corriger, même plus proche, n'est pas retenu
+  it('prochaine échéance : seulement un appel visible des candidats', () => {
+    const avecStatut = (a: AAP, statut: 'proposee' | 'a_corriger'): AAP => ({
+      ...a,
+      validation: { statut, commentaire: '', date: '2026-11-29', par: '' },
+    });
+    const maintenant = new Date(2026, 10, 1);
+    const sansBloc = aap('sans-bloc', 'published', new Date(2026, 10, 5));
+    const proposee = avecStatut(aap('proposee', 'published', new Date(2026, 10, 6)), 'proposee');
+    const aCorriger = avecStatut(aap('a-corriger', 'published', new Date(2026, 10, 7)), 'a_corriger');
+    const visible = valide(aap('visible', 'published', new Date(2026, 10, 20)));
+    expect(resumeFinanceur([sansBloc, proposee, aCorriger, visible], [], maintenant).prochaineEcheance?.id).toBe(
+      'visible',
+    );
+    expect(resumeFinanceur([sansBloc, proposee, aCorriger], [], maintenant).prochaineEcheance).toBeNull();
+  });
+
   // corrections-relecture 3.4 (2026-11-20) : même règle que « Clôturé » dans la recherche ; l'appel qui clôt aujourd'hui
   // (échéance à minuit UTC du jour) reste ouvert toute la journée, donc reste la prochaine échéance. Instants locaux
   // (relecture, constat 41) : le jour du visiteur se lit dans son fuseau (décision 38), le 21/11 à 1 h partout
   it('un appel qui clôt aujourd’hui reste la prochaine échéance', () => {
     const jour = [
-      aap('aujourdhui', 'published', new Date(Date.UTC(2026, 10, 20))),
-      aap('plus-tard', 'published', new Date(Date.UTC(2026, 11, 15))),
+      valide(aap('aujourdhui', 'published', new Date(Date.UTC(2026, 10, 20)))),
+      valide(aap('plus-tard', 'published', new Date(Date.UTC(2026, 11, 15)))),
     ];
     expect(resumeFinanceur(jour, [], new Date(2026, 10, 20, 9)).prochaineEcheance?.id).toBe('aujourdhui');
     expect(resumeFinanceur(jour, [], new Date(2026, 10, 21, 1)).prochaineEcheance?.id).toBe('plus-tard');

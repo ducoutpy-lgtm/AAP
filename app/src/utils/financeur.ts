@@ -121,10 +121,12 @@ export function resumeFinanceur(aaps: AAP[], candidatures: Application[], mainte
     )
     .slice(0, 5);
   // Même règle que la recherche et la fiche (getDaysUntilDeadline, jours du calendrier, décision 38) : l'appel qui clôt
-  // aujourd'hui reste la prochaine échéance (corrections-relecture 3.4)
+  // aujourd'hui reste la prochaine échéance (corrections-relecture 3.4). Seuls les appels visibles des candidats (état
+  // « publie » : publié ET validé) sont retenus, comme pour le compteur « Appels publiés » (relecture du 2026-11-29 au
+  // soir, D20)
   const ouvert = (d: Date) => !isClosed(getDaysUntilDeadline(d, maintenant));
   const aVenir = aaps
-    .filter((a) => a.status === 'published' && dateDe(a.deadline) && ouvert(dateDe(a.deadline) as Date))
+    .filter((a) => etatPourLAuteur(a) === 'publie' && dateDe(a.deadline) && ouvert(dateDe(a.deadline) as Date))
     .sort((a, b) => (dateDe(a.deadline) as Date).getTime() - (dateDe(b.deadline) as Date).getTime());
   return {
     publies: aaps.filter((a) => etatPourLAuteur(a) === 'publie').length,
