@@ -30,8 +30,11 @@ def test_texte_pour_classement_page_puis_fiche(tmp_path):
 
 
 def test_fichiers_de_l_import_memes_exclusions_que_l_import(tmp_path):
+    # exactitude_* : ignoré par l'import depuis 64d7eb5 ; la liste jumelle d'ici n'avait pas suivi (relecture de la note
+    # du 2026-11-29, constat 3), et un classement sans --fichier prenait les 30 mesures pour des fiches
     for nom in ["ars_idf.json", "extraction_locale.json", "extraction_locale_non_aap.json", "extraction_locale.errors.json",
-                "echantillon_claude_code.json", "controle_echantillon.json", "validation_x.json", "comparaison_api_h.json"]:
+                "echantillon_claude_code.json", "controle_echantillon.json", "validation_x.json", "comparaison_api_h.json",
+                "exactitude_tirage.json"]:
         (tmp_path / nom).write_text("[]", encoding="utf-8")
     assert [p.name for p in champ.fichiers_de_l_import(tmp_path)] == ["ars_idf.json", "extraction_locale.json"]
 

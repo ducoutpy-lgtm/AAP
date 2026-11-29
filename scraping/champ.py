@@ -35,7 +35,7 @@ SAUVEGARDES = ICI.parent / "scripts" / "sauvegardes"
 REGISTRE = ICI / "sources" / "registre.json"
 MODELE_LOCAL_DEFAUT, MODELE_API_DEFAUT = "qwen3:8b", "claude-haiku-5-5"
 # Mêmes exclusions que scripts/import_to_firestore.py (load_results) : on classe ce que l'import lit.
-IGNORES = ("echantillon_", "controle_", "validation_", "comparaison_")
+IGNORES = ("echantillon_", "controle_", "validation_", "comparaison_", "exactitude_")
 DANS_LE_CHAMP = ("sante", "medico-social")
 TOKENS_PAR_CARACTERE, TOKENS_CONSIGNE, TOKENS_SORTIE = 1.3 / 4, 400, 150
 SECONDES_PAR_FICHE_LOCALE = 20
