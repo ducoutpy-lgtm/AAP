@@ -10,6 +10,7 @@ import { mentionRelecture, dateExtraction } from '../../utils/relecture';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
+import { MessageErreur } from '../../components/ui/MessageErreur';
 import { getDaysUntilDeadline, isClosed } from '../../utils/deadline';
 import { formatDateCloture } from '../../utils/datesCloture';
 import { useMarquerDemarrage } from '../../hooks/useMarquerDemarrage';
@@ -69,6 +70,9 @@ export default function AapDetailPage() {
   // qui engagent (candidater, favori) renvoient le visiteur vers la connexion, puis le ramènent ici.
   const versConnexion = () => navigate('/login', { state: { from: { pathname: `/aap/${aapId}` } } });
   const [loading, setLoading] = useState(true);
+  // Lecture en échec (réseau coupé, quota épuisé) : message et « Réessayer », et non « AAP non trouvé », comme si
+  // l'appel n'existait pas (point 7 de la note du 2026-11-29)
+  const [erreurChargement, setErreurChargement] = useState(false);
   // Adresses de téléchargement des pièces jointes hébergées dans Storage, par index dans fichiersJoints.
   // Les sites des ARS refusent l'accès direct à leurs fichiers : on sert notre copie quand elle existe.
   const [pieceUrls, setPieceUrls] = useState<Record<number, string>>({});
@@ -97,6 +101,7 @@ export default function AapDetailPage() {
   const loadAap = useCallback(async () => {
     if (!aapId) return;
 
+    setErreurChargement(false);
     try {
       const aapDoc = await getDoc(doc(db, 'aap', aapId));
       if (aapDoc.exists()) {
@@ -128,6 +133,7 @@ export default function AapDetailPage() {
       }
     } catch (err) {
       console.error('Appel non chargé :', err);
+      setErreurChargement(true);
     } finally {
       setLoading(false);
     }
@@ -161,6 +167,17 @@ export default function AapDetailPage() {
           <p className="text-gray-600">Chargement de l'AAP...</p>
         </div>
       </div>
+    );
+  }
+
+  if (erreurChargement) {
+    return (
+      <MessageErreur
+        onReessayer={() => {
+          setLoading(true);
+          loadAap();
+        }}
+      />
     );
   }
 

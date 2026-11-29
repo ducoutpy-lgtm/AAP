@@ -13,6 +13,8 @@ const etat = vi.hoisted(() => ({
     refreshUserProfile: () => Promise.resolve(),
   },
   fiche: {} as Record<string, unknown>,
+  // Lecture de la fiche en échec (réseau coupé, quota épuisé), point 7 de la note du 2026-11-29
+  ficheEnPanne: false,
   incrementViews: (() => Promise.resolve()) as (id: string, uid: string) => Promise<void>,
 }));
 vi.mock('../../config/firebase', () => ({ db: {}, storage: {} }));
@@ -34,7 +36,11 @@ vi.mock('firebase/firestore', () => ({
   doc: vi.fn(),
   collection: vi.fn(),
   addDoc: vi.fn(),
-  getDoc: vi.fn(() => Promise.resolve({ exists: () => true, data: () => etat.fiche })),
+  getDoc: vi.fn(() =>
+    etat.ficheEnPanne
+      ? Promise.reject(Object.assign(new Error('Lecture impossible'), { code: 'unavailable' }))
+      : Promise.resolve({ exists: () => true, data: () => etat.fiche }),
+  ),
   Timestamp: class {},
 }));
 
@@ -248,5 +254,37 @@ describe('favori de la fiche', () => {
     expect(retirer).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(retirer);
     await vi.waitFor(() => expect(favoris.basculer).toHaveBeenLastCalledWith('p1', 'a1', true));
+  });
+});
+
+// Lecture en échec n'est pas « introuvable » (point 7 de la note du 2026-11-29) : une panne de lecture de la fiche
+// s'affichait « AAP non trouvé », comme si l'appel n'existait pas, sans proposer de réessayer
+describe('fiche illisible', () => {
+  beforeEach(() => {
+    etat.fiche = {
+      title: 'Appel test',
+      status: 'published',
+      financeurId: 'f1',
+      deadline: null,
+      territoriesEligible: [],
+    };
+    etat.compte = { ...etat.compte, currentUser: { uid: 'p1' }, userProfile: { userType: 'porteur' } };
+  });
+  afterEach(() => {
+    cleanup();
+    etat.ficheEnPanne = false;
+  });
+
+  it('lecture en échec : un message d’erreur avec « Réessayer », pas « AAP non trouvé » ; « Réessayer » relit', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    etat.ficheEnPanne = true;
+    ouvrir();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText('AAP non trouvé')).toBeNull();
+    etat.ficheEnPanne = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(await screen.findByRole('heading', { name: 'Appel test' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    erreur.mockRestore();
   });
 });
