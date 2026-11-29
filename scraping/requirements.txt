@@ -1,5 +1,9 @@
 anthropic>=0.40.0
-playwright>=1.47.0
+# playwright épinglé à la version exacte du .venv du PC (note du 2026-11-29, constat 11, relevé par « pip show
+# playwright ») : l'intégration continue installe ce fichier, et une nouvelle version pourrait changer le résultat
+# des tests qui l'importent (test_decouverte.py, test_rejeu.py) sans que le dépôt ait changé. anthropic reste libre :
+# ce n'est pas un outil de contrôle, le figer bloquerait les mises à jour du client de l'API.
+playwright==1.63.0
 pydantic>=2.5
 httpx>=0.27
 python-dotenv>=1.0
