@@ -63,7 +63,16 @@ describe('evaluerAppel', () => {
       ehpad as never,
     );
     expect(ouvert?.points).toBe(6);
-    expect(ouvert?.raisons).toContain('Ouvert aux Privé non lucratif (associations, fondations, ESPIC), votre statut');
+    // Piste 7 des dix diagnostics types (choix D19 du 2026-11-29) : « Ouvert aux Privé non lucratif (...), votre statut »
+    // se lisait mal (accord, majuscule) ; même sens, formule correcte
+    expect(ouvert?.raisons).toContain('Ouvert à votre statut : privé non lucratif (associations, fondations, ESPIC)');
+    const gcs = evaluerAppel(
+      appel('g', { qualification: { destinataires: ['public', 'prive-non-lucratif'], objets: [] } }),
+      { ...ehpad, structureType: 'gcs' } as never,
+    );
+    expect(gcs?.raisons).toContain(
+      'Ouvert à votre statut : établissements publics, privé non lucratif (associations, fondations, ESPIC)',
+    );
     expect(
       evaluerAppel(appel('b', { qualification: { destinataires: ['recherche'], objets: [] } }), ehpad as never),
     ).toBeNull();

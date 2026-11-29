@@ -128,7 +128,7 @@ describe('diagnostiquer', () => {
     expect(r.cartes[0].jours).toBe(10);
     expect(r.cartes[2].jours).toBeNull();
     expect(r.cartes[0].raisons).toContain('Appel de votre région (Île-de-France)');
-    expect(r.cartes[0].raisons).toContain('Ouvert aux Établissements publics, votre statut');
+    expect(r.cartes[0].raisons).toContain('Ouvert à votre statut : établissements publics');
   });
 
   it("place les appels nationaux après ceux de la région, la clôture la plus proche d'abord", () => {

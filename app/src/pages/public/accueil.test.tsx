@@ -128,7 +128,7 @@ describe('accueil, diagnostic sans compte', () => {
     expect(cartes).toHaveLength(3);
     expect(within(cartes[0]).getByRole('heading', { name: 'Prévention des chutes en EHPAD' })).toBeInTheDocument();
     expect(cartes[0]).toHaveTextContent(
-      'Pourquoi cet appel : Appel de votre région (Île-de-France) ; Ouvert aux Établissements publics, votre statut',
+      'Pourquoi cet appel : Appel de votre région (Île-de-France) ; Ouvert à votre statut : établissements publics',
     );
     expect(cartes[0]).toHaveTextContent('ARS Île-de-France');
     expect(cartes.map((c) => within(c).getByRole('heading').textContent)).toEqual([

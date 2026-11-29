@@ -160,7 +160,13 @@ export function evaluerAppel<T extends AppelReco>(
     const communs = destinataires.filter((d) => statut.includes(d));
     if (communs.length === 0) return null;
     if (!destinataires.includes('recherche')) points += 3;
-    raisons.push(`Ouvert aux ${communs.map(libelleDestinataire).join(', ')}, votre statut`);
+    // Piste 7 des dix diagnostics types (choix D19 du 2026-11-29) : « Ouvert aux Privé non lucratif (...), votre
+    // statut » se lisait mal ; même sens, libellés en minuscule après les deux-points
+    const statuts = communs.map((d) => {
+      const l = libelleDestinataire(d);
+      return l.charAt(0).toLocaleLowerCase('fr') + l.slice(1);
+    });
+    raisons.push(`Ouvert à votre statut : ${statuts.join(', ')}`);
   }
 
   const codesProfil = CODES_PAR_TYPE[p.typeEtablissement ?? ''] ?? [];
