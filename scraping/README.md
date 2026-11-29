@@ -934,6 +934,9 @@ Les scripts de `scripts/` n'ont pas tous la même convention (relevé du 2026-11
   une fois sur le vrai projet avant la mise en ligne des règles de C2 : il pose la trace `essais/{uid}` des comptes
   créés avant C2 (datée de leur création), sans jamais réécrire une trace existante ; `--reel` garde la liste des traces
   posées dans `scripts/sauvegardes/`. Aucun fichier `.cmd` ne le lance.
+  Depuis le 2026-11-29 (décision « Oui, et prolonger les 3 » à la mise en ligne de l'essai imposé), aussi
+  `prolonger_essais.py`, script ponctuel : il repousse de 30 jours (`--jours`) la fin d'essai des comptes dont l'essai
+  est terminé, hors administrateurs ; `--reel` garde d'abord les anciennes fins dans `scripts/sauvegardes/`.
 - **Écrivent en base sans option** : seul `--dry-run` fait un essai à blanc. Toujours lancer d'abord avec `--dry-run`.
   Scripts récurrents, gardés ainsi parce que la chaîne les lance sans option : `import_to_firestore.py`
   (lancé par `veille_payante.py` et par la chaîne des PDF) et `publier_couts.py` (lancé par `veille.cmd`).
