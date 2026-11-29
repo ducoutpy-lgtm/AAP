@@ -303,3 +303,18 @@ describe('recherche : filtre « Adaptés à votre structure » sans profil lisib
     vi.mocked(console.error).mockRestore();
   });
 });
+
+// Relecture approfondie du 2026-11-29 : les deux champs du filtre Budget n'avaient pour nom que leur texte indicatif
+// (« Min », « Max ») ; un lecteur d'écran n'annonçait pas ce qu'ils bornent
+describe('recherche : champs du budget nommés', () => {
+  it('« Budget minimum » et « Budget maximum » sont annoncés, en euros', async () => {
+    render(
+      <MemoryRouter initialEntries={['/aap/search?territory=ile-de-france']}>
+        <SearchAapPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Appel a1')).toBeInTheDocument();
+    expect(screen.getByLabelText('Budget minimum, en euros')).toBeInTheDocument();
+    expect(screen.getByLabelText('Budget maximum, en euros')).toBeInTheDocument();
+  });
+});

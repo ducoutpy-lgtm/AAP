@@ -573,12 +573,14 @@ export default function SearchAapPage() {
                   <Input
                     type="number"
                     placeholder="Min"
+                    aria-label="Budget minimum, en euros"
                     value={filters.budgetMin}
                     onChange={(e) => setFilters({ ...filters, budgetMin: e.target.value })}
                   />
                   <Input
                     type="number"
                     placeholder="Max"
+                    aria-label="Budget maximum, en euros"
                     value={filters.budgetMax}
                     onChange={(e) => setFilters({ ...filters, budgetMax: e.target.value })}
                   />
