@@ -493,6 +493,11 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   européen : verdicts repris seulement si le texte est inchangé (`398958a`, D21) ; 18 changements OpenSpec au format,
   niveau-a archivé (`8cdf65e`, `9f0493c`) ; à relire : la spec de `lecture-pdf-locale`, créée par un agent d'après sa
   proposition (aucune n'existait). Tout est commité, rien poussé ; la poussée se fera dans le bouton de lundi 20 h.
+  Fin de soirée (vers 21 h 30) : relecture du soir (4 défauts corrigés, `17db427` à `463e4b6`), pistes 3 (lecture
+  stricte) et 4 (objets du projet) en choix par défaut D19 (`1c2bbf0`, `a759892`), échéance du financeur limitée aux
+  appels visibles (`bdb07f1`). Arrêt pour la nuit, quota environ 52 %. 29 commits locaux à pousser dans le bouton de
+  lundi 20 h, après l'intégration continue. Un agent a lancé par erreur toute la suite Vitest (2 fichiers sur 105 en
+  échec, très probablement les tests de règles sans émulateur : à confirmer lundi).
   Soir, D19 appliqué en local (`135deb9` à `d99e36b`, tests ciblés seulement) : pistes 3, 4 et 7 en code, dix
   diagnostics recalculés (9 pertinentes, 10 discutables, 11 hors sujet ; lecture large de la piste 4 à lui dire : MSP
   21 -> 5 appels, structure « autre » 19 -> 3). PISTE 1 POUR LE BOUTON GROUPÉ DU 30/11 (après l'import et le tri,
