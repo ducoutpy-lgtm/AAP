@@ -12,6 +12,7 @@ import { Button } from '../../components/ui/Button';
 import { ArrowLeft } from 'lucide-react';
 import { MessageErreur } from '../../components/ui/MessageErreur';
 import { useFenetreConfirmation } from '../../hooks/useFenetreConfirmation';
+import { viderCacheAppels } from '../../services/appelsPublies';
 import {
   filtrerAaps,
   filtresDeLAdresse,
@@ -101,12 +102,17 @@ export default function ManageAAPsPage() {
   // Après une écriture réussie, la fiche est mise à jour en mémoire (champs écrits fusionnés) ou retirée de la liste
   // (suppression) : plus de relecture de toute la collection aap à chaque verdict (note du 2026-11-29, point 1, quota
   // de 50 000 lectures par jour). La lecture complète reste celle de l'ouverture de la page et de « Réessayer ».
-  const appliquer = (aapId: string, ecriture: Partial<AAP> | null) =>
+  // La copie des fiches publiées gardée par la recherche (services/appelsPublies.ts) est vidée en même temps : sans cela,
+  // « Trouver des appels », ouvert par le menu sans rechargement, ignorait le verdict pendant quinze minutes au plus
+  // (relecture du 2026-11-29, constat 2) ; la prochaine ouverture de la recherche coûte une seule relecture
+  const appliquer = (aapId: string, ecriture: Partial<AAP> | null) => {
+    viderCacheAppels();
     setAaps((prev) =>
       ecriture === null
         ? prev.filter((a) => a.id !== aapId)
         : prev.map((a) => (a.id === aapId ? { ...a, ...ecriture } : a)),
     );
+  };
 
   const qualification = useQualification(appliquer);
   const { traitement, traiterSelection, ...moderation } = useModeration({

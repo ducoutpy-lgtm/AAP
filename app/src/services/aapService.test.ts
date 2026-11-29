@@ -26,6 +26,10 @@ vi.mock('firebase/firestore', () => ({
   Timestamp: { now: () => 'maintenant', fromDate: (d: Date) => d },
 }));
 
+// Copie des fiches publiées partagée par la recherche (appelsPublies.ts) : vidée après chaque écriture réussie
+const copie = vi.hoisted(() => ({ vider: vi.fn() }));
+vi.mock('./appelsPublies', () => ({ viderCacheAppels: copie.vider }));
+
 import { aapService } from './aapService';
 
 const donnees = { title: 'Appel', description: 'd', sectorsTargeted: [], territoriesEligible: [], deadline: null };
@@ -48,5 +52,33 @@ describe('appels saisis par un financeur', () => {
     expect(appels.updateDoc.mock.calls[1][1].validation).toMatchObject({ statut: 'proposee' });
     await aapService.updateAap('a1', { title: 'Corrigé par l’administrateur' }, false);
     expect(appels.updateDoc.mock.calls[2][1].validation).toBeUndefined();
+  });
+});
+
+// Relecture du 2026-11-29, constat 2 : un appel modifié par son auteur repasse « Proposée », donc hors des listes
+// publiques, mais la recherche de l'onglet qui l'a modifié le montrait encore, avec l'ancien contenu, pendant les quinze
+// minutes de vie de sa copie. Modifier, publier, changer le statut ou supprimer un appel vide cette copie ; un échec
+// d'écriture la laisse.
+describe('copie de la recherche après une écriture sur un appel', () => {
+  beforeEach(() => {
+    appels.updateDoc.mockReset().mockResolvedValue(undefined);
+    copie.vider.mockClear();
+  });
+
+  it('modifier, publier, clôturer, supprimer : copie vidée après chaque écriture', async () => {
+    await aapService.updateAap('a1', { title: 'Nouveau titre' }, true);
+    expect(copie.vider).toHaveBeenCalledTimes(1);
+    await aapService.publishAap('a1', true);
+    expect(copie.vider).toHaveBeenCalledTimes(2);
+    await aapService.updateAapStatus('a1', 'closed');
+    expect(copie.vider).toHaveBeenCalledTimes(3);
+    await aapService.deleteAap('a1');
+    expect(copie.vider).toHaveBeenCalledTimes(4);
+  });
+
+  it('écriture refusée : la copie est gardée', async () => {
+    appels.updateDoc.mockRejectedValue(Object.assign(new Error('refus'), { code: 'permission-denied' }));
+    await expect(aapService.updateAap('a1', { title: 'Nouveau titre' }, true)).rejects.toThrow('refus');
+    expect(copie.vider).not.toHaveBeenCalled();
   });
 });

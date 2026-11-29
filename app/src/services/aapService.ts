@@ -19,6 +19,11 @@ import {
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { db, storage } from '../config/firebase';
 import { AAP, AapStatus } from '../types';
+// Copie des fiches publiées gardée par la recherche : vidée après chaque écriture qui change ce que la recherche montre
+// (modification, publication, statut, suppression), pour que l'onglet qui a écrit voie le résultat sans attendre les
+// quinze minutes de vie de la copie (relecture du 2026-11-29, constat 2). La création n'y touche pas : un appel créé
+// naît « Proposée », hors de la recherche.
+import { viderCacheAppels } from './appelsPublies';
 
 export interface CreateAapData {
   title: string;
@@ -130,6 +135,7 @@ export const aapService = {
     }
 
     await updateDoc(doc(db, 'aap', aapId), pourMiseAJour(updateData));
+    viderCacheAppels();
   },
 
   // Publier un AAP
@@ -140,6 +146,7 @@ export const aapService = {
       publishedAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
     });
+    viderCacheAppels();
   },
 
   // Changer le statut d'un AAP
@@ -154,11 +161,13 @@ export const aapService = {
     }
 
     await updateDoc(doc(db, 'aap', aapId), updateData);
+    viderCacheAppels();
   },
 
   // Supprimer un AAP
   async deleteAap(aapId: string): Promise<void> {
     await deleteDoc(doc(db, 'aap', aapId));
+    viderCacheAppels();
   },
 
   // Incrémenter le nombre de vues. Question 52 (2026-11-26) : une vue par compte et par appel ; la marque de vue du

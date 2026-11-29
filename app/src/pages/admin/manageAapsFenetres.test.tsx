@@ -25,6 +25,10 @@ vi.mock('firebase/firestore', () => ({
   Timestamp: {},
 }));
 
+// Copie des fiches publiées partagée par la recherche (services/appelsPublies.ts) : vidée après chaque écriture réussie
+const copie = vi.hoisted(() => ({ vider: vi.fn() }));
+vi.mock('../../services/appelsPublies', () => ({ viderCacheAppels: copie.vider }));
+
 import ManageAAPsPage from './ManageAAPsPage';
 
 const fiche = (id: string, autres: Record<string, unknown> = {}) => ({
@@ -272,6 +276,44 @@ describe('Contrôle des fiches : un verdict ne relit pas toute la collection', (
     expect(screen.getByText('Proposée, non relue')).toBeInTheDocument();
     expect(screen.queryByText('Validée')).toBeNull();
     expect(firestore.lectures).toBe(1);
+    erreur.mockRestore();
+  });
+});
+
+// Relecture du 2026-11-29, constat 2 : la recherche garde une copie des fiches publiées pendant quinze minutes. Après
+// « Valider et publier » dans /admin/aaps, l'administrateur revenu à « Trouver des appels » par le menu ne voyait pas la
+// fiche publiée (et voyait encore une fiche rejetée, archivée ou supprimée) jusqu'à la fin de ce délai. L'écriture est
+// connue dans l'onglet qui l'a faite : la copie est vidée après chaque écriture réussie, jamais après un échec.
+describe('Contrôle des fiches : copie de la recherche vidée après un verdict', () => {
+  beforeEach(() => {
+    copie.vider.mockClear();
+    firestore.updateDoc.mockReset();
+    firestore.updateDoc.mockResolvedValue(undefined);
+    firestore.deleteDoc.mockReset();
+    firestore.deleteDoc.mockResolvedValue(undefined);
+  });
+  afterEach(cleanup);
+
+  it('« Valider et publier » réussi : copie vidée ; « Supprimer » réussi : vidée encore', async () => {
+    firestore.fiches = [fiche('f1')];
+    afficher();
+    fireEvent.click(await screen.findByRole('button', { name: 'Valider et publier' }));
+    expect(await screen.findByText('Validée')).toBeInTheDocument();
+    expect(copie.vider).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
+    await cliquerDans('Confirmer');
+    await waitFor(() => expect(screen.queryByText('Appel f1')).toBeNull());
+    expect(copie.vider).toHaveBeenCalledTimes(2);
+  });
+
+  it('écriture refusée : la copie n’est pas vidée', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    firestore.updateDoc.mockRejectedValue(new Error('permission-denied'));
+    firestore.fiches = [fiche('f1')];
+    afficher();
+    fireEvent.click(await screen.findByRole('button', { name: 'Valider et publier' }));
+    await waitFor(() => expect(firestore.updateDoc).toHaveBeenCalledTimes(1));
+    expect(copie.vider).not.toHaveBeenCalled();
     erreur.mockRestore();
   });
 });
