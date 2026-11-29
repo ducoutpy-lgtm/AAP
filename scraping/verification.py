@@ -24,6 +24,7 @@ import time
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+from typing import cast
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import echantillon  # noqa: E402
@@ -196,7 +197,7 @@ def estimation_euros(caracteres: int, modele: str) -> float:
 def bilan(fiches: list[dict]) -> dict:
     """Comptes d'un lot de fiches : vérifiées, sans doute, douteuses, verdicts par champ, part douteuse par source."""
     verifiees = [f for f in fiches if (f.get("scrape_metadata") or {}).get("verification")]
-    par_champ = {nom: Counter() for nom in CHAMPS_VERIFIES}
+    par_champ: dict[str, Counter] = {nom: Counter() for nom in CHAMPS_VERIFIES}
     par_source: dict[str, Counter] = {}
     for f in verifiees:
         v = f["scrape_metadata"]["verification"]
@@ -246,8 +247,11 @@ def demander(moteur: str, modele: str, texte: str, fiche: dict, url: str, source
     if moteur == "api":
         return extractor.verifier_fiche(texte, fiche, url, CONSIGNE_VERIFICATION, source, modele)
     question = extractor.contenu_verification(texte, fiche, url, avec_outil=False)
+    # cast : mypy lit VERIFICATION_TOOL (extractor.py, sans annotation) comme un dictionnaire de « Collection[str] » ;
+    # le schéma est bien un dictionnaire, cast ne change rien à l'exécution
+    schema = cast(dict, extractor.VERIFICATION_TOOL["input_schema"])
     return echantillon.appeler_ollama(modele, [{"role": "system", "content": CONSIGNE_VERIFICATION},
-                                              {"role": "user", "content": question}], extractor.VERIFICATION_TOOL["input_schema"])
+                                              {"role": "user", "content": question}], schema)
 
 
 def verifier(fichiers: list[Path], modele: str, limite: int | None, plafond: float, dry_run: bool, moteur: str = "api") -> int:

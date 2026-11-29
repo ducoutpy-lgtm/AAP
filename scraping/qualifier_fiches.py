@@ -59,7 +59,9 @@ CONSIGNE_QUALIFICATION = (
     "sinon. Une raison courte en français. Tu n'inventes rien : en cas de doute, choisis tous ou incertain."
 )
 
-QUALIFICATION_TOOL = {
+# Annoté dict : sans annotation, mypy lit les valeurs (textes et schéma) comme « Collection[str] » et refuse de passer
+# le schéma à appeler_ollama, qui attend un dictionnaire
+QUALIFICATION_TOOL: dict = {
     "name": "qualification",
     "description": "Qualifie un appel à projets : destinataires, type, objets, date d'ouverture, pièces, champ.",
     "input_schema": {

@@ -31,8 +31,10 @@ explicit_package_bases = true
 # importent sont lus pour les types, mais leurs propres écarts ne sont pas encore signalés (périmètre à élargir)
 # Troisième passe (2026-11-27, point 19) : les deux portails lancés par veille.cmd, et l'extraction locale et l'import
 # que lance veille_payante.py
+# Note du 2026-11-29 (point 14) : le contrôle et la qualification, que lance aussi veille_payante.py
 files = ["scraping/alertes.py", "scraping/courriel.py", "scraping/rejeu.py", "scraping/veille_payante.py",
          "scraping/portail_recherche.py", "scraping/funding_tenders.py", "scraping/extraction_locale.py",
+         "scraping/verification.py", "scraping/qualifier_fiches.py",
          "scripts/publier_chiffres.py", "scripts/publier_couts.py", "scripts/purger_diagnostics.py", "scripts/trier_file.py",
          "scripts/import_to_firestore.py"]
 follow_imports = "silent"
