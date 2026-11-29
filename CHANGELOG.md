@@ -5,6 +5,17 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Corrigé (2026-11-29 soir, relecture adverse des corrections de l'après-midi : 12 constats confirmés)
+- Régression de l'après-midi (2 constats importants) : une fiche ou une candidature refusée par les règles (archivée,
+  « Proposée », d'un autre compte) s'affichait comme une panne de connexion avec un « Réessayer » sans fin ; elle dit
+  de nouveau « AAP non trouvé », « Candidature introuvable » ou « pas le vôtre » (`fafdc6f`, `25cec42`).
+- Copie des fiches publiées vidée après un verdict ou une modification faits dans le même onglet (`7e1ef10`) ; fenêtre
+  de suppression du compte annoncée à quatre minutes, même marge partout (`c0282d8`) ; « Aller au contenu » sans
+  entrée d'historique (`7420e62`) ; annonces identiques remplacées, plus empilées (`dfde2af`) ; collecte d'un lien
+  partagé entre deux sources (`87d95b1`) ; mesures d'exactitude ignorées aussi par le classement du champ
+  (`0b71df0`) ; `VEILLE.md` réécrit après l'extraction du jour (`199c704`).
+- Restent : suivi externe à identifiant prévisible (règle d'accès, lundi) ; choix D17 et D18.
+
 ### Corrigé (2026-11-29 fin d'après-midi, passe de complétude de la note indépendante)
 - Les 57 constats confirmés de la note du 29/11 classés d'après le code : 24 déjà corrigés, 25 corrigés par cette passe
   (tests ciblés en échec avant), 3 relevant des règles d'accès (lundi, sur l'émulateur), 3 de décisions (D12, D15,

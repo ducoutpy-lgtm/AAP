@@ -470,6 +470,11 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   ajouts pour lundi : 16. règles Storage alignées sur l'essai et bornées (taille, type) ; 17. une vue recomptée en
   effaçant puis recréant le document users (marque de vue effaçable : règle) ; 18. import global à blanc
   (`python scripts/import_to_firestore.py --dry-run`) jusqu'au bout.
+  17 h 35 : RELECTURE ADVERSE de l'après-midi (5 angles, 20 agents) : 12 constats confirmés dont 2 importants (refus
+  des règles affiché comme une panne : régression de 926e4d9 et 60d33df), 9 corrigés (`87d95b1` à `dfde2af`), choix
+  D17 (prémisse de la décision 55 inexacte, à lui dire) et D18 notés. Lundi, en plus : 19. règle de création d'un
+  suivi externe (identifiant « uid_appel » occupable par un autre compte) ; 20. sur l'émulateur, une fiche archivée
+  ouverte par un candidat affiche « AAP non trouvé ».
 - 2026-11-29, vers 16 h : point 15 (documentation, choix D15) fait en local, sans code : `docs/A_VALIDER.md` (section
   « Ouvertes » réduite aux questions 18 et 19 et aux gestes 5 et 9, D1 à D15 gardés), `docs/FEUILLE_DE_ROUTE.md` (état au
   2026-11-29, relevé des 68 changements OpenSpec ouverts), `app/README.md` (React Router 7, Firebase 12, messagerie,

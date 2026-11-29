@@ -44,6 +44,15 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
   remplacerait par une qualification moins juste) ; seules les fiches nouvelles le seront. La mise en chaîne complète
   des deux connecteurs chaque lundi (champ, contrôle, qualification) attend votre décision : la fenêtre de 4 heures de
   la veille est presque pleine.
+- D17. Décision 55 (« La garder ») : sa prémisse était inexacte. Le libellé du bouton disait la trace d'essai « seule
+  façon d'empêcher quelqu'un de recréer un compte pour obtenir 14 jours de plus ». Or, après la suppression complète du
+  compte (compte de connexion compris), son identifiant ne revient jamais : la trace ne protège plus rien ; elle ne
+  sert que tant que le compte de connexion existe (effacer puis recréer son document). La page Confidentialité dit
+  donc une justification que le code ne produit pas (relecture du 29/11 au soir). Par défaut : rien ne change
+  (l'application ne peut pas l'effacer sans rouvrir la boucle ; une fonction serveur à la suppression du compte le
+  pourrait, fonctions non déployées) ; à revoir : effacement par une fonction serveur plus tard, et texte de la page.
+- D18. Bandeau d'erreur sur téléphone : les annonces identiques ne s'empilent plus (`dfde2af`), mais une erreur couvre
+  encore la barre haute sur un petit écran ; son placement est un choix de présentation, laissé tel quel.
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 
