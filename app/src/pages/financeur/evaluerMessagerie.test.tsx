@@ -57,3 +57,25 @@ describe('évaluation : écrire au candidat', () => {
     );
   });
 });
+
+// Pièce non déposée (stockage fermé) : le financeur la voyait comme jointe, avec un bouton de téléchargement sans adresse
+describe('évaluation : pièces jointes', () => {
+  afterEach(cleanup);
+
+  it('pièce non déposée : sans lien ni bouton, avec la mention', async () => {
+    ouvrir({
+      documents: [
+        { name: 'dossier.pdf', url: '', nonDeposee: true },
+        { name: 'budget.xlsx', url: 'https://exemple.fr/b' },
+      ],
+    });
+    expect(await screen.findByText(/dossier\.pdf/)).toBeInTheDocument();
+    const ligne = screen.getByText(/dossier\.pdf/).closest('div.flex.items-center.justify-between');
+    expect(ligne).not.toBeNull();
+    expect(ligne?.querySelector('a')).toBeNull();
+    expect(ligne?.querySelector('button')).toBeNull();
+    expect(ligne).toHaveTextContent(/non déposée/);
+    const deposee = screen.getByText(/budget\.xlsx/).closest('div.flex.items-center.justify-between');
+    expect(deposee?.querySelector('a')).toHaveAttribute('href', 'https://exemple.fr/b');
+  });
+});

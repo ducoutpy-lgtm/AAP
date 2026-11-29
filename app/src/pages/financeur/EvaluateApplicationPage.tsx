@@ -272,18 +272,29 @@ export default function EvaluateApplicationPage() {
                   <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                     <div className="flex items-center gap-3">
                       <FileText className="h-5 w-5 text-gray-400" />
-                      <span className="text-gray-700">{doc.name}</span>
+                      <span className="text-gray-700">
+                        {doc.name}
+                        {/* Pièce non déposée (stockage fermé) : dite, sans bouton, comme sur le détail du candidat */}
+                        {(doc.nonDeposee || !lienSur(doc.url)) && (
+                          <span className="text-sm text-warning-700">
+                            {' '}
+                            (non déposée : le candidat doit vous l’adresser directement)
+                          </span>
+                        )}
+                      </span>
                     </div>
-                    <a
-                      href={lienSur(doc.url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <Button variant="ghost" size="sm">
-                        <Download className="h-4 w-4" />
-                      </Button>
-                    </a>
+                    {!doc.nonDeposee && lienSur(doc.url) && (
+                      <a
+                        href={lienSur(doc.url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <Button variant="ghost" size="sm">
+                          <Download className="h-4 w-4" />
+                        </Button>
+                      </a>
+                    )}
                   </div>
                 ))}
               </div>
