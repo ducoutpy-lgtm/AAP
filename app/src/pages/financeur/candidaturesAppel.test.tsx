@@ -33,6 +33,8 @@ vi.mock('firebase/firestore', () => ({
 }));
 
 import ViewApplicationsPage from './ViewApplicationsPage';
+import { where } from 'firebase/firestore';
+import { STATUTS_ENVOYES } from '../../utils/candidat';
 
 const ouvrir = () =>
   render(
@@ -90,5 +92,15 @@ describe('candidatures reçues pour un appel', () => {
     expect(await screen.findByText('Marche nordique')).toBeInTheDocument();
     expect(etat.lectures).toBeGreaterThan(avant);
     erreur.mockRestore();
+  });
+
+  // Relecture adverse du 2026-11-29 : la doublure de Firestore ignorait les conditions des requêtes ; la page aurait pu
+  // perdre la condition financeurId (défaut déjà corrigé le 2026-11-20 : la règle refuse alors toute la liste) sans
+  // qu'aucun test échoue. Les conditions passées à where sont désormais vérifiées.
+  it('requête des candidatures : cet appel, le financeur connecté, les statuts envoyés', async () => {
+    ouvrir();
+    await waitFor(() => expect(where).toHaveBeenCalledWith('financeurId', '==', 'f1'));
+    expect(where).toHaveBeenCalledWith('aapId', '==', 'a1');
+    expect(where).toHaveBeenCalledWith('status', 'in', STATUTS_ENVOYES);
   });
 });

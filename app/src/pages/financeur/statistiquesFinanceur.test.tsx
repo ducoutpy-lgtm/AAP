@@ -29,6 +29,8 @@ vi.mock('firebase/firestore', () => ({
 }));
 
 import StatisticsPage from './StatisticsPage';
+import { where } from 'firebase/firestore';
+import { STATUTS_ENVOYES } from '../../utils/candidat';
 
 const le = (date: string) => ({ toDate: () => new Date(date) });
 
@@ -119,5 +121,20 @@ describe('statistiques du financeur', () => {
       expect(screen.getAllByText(mois)).toHaveLength(1);
     }
     erreur.mockRestore();
+  });
+
+  // Relecture adverse du 2026-11-29 : la doublure de Firestore ignorait les conditions des requêtes ; la page aurait pu
+  // perdre la condition financeurId (défaut déjà corrigé le 2026-11-20 : la règle refuse alors toute la liste) sans
+  // qu'aucun test échoue. Les conditions passées à where sont désormais vérifiées.
+  it('requêtes des appels et des candidatures : le financeur connecté seulement, statuts envoyés', async () => {
+    vi.mocked(where).mockClear(); // appels des tests précédents effacés
+    render(<StatisticsPage />);
+    expect(await screen.findByRole('heading', { name: 'Statistiques' })).toBeInTheDocument();
+    const conditionsFinanceur = vi.mocked(where).mock.calls.filter(([champ]) => champ === 'financeurId');
+    expect(conditionsFinanceur).toEqual([
+      ['financeurId', '==', 'f1'],
+      ['financeurId', '==', 'f1'],
+    ]);
+    expect(where).toHaveBeenCalledWith('status', 'in', STATUTS_ENVOYES);
   });
 });
