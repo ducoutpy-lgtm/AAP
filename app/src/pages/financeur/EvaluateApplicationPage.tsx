@@ -10,47 +10,12 @@ import { ArrowLeft, Download, CheckCircle, XCircle, Clock, TrendingUp, FileText 
 import { messageErreur } from '../../utils/erreurs';
 import { annoncer } from '../../utils/annonces';
 import { ouvrirConversation, peutEcrire } from '../../services/messagerieService';
-
-interface Application {
-  id: string;
-  aapId: string;
-  aapTitle: string;
-  porteurId: string;
-  financeurId?: string;
-  externe?: boolean;
-  projectTitle: string;
-  projectDescription: string;
-  objectives: string;
-  methodology: string;
-  timeline: string;
-  expectedImpact: string;
-  budget: {
-    total: number;
-    breakdown: string;
-  };
-  teamMembers: string;
-  partnersInvolved: string;
-  riskManagement: string;
-  sustainabilityPlan: string;
-  documents: Array<{
-    name: string;
-    url: string;
-    type: string;
-  }>;
-  status: 'submitted' | 'under_review' | 'shortlisted' | 'accepted' | 'rejected';
-  submittedAt: Timestamp;
-  prequalificationScore?: number;
-  completenessScore?: number;
-  conformityFlags?: string[];
-  suggestions?: string[];
-  financeurScore?: number;
-  financeurFeedback?: string;
-}
+import type { ApplicationStatus, CandidatureRecue } from '../../types';
 
 export default function EvaluateApplicationPage() {
   const { aapId, applicationId } = useParams<{ aapId: string; applicationId: string }>();
   const navigate = useNavigate();
-  const [application, setApplication] = useState<Application | null>(null);
+  const [application, setApplication] = useState<CandidatureRecue | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [financeurScore, setFinanceurScore] = useState<number>(0);
@@ -64,7 +29,7 @@ export default function EvaluateApplicationPage() {
     try {
       const appDoc = await getDoc(doc(db, 'applications', applicationId));
       if (appDoc.exists()) {
-        const appData = { id: appDoc.id, ...appDoc.data() } as Application;
+        const appData = { id: appDoc.id, ...appDoc.data() } as CandidatureRecue;
         setApplication(appData);
         setFinanceurScore(appData.financeurScore || 0);
         setFinanceurFeedback(appData.financeurFeedback || '');
@@ -82,7 +47,7 @@ export default function EvaluateApplicationPage() {
     }
   }, [applicationId, loadApplication]);
 
-  const handleStatusChange = async (newStatus: Application['status']) => {
+  const handleStatusChange = async (newStatus: ApplicationStatus) => {
     if (!application || !applicationId) return;
 
     setSaving(true);
@@ -190,7 +155,7 @@ export default function EvaluateApplicationPage() {
                     ouvrirConversation({
                       id: application.id,
                       porteurId: application.porteurId,
-                      financeurId: application.financeurId as string,
+                      financeurId: application.financeurId,
                       projectTitle: application.projectTitle,
                       aapTitle: application.aapTitle,
                     })

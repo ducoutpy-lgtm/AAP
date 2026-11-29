@@ -213,20 +213,31 @@ export interface Application {
   timeline: string;
   expectedImpact: string;
 
-  // Budget
+  // Budget. Répartition écrite en texte par toutes les écritures de l'application (point 14, tâche 4.1) : formulaire
+  // d'avril, formulaire réécrit le 2026-10-20 et suivi externe (''), jamais en liste ; seul le semis des émulateurs
+  // (scripts/semer_emulateurs.py) écrit une liste vide.
   budget: {
     total: number;
-    breakdown: BudgetItem[];
+    breakdown: string;
   };
 
-  // Team
-  team: TeamMember[];
+  // Champs en texte du formulaire d'avril (six étapes, remplacé le 2026-10-20), présents sur les candidatures écrites
+  // avant et lus par l'évaluation et le détail ; le formulaire actuel ne les écrit plus. Remplacent le champ team (liste
+  // de membres), qu'aucune écriture n'a jamais produit.
+  teamMembers?: string;
+  partnersInvolved?: string;
+  riskManagement?: string;
+  sustainabilityPlan?: string;
 
   // Partners
   partners?: Partner[];
 
   // Documents
   documents?: ApplicationDocument[];
+
+  // Candidature déposée sur le site du financeur et suivie par le candidat seul (utils/candidat.ts,
+  // suiviCandidatureExterne, 2026-11-13)
+  externe?: boolean;
 
   // Scores
   prequalificationScore?: number;
@@ -242,6 +253,8 @@ export interface Application {
   financeurComments?: string;
   // Avis écrit sur la page d'évaluation (EvaluateApplicationPage), lu par le candidat (décision 40 du 2026-11-24)
   financeurFeedback?: string;
+  // Date de la dernière décision du financeur, écrite par EvaluateApplicationPage
+  evaluatedAt?: Timestamp | Date;
 
   // Status
   status: ApplicationStatus;
@@ -253,18 +266,10 @@ export interface Application {
   submittedAt?: Timestamp | Date;
 }
 
-export interface BudgetItem {
-  category: string;
-  description?: string;
-  amount: number;
-}
-
-export interface TeamMember {
-  name: string;
-  role: string;
-  expertise: string;
-  email?: string;
-}
+// Candidature reçue par le financeur, lue dans Firestore (point 14, tâche 4.1) : identifiant du document et date d'envoi
+// telle que Firestore la rend (Timestamp), écrite par le formulaire et par le suivi externe ; le financeur ne lit pas
+// les brouillons (règle Firestore). Remplace les interfaces Application locales des pages du financeur.
+export type CandidatureRecue = Application & { id: string; submittedAt: Timestamp };
 
 export interface Partner {
   name: string;
@@ -272,13 +277,14 @@ export interface Partner {
   contribution: string;
 }
 
+// Pièce jointe telle que l'écrit le formulaire (ApplicationFormPage, pieceNonDeposee), sans identifiant ni taille
+// (point 14, tâche 4.1) ; nonDeposee quand le stockage a refusé le fichier (parcours-candidat-sans-impasse, 2026-11-13)
 export interface ApplicationDocument {
-  id: string;
   name: string;
   type: string;
   url: string;
-  size: number;
   uploadedAt: Timestamp | Date;
+  nonDeposee?: boolean;
 }
 
 export interface StatusChange {

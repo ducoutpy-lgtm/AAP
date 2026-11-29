@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { collection, query, where, getDocs, doc, getDoc, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
-import { AAP } from '../../types';
+import { AAP, ApplicationStatus, CandidatureRecue } from '../../types';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
@@ -12,26 +12,12 @@ import { telechargerCsv, versCsv } from '../../utils/csv';
 import { MessageErreur } from '../../components/ui/MessageErreur';
 import { STATUTS_ENVOYES } from '../../utils/candidat';
 
-interface Application {
-  id: string;
-  porteurId: string;
-  projectTitle: string;
-  projectDescription: string;
-  status: 'submitted' | 'under_review' | 'shortlisted' | 'accepted' | 'rejected';
-  submittedAt: Timestamp;
-  prequalificationScore?: number;
-  completenessScore?: number;
-  budget: {
-    total: number;
-  };
-}
-
 export default function ViewApplicationsPage() {
   const { aapId } = useParams<{ aapId: string }>();
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const [aap, setAap] = useState<AAP | null>(null);
-  const [applications, setApplications] = useState<Application[]>([]);
+  const [applications, setApplications] = useState<CandidatureRecue[]>([]);
   const [loading, setLoading] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -64,7 +50,7 @@ export default function ViewApplicationsPage() {
       const applicationsData = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
-      })) as Application[];
+      })) as CandidatureRecue[];
 
       setApplications(applicationsData);
     } catch (err) {
@@ -100,8 +86,10 @@ export default function ViewApplicationsPage() {
     return result;
   }, [statusFilter, sortBy, applications]);
 
-  const getStatusLabel = (status: Application['status']): string => {
-    const labels = {
+  // Libellés et couleurs de cinq statuts seulement : 'pending_info' (lu par la requête, STATUTS_ENVOYES) et 'draft'
+  // n'en ont pas, d'où undefined, comme avant le passage au type partagé (point 14, tâche 4.1)
+  const getStatusLabel = (status: ApplicationStatus): string | undefined => {
+    const labels: Partial<Record<ApplicationStatus, string>> = {
       submitted: 'Soumise',
       under_review: "En cours d'examen",
       shortlisted: 'Pré-sélectionnée',
@@ -111,8 +99,8 @@ export default function ViewApplicationsPage() {
     return labels[status];
   };
 
-  const getStatusVariant = (status: Application['status']): 'success' | 'warning' | 'error' | 'gray' => {
-    const variants = {
+  const getStatusVariant = (status: ApplicationStatus): 'success' | 'warning' | 'error' | 'gray' | undefined => {
+    const variants: Partial<Record<ApplicationStatus, 'success' | 'warning' | 'error' | 'gray'>> = {
       submitted: 'gray' as const,
       under_review: 'warning' as const,
       shortlisted: 'warning' as const,
@@ -306,7 +294,7 @@ export default function ViewApplicationsPage() {
             <p className="text-gray-600">
               {statusFilter === 'all'
                 ? "Aucune candidature n'a encore été soumise pour cet AAP."
-                : `Aucune candidature avec le statut "${getStatusLabel(statusFilter as Application['status'])}".`}
+                : `Aucune candidature avec le statut "${getStatusLabel(statusFilter as ApplicationStatus)}".`}
             </p>
           </Card>
         ) : (

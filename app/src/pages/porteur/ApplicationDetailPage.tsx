@@ -28,17 +28,10 @@ const VARIANT: Record<ApplicationStatus, 'primary' | 'success' | 'warning' | 'er
   rejected: 'error',
 };
 
-// Le formulaire enregistre certains champs sous une forme plus simple que le type (texte au lieu de liste) : on lit
-// les deux formes sans rien supposer.
-type Dossier = Omit<Application, 'budget' | 'team' | 'documents'> & {
+// Type partagé (champs d'avril, pièces, suivi externe : point 14, tâche 4.1), sauf le budget, lu sans rien supposer :
+// l'application écrit la répartition en texte, le semis des émulateurs en liste vide.
+type Dossier = Omit<Application, 'budget'> & {
   budget?: { total?: number; breakdown?: string | unknown[] };
-  teamMembers?: string;
-  partnersInvolved?: string;
-  riskManagement?: string;
-  sustainabilityPlan?: string;
-  documents?: { name: string; url: string; nonDeposee?: boolean }[];
-  // Candidature déposée sur le site du financeur et suivie par le candidat seul (suivi-candidature-externe)
-  externe?: boolean;
 };
 
 const dateFr = (v: Timestamp | Date | null | undefined) =>
