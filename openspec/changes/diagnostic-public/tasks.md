@@ -80,7 +80,13 @@ Brief `docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md`. Aucun code avant l'accord de
   avant la correction n'ont pas de trace et pouvaient encore effacer puis recréer leur document pour un nouvel essai :
   `scripts/poser_traces_essai.py` (tests en échec avant, 8 verts ; émulateur : 7 traces posées, trace existante
   intacte, relance sans effet) ; à lancer sur le vrai projet avant les règles, sur accord.)
-- [ ] 7.3 Mise en ligne sur accord écrit : `scripts/poser_traces_essai.py` (essai à blanc puis `--reel`), première
+- [x] 7.3 Mise en ligne sur accord écrit : `scripts/poser_traces_essai.py` (essai à blanc puis `--reel`), première
   vitrine publiée, puis règles et hébergement dans une seule commande ; nom du fichier servi et lecture du document.
+  (2026-11-29, accord direct de Monsieur DUCOUT à boutons, « Oui, et prolonger les 3 » : 5 traces posées (relance : 0),
+  3 essais terminés prolongés jusqu'au 2026-12-29 (`scripts/prolonger_essais.py`, sauvegarde avant écriture) ; 47
+  commits poussés (`4bfda73..de1d323`) ; index, puis règles et hébergement en une commande (« released rules »,
+  « release complete ») ; site servi : `assets/index-DJCRucjc.js` ; vitrine : 291 appels, 119 financeurs, 109 477
+  octets, lue sans compte (200) ; sans compte, `essais`, `diagnostics`, `messages`, `users` et la liste des
+  conversations refusés (403).)
 - [ ] 7.4 Vérification manuelle par Monsieur DUCOUT : un diagnostic sur le vrai site, puis une inscription après
   diagnostic avec un compte de test.

@@ -5,6 +5,14 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Mis en ligne (2026-11-29, accord direct de Monsieur DUCOUT, « Oui, et prolonger les 3 »)
+- Traces d'essai des 5 comptes existants posées (`scripts/poser_traces_essai.py`) ; essais terminés des 3 comptes de
+  test prolongés jusqu'au 2026-12-29 (`scripts/prolonger_essais.py`, sauvegarde dans `scripts/sauvegardes/`).
+- 47 commits poussés (`4bfda73..de1d323`) ; index Firestore, puis règles et hébergement en une commande :
+  https://aapi-11bc3.web.app sert `assets/index-DJCRucjc.js`. En ligne : diagnostic de l'accueil et vitrine (291
+  appels publiés, validés et non clos), essai de 14 jours imposé et borné par la trace, corrections C2 à C10, purge du
+  compteur (lancée par la veille dès le 2026-11-30), page Confidentialité à jour.
+
 ### Ajouté (2026-11-28, changement `purge-compteur-diagnostics`, question 56 « Un script, lancé par la veille »)
 - `scripts/purger_diagnostics.py` supprime les lignes du compteur des diagnostics de l'accueil créées il y a plus de
   365 jours, en ne lisant que celles-là ; essai à blanc par défaut, `--reel` supprime ; lancé par `veille.cmd` chaque
