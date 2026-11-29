@@ -6,6 +6,7 @@ import { db } from '../../config/firebase';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
+import { MessageErreur } from '../../components/ui/MessageErreur';
 import { ArrowLeft, Download, CheckCircle, XCircle, Clock, TrendingUp, FileText } from 'lucide-react';
 import { messageErreur } from '../../utils/erreurs';
 import { annoncer } from '../../utils/annonces';
@@ -17,6 +18,9 @@ export default function EvaluateApplicationPage() {
   const navigate = useNavigate();
   const [application, setApplication] = useState<CandidatureRecue | null>(null);
   const [loading, setLoading] = useState(true);
+  // Lecture en échec (réseau coupé, quota épuisé) : message et « Réessayer », et non « Candidature non trouvée », comme
+  // si la candidature n'existait pas (point 7 de la note du 2026-11-29)
+  const [erreurChargement, setErreurChargement] = useState(false);
   const [saving, setSaving] = useState(false);
   const [financeurScore, setFinanceurScore] = useState<number>(0);
   const [financeurFeedback, setFinanceurFeedback] = useState('');
@@ -26,6 +30,7 @@ export default function EvaluateApplicationPage() {
   const loadApplication = useCallback(async () => {
     if (!applicationId) return;
 
+    setErreurChargement(false);
     try {
       const appDoc = await getDoc(doc(db, 'applications', applicationId));
       if (appDoc.exists()) {
@@ -36,6 +41,7 @@ export default function EvaluateApplicationPage() {
       }
     } catch (err) {
       console.error('Candidature non chargée :', err);
+      setErreurChargement(true);
     } finally {
       setLoading(false);
     }
@@ -116,6 +122,17 @@ export default function EvaluateApplicationPage() {
           <p className="text-gray-600">Chargement de la candidature...</p>
         </div>
       </div>
+    );
+  }
+
+  if (erreurChargement) {
+    return (
+      <MessageErreur
+        onReessayer={() => {
+          setLoading(true);
+          loadApplication();
+        }}
+      />
     );
   }
 

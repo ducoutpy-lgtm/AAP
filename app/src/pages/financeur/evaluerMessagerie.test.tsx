@@ -6,13 +6,19 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 const etat = vi.hoisted(() => ({
   candidature: {} as Record<string, unknown>,
+  // Lecture de la candidature en échec (réseau coupé, quota épuisé), point 7 de la note du 2026-11-29
+  enPanne: false,
   ouvrir: vi.fn((c: { id: string }) => Promise.resolve(c.id)),
 }));
 vi.mock('../../config/firebase', () => ({ db: {} }));
 vi.mock('firebase/firestore', () => ({
   doc: vi.fn(),
   updateDoc: vi.fn(() => Promise.resolve()),
-  getDoc: vi.fn(() => Promise.resolve({ exists: () => true, id: 'c2', data: () => etat.candidature })),
+  getDoc: vi.fn(() =>
+    etat.enPanne
+      ? Promise.reject(Object.assign(new Error('Lecture impossible'), { code: 'unavailable' }))
+      : Promise.resolve({ exists: () => true, id: 'c2', data: () => etat.candidature }),
+  ),
   Timestamp: { now: () => ({}) },
 }));
 vi.mock('../../services/messagerieService', async (original) => ({
@@ -77,5 +83,27 @@ describe('évaluation : pièces jointes', () => {
     expect(ligne).toHaveTextContent(/non déposée/);
     const deposee = screen.getByText(/budget\.xlsx/).closest('div.flex.items-center.justify-between');
     expect(deposee?.querySelector('a')).toHaveAttribute('href', 'https://exemple.fr/b');
+  });
+});
+
+// Lecture en échec n'est pas « introuvable » (point 7 de la note du 2026-11-29) : une panne de lecture s'affichait
+// « Candidature non trouvée », comme si la candidature n'existait pas, sans proposer de réessayer
+describe('évaluation : candidature illisible', () => {
+  afterEach(() => {
+    cleanup();
+    etat.enPanne = false;
+  });
+
+  it('lecture en échec : un message d’erreur avec « Réessayer », pas « Candidature non trouvée » ; « Réessayer » relit', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    etat.enPanne = true;
+    ouvrir({});
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText('Candidature non trouvée')).toBeNull();
+    etat.enPanne = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(await screen.findByText('Ateliers équilibre')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    erreur.mockRestore();
   });
 });
