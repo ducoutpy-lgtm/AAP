@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
-const donnees = vi.hoisted(() => ({ dossier: {} as Record<string, unknown> }));
+// enPanne : lecture de la candidature en échec (réseau coupé, quota épuisé), point 7 de la note du 2026-11-29
+const donnees = vi.hoisted(() => ({ dossier: {} as Record<string, unknown>, enPanne: false }));
 vi.mock('../../config/firebase', () => ({ db: {} }));
 vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ currentUser: { uid: 'p1' } }) }));
 // Question 50 : « Écrire au financeur » ouvre la conversation de la candidature, puis la page Messages
@@ -16,7 +17,11 @@ vi.mock('../../services/messagerieService', async (original) => ({
 }));
 vi.mock('firebase/firestore', () => ({
   doc: vi.fn(),
-  getDoc: vi.fn(() => Promise.resolve({ exists: () => true, data: () => donnees.dossier })),
+  getDoc: vi.fn(() =>
+    donnees.enPanne
+      ? Promise.reject(Object.assign(new Error('Lecture impossible'), { code: 'unavailable' }))
+      : Promise.resolve({ exists: () => true, data: () => donnees.dossier }),
+  ),
   Timestamp: class {},
 }));
 
@@ -91,5 +96,27 @@ describe('avis du financeur (décision 40 du 2026-11-24)', () => {
   it('le candidat voit l’avis écrit par le financeur sur la page d’évaluation', async () => {
     ouvrir({ status: 'accepted', financeurFeedback: 'Dossier solide, budget à préciser.', documents: [] });
     expect(await screen.findByText('Dossier solide, budget à préciser.')).toBeInTheDocument();
+  });
+});
+
+// Lecture en échec n'est pas « introuvable » (point 7 de la note du 2026-11-29) : une panne de lecture s'affichait
+// « Candidature introuvable », comme si la candidature n'existait pas, sans proposer de réessayer
+describe('candidature illisible', () => {
+  afterEach(() => {
+    cleanup();
+    donnees.enPanne = false;
+  });
+
+  it('lecture en échec : un message d’erreur avec « Réessayer », pas « Candidature introuvable » ; « Réessayer » relit', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    donnees.enPanne = true;
+    ouvrir({ documents: [] });
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText('Candidature introuvable')).toBeNull();
+    donnees.enPanne = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(await screen.findByText('Mon projet')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    erreur.mockRestore();
   });
 });

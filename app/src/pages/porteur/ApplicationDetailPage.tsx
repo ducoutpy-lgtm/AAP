@@ -11,6 +11,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
+import { MessageErreur } from '../../components/ui/MessageErreur';
 import type { Application, ApplicationStatus } from '../../types';
 import { enDate } from '../../utils/dates';
 import { LIBELLES_STATUT_CANDIDATURE } from '../../utils/candidat';
@@ -43,16 +44,26 @@ export default function ApplicationDetailPage() {
   const navigate = useNavigate();
   const [dossier, setDossier] = useState<Dossier | null>(null);
   const [chargement, setChargement] = useState(true);
+  // Lecture en échec (réseau coupé, quota épuisé) : message et « Réessayer », et non « Candidature introuvable », comme
+  // si la candidature n'existait pas (point 7 de la note du 2026-11-29)
+  const [erreurChargement, setErreurChargement] = useState(false);
+  const [essai, setEssai] = useState(0);
 
   useEffect(() => {
     if (!applicationId) return;
+    setChargement(true);
+    setErreurChargement(false);
     getDoc(doc(db, 'applications', applicationId))
       .then((snap) => setDossier(snap.exists() ? (snap.data() as Dossier) : null))
-      .catch(() => setDossier(null))
+      .catch((err) => {
+        console.error('Candidature non chargée :', err);
+        setErreurChargement(true);
+      })
       .finally(() => setChargement(false));
-  }, [applicationId]);
+  }, [applicationId, essai]);
 
   if (chargement) return <LoadingSpinner fullScreen />;
+  if (erreurChargement) return <MessageErreur onReessayer={() => setEssai((n) => n + 1)} />;
 
   if (!dossier || !currentUser || dossier.porteurId !== currentUser.uid) {
     return (
