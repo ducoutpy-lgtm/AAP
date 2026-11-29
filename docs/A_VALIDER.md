@@ -63,6 +63,15 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
   Piste 4 appliquée en lecture large (tout appel dont les objets comptent la recherche est écarté pour un profil
   indéterminé, la qualification n'ayant pas de type « recherche ») : la MSP de Rennes passe de 21 à 5 appels et perd
   ReSP-Ir (recherche en soins primaires), qui pouvait l'intéresser. Lecture stricte possible : à décider.
+- D20. État des appels côté financeur (relecture du 29/11) : « Publié » seulement pour un appel publié ET validé
+  (seuls appels listés dans la recherche des candidats) ; sinon « En attente de contrôle » (badge d'alerte, « Visible
+  des candidats après le contrôle de l'administrateur. »), ou « À corriger » (validation `a_corriger`) avec le
+  commentaire de l'administrateur s'il existe ; même règle pour le compteur du tableau de bord et le filtre « Publiés »
+  de Mes appels, où les appels en attente ne restent visibles que sous « Tous » (`a17e6ea`, `2991449`). Un appel
+  publié sans bloc de validation (saisi avant le lot 1.2), jusqu'ici « Publié », passe « En attente de contrôle » : il
+  n'apparaît pas dans la recherche, mais le bouton « Valider et publier » ne le traite pas
+  (`scripts/valider_publiees_sans_bloc.py` lui ajoute le bloc). Le motif d'un rejet reste non montré au financeur ;
+  aucune page de l'administration n'écrit `a_corriger` (seuls les scripts de contrôle des fiches importées). À revoir.
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 

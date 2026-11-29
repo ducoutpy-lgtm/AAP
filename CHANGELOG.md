@@ -5,6 +5,12 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Corrigé (2026-11-29 soir, état des appels côté financeur, choix par défaut D20, à revoir)
+- Tableau de bord du financeur et « Mes appels » : « Publié » seulement pour un appel publié et validé (seuls appels
+  listés dans la recherche des candidats) ; sinon « En attente de contrôle » avec la phrase « Visible des candidats
+  après le contrôle de l'administrateur. », ou « À corriger » avec le commentaire de l'administrateur ; compteur du
+  tableau de bord et filtre « Publiés » alignés (fonction pure `presentationEtatAppel`, `a17e6ea`, `2991449`).
+
 ### Modifié (2026-11-29 soir, pistes des dix diagnostics types, choix par défaut D19)
 - Règle de sélection partagée (diagnostic, filtre « Adaptés à votre structure », recommandations) : « autre » parmi les
   types cités n'empêche plus l'exclusion par un type connu (piste 3, `135deb9`) ; pour un profil indéterminé, appels
