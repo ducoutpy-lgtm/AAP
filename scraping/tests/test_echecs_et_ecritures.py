@@ -85,3 +85,49 @@ def test_avertissement_au_journal_avant_d_ecarter_un_texte_pour_toujours(capsys)
     sortie = capsys.readouterr().out
     assert "AVERTISSEMENT" in sortie and "a.txt" in sortie and "URLError: refused" in sortie
     assert "ne sera plus repris" in sortie and ".errors.json" in sortie
+
+
+def _fichier_d_une_fiche(tmp_path):
+    fichier = tmp_path / "fiches.json"
+    fichier.write_text(json.dumps([{"titre": "Appel prévention", "financeur": "ARS Test", "url_source": "https://x/a",
+                                    "date_cloture": "2099-12-31", "scrape_metadata": {"champ": "sante", "source": "s"}}]),
+                       encoding="utf-8")
+    return fichier
+
+
+def test_le_controle_et_la_qualification_rendent_un_code_quand_le_modele_echoue(tmp_path, monkeypatch):
+    """Note du 2026-11-29, constat 2 (a) : verification.py et qualifier_fiches.py attrapaient l'échec d'une fiche puis
+    rendaient 0 ; veille_payante ne voyait rien et veille.cmd écrivait « aucune étape en échec ». Comme l'extraction,
+    ils rendent CODE_TEXTES_EN_ECHEC (la fiche reste à faire à la relance)."""
+    import qualifier_fiches
+    import verification
+    from fichiers_resultats import CODE_TEXTES_EN_ECHEC
+
+    def panne(*_a, **_k):
+        raise TimeoutError("timed out")
+    monkeypatch.setattr(e, "charger_env", lambda: None)
+    monkeypatch.setattr(e, "appeler_ollama", panne)
+    for module, etape in ((verification, verification.verifier), (qualifier_fiches, qualifier_fiches.qualifier)):
+        monkeypatch.setattr(module, "SAUVEGARDES", tmp_path / "sauvegardes")
+        assert etape([_fichier_d_une_fiche(tmp_path)], "qwen3:8b", None, 0.0, False, "ollama") == CODE_TEXTES_EN_ECHEC
+
+
+def test_un_serveur_injoignable_arrete_l_extraction_sans_compter_de_tentative(tmp_path, monkeypatch):
+    """Note du 2026-11-29, constat 2 (b) : Ollama arrêté (connexion refusée), chaque texte comptait une tentative ; trois
+    lundis ainsi écartaient les mêmes textes pour toujours. Le passage s'arrête, avec un code non nul, sans rien noter."""
+    import urllib.error
+    dossier = tmp_path / "decouverte" / "src" / "fiches"
+    dossier.mkdir(parents=True)
+    texte = dossier / "a.txt"
+    texte.write_text("https://x/a\nlien\n\ntexte de la page", encoding="utf-8")
+    monkeypatch.setattr(e, "ICI", tmp_path)
+    monkeypatch.setattr(e, "RESULTS", tmp_path / "results")
+    sortie = tmp_path / "results" / "extraction_veille_locale.json"
+
+    def injoignable(*_a, **_k):
+        raise urllib.error.URLError(ConnectionRefusedError(10061, "connexion refusée"))
+    monkeypatch.setattr(e, "appeler_ollama", injoignable)
+    with pytest.raises(SystemExit) as arret:
+        e.extraire([], "ollama", "qwen3:8b", None, chemin_sortie=sortie, fiches=[({"id": "src", "nom": "S"}, texte)])
+    assert arret.value.code not in (None, 0)
+    assert e._charger_liste(sortie.with_name(sortie.stem + ".errors.json")) == []

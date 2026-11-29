@@ -106,10 +106,12 @@ def fiches_perimables(fiches: list[dict], seuil: int = SEUIL_PEREMPTION) -> list
 
 
 def rapport_markdown(journaux: dict[str, list[dict]], perimables: list[dict], aujourdhui: str,
-                     echecs_collecte: dict[str, dict[str, dict]] | None = None) -> str:
+                     echecs_collecte: dict[str, dict[str, dict]] | None = None,
+                     echecs_extraction: dict[str, list[dict]] | None = None) -> str:
     """VEILLE.md : dernier rejeu par source (vus, nouveaux, disparus, erreur), liens nouveaux et disparus détaillés,
     fiches à péremption, liens dont le texte n'a pas pu être collecté (source -> adresse -> échec, fichiers
-    echecs_collecte.json écrits par extraction_locale.collecter ; note du 2026-11-29, point 5)."""
+    echecs_collecte.json écrits par extraction_locale.collecter ; note du 2026-11-29, point 5), textes en échec à
+    l'extraction (nom du fichier .errors.json -> entrées écrites par fichiers_resultats.noter_echec ; constat 2 c)."""
     derniers = {sid: bilans[-1] for sid, bilans in journaux.items() if bilans}
     relues = [b for b in derniers.values() if not b.get("ignore")]
     erreurs = [b for b in derniers.values() if b.get("ignore")]
@@ -146,6 +148,18 @@ def rapport_markdown(journaux: dict[str, list[dict]], perimables: list[dict], au
     lignes += [f"- {sid} : {href} ({e.get('motif', '')}, {e.get('echecs', 0)} essai{'s' if int(e.get('echecs') or 0) > 1 else ''} "
                f"en échec depuis le {e.get('premier_echec_le', '')}, dernier le {e.get('dernier_echec_le', '')})"
                for sid, href, e in echecs] or ["Aucun lien en échec de collecte."]
+    lignes += ["", "## Textes en échec à l'extraction", "",
+               f"Appels au modèle en échec (fichiers results/*.errors.json). Un texte est repris au passage suivant de "
+               f"son extraction ; après {echantillon.TENTATIVES_MAX} tentatives, il est écarté et n'est plus repris : pour "
+               "le reprendre, retirer son entrée du fichier indiqué. Les textes écartés en premier.", ""]
+    textes = sorted(((nom, e) for nom, entrees in (echecs_extraction or {}).items() for e in entrees),
+                    key=lambda t: (-int(t[1].get("tentatives") or 1), t[0], t[1]["fichier"]))
+    for nom, e in textes:
+        n = int(e.get("tentatives") or 1)
+        etat = "écarté, n'est plus repris" if n >= echantillon.TENTATIVES_MAX else "repris au passage suivant"
+        lignes.append(f"- {nom} : {e['fichier']} ({e.get('erreur', '')}, {n} tentative{'s' if n > 1 else ''}) : {etat}")
+    if not textes:
+        lignes.append("Aucun texte en échec à l'extraction.")
     return "\n".join(lignes) + "\n"
 
 
@@ -282,9 +296,19 @@ def rapport() -> int:
         echecs = echantillon._charger_ou_signaler(chemin)
         if echecs:  # fichier coupé : signalé, source absente de cette section
             echecs_collecte[chemin.parent.name] = echecs
-    RAPPORT.write_text(rapport_markdown(journaux, perimables, time.strftime("%Y-%m-%d"), echecs_collecte), encoding="utf-8")
+    # Textes en échec à l'extraction (constat 2 c) : les fichiers de mesure (échantillon, comparaison) sont laissés de côté,
+    # et les erreurs de run.py (adresse et trace, sans texte ni tentative) aussi
+    echecs_extraction = {}
+    for chemin in sorted(RESULTS.glob("*.errors.json")):
+        entrees = [] if chemin.name.startswith(IGNORES) else echantillon._charger_ou_signaler(chemin) or []
+        textes = [e for e in entrees if isinstance(e, dict) and e.get("fichier")]
+        if textes:
+            echecs_extraction[chemin.name] = textes
+    RAPPORT.write_text(rapport_markdown(journaux, perimables, time.strftime("%Y-%m-%d"), echecs_collecte,
+                                        echecs_extraction), encoding="utf-8")
     print(f"Rapport écrit : {RAPPORT.name} ({len(journaux)} sources avec journal, {len(perimables)} fiches à péremption, "
-          f"{sum(len(e) for e in echecs_collecte.values())} liens en échec de collecte)")
+          f"{sum(len(e) for e in echecs_collecte.values())} liens en échec de collecte, "
+          f"{sum(len(e) for e in echecs_extraction.values())} textes en échec à l'extraction)")
     return 0
 
 

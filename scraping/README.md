@@ -917,6 +917,11 @@ Mesures POC (20 avril 2026, Sonnet 4.6 + prompt caching activé) :
 
 - `.errors.json` d'une extraction ne garde que les textes encore en échec : un texte essayé de nouveau puis réussi ou
   refusé en sort, et le journal affiche l'erreur du texte en cause.
+- Tentatives et codes de sortie (note du 2026-11-29, constat 2) : un texte en échec est repris au passage suivant et
+  écarté après trois tentatives. Un modèle local injoignable (connexion refusée, modèle absent) n'en compte aucune :
+  l'extraction s'arrête avec le code 1, et la veille avec elle. L'extraction, le contrôle et la qualification rendent le
+  code 3 quand des appels au modèle ont échoué ; `veille_payante.py` lance quand même les étapes suivantes et rend 3 à la
+  fin. VEILLE.md liste ces textes (section « Textes en échec à l'extraction »), les textes écartés en premier.
 - `liens.json` et `rejeux.json` de la veille s'écrivent par fichier temporaire ; un fichier coupé (même au milieu d'un
   caractère accentué) est sauté avec la ligne « illisible ... à réparer ou à recréer » et un bilan d'erreur au
   journal de la source ; les autres sources continuent. Une liste de résultats coupée arrête l'étape avec le même mot.

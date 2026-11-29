@@ -265,3 +265,26 @@ def test_veille_md_liste_les_liens_dont_la_collecte_echoue(tmp_path, monkeypatch
     assert "## Liens dont le texte n'a pas pu être collecté" in texte
     assert "- s0 : https://x/panne (TimeoutError, 3 essais en échec depuis le 2026-11-16, dernier le 2026-11-30)" in texte
     assert "Aucun lien en échec de collecte." in rejeu.rapport_markdown({}, [], "2026-11-30")
+
+
+def test_veille_md_liste_les_textes_en_echec_a_l_extraction(tmp_path, monkeypatch):
+    """Note du 2026-11-29, constat 2 (c) : les textes en échec (results/*.errors.json), et ceux écartés pour toujours
+    après trois tentatives, n'apparaissaient nulle part dans VEILLE.md."""
+    monkeypatch.setattr(rejeu, "DOSSIER", tmp_path / "decouverte")
+    monkeypatch.setattr(rejeu, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(rejeu, "RAPPORT", tmp_path / "VEILLE.md")
+    (tmp_path / "results").mkdir()
+    (tmp_path / "decouverte").mkdir()
+    (tmp_path / "results" / "extraction_veille_locale.errors.json").write_text(json.dumps([
+        {"fichier": "decouverte/s0/fiches/a.txt", "erreur": "TimeoutError: timed out", "tentatives": 1},
+        {"fichier": "decouverte/s0/fiches/b.txt", "erreur": "TimeoutError: timed out", "tentatives": 3}]),
+        encoding="utf-8")
+    assert rejeu.rapport() == 0
+    texte = (tmp_path / "VEILLE.md").read_text(encoding="utf-8")
+    assert "## Textes en échec à l'extraction" in texte
+    assert ("- extraction_veille_locale.errors.json : decouverte/s0/fiches/b.txt (TimeoutError: timed out, "
+            "3 tentatives) : écarté, n'est plus repris") in texte
+    assert ("- extraction_veille_locale.errors.json : decouverte/s0/fiches/a.txt (TimeoutError: timed out, "
+            "1 tentative) : repris au passage suivant") in texte
+    assert texte.index("b.txt") < texte.index("a.txt")  # les textes écartés d'abord
+    assert "Aucun texte en échec à l'extraction." in rejeu.rapport_markdown({}, [], "2026-11-30")

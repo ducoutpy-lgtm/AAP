@@ -105,6 +105,7 @@ from fichiers_resultats import (  # noqa: E402, F401
     echecs_definitifs,
     noter_echec,
     retirer_echec,
+    serveur_injoignable,
 )
 from schema import AapNormalized  # noqa: E402
 from textes_collectes import (  # noqa: E402, F401
@@ -323,6 +324,11 @@ def extraire(rubriques: list[dict], moteur: str, modele: str, limite: int | None
         except Exception as err:
             # Message gardé à part : l'entrée d'un texte déjà en échec n'est pas la dernière de la liste (constat 21)
             erreur = type(err).__name__ + ": " + str(err).splitlines()[0][:160]
+            if serveur_injoignable(err):
+                # Ollama arrêté ou modèle absent (note du 2026-11-29, constat 2 b) : aucune tentative comptée, passage
+                # arrêté avec un code non nul ; veille_payante arrête alors la veille et veille.cmd la compte en échec
+                raise SystemExit(f"Modèle local injoignable ({erreur}) : passage arrêté au texte {i}/{len(fiches)}, "
+                                 "aucune tentative comptée ; démarrer Ollama puis relancer.") from err
             noter_echec(echecs, rel, erreur)
             _ecrire_json(chemin_echecs, echecs)
             print(f"[{i}/{len(fiches)}] échec   {chemin.name} {erreur[:80]}")

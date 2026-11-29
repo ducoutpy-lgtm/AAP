@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.error
 from pathlib import Path
 
 
@@ -51,6 +52,17 @@ TENTATIVES_MAX = 3
 # du 2026-11-29, point 5) : distinct de 1 (arrêt sur erreur), pour que veille_payante.py lance quand même les étapes
 # suivantes et rende ce code à la fin, compté par le bilan de veille.cmd
 CODE_TEXTES_EN_ECHEC = 3
+
+
+def serveur_injoignable(err: BaseException) -> bool:
+    """Vrai si le modèle local ne répond pas du tout (serveur arrêté : connexion refusée, adresse injoignable) ou n'a pas
+    le modèle demandé (réponse HTTP 404) : la faute n'est pas au texte, aucune tentative n'est comptée et le passage
+    s'arrête (note du 2026-11-29, constat 2 b : trois lundis Ollama arrêté écartaient les mêmes textes pour toujours).
+    Un délai dépassé ou une autre erreur HTTP (500) restent des tentatives : ils peuvent venir du texte lui-même.
+    HTTPError est une sous-classe d'URLError, d'où son examen en premier."""
+    if isinstance(err, urllib.error.HTTPError):
+        return err.code == 404
+    return isinstance(err, (urllib.error.URLError, ConnectionRefusedError))
 
 
 def noter_echec(echecs: list[dict], fichier: str, erreur: str) -> None:

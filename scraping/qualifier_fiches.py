@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import echantillon  # noqa: E402
 from champ import fichiers_de_l_import, texte_pour_classement  # noqa: E402
+from fichiers_resultats import CODE_TEXTES_EN_ECHEC  # noqa: E402
 from verification import CHAMPS_INCLUS, MOTIF_DATE, TOKENS_CONSIGNE, TOKENS_PAR_CARACTERE  # noqa: E402
 
 ICI = Path(__file__).resolve().parent
@@ -192,7 +193,7 @@ def qualifier(fichiers: list[Path], modele: str, limite: int | None, plafond: fl
     if dry_run:
         print(f"Essai à blanc : {total} fiches à qualifier, {total_est:.3f} euros estimés ; rien n'a été écrit ni appelé.")
         return 0
-    faites, dossier = 0, SAUVEGARDES / f"qualification_{datetime.now().strftime('%Y-%m-%d_%H%M')}"
+    faites, en_echec, dossier = 0, 0, SAUVEGARDES / f"qualification_{datetime.now().strftime('%Y-%m-%d_%H%M')}"
     for chemin in fichiers:
         fiches = echantillon._charger_liste(chemin)
         couvertes = couvertes_pour(chemin, prioritaires)
@@ -214,6 +215,7 @@ def qualifier(fichiers: list[Path], modele: str, limite: int | None, plafond: fl
                 q = normaliser_qualification(reponse, modele, time.strftime("%Y-%m-%dT%H:%M:%S"), origine)
             except Exception as err:
                 print(f"  échec {url[:70]} {type(err).__name__}: {str(err).splitlines()[0][:80]}")
+                en_echec += 1
                 continue
             f.setdefault("scrape_metadata", {})["qualification"] = q
             faites += 1
@@ -223,6 +225,10 @@ def qualifier(fichiers: list[Path], modele: str, limite: int | None, plafond: fl
             break
     print(f"{faites} fiches qualifiées ; " + ("zéro euro (modèle local)" if local else f"coût cumulé de {modele} : {echantillon.cout_cumule(modele):.3f} euros")
           + (f" ; sauvegardes dans {dossier}" if faites else ""))
+    if en_echec:
+        # Même règle que le contrôle et l'extraction (note du 2026-11-29, constat 2 a)
+        print(f"{en_echec} fiches en échec (appels au modèle), reprises à la relance : code de sortie {CODE_TEXTES_EN_ECHEC}")
+        return CODE_TEXTES_EN_ECHEC
     return 0
 
 

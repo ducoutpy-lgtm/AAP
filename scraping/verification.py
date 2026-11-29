@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import echantillon  # noqa: E402
 from champ import DANS_LE_CHAMP, fichiers_de_l_import, texte_pour_classement  # noqa: E402
 from extractor import CHAMPS_VERIFIES, VERDICTS_VERIFICATION  # noqa: E402
+from fichiers_resultats import CODE_TEXTES_EN_ECHEC  # noqa: E402
 
 ICI = Path(__file__).resolve().parent
 RAPPORT = ICI / "VERIFICATION.md"
@@ -277,7 +278,7 @@ def verifier(fichiers: list[Path], modele: str, limite: int | None, plafond: flo
     if dry_run:
         print(f"Essai à blanc : {total} fiches à vérifier, {total_est:.3f} euros estimés ; rien n'a été écrit ni appelé.")
         return 0
-    faites, dossier = 0, SAUVEGARDES / f"verification_{datetime.now().strftime('%Y-%m-%d_%H%M')}"
+    faites, en_echec, dossier = 0, 0, SAUVEGARDES / f"verification_{datetime.now().strftime('%Y-%m-%d_%H%M')}"
     for chemin in fichiers:
         fiches = echantillon._charger_liste(chemin)
         if not a_verifier(fiches, aujourdhui):
@@ -298,6 +299,7 @@ def verifier(fichiers: list[Path], modele: str, limite: int | None, plafond: flo
                 v = normaliser_verification(reponse, modele, origine, time.strftime("%Y-%m-%dT%H:%M:%S"))
             except Exception as err:  # une fiche en echec n arrete pas le lot : elle reste a verifier a la relance
                 print(f"  échec {url[:70]} {type(err).__name__}: {str(err).splitlines()[0][:80]}")
+                en_echec += 1
                 continue
             f.setdefault("scrape_metadata", {})["verification"] = v
             faites += 1
@@ -308,6 +310,11 @@ def verifier(fichiers: list[Path], modele: str, limite: int | None, plafond: flo
             break
     print(f"{faites} fiches vérifiées ; " + ("zéro euro (modèle local)" if local else f"coût cumulé de {modele} : {echantillon.cout_cumule(modele):.3f} euros")
           + (f" ; sauvegardes dans {dossier}" if faites else ""))
+    if en_echec:
+        # Comme l'extraction (note du 2026-11-29, constat 2 a) : veille_payante poursuit les étapes et rend ce code à la
+        # fin, compté par le bilan de veille.cmd ; il rendait 0 et l'échec passait inaperçu
+        print(f"{en_echec} fiches en échec (appels au modèle), reprises à la relance : code de sortie {CODE_TEXTES_EN_ECHEC}")
+        return CODE_TEXTES_EN_ECHEC
     return 0
 
 
