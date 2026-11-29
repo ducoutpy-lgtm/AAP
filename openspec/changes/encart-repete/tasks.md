@@ -16,8 +16,11 @@ faible jusqu'au 2026-11-30 : tests ciblés seulement ; vérification complète l
 
 ## 2. Base
 
-- [ ] 2.1 Essai à blanc du nettoyage sur la base ; liste montrée à Monsieur DUCOUT.
-- [ ] 2.2 Sur son accord direct : sauvegarde, puis archivage ; relance sans effet.
+- [x] 2.1 Essai à blanc du nettoyage sur la base ; liste montrée à Monsieur DUCOUT.
+  (2026-11-29 : 1 181 fiches lues ; 17 à archiver, toutes de l'encart ; 7 fiches relues laissées, celles du 27/11.)
+- [x] 2.2 Sur son accord direct : sauvegarde, puis archivage ; relance sans effet.
+  (2026-11-29, bouton « Oui, archiver les 17 » dans la séance AAP : sauvegarde `selection_base_2026-11-29_1128.json`,
+  « Écrit : 17 fiches » ; relance : « à modifier : 0 ».)
 
 ## 3. Vérifications
 

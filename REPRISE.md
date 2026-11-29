@@ -403,6 +403,10 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   6. Veille automatique du lundi 8 h (tâche planifiée) : relire son journal ; l'étape « purge du compteur des
      diagnostics » doit dire 0 ligne. Si le PC était sur batterie à 8 h, la veille peut avoir été reportée.
   7. Toute nouvelle mise en ligne : seulement après les points 1 à 3 verts, et sur son accord direct.
+  8. Changement `encart-repete` (tâche 3.1) : suite pytest complète, ruff, mypy ; README du scraping (compteur
+     « encart-repete » de l'import, motif du nettoyage) ; puis sa vérification 3.2 dans `/admin/aaps`.
+  11 h 30 : `encart-repete` fait (`481b29b`, 38 tests ciblés verts) ; sur son accord direct (« Oui, archiver les
+  17 »), 17 fiches de l'encart archivées, sauvegarde `selection_base_2026-11-29_1128.json`, relance : 0 à modifier.
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 

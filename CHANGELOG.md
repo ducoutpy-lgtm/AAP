@@ -5,6 +5,13 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Ajouté (2026-11-29, changement `encart-repete`, décisions « Oui, l'ajouter » et « Oui, archiver les 17 »)
+- Un même titre et une même date sur au moins trois pages d'un même site sont reconnus comme un encart recopié par le
+  modèle : l'import ne les écrit pas, le nettoyage de la base les archive ; seule la page dont l'adresse reprend le
+  titre est gardée (`filtres_pages.encarts_repetes`). Tests en échec avant, sur les vraies fiches de Promotion Santé
+  Occitanie (30 écartées sur 31). Base : 17 fiches de l'encart archivées sur son accord direct, sauvegarde
+  `selection_base_2026-11-29_1128.json`. Suite complète des tests à rejouer lundi (batterie).
+
 ### Mis en ligne (2026-11-29, accord direct de Monsieur DUCOUT, « Oui, et prolonger les 3 »)
 - Traces d'essai des 5 comptes existants posées (`scripts/poser_traces_essai.py`) ; essais terminés des 3 comptes de
   test prolongés jusqu'au 2026-12-29 (`scripts/prolonger_essais.py`, sauvegarde dans `scripts/sauvegardes/`).
