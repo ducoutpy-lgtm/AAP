@@ -12,8 +12,24 @@ const nomDe = (r: Requete) => (typeof r === 'string' ? r : r.nom);
 const firestore = vi.hoisted(() => ({
   comptes: { tous: 3, sansResultat: 1 } as { tous: number; sansResultat: number } | null,
   requetesComptees: [] as unknown[],
+  // Lignes du journal en base (comptage) et documents rendus par chaque lecture du journal
+  journalTotal: 0,
+  lecturesJournal: [] as number[],
 }));
 vi.mock('../../config/firebase', () => ({ db: {} }));
+
+// Lecture du journal : autant de lignes que la base en contient, dans la limite demandée (une lecture sans limite rend
+// tout) ; une connexion de p1 par minute, la plus récente d'abord
+function lignesJournal(r: Requete) {
+  const contraintes = typeof r === 'string' ? [] : r.contraintes;
+  const borne = contraintes.find((c): c is { limit: number } => typeof c === 'object' && c !== null && 'limit' in c);
+  const n = Math.min(firestore.journalTotal, borne ? borne.limit : Infinity);
+  firestore.lecturesJournal.push(n);
+  return Array.from({ length: n }, (_, i) => ({
+    id: `j${i}`,
+    data: () => ({ userId: 'p1', role: 'porteur', action: 'connexion', le: new Date(Date.now() - i * 60_000) }),
+  }));
+}
 vi.mock('firebase/firestore', () => ({
   collection: (_db: unknown, nom: string) => nom,
   query: (nom: string, ...contraintes: unknown[]) => ({ nom, contraintes }),
@@ -39,12 +55,15 @@ vi.mock('firebase/firestore', () => ({
               { id: 'p1', data: () => ({ structureName: 'EHPAD Les Tilleuls', origine: 'diagnostic' }) },
               { id: 'p2', data: () => ({ structureName: 'SSIAD du Val' }) },
             ]
-          : [];
+          : nom === 'journal'
+            ? lignesJournal(r)
+            : [];
     return Promise.resolve({ docs });
   },
   // Comptage par agrégat (une lecture par tranche de 1 000 documents) plutôt que la lecture de chaque diagnostic
   getCountFromServer: (r: Requete) => {
     firestore.requetesComptees.push(r);
+    if (nomDe(r) === 'journal') return Promise.resolve({ data: () => ({ count: firestore.journalTotal }) });
     if (!firestore.comptes) return Promise.reject(new Error('Missing or insufficient permissions.'));
     const sansResultat = typeof r !== 'string' && r.contraintes.length > 0;
     const count = sansResultat ? firestore.comptes.sansResultat : firestore.comptes.tous;
@@ -64,6 +83,8 @@ const afficher = () =>
 beforeEach(() => {
   firestore.comptes = { tous: 3, sansResultat: 1 };
   firestore.requetesComptees = [];
+  firestore.journalTotal = 0;
+  firestore.lecturesJournal = [];
 });
 afterEach(() => {
   cleanup();
@@ -98,5 +119,26 @@ describe('TesteursPage : diagnostics de l’accueil', () => {
     expect(await screen.findByText('Compteur des diagnostics non chargé.')).toBeInTheDocument();
     expect(screen.getByText('p1@exemple.fr')).toBeInTheDocument();
     expect(screen.getByText('EHPAD Les Tilleuls')).toBeInTheDocument();
+  });
+});
+
+// Quota de lectures (note du 2026-11-29, application, constat 4) : la page lisait jusqu'à 5 000 lignes du journal et
+// prenait leur nombre pour le total. Le total vient d'un comptage, le détail d'une fenêtre bornée, signalée à l'écran.
+describe('TesteursPage : journal lu sur une fenêtre bornée', () => {
+  it('5 000 actions en base : total par comptage, 1 000 lignes lues au plus, fenêtre signalée', async () => {
+    firestore.journalTotal = 5000;
+    afficher();
+    expect(await screen.findByText(/5\s000 actions journalisées/)).toBeInTheDocument();
+    expect(firestore.requetesComptees).toContain('journal');
+    expect(firestore.lecturesJournal.length).toBeGreaterThan(0);
+    expect(Math.max(...firestore.lecturesJournal)).toBeLessThanOrEqual(1000);
+    expect(screen.getByText(/Détail calculé sur les 1\s000 dernières actions/)).toBeInTheDocument();
+  });
+
+  it('peu d’actions : tout est lu, aucune mention de fenêtre', async () => {
+    firestore.journalTotal = 3;
+    afficher();
+    expect(await screen.findByText(/3 actions journalisées/)).toBeInTheDocument();
+    expect(screen.queryByText(/Détail calculé sur les/)).not.toBeInTheDocument();
   });
 });

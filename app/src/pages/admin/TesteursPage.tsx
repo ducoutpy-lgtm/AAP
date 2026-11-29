@@ -27,6 +27,11 @@ const dateFr = (d: Date | null) => (d ? d.toLocaleDateString('fr-FR') : '-');
 const dateHeureFr = (d: Date) =>
   d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const s = (n: number) => (n > 1 ? 's' : '');
+// Quota de lectures (note du 2026-11-29, constat 4) : le détail du journal porte sur les LIMITE_JOURNAL dernières
+// actions ; le total est un comptage (une lecture par tranche de 1 000 documents), et la page signale la fenêtre quand
+// elle ne contient pas tout.
+const LIMITE_JOURNAL = 1000;
+const SEPT_JOURS = 7 * 24 * 3600 * 1000;
 
 // Ligne des diagnostics de l'accueil (diagnostic-public, tâche 5.2) : pas de pourcentage sans diagnostic
 function ligneDiagnostics(c: { tous: number; sansResultat: number }, apresDiagnostic: number): string {
@@ -39,6 +44,7 @@ function ligneDiagnostics(c: { tous: number; sansResultat: number }, apresDiagno
 export default function TesteursPage() {
   const [resumes, setResumes] = useState<ResumeCompte[]>([]);
   const [journal, setJournal] = useState<LigneJournal[]>([]);
+  const [journalTotal, setJournalTotal] = useState(0);
   const [retours, setRetours] = useState<Retour[]>([]);
   const [ouvert, setOuvert] = useState<string | null>(null);
   const [chargement, setChargement] = useState(true);
@@ -63,11 +69,12 @@ export default function TesteursPage() {
             return null;
           },
         );
-        const [utilisateurs, porteurs, financeurs, lignes, avis, compteDiagnostics] = await Promise.all([
+        const [utilisateurs, porteurs, financeurs, lignes, totalJournal, avis, compteDiagnostics] = await Promise.all([
           getDocs(collection(db, 'users')),
           getDocs(collection(db, 'porteurProfiles')),
           getDocs(collection(db, 'financeurProfiles')),
-          getDocs(query(collection(db, 'journal'), orderBy('le', 'desc'), limit(5000))),
+          getDocs(query(collection(db, 'journal'), orderBy('le', 'desc'), limit(LIMITE_JOURNAL))),
+          getCountFromServer(collection(db, 'journal')),
           getDocs(query(collection(db, 'retours'), orderBy('le', 'desc'), limit(200))),
           comptesDiagnostics,
         ]);
@@ -90,6 +97,7 @@ export default function TesteursPage() {
           }));
         const j = lignes.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<LigneJournal, 'id'>) }));
         setJournal(j);
+        setJournalTotal(totalJournal.data().count);
         setResumes(resumerParCompte(comptes, j));
       } catch (err) {
         console.error('Suivi des testeurs non chargé :', err);
@@ -102,7 +110,11 @@ export default function TesteursPage() {
 
   if (chargement) return <LoadingSpinner fullScreen />;
 
-  const semaine = chiffresDepuis(journal, new Date(Date.now() - 7 * 24 * 3600 * 1000));
+  const semaine = chiffresDepuis(journal, new Date(Date.now() - SEPT_JOURS));
+  // Fenêtre tronquée : les chiffres de la semaine ne sont complets que si la plus ancienne ligne lue a plus de 7 jours
+  const tronquee = journal.length < journalTotal;
+  const semaineComplete =
+    !tronquee || Math.min(...journal.map((l) => dateLigne(l).getTime())) < Date.now() - SEPT_JOURS;
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
@@ -113,9 +125,15 @@ export default function TesteursPage() {
             Testeurs
           </h1>
           <p className="text-gray-600">
-            {resumes.length} compte{resumes.length > 1 ? 's' : ''} candidat ou financeur, {journal.length} action
-            {journal.length > 1 ? 's' : ''} journalisée{journal.length > 1 ? 's' : ''}
+            {resumes.length} compte{resumes.length > 1 ? 's' : ''} candidat ou financeur,{' '}
+            {journalTotal.toLocaleString('fr-FR')} action{s(journalTotal)} journalisée{s(journalTotal)}
           </p>
+          {tronquee && (
+            <p className="mt-1 text-sm text-gray-600">
+              Détail calculé sur les {journal.length.toLocaleString('fr-FR')} dernières actions (chiffres de la semaine
+              et tableau par compte){semaineComplete ? '' : ' ; les chiffres des 7 jours sont donc incomplets'}.
+            </p>
+          )}
         </div>
         {erreur && (
           <div role="alert" className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-700 text-sm">
