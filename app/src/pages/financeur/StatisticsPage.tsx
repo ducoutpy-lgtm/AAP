@@ -264,7 +264,7 @@ export default function StatisticsPage() {
 
           <Card className="p-6">
             <h3 className="text-sm font-medium text-gray-600 mb-2">Taux d'acceptation</h3>
-            <p className="text-3xl font-bold text-green-600">
+            <p className="text-3xl font-bold text-green-700">
               {stats.totalApplications > 0
                 ? ((stats.acceptedApplications / stats.totalApplications) * 100).toFixed(1)
                 : 0}

@@ -35,9 +35,9 @@ export default function FinanceursPage() {
     <div className="bg-gray-50">
       <section className="bg-gradient-to-r from-secondary-600 to-primary-600 text-white py-16">
         <div className="container mx-auto px-4 max-w-4xl">
-          <p className="uppercase tracking-wide text-secondary-100 text-sm mb-2">ARS, caisses, fondations, collectivités, entreprises</p>
+          <p className="uppercase tracking-wide text-white text-sm mb-2">ARS, caisses, fondations, collectivités, entreprises</p>
           <h1 className="text-4xl font-bold mb-4">Publiez vos appels à projets là où les établissements de santé les cherchent</h1>
-          <p className="text-lg text-secondary-100 mb-6">
+          <p className="text-lg text-white mb-6">
             AAP Santé rassemble les appels à projets du secteur sanitaire et médico-social et les établissements qui y répondent.
             Un financeur y publie son appel en cinq étapes et reçoit les candidatures au même endroit.
           </p>

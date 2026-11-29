@@ -6,7 +6,9 @@
 //
 // Règle vérifiée ici, avec les couleurs de la palette réelle (tailwind.config.js, et le gris par défaut de Tailwind,
 // que la configuration ne redéfinit pas) :
-// - familles surveillées : error, warning et gray, celles de l'audit ;
+// - familles surveillées : toutes celles de la palette du projet et des palettes par défaut de Tailwind (relecture
+//   adverse du 2026-11-29 : la règle ne voyait que error, warning et gray ; text-yellow-600, 2,94:1, et
+//   text-amber-600, même teinte que warning-600, passaient) ;
 // - dans les sources .tsx de src (tests exceptés), une classe text-<famille>-<teinte> de ces familles dont le
 //   contraste sur blanc est inférieur à 4,5:1 est refusée ;
 // - exception 1 : la ligne rend une icône (balise d'un composant importé de 'lucide-react') ou un élément
@@ -29,7 +31,6 @@ const SOURCES = import.meta.glob(['../**/*.tsx', '!../**/*.test.tsx'], {
 
 const BLANC = '#ffffff';
 const SEUIL = 4.5;
-const FAMILLES_SURVEILLEES = ['error', 'warning', 'gray'];
 
 // Familles de la configuration : blocs « nom: { 50: '#…', … } » sans accolade intérieure (colors, extend et theme,
 // qui en contiennent, sont écartés d'office)
@@ -42,8 +43,17 @@ function paletteDuProjet(): Record<string, Record<string, string>> {
   return palette;
 }
 
-const PALETTE = paletteDuProjet();
-PALETTE.gray ??= couleursTailwind.gray;
+// Palettes par défaut de Tailwind, sauf les noms dépréciés (leur lecture écrit un avertissement) et les couleurs sans
+// teinte ; celles du projet l'emportent (error, warning, primary, success redéfinies dans tailwind.config.js)
+const DEPRECIEES = ['lightBlue', 'warmGray', 'trueGray', 'coolGray', 'blueGray'];
+const SANS_TEINTE = ['inherit', 'current', 'transparent', 'black', 'white'];
+const PALETTE: Record<string, Record<string, string>> = {};
+for (const nom of Object.keys(couleursTailwind)) {
+  if (DEPRECIEES.includes(nom) || SANS_TEINTE.includes(nom)) continue;
+  PALETTE[nom] = (couleursTailwind as unknown as Record<string, Record<string, string>>)[nom];
+}
+Object.assign(PALETTE, paletteDuProjet());
+const FAMILLES_SURVEILLEES = Object.keys(PALETTE);
 
 // « error-500 » -> '#ef4444' ; « white » -> blanc ; teinte inconnue -> undefined
 function couleur(nom: string): string | undefined {
@@ -114,7 +124,7 @@ describe('contrastes des textes', () => {
     expect(contraste(couleur('gray-500')!, BLANC)).toBeGreaterThanOrEqual(SEUIL);
   });
 
-  it('aucun texte des familles error, warning et gray sous 4,5:1, icônes exceptées', () => {
+  it('aucun texte d’une famille de couleur sous 4,5:1, icônes exceptées', () => {
     // Garde-fou : la lecture couvre bien les composants et les pages, tests exceptés
     expect(Object.keys(SOURCES)).toEqual(
       expect.arrayContaining(['../components/ui/Input.tsx', '../pages/porteur/SearchAapPage.tsx']),

@@ -111,8 +111,8 @@ export default function ViewApplicationsPage() {
   };
 
   const getScoreColor = (score: number): string => {
-    if (score >= 80) return 'text-green-600';
-    if (score >= 60) return 'text-yellow-600';
+    if (score >= 80) return 'text-green-700';
+    if (score >= 60) return 'text-yellow-700';
     return 'text-red-600';
   };
 
@@ -195,13 +195,13 @@ export default function ViewApplicationsPage() {
           </Card>
           <Card className="p-4">
             <p className="text-sm text-gray-600 mb-1">En examen</p>
-            <p className="text-2xl font-bold text-yellow-600">
+            <p className="text-2xl font-bold text-yellow-700">
               {applications.filter((app) => app.status === 'under_review').length}
             </p>
           </Card>
           <Card className="p-4">
             <p className="text-sm text-gray-600 mb-1">Acceptées</p>
-            <p className="text-2xl font-bold text-green-600">
+            <p className="text-2xl font-bold text-green-700">
               {applications.filter((app) => app.status === 'accepted').length}
             </p>
           </Card>

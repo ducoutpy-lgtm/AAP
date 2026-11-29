@@ -198,7 +198,7 @@ export default function GlobalStatisticsPage() {
               <Users className="h-5 w-5 text-primary-600" />
             </div>
             <p className="text-3xl font-bold text-gray-900">{stats.totalUsers}</p>
-            <p className="text-sm text-green-600 mt-1">+{stats.newUsersThisMonth} ce mois</p>
+            <p className="text-sm text-green-700 mt-1">+{stats.newUsersThisMonth} ce mois</p>
           </Card>
 
           <Card className="p-6">
@@ -225,7 +225,7 @@ export default function GlobalStatisticsPage() {
               <DollarSign className="h-5 w-5 text-yellow-600" />
             </div>
             <p className="text-3xl font-bold text-gray-900">{stats.annualRevenue.toLocaleString('fr-FR')}€</p>
-            <p className="text-sm text-green-600 mt-1">{stats.monthlyRevenue.toLocaleString('fr-FR')}€ ce mois</p>
+            <p className="text-sm text-green-700 mt-1">{stats.monthlyRevenue.toLocaleString('fr-FR')}€ ce mois</p>
           </Card>
         </div>
 
@@ -250,11 +250,11 @@ export default function GlobalStatisticsPage() {
             <div className="space-y-2">
               <div className="flex justify-between">
                 <span className="text-gray-700">Actifs</span>
-                <span className="font-semibold text-green-600">{stats.activeSubscriptions}</span>
+                <span className="font-semibold text-green-700">{stats.activeSubscriptions}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-700">En essai</span>
-                <span className="font-semibold text-yellow-600">{stats.trialSubscriptions}</span>
+                <span className="font-semibold text-yellow-700">{stats.trialSubscriptions}</span>
               </div>
             </div>
           </Card>

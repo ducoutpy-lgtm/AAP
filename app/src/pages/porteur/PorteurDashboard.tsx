@@ -84,7 +84,7 @@ export default function PorteurDashboard() {
       <div className="container mx-auto px-4 py-8">
         <div className="bg-gradient-to-r from-primary-600 to-secondary-600 rounded-lg p-6 mb-8 text-white">
           <h2 className="text-3xl font-bold mb-2">Bienvenue, {profil?.structureName || 'bienvenue'}</h2>
-          <p className="text-primary-100">
+          <p className="text-white">
             {region
               ? `Les appels de votre région (${libelleTerritoire(region)}) et les appels nationaux, à jour de la veille hebdomadaire`
               : 'Les appels à projets de la santé et du médico-social, à jour de la veille hebdomadaire'}

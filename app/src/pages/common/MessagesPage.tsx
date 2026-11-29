@@ -235,9 +235,7 @@ export default function MessagesPage() {
                             }`}
                           >
                             <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
-                            <span
-                              className={`text-xs mt-1 block ${isOwnMessage ? 'text-primary-100' : 'text-gray-500'}`}
-                            >
+                            <span className={`text-xs mt-1 block ${isOwnMessage ? 'text-white' : 'text-gray-500'}`}>
                               {formatMessageTime(message.createdAt)}
                             </span>
                           </div>

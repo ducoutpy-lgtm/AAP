@@ -188,23 +188,23 @@ export default function LandingPage() {
               </div>
               <ul className="space-y-3 mb-8">
                 <li className="flex items-start">
-                  <span className="text-success-500 mr-2">✓</span>
+                  <span className="text-success-500 mr-2" aria-hidden="true">✓</span>
                   <span>Recherche illimitée d'AAP</span>
                 </li>
                 <li className="flex items-start">
-                  <span className="text-success-500 mr-2">✓</span>
+                  <span className="text-success-500 mr-2" aria-hidden="true">✓</span>
                   <span>Alertes personnalisées</span>
                 </li>
                 <li className="flex items-start">
-                  <span className="text-success-500 mr-2">✓</span>
+                  <span className="text-success-500 mr-2" aria-hidden="true">✓</span>
                   <span>Candidatures en ligne</span>
                 </li>
                 <li className="flex items-start">
-                  <span className="text-success-500 mr-2">✓</span>
+                  <span className="text-success-500 mr-2" aria-hidden="true">✓</span>
                   <span>Dossier pré-rempli depuis votre PDF</span>
                 </li>
                 <li className="flex items-start">
-                  <span className="text-success-500 mr-2">✓</span>
+                  <span className="text-success-500 mr-2" aria-hidden="true">✓</span>
                   <span>Suivi des candidatures</span>
                 </li>
               </ul>
@@ -225,23 +225,23 @@ export default function LandingPage() {
               </div>
               <ul className="space-y-3 mb-8">
                 <li className="flex items-start">
-                  <span className="text-success-500 mr-2">✓</span>
+                  <span className="text-success-500 mr-2" aria-hidden="true">✓</span>
                   <span>Publication d'AAP illimitée</span>
                 </li>
                 <li className="flex items-start">
-                  <span className="text-success-500 mr-2">✓</span>
+                  <span className="text-success-500 mr-2" aria-hidden="true">✓</span>
                   <span>Gestion des candidatures</span>
                 </li>
                 <li className="flex items-start">
-                  <span className="text-success-500 mr-2">✓</span>
+                  <span className="text-success-500 mr-2" aria-hidden="true">✓</span>
                   <span>Candidatures en colonnes, évaluation</span>
                 </li>
                 <li className="flex items-start">
-                  <span className="text-success-500 mr-2">✓</span>
+                  <span className="text-success-500 mr-2" aria-hidden="true">✓</span>
                   <span>Statistiques réelles</span>
                 </li>
                 <li className="flex items-start">
-                  <span className="text-success-500 mr-2">✓</span>
+                  <span className="text-success-500 mr-2" aria-hidden="true">✓</span>
                   <span>Support prioritaire</span>
                 </li>
               </ul>
@@ -262,7 +262,7 @@ export default function LandingPage() {
           <h2 className="text-3xl font-bold text-white mb-4">
             Prêt à commencer ?
           </h2>
-          <p className="text-xl text-primary-100 mb-8">
+          <p className="text-xl text-white mb-8">
             Quatorze jours d'essai gratuit, sans carte bancaire
           </p>
           <Link to="/signup" className="inline-block bg-white text-primary-700 hover:bg-primary-50 px-6 py-3 rounded-lg font-medium">

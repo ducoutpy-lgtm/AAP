@@ -71,7 +71,7 @@ export default function FinanceurDashboard() {
       <div className="container mx-auto px-4 py-8">
         <div className="bg-gradient-to-r from-secondary-600 to-primary-600 rounded-lg p-6 mb-8 text-white">
           <h2 className="text-3xl font-bold mb-2">Bienvenue, {userProfile?.email?.split('@')[0]} !</h2>
-          <p className="text-secondary-100">Vos appels à projets et les candidatures reçues, en un seul endroit.</p>
+          <p className="text-white">Vos appels à projets et les candidatures reçues, en un seul endroit.</p>
           <Link to="/aap/nouveau" className="inline-block mt-4">
             <Button variant="secondary">
               <Plus className="mr-2 h-4 w-4" />

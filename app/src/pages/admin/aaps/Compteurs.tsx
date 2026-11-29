@@ -18,11 +18,11 @@ export function CompteursStatut({ aaps }: { aaps: AapAvecId[] }) {
       </Card>
       <Card className="p-4">
         <p className="text-sm text-gray-600 mb-1">Publiés</p>
-        <p className="text-2xl font-bold text-green-600">{compterStatut(aaps, 'published')}</p>
+        <p className="text-2xl font-bold text-green-700">{compterStatut(aaps, 'published')}</p>
       </Card>
       <Card className="p-4">
         <p className="text-sm text-gray-600 mb-1">Clôturés</p>
-        <p className="text-2xl font-bold text-yellow-600">{compterStatut(aaps, 'closed')}</p>
+        <p className="text-2xl font-bold text-yellow-700">{compterStatut(aaps, 'closed')}</p>
       </Card>
     </div>
   );

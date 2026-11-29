@@ -254,7 +254,7 @@ export default function ManageUsersPage() {
           </Card>
           <Card className="p-4">
             <p className="text-sm text-gray-600 mb-1">Financeurs</p>
-            <p className="text-2xl font-bold text-green-600">
+            <p className="text-2xl font-bold text-green-700">
               {users.filter((u) => u.userType === 'financeur').length}
             </p>
           </Card>
