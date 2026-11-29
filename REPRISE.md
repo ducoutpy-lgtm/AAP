@@ -1,6 +1,16 @@
 # Reprise du projet AAP Santé (écrit le 2026-10-12, à lire au début de chaque session)
 
-**Règle de quota de la semaine du 16/11/2026** (relance de Monsieur DUCOUT, « Rythme régulier ») : plafond par jour sur
+**État au 2026-11-29, 17 h (à lire en premier)** : en ligne depuis le 29/11 vers 9 h 50 (`index-DJCRucjc.js`) :
+diagnostic de l'accueil, vitrine, essai de 14 jours borné par la trace `essais/{uid}`, corrections C2 à C10. Depuis :
+vague 2 de la troisième passe, deux relectures adverses, note indépendante (B-, 13,2) et correction de ses points
+(environ 90 commits locaux, tests ciblés seulement : batterie). Plan validé une fois par Monsieur DUCOUT (entrée de
+11 h 50) ; choix par défaut D1 à D16 dans `docs/A_VALIDER.md`. Prochaines étapes : bouton groupé du 29/11 vers 19 h
+(poussée seulement), puis lundi 30/11 sur le chargeur : liste « À REJOUER LUNDI » (points 1 à 15 ci-dessous, dans
+l'entrée de 11 h), règles d'accès (point 15), 39 fiches, bouton groupé vers 20 h, clôture avant 21 h 30. Aucun modèle
+local avant lundi.
+
+**Règle de quota de la semaine du 16/11/2026** (remplacée le 2026-11-27 par « plafond levé, 100 % » puis, le
+2026-11-29, par le rythme commun aux séances : 50 % le 29/11 à minuit, 100 % le 30/11 vers 22 h) (relance de Monsieur DUCOUT, « Rythme régulier ») : plafond par jour sur
 la ligne « Weekly · all models » de `mcp__ccd_session_mgmt__get_usage`, partagé par quatre projets : lundi 16 : 22 % ;
 mardi 17 : 37 % ; mercredi 18 : 52 % ; jeudi 19 : 67 % ; vendredi 20 : 82 % ; samedi 21 : 95 %. Relire la consommation
 avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : arrêt propre (commit, push, `REPRISE.md`
@@ -456,6 +466,10 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   D15 notés dans `docs/A_VALIDER.md`. LUNDI, en plus : 15. règles d'accès (point 3 : brouillon envoyé, aapId figé,
   essai et suspension revérifiés ; point 11 : suspension qui coupe toutes les écritures), tests de règles en échec
   d'abord sur l'émulateur, puis dans le bouton de 20 h. Contradictions de `CLAUDE.md` à lui proposer (D15).
+  17 h : PASSE DE COMPLÉTUDE (57 constats classés : 24 déjà corrigés, 25 corrigés, 3 règles lundi, 3 décisions) ;
+  ajouts pour lundi : 16. règles Storage alignées sur l'essai et bornées (taille, type) ; 17. une vue recomptée en
+  effaçant puis recréant le document users (marque de vue effaçable : règle) ; 18. import global à blanc
+  (`python scripts/import_to_firestore.py --dry-run`) jusqu'au bout.
 - 2026-11-29, vers 16 h : point 15 (documentation, choix D15) fait en local, sans code : `docs/A_VALIDER.md` (section
   « Ouvertes » réduite aux questions 18 et 19 et aux gestes 5 et 9, D1 à D15 gardés), `docs/FEUILLE_DE_ROUTE.md` (état au
   2026-11-29, relevé des 68 changements OpenSpec ouverts), `app/README.md` (React Router 7, Firebase 12, messagerie,

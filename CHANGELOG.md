@@ -5,6 +5,14 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Corrigé (2026-11-29 fin d'après-midi, passe de complétude de la note indépendante)
+- Les 57 constats confirmés de la note du 29/11 classés d'après le code : 24 déjà corrigés, 25 corrigés par cette passe
+  (tests ciblés en échec avant), 3 relevant des règles d'accès (lundi, sur l'émulateur), 3 de décisions (D12, D15,
+  D16), 2 restes traités ensuite (import global à blanc arrêté par `exactitude_tirage.json`, `64d7eb5`).
+- Entrées manquantes du 2026-11-27 au soir : arrivée sur la recherche filtrée après une inscription issue du diagnostic
+  (`utils/finDuParcours.ts`, test en échec avant, `a8550b9`) ; filtre « Adaptés à votre structure », mêmes critères
+  que le diagnostic (`pourMaStructure`, décision « Mêmes filtres à l'arrivée », `dd76e58`).
+
 ### Corrigé (2026-11-29 après-midi, points restants de la note indépendante du jour, B- 13,2 sur 20 ; tests ciblés seulement : batterie)
 - Quota de lectures (points 1 et 2, choix D10) : verdict de modération appliqué en mémoire, sans relire la collection
   `aap` ; compteurs de l'administration par `getCountFromServer` ; page Appels externes en lectures bornées, cumul par

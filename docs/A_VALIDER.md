@@ -39,6 +39,11 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
 - D15. Documentation (point 15) : `CLAUDE.md` n'est touché que dans ses lignes d'état (son élagage est votre
   décision : liste des contradictions proposée dans REPRISE.md) ; un changement OpenSpec dont il ne reste que votre
   vérification n'est pas archivé.
+- D16. Portail appelsprojetsrecherche.fr (passe de complétude du 2026-11-29) : les 24 fiches à qualifier du portail ont
+  déjà une qualification par Haiku en base (21/10) ; elles ne sont PAS requalifiées par le modèle local (qui la
+  remplacerait par une qualification moins juste) ; seules les fiches nouvelles le seront. La mise en chaîne complète
+  des deux connecteurs chaque lundi (champ, contrôle, qualification) attend votre décision : la fenêtre de 4 heures de
+  la veille est presque pleine.
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 
