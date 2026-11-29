@@ -2,11 +2,12 @@
 // compte : public (en-tête, contenu, pied de page) ou connecté avec profil complet (barre latérale repliable façon
 // helloDarwin, barre haute, contenu, pied de page). Pourquoi d'après le profil complet : pendant le parcours
 // d'intégration, le menu complet n'a pas encore de sens.
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, LogOut, Menu, Target, UserCircle, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { entreeActive, entreesMenu, tableauDeBord } from './menus';
+import { titrePage } from './titres';
 import { LimiteErreur } from './LimiteErreur';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 
@@ -25,6 +26,26 @@ function RemonterEnHaut() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+// Zone de contenu des deux habillages, cible du focus au changement de page
+const ID_CONTENU = 'contenu';
+
+// Changement de page annoncé (point 13 de la note du 2026-11-29) : titre de l'onglet d'après l'adresse, et focus sur le
+// contenu, sinon il restait sur le lien cliqué et un lecteur d'écran ne disait rien de la nouvelle page. Pas au premier
+// affichage (la lecture part alors du haut de la page, comme sur tout site) ni quand seuls les paramètres changent (les
+// filtres de la recherche écrivent dans l'adresse). La page précédente est retenue plutôt qu'un drapeau « premier
+// passage » : le double passage des effets en développement (StrictMode) ne déplace pas le focus.
+function TitreEtFocus() {
+  const { pathname } = useLocation();
+  const precedente = useRef(pathname);
+  useEffect(() => {
+    document.title = titrePage(pathname);
+    if (precedente.current === pathname) return;
+    precedente.current = pathname;
+    document.getElementById(ID_CONTENU)?.focus({ preventScroll: true });
   }, [pathname]);
   return null;
 }
@@ -348,7 +369,7 @@ function HabillageConnecte({ role }: { role: 'porteur' | 'financeur' | 'admin' }
             </Link>
           </div>
         </header>
-        <main className="flex-1">
+        <main id={ID_CONTENU} tabIndex={-1} className="flex-1 focus:outline-none">
           {/* Clé = adresse : la limite d'erreur repart à zéro à chaque page (corrections-relecture 2.2) */}
           <LimiteErreur key={pathname}>
             <Suspense fallback={<LoadingSpinner />}>
@@ -372,12 +393,13 @@ export default function Gabarit() {
   return (
     <>
       <RemonterEnHaut />
+      <TitreEtFocus />
       {connecteComplet && userProfile ? (
         <HabillageConnecte role={userProfile.userType} />
       ) : (
         <div className="min-h-screen flex flex-col">
           <EnTetePublic />
-          <main className="flex-1">
+          <main id={ID_CONTENU} tabIndex={-1} className="flex-1 focus:outline-none">
             <LimiteErreur key={pathname}>
               <Suspense fallback={<LoadingSpinner />}>
                 <Outlet />
