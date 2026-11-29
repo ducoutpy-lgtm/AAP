@@ -12,11 +12,20 @@ const firestore = vi.hoisted(() => ({
   lot: { update: vi.fn(), set: vi.fn(), delete: vi.fn(), commit: vi.fn() },
   updateDoc: vi.fn(),
 }));
+// Statut d'abonnement d'avant la suspension, gardé dans les fiches (point 11 de la note du 2026-11-29, choix D12) ;
+// absent d'une fiche écrite avant cette correction
+const statutsAvant = vi.hoisted(() => ({}) as Record<string, string | undefined>);
 // Registre des suspensions : fiches de u2 (document users encore là) et de u3 (document supprimé par le compte)
 const FICHES = vi.hoisted(() => {
   const fiche = (id: string, uid: string, email: string, le: Date) => ({
     id,
-    data: () => ({ uid, email, le, par: 'admin@exemple.fr' }),
+    data: () => ({
+      uid,
+      email,
+      le,
+      par: 'admin@exemple.fr',
+      ...(statutsAvant[uid] ? { statutAvant: statutsAvant[uid] } : {}),
+    }),
   });
   return [
     fiche('u2', 'u2', 'suspendu@exemple.fr', new Date(2026, 10, 20)),
@@ -89,6 +98,7 @@ describe('Gestion des utilisateurs : registre des suspensions', () => {
     Object.values(firestore.lot).forEach((f) => f.mockReset());
     firestore.lot.commit.mockResolvedValue(undefined);
     firestore.updateDoc.mockReset();
+    statutsAvant.u2 = 'expired';
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
   afterEach(() => {
@@ -103,7 +113,14 @@ describe('Gestion des utilisateurs : registre des suspensions', () => {
     await repondre('Confirmer');
     await waitFor(() => expect(firestore.lot.commit).toHaveBeenCalledTimes(1));
     expect(firestore.lot.update).toHaveBeenCalledWith('users/u1', { subscriptionStatus: 'cancelled' });
-    const fiche = { uid: 'u1', email: 'candidat@exemple.fr', le: 'maintenant', par: 'admin@exemple.fr' };
+    // Statut d'avant la suspension gardé dans la fiche, pour le rétablissement (point 11, choix D12)
+    const fiche = {
+      uid: 'u1',
+      email: 'candidat@exemple.fr',
+      le: 'maintenant',
+      par: 'admin@exemple.fr',
+      statutAvant: 'trial',
+    };
     expect(firestore.lot.set).toHaveBeenCalledWith('suspensions/u1', fiche);
     expect(firestore.lot.set).toHaveBeenCalledWith('suspensions/email:candidat@exemple.fr', fiche);
     expect(firestore.updateDoc).not.toHaveBeenCalled();
@@ -120,14 +137,26 @@ describe('Gestion des utilisateurs : registre des suspensions', () => {
     expect(firestore.lot.set).not.toHaveBeenCalled();
   });
 
-  it('rétablir remet le compte actif et efface ses deux fiches dans une même écriture groupée', async () => {
+  // Point 11 de la note du 2026-11-29 (choix D12) : le rétablissement donnait « active » à tout compte, soit un
+  // abonnement permanent sans paiement ; il rend le statut gardé dans la fiche de suspension
+  it('rétablir rend le statut d’avant la suspension et efface ses deux fiches dans une même écriture groupée', async () => {
     const { container } = afficher();
     fireEvent.click(await bouton(container, '.lucide-user-check'));
     await waitFor(() => expect(firestore.lot.commit).toHaveBeenCalledTimes(1));
-    expect(firestore.lot.update).toHaveBeenCalledWith('users/u2', { subscriptionStatus: 'active' });
+    expect(firestore.lot.update).toHaveBeenCalledWith('users/u2', { subscriptionStatus: 'expired' });
     expect(firestore.lot.delete).toHaveBeenCalledWith('suspensions/u2');
     expect(firestore.lot.delete).toHaveBeenCalledWith('suspensions/email:suspendu@exemple.fr');
     expect(firestore.updateDoc).not.toHaveBeenCalled();
+  });
+
+  // Fiche écrite avant cette correction, sans statut d'avant : l'essai, statut de naissance de tout compte (aucun
+  // paiement n'est branché), dont la date de fin continue de s'appliquer ; jamais « active » d'office
+  it('fiche sans statut d’avant (suspension antérieure) : le compte revient en essai, pas en abonnement actif', async () => {
+    statutsAvant.u2 = undefined;
+    const { container } = afficher();
+    fireEvent.click(await bouton(container, '.lucide-user-check'));
+    await waitFor(() => expect(firestore.lot.commit).toHaveBeenCalledTimes(1));
+    expect(firestore.lot.update).toHaveBeenCalledWith('users/u2', { subscriptionStatus: 'trial' });
   });
 
   it('si l’écriture groupée échoue, un message d’erreur le dit', async () => {

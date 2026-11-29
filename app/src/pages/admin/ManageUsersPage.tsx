@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { collection, getDocs, doc, writeBatch, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
-import { User } from '../../types';
+import { SubscriptionStatus, User } from '../../types';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -27,11 +27,14 @@ const dateCreation = (valeur: Timestamp | Date): string =>
 const fichesDeSuspension = (user: UserWithId) =>
   [user.uid, ...(user.email ? [`email:${user.email.toLowerCase()}`] : [])].map((id) => doc(db, 'suspensions', id));
 
-// Contenu d'une fiche de suspension, écrit par handleSuspendUser
+// Contenu d'une fiche de suspension, écrit par handleSuspendUser. statutAvant (point 11 de la note du 2026-11-29, choix
+// D12) : statut d'abonnement du compte au moment de la suspension, rendu au rétablissement ; absent des fiches écrites
+// avant cette correction
 interface FicheSuspension {
   uid: string;
   email: string;
   le: Timestamp | Date;
+  statutAvant?: SubscriptionStatus;
 }
 
 // Compte suspendu qui a supprimé lui-même son document users : absent de la liste des utilisateurs, il ne reste que ses
@@ -47,6 +50,8 @@ export default function ManageUsersPage() {
   const { confirmer, fenetre } = useFenetreConfirmation();
   const [users, setUsers] = useState<UserWithId[]>([]);
   const [sansDocument, setSansDocument] = useState<CompteSansDocument[]>([]);
+  // Statut d'avant la suspension des comptes suspendus encore présents dans users, lu dans leurs fiches
+  const [statutsAvant, setStatutsAvant] = useState<Map<string, SubscriptionStatus>>(new Map());
   const [loading, setLoading] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -73,9 +78,13 @@ export default function ManageUsersPage() {
       // Fiches regroupées par compte (identifiant et adresse), seulement pour les comptes absents de users
       const connus = new Set(usersData.map((u) => u.uid));
       const orphelins = new Map<string, CompteSansDocument>();
+      const avant = new Map<string, SubscriptionStatus>();
       suspensionsSnapshot.docs.forEach((fiche) => {
-        const { uid, email, le } = fiche.data() as FicheSuspension;
-        if (connus.has(uid)) return;
+        const { uid, email, le, statutAvant } = fiche.data() as FicheSuspension;
+        if (connus.has(uid)) {
+          if (statutAvant) avant.set(uid, statutAvant);
+          return;
+        }
         const compte = orphelins.get(uid) ?? { uid, email, le, fiches: [] };
         compte.fiches.push(fiche.id);
         orphelins.set(uid, compte);
@@ -83,6 +92,7 @@ export default function ManageUsersPage() {
 
       setUsers(usersData);
       setSansDocument([...orphelins.values()]);
+      setStatutsAvant(avant);
     } catch (err) {
       console.error('Utilisateurs non chargés :', err);
       setErreurChargement(true);
@@ -128,6 +138,7 @@ export default function ManageUsersPage() {
         email: (user.email ?? '').toLowerCase(),
         le: Timestamp.now(),
         par: currentUser?.email ?? '',
+        statutAvant: user.subscriptionStatus,
       };
       fichesDeSuspension(user).forEach((ref) => lot.set(ref, fiche));
       await lot.commit();
@@ -139,12 +150,15 @@ export default function ManageUsersPage() {
     }
   };
 
-  // Rétablissement : statut et effacement des fiches dans une même écriture groupée
+  // Rétablissement : statut et effacement des fiches dans une même écriture groupée. Point 11 de la note du 2026-11-29
+  // (choix D12) : le compte retrouve son statut d'avant la suspension, gardé dans sa fiche, et non « active », un
+  // abonnement permanent sans paiement. Fiche sans ce statut (suspension antérieure à la correction) : l'essai, statut de
+  // naissance de tout compte, dont la date de fin continue de s'appliquer
   const handleActivateUser = async (user: UserWithId) => {
     try {
       const lot = writeBatch(db);
       lot.update(doc(db, 'users', user.uid), {
-        subscriptionStatus: 'active',
+        subscriptionStatus: statutsAvant.get(user.uid) ?? 'trial',
       });
       fichesDeSuspension(user).forEach((ref) => lot.delete(ref));
       await lot.commit();
