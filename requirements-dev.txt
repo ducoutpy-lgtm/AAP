@@ -2,6 +2,11 @@
 # Installation : .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 -r scraping/requirements.txt
 -r scripts/requirements.txt
-pytest>=9.1
-ruff>=0.17
-mypy>=2.4
+# Outils de contrôle épinglés à la version exacte du .venv du PC (note du 2026-11-29, point 14, relevé par
+# « python -m pip freeze ») : une nouvelle version de ruff ou de mypy peut ajouter des règles et faire échouer
+# l'intégration continue sans que le code ait changé. Aucun greffon pytest ni paquet de types n'est installé.
+# Leurs dépendances (pluggy, packaging, typing_extensions...) ne sont pas épinglées : plusieurs sont partagées avec
+# anthropic, pydantic ou firebase-admin, et les figer ici figerait aussi ces bibliothèques.
+pytest==9.1.1
+ruff==0.17.6
+mypy==2.4.1
