@@ -83,4 +83,14 @@ describe('sources : accessibilité', () => {
     });
     expect(sansNom.map(repere)).toEqual([]);
   });
+
+  // Un bouton placé dans un lien (une vingtaine de « Voir tous », « Publier un appel », « Revenir »...) faisait deux
+  // éléments interactifs imbriqués : deux arrêts de la touche Tab pour une seule action, annoncés « lien, bouton ».
+  // Un seul élément : le lien, à l'apparence d'un bouton (LienBouton, LienExterneBouton).
+  it('aucun bouton dans un lien', () => {
+    const imbriques = [...elements('Link'), ...elements('a')].filter((e) =>
+      /<(Button|button)(?=[\s>])/.test(e.contenu),
+    );
+    expect(imbriques.map(repere)).toEqual([]);
+  });
 });

@@ -1,5 +1,4 @@
 import { useEffect, useCallback, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../../config/firebase';
@@ -7,7 +6,7 @@ import { aapService } from '../../services/aapService';
 import { AAP, Application } from '../../types';
 import { candidaturesParAppel } from '../../utils/financeur';
 import { formatDateCloture } from '../../utils/datesCloture';
-import { Button } from '../../components/ui/Button';
+import { Button, LienBouton } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
@@ -113,12 +112,10 @@ export default function MyAapPage() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <h1 className="text-2xl font-bold text-gray-900">Mes appels à projets</h1>
-            <Link to="/aap/nouveau">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Créer un AAP
-              </Button>
-            </Link>
+            <LienBouton to="/aap/nouveau">
+              <Plus className="mr-2 h-4 w-4" />
+              Créer un AAP
+            </LienBouton>
           </div>
         </div>
       </header>
@@ -164,12 +161,10 @@ export default function MyAapPage() {
         {filteredAaps.length === 0 ? (
           <Card className="text-center py-12">
             <p className="text-gray-500 mb-4">Aucun appel à projets</p>
-            <Link to="/aap/nouveau">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Créer mon premier AAP
-              </Button>
-            </Link>
+            <LienBouton to="/aap/nouveau">
+              <Plus className="mr-2 h-4 w-4" />
+              Créer mon premier AAP
+            </LienBouton>
           </Card>
         ) : (
           <div className="grid gap-6">
@@ -215,31 +210,25 @@ export default function MyAapPage() {
 
                 {/* Actions */}
                 <div className="flex items-center gap-3 pt-4 border-t">
-                  <Link to={`/aap/${aap.id}`}>
-                    <Button variant="secondary" size="sm">
-                      <Eye className="mr-2 h-4 w-4" />
-                      Voir
-                    </Button>
-                  </Link>
+                  <LienBouton to={`/aap/${aap.id}`} variant="secondary" size="sm">
+                    <Eye className="mr-2 h-4 w-4" />
+                    Voir
+                  </LienBouton>
 
                   {/* Brouillon et appel publié (scénario « Correction du titre d'un appel publié » de profil-et-edition-aap ;
                       le bouton n'apparaissait que pour un brouillon, corrections-relecture, 2026-11-20) */}
                   {(aap.status === 'draft' || aap.status === 'published') && (
-                    <Link to={`/aap/${aap.id}/edit`}>
-                      <Button variant="secondary" size="sm">
-                        <Edit className="mr-2 h-4 w-4" />
-                        Modifier
-                      </Button>
-                    </Link>
+                    <LienBouton to={`/aap/${aap.id}/edit`} variant="secondary" size="sm">
+                      <Edit className="mr-2 h-4 w-4" />
+                      Modifier
+                    </LienBouton>
                   )}
 
                   {aap.status === 'published' && (
-                    <Link to={`/aap/${aap.id}/candidatures`}>
-                      <Button size="sm">
-                        <Users className="mr-2 h-4 w-4" />
-                        Candidatures
-                      </Button>
-                    </Link>
+                    <LienBouton to={`/aap/${aap.id}/candidatures`} size="sm">
+                      <Users className="mr-2 h-4 w-4" />
+                      Candidatures
+                    </LienBouton>
                   )}
 
                   {aap.status === 'published' && (

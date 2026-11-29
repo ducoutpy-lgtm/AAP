@@ -99,3 +99,41 @@ describe('Mes appels : clôturer un appel publié', () => {
     await waitFor(() => expect(screen.queryByText('Brouillon', { selector: 'h3' })).toBeNull());
   });
 });
+
+// Un seul élément interactif par action (point 13 de la note du 2026-11-29) : « Créer un AAP », « Voir », « Modifier »
+// et « Candidatures » étaient des boutons placés dans un lien
+describe('Mes appels : liens à l’apparence d’un bouton', () => {
+  afterEach(cleanup);
+
+  it('créer, voir, modifier et candidatures sont des liens sans bouton imbriqué', async () => {
+    service.getFinanceurAaps.mockResolvedValue([
+      {
+        id: 'a1',
+        title: 'Appel ouvert',
+        description: 'Description',
+        status: 'published',
+        deadline: null,
+        views: 0,
+        territoriesEligible: [],
+        sectorsTargeted: [],
+      },
+    ]);
+    render(
+      <MemoryRouter>
+        <MyAapPage />
+      </MemoryRouter>,
+    );
+    await screen.findByRole('button', { name: 'Clôturer' });
+    const attendus: [string, string][] = [
+      ['Créer un AAP', '/aap/nouveau'],
+      ['Voir', '/aap/a1'],
+      ['Modifier', '/aap/a1/edit'],
+      ['Candidatures', '/aap/a1/candidatures'],
+    ];
+    for (const [nom, adresse] of attendus) {
+      const lien = screen.getByRole('link', { name: nom });
+      expect(lien).toHaveAttribute('href', adresse);
+      expect(lien.querySelector('button')).toBeNull();
+    }
+  });
+});

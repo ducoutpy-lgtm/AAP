@@ -7,7 +7,7 @@ import { Plus, FileText, Users, Eye, CalendarClock, Columns, BarChart3 } from 'l
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
 import { Card } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
+import { LienBouton } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { ListeDemarrage } from '../../components/demarrage/ListeDemarrage';
@@ -72,12 +72,10 @@ export default function FinanceurDashboard() {
         <div className="bg-gradient-to-r from-secondary-600 to-primary-600 rounded-lg p-6 mb-8 text-white">
           <h2 className="text-3xl font-bold mb-2">Bienvenue, {userProfile?.email?.split('@')[0]} !</h2>
           <p className="text-white">Vos appels à projets et les candidatures reçues, en un seul endroit.</p>
-          <Link to="/aap/nouveau" className="inline-block mt-4">
-            <Button variant="secondary">
-              <Plus className="mr-2 h-4 w-4" />
-              Publier un appel
-            </Button>
-          </Link>
+          <LienBouton to="/aap/nouveau" variant="secondary" className="mt-4">
+            <Plus className="mr-2 h-4 w-4" />
+            Publier un appel
+          </LienBouton>
         </div>
 
         <ListeDemarrage />
@@ -113,21 +111,17 @@ export default function FinanceurDashboard() {
           <Card>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">Mes appels</h3>
-              <Link to="/mes-aap">
-                <Button variant="ghost" size="sm">
-                  Voir tous
-                </Button>
-              </Link>
+              <LienBouton to="/mes-aap" variant="ghost" size="sm">
+                Voir tous
+              </LienBouton>
             </div>
             {aaps.length === 0 ? (
               <div className="space-y-4">
                 <p className="text-gray-500 text-center py-6">Vous n'avez pas encore d'appel.</p>
-                <Link to="/aap/nouveau">
-                  <Button fullWidth>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Publier mon premier appel
-                  </Button>
-                </Link>
+                <LienBouton to="/aap/nouveau" fullWidth>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Publier mon premier appel
+                </LienBouton>
               </div>
             ) : (
               <ul className="divide-y divide-gray-100">
@@ -163,11 +157,9 @@ export default function FinanceurDashboard() {
           <Card>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">Dernières candidatures</h3>
-              <Link to="/candidatures-recues">
-                <Button variant="ghost" size="sm">
-                  Voir toutes
-                </Button>
-              </Link>
+              <LienBouton to="/candidatures-recues" variant="ghost" size="sm">
+                Voir toutes
+              </LienBouton>
             </div>
             {r.dernieres.length === 0 ? (
               <p className="text-gray-500 text-center py-6">Aucune candidature reçue pour le moment.</p>

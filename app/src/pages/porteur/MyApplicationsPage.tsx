@@ -7,7 +7,7 @@ import { collection, getDocs, query, where, Timestamp } from 'firebase/firestore
 import { Calendar, Search } from 'lucide-react';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
-import { Button } from '../../components/ui/Button';
+import { LienBouton } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import type { ApplicationStatus } from '../../types';
 import { COLONNES_CANDIDATURES, repartirCandidatures } from '../../utils/candidat';
@@ -76,12 +76,10 @@ export default function MyApplicationsPage() {
               {candidatures.length} dossier{candidatures.length > 1 ? 's' : ''}, suivis par étape
             </p>
           </div>
-          <Link to="/aap/search">
-            <Button variant="secondary">
-              <Search className="h-4 w-4 mr-2" />
-              Trouver un appel
-            </Button>
-          </Link>
+          <LienBouton to="/aap/search" variant="secondary">
+            <Search className="h-4 w-4 mr-2" />
+            Trouver un appel
+          </LienBouton>
         </div>
 
         {envoyee && (

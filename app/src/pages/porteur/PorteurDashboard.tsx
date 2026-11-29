@@ -7,7 +7,7 @@ import { Search, FileText, Bookmark, Calendar, Building } from 'lucide-react';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
 import { Card } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
+import { LienBouton } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { ListeDemarrage } from '../../components/demarrage/ListeDemarrage';
 import type { AapAvecId, PorteurProfile } from '../../types';
@@ -117,11 +117,9 @@ export default function PorteurDashboard() {
           <Card className="lg:col-span-2">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-semibold text-gray-900">Appels pour votre structure</h3>
-              <Link to={lienRecherche}>
-                <Button variant="ghost" size="sm">
-                  Voir tous ({pourMoi.length})
-                </Button>
-              </Link>
+              <LienBouton to={lienRecherche} variant="ghost" size="sm">
+                Voir tous ({pourMoi.length})
+              </LienBouton>
             </div>
             {pourMoi.length === 0 ? (
               <p className="text-gray-500 text-center py-8">
@@ -164,21 +162,17 @@ export default function PorteurDashboard() {
           <Card>
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-semibold text-gray-900">Mes candidatures</h3>
-              <Link to="/mes-candidatures">
-                <Button variant="ghost" size="sm">
-                  Voir toutes
-                </Button>
-              </Link>
+              <LienBouton to="/mes-candidatures" variant="ghost" size="sm">
+                Voir toutes
+              </LienBouton>
             </div>
             {candidatures.length === 0 ? (
               <div className="space-y-4">
                 <p className="text-gray-500 text-center py-6">Aucune candidature pour l'instant</p>
-                <Link to={lienRecherche}>
-                  <Button fullWidth>
-                    <Search className="mr-2 h-4 w-4" />
-                    Trouver un appel
-                  </Button>
-                </Link>
+                <LienBouton to={lienRecherche} fullWidth>
+                  <Search className="mr-2 h-4 w-4" />
+                  Trouver un appel
+                </LienBouton>
               </div>
             ) : (
               <ul className="space-y-3">

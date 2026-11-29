@@ -1,12 +1,12 @@
 // Formulaire de retour des testeurs (jour 7 du plan MVP, changement mise-en-ligne-testeurs, 2026-10-21) : un compte
 // connecté dit ce qui ne va pas ou ce qui manque ; l'administrateur le lit dans /admin/testeurs.
 import { useState, type FormEvent } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { addDoc, collection, Timestamp } from 'firebase/firestore';
 import { MessageCircle } from 'lucide-react';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
-import { Button } from '../../components/ui/Button';
+import { Button, LienBouton } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { controlerMessage, pageDepuis, TYPES_RETOUR, type TypeRetour } from '../../utils/retours';
 
@@ -79,9 +79,9 @@ export default function RetourPage() {
               >
                 Envoyer un autre retour
               </Button>
-              <Link to={page || '/'}>
-                <Button variant="secondary">Revenir</Button>
-              </Link>
+              <LienBouton to={page || '/'} variant="secondary">
+                Revenir
+              </LienBouton>
             </div>
           </Card>
         ) : (
@@ -146,11 +146,9 @@ export default function RetourPage() {
                 <Button type="submit" disabled={envoi}>
                   {envoi ? 'Envoi...' : 'Envoyer'}
                 </Button>
-                <Link to={page || '/'}>
-                  <Button type="button" variant="ghost">
-                    Annuler
-                  </Button>
-                </Link>
+                <LienBouton to={page || '/'} variant="ghost">
+                  Annuler
+                </LienBouton>
               </div>
             </form>
           </Card>

@@ -3,13 +3,13 @@
 // applique les mêmes filtres. On crée une recherche depuis la page de recherche ; l'ancienne fenêtre de création
 // (secteurs et régions du gabarit d'avril, que la recherche ne lisait pas) est retirée.
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { collection, query, where, getDocs, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 import { Bell, BellOff, Search, Trash2 } from 'lucide-react';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
 import { etiquettesActives, filtresDepuisParams } from '../../utils/recherche';
-import { Button } from '../../components/ui/Button';
+import { Button, LienBouton } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { useFenetreConfirmation } from '../../hooks/useFenetreConfirmation';
 
@@ -87,12 +87,10 @@ export default function SavedSearchesPage() {
               active.
             </p>
           </div>
-          <Link to="/aap/search">
-            <Button variant="secondary">
-              <Search className="h-4 w-4 mr-2" />
-              Nouvelle recherche
-            </Button>
-          </Link>
+          <LienBouton to="/aap/search" variant="secondary">
+            <Search className="h-4 w-4 mr-2" />
+            Nouvelle recherche
+          </LienBouton>
         </div>
 
         {erreur && (
@@ -105,9 +103,7 @@ export default function SavedSearchesPage() {
             <p className="text-sm text-gray-500 mb-4">
               Choisissez des filtres sur la page de recherche, puis cliquez « Enregistrer cette recherche ».
             </p>
-            <Link to="/aap/search">
-              <Button>Rechercher des appels</Button>
-            </Link>
+            <LienBouton to="/aap/search">Rechercher des appels</LienBouton>
           </Card>
         ) : (
           <ul className="space-y-4">

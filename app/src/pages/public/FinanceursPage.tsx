@@ -3,12 +3,11 @@
 // statistiquesPubliques/accueil (jamais de valeur inventée : sans document, pas de chiffres), le tarif lu dans
 // config/stripe.ts (seule source des montants) avec la mention que le paiement n'est pas ouvert.
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { Building2, ClipboardList, Columns, Landmark, Users } from 'lucide-react';
 import { db } from '../../config/firebase';
 import { STRIPE_PLANS, TRIAL_DAYS } from '../../config/stripe';
-import { Button } from '../../components/ui/Button';
+import { LienBouton } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { GrilleOffres } from '../../components/offres/GrilleOffres';
 
@@ -42,8 +41,8 @@ export default function FinanceursPage() {
             Un financeur y publie son appel en cinq étapes et reçoit les candidatures au même endroit.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link to="/signup?type=financeur"><Button variant="secondary">Créer mon compte financeur</Button></Link>
-            <Link to="/contact"><Button variant="ghost" className="text-white border border-white/60">Demander une démonstration</Button></Link>
+            <LienBouton to="/signup?type=financeur" variant="secondary">Créer mon compte financeur</LienBouton>
+            <LienBouton to="/contact" variant="ghost" className="text-white border border-white/60">Demander une démonstration</LienBouton>
           </div>
         </div>
       </section>
@@ -98,7 +97,7 @@ export default function FinanceursPage() {
           </p>
           <GrilleOffres role="financeur" />
           <p className="text-center mt-8">
-            <Link to="/signup?type=financeur"><Button>Créer mon compte financeur</Button></Link>
+            <LienBouton to="/signup?type=financeur">Créer mon compte financeur</LienBouton>
           </p>
         </div>
       </section>
