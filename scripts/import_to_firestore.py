@@ -257,9 +257,10 @@ def document_a_envoyer(doc: dict, existe: bool, existant: dict | None = None) ->
     proteges (l'application lit la relecture dans validation, plus dans les tags, depuis le 2026-10-19)."""
     if not existe:
         return dict(doc)
-    if rejet_page_bloquee(existant):
-        # La page relue n'est plus bloquée : la fiche repart avec son nouveau contenu, comme une création (l'ancienne
-        # description était l'écran anti-robot) ; seuls les compteurs de la base sont gardés (seconde contre-vérification)
+    if rejet_du_nettoyage_leve(existant, doc):
+        # La page relue n'est plus bloquée, ou ne reprend plus l'encart : la fiche repart avec son nouveau contenu, comme
+        # une création (l'ancienne description était l'écran anti-robot ou l'encart) ; seuls les compteurs de la base
+        # sont gardés (seconde contre-vérification)
         return {k: v for k, v in doc.items() if k not in COMPTEURS}
     proteges = set(CHAMPS_HUMAINS) | set(COMPTEURS)
     # Fiche validée dans ce calcul, ou déjà validée en base : avec --a-valider le statut recalculé est « proposee », et
@@ -329,10 +330,12 @@ def appliquer_relecture(doc: dict, correction: dict | None) -> dict:
     return d
 
 
-# Rejet posé par scripts/nettoyer_selection.py sur une fiche tirée d'une page bloquée : levé par l'import quand la page
-# relue n'est plus bloquée (contre-vérification du 2026-11-26), sinon la fiche ne reviendrait jamais.
+# Rejets posés par scripts/nettoyer_selection.py sur une fiche tirée d'une page bloquée ou d'un encart répété : levés par
+# l'import quand la page relue n'est plus bloquée (contre-vérification du 2026-11-26) ou ne reprend plus le titre et la
+# date de l'encart (relecture du 2026-11-29), sinon la fiche ne reviendrait jamais.
 PAR_NETTOYAGE = "nettoyage de la sélection, accord de Monsieur DUCOUT"
 COMMENTAIRE_PAGE_BLOQUEE = "page bloquée à la collecte"
+COMMENTAIRE_ENCART = "encart répété sur plusieurs pages du même site (titre et date recopiés)"
 
 
 def sans_encarts(mapped: list[tuple[str, dict]]) -> tuple[list[tuple[str, dict]], int]:
@@ -347,9 +350,21 @@ def sans_encarts(mapped: list[tuple[str, dict]]) -> tuple[list[tuple[str, dict]]
     return gardees, len(mapped) - len(gardees)
 
 
-def rejet_page_bloquee(existant: dict | None) -> bool:
+def rejet_du_nettoyage_leve(existant: dict | None, doc: dict) -> bool:
+    """Le rejet du nettoyage tombe-t-il avec cette version ? Page bloquée : toujours (une version bloquée n'arrive pas
+    jusqu'ici). Encart : seulement si la version relue n'a plus le titre et la date de l'encart, sinon un lot partiel
+    (groupe incomplet, non écarté par sans_encarts) ferait revenir l'encart dans la file « à valider »."""
     v = (existant or {}).get("validation") or {}
-    return v.get("par") == PAR_NETTOYAGE and v.get("commentaire") == COMMENTAIRE_PAGE_BLOQUEE
+    if v.get("par") != PAR_NETTOYAGE:
+        return False
+    if v.get("commentaire") == COMMENTAIRE_PAGE_BLOQUEE:
+        return True
+    if v.get("commentaire") != COMMENTAIRE_ENCART:
+        return False
+    url = doc.get("externalUrl")
+    avant = {"url": url, "titre": (existant or {}).get("title"), "cloture": (existant or {}).get("deadline")}
+    apres = {"url": url, "titre": doc.get("title"), "cloture": doc.get("deadline")}
+    return filtres_pages.cle_encart(avant) != filtres_pages.cle_encart(apres)
 
 
 def fusionner(mapped: list[tuple[str, dict]]) -> dict[str, dict]:

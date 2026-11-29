@@ -30,10 +30,10 @@ import filtres_pages  # noqa: E402
 import financeurs  # noqa: E402
 import import_to_firestore as imp  # noqa: E402
 
-PAR = imp.PAR_NETTOYAGE  # même libellé que l'import, qui lève le rejet « page bloquée » quand la page est relue
+PAR = imp.PAR_NETTOYAGE  # même libellé que l'import, qui lève les rejets « page bloquée » et « encart » à la relecture
 RESULTATS = ("extraction_api.json", "extraction_api_non_aap.json", "extraction_locale.json", "extraction_locale_non_aap.json")
 MOTIFS = {"marché public": "marché public", "page bloquée": imp.COMMENTAIRE_PAGE_BLOQUEE,
-          "encart répété": "encart répété sur plusieurs pages du même site (titre et date recopiés)"}
+          "encart répété": imp.COMMENTAIRE_ENCART}
 
 
 def _rel(chemin: str) -> str:

@@ -231,3 +231,20 @@ def test_encart_ecarte_seulement_les_versions_du_groupe():
     gardees, ecartees = imp.sans_encarts(mapped)
     assert ecartees == 3
     assert [d["title"] for _, d in gardees] == ["Mécénat pour le handicap 2027"]
+
+
+def test_rejet_encart_du_nettoyage_leve_quand_la_page_est_relue_avec_son_vrai_titre():
+    # Relecture du 2026-11-29 : seul le rejet « page bloquée » était levé ; une page archivée pour l'encart, relue avec
+    # son vrai titre, restait archivée et rejetée, hors de la file « à valider »
+    url, encart = _doc_encart("mecenat-pour-le-handicap")[1]["externalUrl"], _doc_encart("x")[1]
+    existant = {"externalUrl": url, "title": encart["title"], "deadline": encart["deadline"], "status": "archived",
+                "views": 3, "validation": {"statut": "rejetee", "par": imp.PAR_NETTOYAGE,
+                                           "commentaire": "encart répété sur plusieurs pages du même site (titre et date recopiés)"}}
+    neuf = {"externalUrl": url, "title": "Mécénat pour le handicap 2027", "deadline": datetime(2027, 5, 1, tzinfo=timezone.utc),
+            "status": "draft", "views": 0, "validation": {"statut": "proposee", "par": "", "commentaire": "", "date": ""}}
+    envoi = imp.document_a_envoyer(neuf, True, existant)
+    assert envoi["status"] == "draft" and envoi["validation"]["statut"] == "proposee"
+    assert envoi["title"] == "Mécénat pour le handicap 2027" and "views" not in envoi
+    # Relue avec le même encart (lot partiel, groupe incomplet) : le rejet reste
+    meme = {**neuf, "title": encart["title"], "deadline": encart["deadline"]}
+    assert "validation" not in imp.document_a_envoyer(meme, True, existant)
