@@ -9,24 +9,16 @@ import { Badge } from '../../components/ui/Badge';
 import { Bell, Check, Trash2, Filter, MessageSquare, FileText, AlertCircle, TrendingUp } from 'lucide-react';
 import { MessageErreur } from '../../components/ui/MessageErreur';
 import { annoncer } from '../../utils/annonces';
+import type { Notification } from '../../types';
 
-interface Notification {
-  id: string;
-  userId: string;
-  type: 'system' | 'new_aap' | 'new_message' | 'status_change' | 'deadline_reminder';
-  title: string;
-  message: string;
-  read: boolean;
-  createdAt: Timestamp;
-  relatedEntityId?: string;
-  relatedEntityType?: 'aap' | 'application' | 'message';
-  actionUrl?: string;
-}
+// Notification lue dans Firestore (point 14, tâche 4.1) : le type partagé, avec l'identifiant du document et la date
+// telle que Firestore la rend à la lecture (Timestamp), au lieu d'une interface locale du même nom
+type NotificationLue = Notification & { id: string; createdAt: Timestamp };
 
 export default function NotificationsPage() {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [notifications, setNotifications] = useState<NotificationLue[]>([]);
   const [loading, setLoading] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
@@ -47,7 +39,7 @@ export default function NotificationsPage() {
       const notificationsData = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
-      })) as Notification[];
+      })) as NotificationLue[];
 
       setNotifications(notificationsData);
     } catch (err) {
@@ -107,7 +99,7 @@ export default function NotificationsPage() {
     }
   };
 
-  const handleNotificationClick = async (notification: Notification) => {
+  const handleNotificationClick = async (notification: NotificationLue) => {
     if (!notification.read) {
       await markAsRead(notification.id);
     }
@@ -117,7 +109,7 @@ export default function NotificationsPage() {
     }
   };
 
-  const getNotificationIcon = (type: Notification['type']) => {
+  const getNotificationIcon = (type: NotificationLue['type']) => {
     switch (type) {
       case 'new_message':
         return <MessageSquare className="h-5 w-5 text-primary-600" />;
@@ -132,7 +124,7 @@ export default function NotificationsPage() {
     }
   };
 
-  const getTypeLabel = (type: Notification['type']): string => {
+  const getTypeLabel = (type: NotificationLue['type']): string => {
     const labels = {
       system: 'Système',
       new_aap: 'Nouvel AAP',

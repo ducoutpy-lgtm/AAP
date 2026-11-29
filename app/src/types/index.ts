@@ -317,7 +317,10 @@ export interface FavoriteAap {
   savedAt: Timestamp | Date;
 }
 
-export type NotificationType = 'system' | 'new_aap' | 'deadline' | 'status_change' | 'new_message';
+// Types de notification (point 14, tâche 4.1) : 'deadline_reminder' est la valeur que lit la page des notifications
+// (icône et libellé « Rappel deadline ») ; ce type disait 'deadline'. Aucune écriture ne produit l'une ou l'autre : seules
+// les fonctions serveur, non déployées, écrivent une notification (new_aap, status_change, new_message).
+export type NotificationType = 'system' | 'new_aap' | 'deadline_reminder' | 'status_change' | 'new_message';
 
 export interface Notification {
   id?: string;
