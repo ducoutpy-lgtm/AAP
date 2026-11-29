@@ -3,8 +3,11 @@
 Local (par défaut) : les textes collectés qui sont des pages bloquées sont mis de côté dans `_bloquees/` (la collecte
 suivante relit l'adresse) et leurs entrées sont retirées des fichiers de résultats (fiches et refus), sinon le texte
 relu serait sauté comme « déjà traité ». Base (--base) : fiches de marchés publics et de pages bloquées rejetées et
-archivées ; financeur des fiches de relais corrigé (France 2030, ou « Financeur à préciser »). Les fiches relues par
-Monsieur DUCOUT ne sont jamais touchées : elles sont listées.
+archivées ; financeur des fiches de relais corrigé (France 2030, ou « Financeur à préciser »). Depuis le 2026-11-29
+(piste 1 de docs/DIAGNOSTICS_TYPES.md, choix par défaut D19) : fiches qui ne sont pas des financements (désignations
+de représentants des usagers, agréments, appels à communications), listées avec leur raison dans
+scraping/sources/fiches_non_financement.json, rejetées et archivées avec le motif « pas un financement ». Les fiches
+relues par Monsieur DUCOUT ne sont jamais touchées : elles sont listées.
 
 Essai à blanc par défaut ; --reel écrit après une sauvegarde dans scripts/sauvegardes/.
 
@@ -33,7 +36,10 @@ import import_to_firestore as imp  # noqa: E402
 PAR = imp.PAR_NETTOYAGE  # même libellé que l'import, qui lève les rejets « page bloquée » et « encart » à la relecture
 RESULTATS = ("extraction_api.json", "extraction_api_non_aap.json", "extraction_locale.json", "extraction_locale_non_aap.json")
 MOTIFS = {"marché public": "marché public", "page bloquée": imp.COMMENTAIRE_PAGE_BLOQUEE,
-          "encart répété": imp.COMMENTAIRE_ENCART}
+          "encart répété": imp.COMMENTAIRE_ENCART, "pas un financement": "pas un financement"}
+# Liste relue des fiches qui ne sont pas des financements (identifiant -> titre, financeur, raison) : fichier versionné,
+# écrit à la main ; le rejet qu'elle pose n'est jamais levé par l'import (rejet_du_nettoyage_leve)
+NON_FINANCEMENT = SCRAPING / "sources" / "fiches_non_financement.json"
 
 
 def _rel(chemin: str) -> str:
@@ -54,11 +60,12 @@ def sans_entrees(entrees: list[dict], fichiers: set[str]) -> list[dict]:
 
 
 def plan_base(docs: list[tuple[str, dict]], emetteurs: dict, table: dict, jour: str,
-              corrections: dict | None = None) -> tuple[list[dict], list[str]]:
+              corrections: dict | None = None, non_financement: dict | None = None) -> tuple[list[dict], list[str]]:
     """(plan, relues) : changements à écrire par document, et identifiants des fiches relues par Monsieur DUCOUT qui
     auraient été touchées (jamais écrites ici). Un financeur corrigé par la relecture (corrections_fiches.json) n'est
     jamais recalculé (contre-vérification du 2026-11-26 : « EIT Health » aurait été remplacé)."""
     corrections = corrections or {}
+    non_financement = non_financement or {}
     plan, relues = [], []
     # Encart répété (changement encart-repete, 2026-11-29) : reconnu sur toute la collection, fiches déjà archivées
     # comprises, pour que le groupe reste visible
@@ -69,6 +76,8 @@ def plan_base(docs: list[tuple[str, dict]], emetteurs: dict, table: dict, jour: 
         motif = filtres_pages.fiche_a_exclure(d.get("externalUrl") or "", d.get("description") or "")
         if not motif and (d.get("externalUrl") or "") in encarts:
             motif = "encart répété"
+        if not motif and ident in non_financement:
+            motif = "pas un financement"
         changements: dict = {}
         if motif and not (d.get("status") == "archived" and v.get("statut") == "rejetee"):
             changements = {"status": "archived", "validation": {"statut": "rejetee", "par": PAR, "date": jour,
@@ -125,8 +134,14 @@ def nettoyer_base(reel: bool) -> None:
     db = firestore.client()
     docs = [(s.id, s.to_dict()) for s in db.collection("aap").stream()]  # une seule lecture de la collection
     corrections = json.loads(imp.CORRECTIONS.read_text(encoding="utf-8")) if imp.CORRECTIONS.exists() else {}
-    plan, relues = plan_base(docs, imp.EMETTEURS, imp.FINANCEURS, datetime.now().date().isoformat(), corrections)
+    non_financement = json.loads(NON_FINANCEMENT.read_text(encoding="utf-8")) if NON_FINANCEMENT.exists() else {}
+    plan, relues = plan_base(docs, imp.EMETTEURS, imp.FINANCEURS, datetime.now().date().isoformat(), corrections,
+                             non_financement)
     print(f"Fiches lues : {len(docs)} ; à modifier : {len(plan)} ; relues par Monsieur DUCOUT, laissées : {len(relues)}")
+    absentes = sorted(set(non_financement) - {i for i, _ in docs})
+    print(f"Liste « pas un financement » : {len(non_financement)} fiches, dont {len(absentes)} absentes de la base")
+    for ident in absentes:
+        print(f"  ABSENTE : {ident}")
     for p in plan:
         print(f"  {p['id']} | {str(p['titre'])[:70]} | {json.dumps(p['changements'], ensure_ascii=False)[:120]}")
     for ident in relues:

@@ -90,3 +90,28 @@ def test_plan_de_la_base_compte_les_fiches_deja_archivees_du_groupe():
             _encart("appel-a-projet-prevention-des-violences-des-le-plus-jeune-age")]
     plan, relues = ns.plan_base(docs, {}, {}, "2026-11-29")
     assert [p["id"] for p in plan] == ["id-nouvelle-page"] and relues == []
+
+
+# ------------------------------ fiches qui ne sont pas des financements (piste 1 de docs/DIAGNOSTICS_TYPES.md, D19)
+
+def test_plan_de_la_base_rejette_les_fiches_qui_ne_sont_pas_des_financements():
+    liste = {"cdu": {"raison": "désignation de représentants des usagers"}, "deja": {"raison": "agrément"},
+             "relue": {"raison": "appel à communications"}}
+    docs = [("cdu", _doc(title="Commission des usagers : désignation des représentants des usagers")),
+            ("deja", _doc(status="archived", validation={"statut": "rejetee", "par": "x"})),
+            ("relue", _doc(validation={"statut": "validee", "par": imp.RELECTEUR})),
+            ("normale", _doc())]
+    plan, relues = ns.plan_base(docs, {}, {}, "2026-11-30", non_financement=liste)
+    # La fiche relue par Monsieur DUCOUT n'est jamais écrite, celle déjà rejetée n'est pas réécrite
+    assert [p["id"] for p in plan] == ["cdu"] and relues == ["relue"]
+    rejet = {"statut": "rejetee", "par": imp.PAR_NETTOYAGE, "date": "2026-11-30", "commentaire": "pas un financement"}
+    assert plan[0]["changements"] == {"status": "archived", "validation": rejet}
+    # Le rejet tient au ré-import suivant (seuls les rejets « page bloquée » et « encart » sont levés par l'import)
+    assert not imp.rejet_du_nettoyage_leve({"validation": rejet, "title": "x"}, {"title": "x", "externalUrl": "u"})
+
+
+def test_liste_des_fiches_qui_ne_sont_pas_des_financements():
+    import json
+    liste = json.loads(ns.NON_FINANCEMENT.read_text(encoding="utf-8"))
+    assert len(liste) == 13
+    assert all(i.startswith("scraped-") and e["raison"] and e["titre"] for i, e in liste.items())

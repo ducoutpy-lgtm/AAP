@@ -549,7 +549,12 @@ Pourquoi : des fiches reprenaient l'écran anti-robot du site source (Grand Est)
   --base` les archive (motif « encart répété ») ; seule est gardée la page dont l'adresse reprend au moins la moitié
   des mots du titre (`filtres_pages.encarts_repetes`) ; la règle s'applique par version de fiche (une version de la
   même adresse au vrai titre reste) et un rejet « encart répété » est levé à l'import quand la page relue n'a plus le
-  titre et la date de l'encart.
+  titre et la date de l'encart ;
+- fiches qui ne sont pas des financements (2026-11-29, piste 1 de `docs/DIAGNOSTICS_TYPES.md`, choix par défaut D19) :
+  désignations de représentants des usagers, agréments, appels à communications, listés à la main avec leur raison
+  dans `sources/fiches_non_financement.json` (13 fiches) ; `nettoyer_selection.py --base` les rejette et les archive
+  (motif « pas un financement ») et dit combien de fiches de la liste sont absentes de la base ; ce rejet n'est jamais
+  levé par l'import.
 
 Nettoyage de l'existant, essai à blanc par défaut, sauvegarde avant toute écriture :
 
