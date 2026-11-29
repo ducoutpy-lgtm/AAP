@@ -54,6 +54,9 @@ const CODES_PAR_TYPE: Record<string, string[]> = {
   'fam-mas': ['MAS', 'FAM', 'EAM'],
 };
 const CODES_CONNUS = new Set(Object.values(CODES_PAR_TYPE).flat());
+// Catégories que la consigne de l'extraction sait nommer (scraping/extractor.py : « MCO, SSR, EHPAD, SSIAD, HAD, IME,
+// autre ») : une MAS, un FAM ou un EAM n'y est qu'« autre »
+const CODES_DE_L_EXTRACTION = new Set(['MCO', 'SSR', 'EHPAD', 'SSIAD', 'HAD', 'IME']);
 const SANITAIRE = new Set([
   'mco',
   'smr',
@@ -173,8 +176,11 @@ export function evaluerAppel<T extends AppelReco>(
   const codesFiche = (aap.structureTypeEligible ?? []).map((c) => c.trim().toUpperCase()).filter(Boolean);
   const cites = codesFiche.filter((c) => codesProfil.includes(c));
   // Piste 3 des dix diagnostics types (docs/DIAGNOSTICS_TYPES.md, choix D19 du 2026-11-29) : « autre » ne dit rien du
-  // public visé et ne compte plus ; une fiche « IME, autre » est écartée pour un EHPAD, une fiche « autre » seule reste
-  const codesNommes = codesFiche.filter((c) => c !== 'AUTRE');
+  // public visé et ne compte plus ; une fiche « IME, autre » est écartée pour un EHPAD, une fiche « autre » seule reste.
+  // Relecture adverse du 2026-11-29 : seulement pour un type que l'extraction sait nommer ; pour un FAM, une MAS ou un
+  // EAM, « autre » peut être son nom, et il garde la fiche comme avant la piste 3
+  const autreSansSens = codesProfil.some((c) => CODES_DE_L_EXTRACTION.has(c));
+  const codesNommes = autreSansSens ? codesFiche.filter((c) => c !== 'AUTRE') : codesFiche;
   if (cites.length > 0) {
     points += 3;
     raisons.push(`Cite votre type d'établissement (${cites[0]})`);

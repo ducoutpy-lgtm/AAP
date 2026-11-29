@@ -39,7 +39,10 @@ discutables, 11 hors sujet**.
 - **Piste 3, type « autre »** (`recommandations.ts`, `evaluerAppel`, règle partagée par le diagnostic, le filtre
   « Adaptés à votre structure » et les recommandations) : la mention « autre » parmi les types cités ne compte plus ;
   une fiche « IME, autre » est écartée pour un EHPAD, une fiche « autre » seule, ou avec un type non répertorié
-  (« handicap »), reste.
+  (« handicap »), reste. Sauf pour un FAM, une MAS ou un EAM (relecture adverse du 29/11 au soir) : la consigne de
+  l'extraction ne sait les nommer que « autre », et l'appel de l'ARS Bretagne « MAS tous modes d'accueil, EAM accueil
+  de jour », lu « SSIAD, autre », leur était retiré ; pour eux « autre » garde la fiche, comme avant la piste. Aucun des
+  dix cas n'est concerné.
 - **Piste 4, profils indéterminés** (`diagnostic.ts`, `retenuPourLaStructure`) : pour un type « autre » ou un statut
   sans destinataire déduit, un appel dont les objets comptent « recherche et innovation » est écarté, même avec
   d'autres objets, sauf profil de recherche (type « recherche » ou statut laboratoire). Lecture retenue : celle de la

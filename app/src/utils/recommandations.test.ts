@@ -106,6 +106,17 @@ describe('evaluerAppel', () => {
     ).not.toBeNull();
   });
 
+  // Relecture adverse du 2026-11-29 : la consigne de l'extraction (scraping/extractor.py) ne nomme que MCO, SSR, EHPAD,
+  // SSIAD, HAD et IME ; une MAS, un FAM ou un EAM n'y est qu'« autre » (appel de l'ARS Bretagne « MAS tous modes
+  // d'accueil, EAM accueil de jour », lu « SSIAD, autre », écarté pour une MAS par la piste 3)
+  it('garde pour un FAM, une MAS ou un EAM une fiche qui les range dans « autre »', () => {
+    const mas = { ...ehpad, typeEtablissement: 'fam-mas' };
+    expect(evaluerAppel(appel('a', { structureTypeEligible: ['SSIAD', 'autre'] }), mas as never)).not.toBeNull();
+    expect(evaluerAppel(appel('b', { structureTypeEligible: ['IME', ' Autre '] }), mas as never)).not.toBeNull();
+    // Sans « autre », un type connu d'un autre établissement écarte toujours la fiche
+    expect(evaluerAppel(appel('c', { structureTypeEligible: ['SSIAD'] }), mas as never)).toBeNull();
+  });
+
   it('écarte un champ ou un objet qui contredit le profil, garde une fiche sans domaine avec réserve', () => {
     const recherche = { destinataires: ['prive-non-lucratif'], objets: ['recherche-innovation'] };
     expect(

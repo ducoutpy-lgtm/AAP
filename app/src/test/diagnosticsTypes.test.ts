@@ -13,7 +13,14 @@
 // désormais 9 cartes pertinentes, 10 discutables et 11 hors sujet (8, 7 et 15 avant).
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import vitrineFigee from './donnees/vitrine_2026-11-29.json';
-import { diagnostiquer, type ReponsesDiagnostic, type Vitrine } from '../utils/diagnostic';
+import {
+  appelDepuisVitrine,
+  diagnostiquer,
+  profilDepuisReponses,
+  retenuPourLaStructure,
+  type ReponsesDiagnostic,
+  type Vitrine,
+} from '../utils/diagnostic';
 import { champDuProfil, destinatairesDuProfil } from '../utils/recommandations';
 import { regionDepuisCodePostal } from '../pages/onboarding/parcours';
 
@@ -162,5 +169,16 @@ describe('dix diagnostics types sur la vitrine du 2026-11-29', () => {
     // Les cartes de la région d'abord, puis les nationales (D1)
     const rangs = r.cartes.map((c) => (c.appel.territoires.includes(region) ? 0 : 1));
     expect(rangs, nom).toEqual([...rangs].sort((a, b) => a - b));
+  });
+
+  // Relecture adverse du 2026-11-29 : la piste 3 écartait pour une MAS l'appel de l'ARS Bretagne qui la nomme (types
+  // lus « SSIAD, autre », l'extraction ne sachant nommer une MAS que « autre »)
+  it("MAS associative, Saint-Brieuc (22) : l'appel « MAS tous modes d'accueil, EAM accueil de jour » est retenu", () => {
+    const profil = profilDepuisReponses({ type: 'fam-mas', statut: 'association', codePostal: '22000' });
+    const appel = vitrine.appels.find((a) => a.id === 'scraped-1c2df110c228010e')!;
+    expect(appel.titre).toContain("MAS tous modes d'accueil");
+    expect(appel.types).toEqual(['SSIAD', 'autre']);
+    // Même fonction pour le diagnostic et le filtre « Adaptés à votre structure »
+    expect(retenuPourLaStructure(appelDepuisVitrine(appel), profil)).not.toBeNull();
   });
 });
