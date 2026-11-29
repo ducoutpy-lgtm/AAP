@@ -4,6 +4,26 @@
 
 export const TAILLE_MAX_PDF = 20 * 1024 * 1024;
 
+// Message de la lecture du dossier en échec (note du 2026-11-29, constat 15). Les codes ci-dessous portent un message
+// français écrit par la fonction preremplirCandidature (functions/src/ia/preremplirCandidature.ts) : il est gardé. Tout
+// autre échec (fonction pas encore déployée : functions/not-found ou functions/internal, réseau, fichier illisible)
+// portait le texte anglais du SDK (« not-found », « internal ») : il est remplacé par un message général.
+const CODES_MESSAGE_DE_LA_FONCTION = new Set([
+  'functions/invalid-argument',
+  'functions/resource-exhausted',
+  'functions/failed-precondition',
+  'functions/unauthenticated',
+  'functions/unavailable',
+]);
+
+export function messageLectureDossier(err: unknown): string {
+  const code = (err as { code?: unknown } | null)?.code;
+  if (typeof code === 'string' && CODES_MESSAGE_DE_LA_FONCTION.has(code) && err instanceof Error && err.message) {
+    return `Lecture du dossier impossible : ${err.message}`;
+  }
+  return 'Lecture automatique du dossier indisponible pour le moment : remplissez le formulaire.';
+}
+
 export function verifierFichierPdf(fichier: { name: string; type: string; size: number }): string | null {
   const nom = fichier.name.toLowerCase();
   if (!(fichier.type === 'application/pdf' || nom.endsWith('.pdf'))) {

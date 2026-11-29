@@ -20,6 +20,7 @@ import { db, storage, functions } from '../../config/firebase';
 import {
   fusionner,
   LIBELLES_CONFIANCE,
+  messageLectureDossier,
   preRemplissageDepuis,
   verifierFichierPdf,
   type ChampsLus,
@@ -107,8 +108,7 @@ export default function ApplicationFormPage() {
         prev.some((d) => d.name === fichier.name && d.size === fichier.size) ? prev : [...prev, fichier],
       );
     } catch (err) {
-      const message = err instanceof Error ? err.message : '';
-      setError(message ? `Lecture du dossier impossible : ${message}` : 'Lecture du dossier impossible');
+      setError(messageLectureDossier(err));
     } finally {
       setLecture(false);
     }

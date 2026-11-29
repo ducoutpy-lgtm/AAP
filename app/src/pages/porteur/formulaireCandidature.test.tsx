@@ -31,6 +31,7 @@ vi.mock('firebase/firestore', () => ({
 }));
 
 import { getDoc } from 'firebase/firestore';
+import { httpsCallable } from 'firebase/functions';
 import ApplicationFormPage from './ApplicationFormPage';
 
 const ouvrir = () =>
@@ -107,5 +108,41 @@ describe('formulaire de candidature : erreur annoncée', () => {
     ouvrir();
     fireEvent.click(await screen.findByRole('button', { name: 'Suivant' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Donnez un titre à votre projet/);
+  });
+});
+
+// Pré-remplissage depuis un PDF (note du 2026-11-29, application, constat 15) : tant que la fonction serveur n'est pas
+// déployée, le SDK rejette avec un code functions/not-found ou functions/internal et un message anglais (« not-found »),
+// affiché tel quel. Les messages écrits par la fonction elle-même (invalid-argument, resource-exhausted...) sont en
+// français et restent affichés.
+describe('formulaire de candidature : lecture du dossier PDF en échec', () => {
+  const deposer = async (rejet: { code: string; message: string }) => {
+    // Erreur du SDK : une Error qui porte un code (FirebaseError)
+    const erreur = Object.assign(new Error(rejet.message), { code: rejet.code });
+    vi.mocked(httpsCallable).mockReturnValue((() => Promise.reject(erreur)) as unknown as ReturnType<
+      typeof httpsCallable
+    >);
+    ouvrir();
+    await screen.findByRole('heading', { name: 'Candidater : Prévention des chutes' });
+    const champ = document.querySelector('input[type="file"][accept*="pdf"]') as HTMLInputElement;
+    const fichier = new File(['%PDF-1.4'], 'dossier.pdf', { type: 'application/pdf' });
+    fireEvent.change(champ, { target: { files: [fichier] } });
+    return screen.findByRole('alert');
+  };
+
+  it('fonction absente (functions/not-found) : message français, pas « not-found »', async () => {
+    const alerte = await deposer({ code: 'functions/not-found', message: 'not-found' });
+    expect(alerte).toHaveTextContent(
+      'Lecture automatique du dossier indisponible pour le moment : remplissez le formulaire.',
+    );
+    expect(alerte).not.toHaveTextContent('not-found');
+  });
+
+  it('message écrit par la fonction (functions/resource-exhausted) : gardé', async () => {
+    const alerte = await deposer({
+      code: 'functions/resource-exhausted',
+      message: 'Service de lecture saturé, réessayez dans une minute',
+    });
+    expect(alerte).toHaveTextContent('Service de lecture saturé, réessayez dans une minute');
   });
 });
