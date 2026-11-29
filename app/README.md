@@ -245,30 +245,51 @@ linté.
 app/
 ├── src/
 │   ├── components/
-│   │   ├── guards/          # Route guards (Protected, Role, Subscription)
-│   │   └── ui/              # Composants UI réutilisables
+│   │   ├── demarrage/       # Liste « Démarrer (n/4) » des premiers pas, après l'inscription
+│   │   ├── diagnostic/      # Diagnostic de l'accueil (trois appels montrés sans compte)
+│   │   ├── guards/          # Gardes des routes (connexion, rôle, abonnement)
+│   │   ├── layout/          # Gabarit commun : en-tête, menus par rôle, annonces, pied de page, titres
+│   │   ├── offres/          # Grille des offres (tarifs et choix d'abonnement)
+│   │   ├── profil/          # Cartes de Mon profil (préférence de courriel, textes réutilisables)
+│   │   └── ui/              # Composants réutilisables (bouton, carte, champs, fenêtres, messages)
 │   ├── config/
 │   │   ├── firebase.ts      # Configuration Firebase
-│   │   └── stripe.ts        # Configuration Stripe
+│   │   └── stripe.ts        # Configuration Stripe (non branché)
 │   ├── contexts/
-│   │   └── AuthContext.tsx  # Context d'authentification
+│   │   ├── AuthContext.tsx  # Compte connecté et son profil
+│   │   └── profil.ts        # Fusion du profil relu avec le profil en mémoire
+│   ├── hooks/               # Favoris, fenêtre de confirmation, marques de la liste de démarrage
 │   ├── pages/
-│   │   ├── public/          # Pages publiques
-│   │   ├── auth/            # Pages d'authentification
-│   │   ├── porteur/         # Pages porteur
-│   │   └── financeur/       # Pages financeur
+│   │   ├── admin/           # Administration : tableau de bord, contrôle des appels (aaps/), comptes,
+│   │   │                    #   testeurs, statistiques, appels externes
+│   │   ├── auth/            # Connexion, inscription, mot de passe oublié
+│   │   ├── common/          # Pages de tous les rôles : calendrier, messagerie, notifications, avis, 404
+│   │   ├── financeur/       # Espace financeur : tableau de bord, appels, candidatures reçues, évaluation
+│   │   ├── legal/           # Mentions légales, CGU, confidentialité
+│   │   ├── onboarding/      # Parcours d'intégration en trois écrans
+│   │   ├── porteur/         # Espace candidat : recherche, fiche, candidature, suivi, recommandations
+│   │   ├── profile/         # Complétion du profil et page Mon profil
+│   │   ├── public/          # Pages publiques : accueil, fonctionnalités, tarifs, financeurs, FAQ, contact
+│   │   └── subscription/    # Choix de l'offre, retour du paiement (Stripe non branché)
+│   ├── services/            # Accès à Firestore : appels, copie des appels publiés, journal, favoris,
+│   │                        #   messagerie, export et suppression du compte, essais, compteur des diagnostics
+│   ├── test/                # Outils communs des tests (préparation de jest-dom, routes de App.tsx)
 │   ├── types/
 │   │   └── index.ts         # Types TypeScript
+│   ├── utils/               # Fonctions pures testées sans React ni Firebase (dates, recherche, libellés,
+│   │                        #   annonces, erreurs, coûts, journal...)
 │   ├── App.tsx              # Routes principales
 │   ├── main.tsx             # Point d'entrée
 │   └── index.css            # Styles globaux
 ├── functions/
 │   └── src/
-│       ├── auth/            # Triggers auth
-│       ├── applications/    # Triggers candidatures
+│       ├── auth/            # Déclencheurs à la création d'un compte
+│       ├── applications/    # Déclencheurs des candidatures
+│       ├── ia/              # Pré-remplissage d'une candidature depuis un PDF
 │       ├── payments/        # Paiements Stripe
 │       └── scheduled/       # Fonctions planifiées
-├── public/                  # Assets publics
+├── tests/                   # Tests des règles Firestore et Storage (npm run test:rules)
+├── public/                  # Fichiers servis tels quels
 ├── .env.example             # Variables d'environnement exemple
 ├── package.json
 ├── tsconfig.json
