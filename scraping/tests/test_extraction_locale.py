@@ -170,3 +170,51 @@ def test_liens_par_source_saute_un_liens_json_coupe(tmp_path, monkeypatch):
         (tmp_path / sid / "liens.json").write_text(contenu, encoding="utf-8")
     assert extraction_locale.liens_par_source([{"id": "s0"}, {"id": "s1"}]) == {
         "s0": [], "s1": [{"href": "https://x/a", "texte": "A"}]}
+
+
+def _veille_locale_simulee(tmp_path, monkeypatch, en_panne: set[str]):
+    """Lance extraction_locale.main (--extraire --sans-pdf) sur deux textes, le vrai echantillon.extraire et un faux
+    Ollama : délai dépassé pour les adresses de en_panne, refus (« pas un appel ») pour les autres."""
+    import echantillon
+    dossier = tmp_path / "decouverte" / "src" / "fiches"
+    dossier.mkdir(parents=True, exist_ok=True)
+    textes = []
+    for nom in ("a", "b"):
+        chemin = dossier / f"{nom}.txt"
+        chemin.write_text(f"https://x/{nom}\nlien\n\ntexte de la page {nom}", encoding="utf-8")
+        textes.append(({"id": "src", "nom": "S"}, chemin))
+    for module in (echantillon, extraction_locale):
+        monkeypatch.setattr(module, "ICI", tmp_path)
+    resultats = tmp_path / "results"
+    resultats.mkdir(exist_ok=True)
+    monkeypatch.setattr(echantillon, "RESULTS", resultats)
+    for nom in ("SORTIE_API", "SORTIE_VEILLE_LOCALE"):
+        monkeypatch.setattr(extraction_locale, nom, resultats / getattr(extraction_locale, nom).name)
+    monkeypatch.setattr(extraction_locale, "rubriques", lambda ids=None: [])
+    monkeypatch.setattr(echantillon, "fiches_disponibles", lambda sources: list(textes))
+
+    def ollama(modele, messages, schema):
+        if any(f"https://x/{nom}" in messages[-1]["content"] for nom in en_panne):
+            raise TimeoutError("timed out")
+        return {"est_aap": False, "raison": "liste d'appels"}
+    monkeypatch.setattr(echantillon, "appeler_ollama", ollama)
+    monkeypatch.setattr(sys, "argv", ["extraction_locale.py", "--extraire", "--sans-pdf"])
+    return extraction_locale.main()
+
+
+def test_extraction_rend_un_code_non_nul_quand_des_appels_au_modele_echouent(tmp_path, monkeypatch):
+    """Note du 2026-11-29, point 5 : extraction_locale.py rendait 0 même quand des appels au modèle échouaient ; le bilan
+    de veille.cmd ne les comptait pas. Les autres textes sont traités quand même (b est refusé), puis le code est rendu."""
+    from fichiers_resultats import CODE_TEXTES_EN_ECHEC
+    assert _veille_locale_simulee(tmp_path, monkeypatch, en_panne={"a"}) == CODE_TEXTES_EN_ECHEC
+    refus = json.loads((tmp_path / "results" / "extraction_veille_locale_non_aap.json").read_text(encoding="utf-8"))
+    assert [r["url"] for r in refus] == ["https://x/b"]
+
+
+def test_extraction_rend_zero_sans_nouvel_echec(tmp_path, monkeypatch):
+    """Un texte écarté lors d'un passage précédent (trois échecs) n'est pas recompté : il n'y a eu aucun appel en échec."""
+    erreurs = tmp_path / "results" / "extraction_veille_locale.errors.json"
+    erreurs.parent.mkdir(parents=True)
+    erreurs.write_text(json.dumps([{"fichier": str(Path("decouverte") / "src" / "fiches" / "a.txt"),
+                                    "erreur": "TimeoutError: timed out", "tentatives": 3}]), encoding="utf-8")
+    assert _veille_locale_simulee(tmp_path, monkeypatch, en_panne={"a"}) == 0

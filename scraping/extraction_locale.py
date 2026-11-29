@@ -19,6 +19,9 @@ Usage (depuis scraping/, environnement .venv) :
 V4 (changement extraction-api-v4, décision de Monsieur DUCOUT du 2026-10-19) : même chaîne, moteur API payant ; le
 devis est écrit avant tout appel, le plafond cumulé arrête l'outil avant l'appel qui le dépasserait. Sans --moteur api,
 aucun appel à l'API Anthropic n'est fait par ce script.
+
+Code de sortie de --extraire (note du 2026-11-29, point 5) : 3 (fichiers_resultats.CODE_TEXTES_EN_ECHEC) quand des
+appels au modèle ont échoué pendant le passage, les autres textes étant traités ; 0 sinon ; 1 sur une erreur qui arrête.
 """
 from __future__ import annotations
 
@@ -26,6 +29,7 @@ import argparse
 import asyncio
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import httpx
@@ -34,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import echantillon  # noqa: E402
 import lecture_pdf  # noqa: E402
 from echantillon import DOSSIER, FICHIERS_IGNORES, ICI, RESULTS, lire_fiche, nettoyer_texte, nom_fiche  # noqa: E402
+from fichiers_resultats import CODE_TEXTES_EN_ECHEC, echecs_du_passage  # noqa: E402
 
 REGISTRE = ICI / "sources" / "registre.json"
 SORTIE = RESULTS / "extraction_locale.json"
@@ -229,6 +234,21 @@ async def collecter(sources: list[dict], pdf: bool = False) -> None:
 
 # ---------------------------------------------------------------- entrée
 
+def extraire_et_compter(chemin_sortie: Path, extraction: Callable[[], None]) -> int:
+    """Lance l'extraction, puis rend CODE_TEXTES_EN_ECHEC si des appels au modèle ont échoué pendant ce passage, 0 sinon
+    (note du 2026-11-29, point 5 : l'outil rendait 0 et le bilan de veille.cmd ne comptait pas ces échecs). Les autres
+    textes sont traités quand même ; le journal dit combien de textes ont échoué et où les trouver."""
+    chemin_echecs = chemin_sortie.with_name(chemin_sortie.stem + ".errors.json")
+    avant = echantillon._charger_liste(chemin_echecs)
+    extraction()
+    du_passage = echecs_du_passage(avant, echantillon._charger_liste(chemin_echecs))
+    if not du_passage:
+        return 0
+    print(f"{len(du_passage)} textes en échec à ce passage (appels au modèle), liste dans {chemin_echecs} : code de "
+          f"sortie {CODE_TEXTES_EN_ECHEC}, les autres textes ont été traités")
+    return CODE_TEXTES_EN_ECHEC
+
+
 def main() -> int:
     from utils import ensure_utf8_stdout
     ensure_utf8_stdout()
@@ -252,6 +272,7 @@ def main() -> int:
 
     ids = {i.strip() for i in args.ids.split(",")} if args.ids else None
     sources = rubriques(ids)
+    code = 0  # CODE_TEXTES_EN_ECHEC si des appels au modèle échouent pendant l'extraction (extraire_et_compter)
 
     if args.collecter:
         asyncio.run(collecter(sources, pdf=args.pdf))
@@ -273,24 +294,27 @@ def main() -> int:
         if args.dry_run:
             print("Essai à blanc : aucun appel, rien d'écrit.")
             return 0
-        echantillon.extraire_api({}, modele, args.limite, args.plafond, chemin_sortie=SORTIE_API,
-                                 fiches=disponibles, metadonnees={"a_verifier": True})
+        code = extraire_et_compter(SORTIE_API, lambda: echantillon.extraire_api(
+            {}, modele, args.limite, args.plafond, chemin_sortie=SORTIE_API, fiches=disponibles,
+            metadonnees={"a_verifier": True}))
     elif args.extraire and args.seulement_pdf:
         pdf = textes_pdf_locaux(echantillon.fiches_disponibles(sources))
         print(f"Chaîne locale des PDF : {len(pdf)} textes à extraire (au plus {args.limite or 'tous'} cette nuit), modèle "
               f"{modele}, zéro euro.")
-        echantillon.extraire(sources, MOTEUR, modele, args.limite, chemin_sortie=SORTIE_PDF_LOCALE,
-                             metadonnees={"a_verifier": True}, fiches=pdf)
+        code = extraire_et_compter(SORTIE_PDF_LOCALE, lambda: echantillon.extraire(
+            sources, MOTEUR, modele, args.limite, chemin_sortie=SORTIE_PDF_LOCALE, metadonnees={"a_verifier": True},
+            fiches=pdf))
     elif args.extraire and args.sans_pdf:
         # Veille du lundi en local (veille-modele-local, 2026-11-21) : fichier à part, la V3 d'octobre reste figée
         web = textes_veille_locale(echantillon.fiches_disponibles(sources))
         print(f"Veille locale : {len(web)} pages web à extraire (au plus {args.limite or 'toutes'} cette fois), modèle "
               f"{modele}, zéro euro.")
-        echantillon.extraire(sources, MOTEUR, modele, args.limite, chemin_sortie=SORTIE_VEILLE_LOCALE,
-                             metadonnees={"a_verifier": True}, fiches=web)
+        code = extraire_et_compter(SORTIE_VEILLE_LOCALE, lambda: echantillon.extraire(
+            sources, MOTEUR, modele, args.limite, chemin_sortie=SORTIE_VEILLE_LOCALE, metadonnees={"a_verifier": True},
+            fiches=web))
     elif args.extraire:
-        echantillon.extraire(sources, MOTEUR, modele, args.limite, chemin_sortie=SORTIE,
-                             metadonnees={"a_verifier": True})
+        code = extraire_et_compter(SORTIE, lambda: echantillon.extraire(
+            sources, MOTEUR, modele, args.limite, chemin_sortie=SORTIE, metadonnees={"a_verifier": True}))
     if args.bilan:
         nb_liens = sum(len(l) for l in liens_par_source(sources).values())
         nb_textes = len(echantillon.fiches_disponibles(sources))
@@ -302,7 +326,7 @@ def main() -> int:
         print(bilan(len(sources), nb_liens, nb_textes, produites, refusees, echecs))
     if not any([args.collecter, args.extraire, args.bilan]):
         parser.print_help()
-    return 0
+    return code
 
 
 if __name__ == "__main__":

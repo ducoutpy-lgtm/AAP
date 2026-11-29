@@ -72,6 +72,14 @@ def retirer_echec(echecs: list[dict], fichier: str) -> bool:
     return retire
 
 
+def echecs_du_passage(avant: list[dict], apres: list[dict]) -> list[dict]:
+    """Échecs notés pendant un passage, d'après la liste .errors.json lue avant et après (fonction pure) : texte nouveau
+    en échec, ou tentative de plus pour un texte déjà en échec. Un ancien échec qui n'a pas été retenté n'est pas
+    recompté (note du 2026-11-29, point 5)."""
+    tentatives = {e.get("fichier"): int(e.get("tentatives") or 1) for e in avant}
+    return [e for e in apres if int(e.get("tentatives") or 1) > tentatives.get(e.get("fichier"), 0)]
+
+
 def echecs_definitifs(echecs: list[dict]) -> set[str]:
     """Textes écartés : ceux qui ont échoué TENTATIVES_MAX fois (un ancien échec sans compteur vaut une tentative)."""
     return {e["fichier"] for e in echecs if int(e.get("tentatives") or 1) >= TENTATIVES_MAX}

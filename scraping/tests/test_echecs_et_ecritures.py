@@ -64,3 +64,12 @@ def test_un_seul_journal_des_couts_quel_que_soit_le_dossier_de_lancement():
     import extractor
     assert extractor.COST_LOG_FILE.is_absolute()
     assert extractor.COST_LOG_FILE == e.JOURNAL_COUTS == analyze_costs.LOG_FILE
+
+
+def test_echecs_du_passage_compte_les_nouveaux_et_les_tentatives_de_plus():
+    """Note du 2026-11-29, point 5 : le code de sortie de l'extraction compte les échecs de ce passage seulement."""
+    from fichiers_resultats import echecs_du_passage
+    avant = [{"fichier": "a.txt", "tentatives": 1}, {"fichier": "b.txt", "tentatives": 3}, {"fichier": "c.txt"}]
+    apres = [{"fichier": "a.txt", "tentatives": 2}, {"fichier": "b.txt", "tentatives": 3}, {"fichier": "c.txt"},
+             {"fichier": "d.txt", "tentatives": 1}]
+    assert [e["fichier"] for e in echecs_du_passage(avant, apres)] == ["a.txt", "d.txt"]
