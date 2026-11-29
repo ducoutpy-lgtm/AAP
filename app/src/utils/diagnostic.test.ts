@@ -276,6 +276,26 @@ describe('profil indéterminé : appels de recherche écartés (piste 4)', () =>
     ];
     expect(diagnostiquer(ehpad, ehpadPublic91).total).toBe(1);
   });
+
+  // Relecture adverse du 2026-11-29 (choix par défaut D19, à revoir) : un compte indéterminé (MSP en exercice coordonné)
+  // qui a déclaré « recherche et innovation » dans ses objets perdait, dans le filtre « Adaptés à votre structure », tout
+  // appel mixte qui compte la recherche. L'appel de recherche seule reste écarté par evaluerAppel en mode diagnostic, qui
+  // ignore les objets du projet (décision D1)
+  it('compte indéterminé qui déclare la recherche dans ses objets : le filtre garde les appels mixtes', () => {
+    const msp = profilDepuisReponses({ type: 'msp', statut: 'exercice-coordonne', codePostal: '91000' });
+    const titres = (objetsProjet: string[]) =>
+      adaptesAMaStructure(appels.map(appelDepuisVitrine), { ...msp, objetsProjet }).map((a) => a.title);
+    expect(titres(['recherche-innovation', 'coordination-parcours'])).toEqual([
+      'Appel soins',
+      'Appel recherche-equipement',
+    ]);
+    // Sans la recherche dans ses objets, ou sans objets (diagnostic de l'accueil) : inchangé
+    expect(titres(['coordination-parcours'])).toEqual(['Appel soins']);
+    expect(titres([])).toEqual(['Appel soins']);
+    expect(
+      ids(diagnostiquer(appels, { type: 'msp', statut: 'exercice-coordonne', codePostal: '91000' }).cartes),
+    ).toEqual(['soins']);
+  });
 });
 
 // Correction C4 de la relecture du diagnostic public (2026-11-27, décision « Ce soir ») : pour le type « Autre » ou un

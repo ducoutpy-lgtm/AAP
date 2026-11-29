@@ -108,12 +108,15 @@ export function appelDepuisVitrine(e: AppelVitrine): AppelReco {
 // Piste 4 des dix diagnostics types (docs/DIAGNOSTICS_TYPES.md, choix D19 du 2026-11-29) : pour ce profil, un appel dont
 // les objets comptent la recherche et l'innovation est écarté aussi, même avec d'autres objets (les appels de recherche
 // seule le sont déjà par evaluerAppel), sauf profil de recherche ; sans quoi les appels de recherche « ouverts à toute
-// structure » prenaient les cartes d'une MSP ou d'une structure « autre »
+// structure » prenaient les cartes d'une MSP ou d'une structure « autre ».
+// Relecture adverse du 2026-11-29 (choix par défaut D19, à revoir) : un compte qui déclare la recherche dans ses objets
+// du projet est un profil de recherche ; le diagnostic de l'accueil n'a pas d'objets et ne change pas. Pour ce compte,
+// le filtre montre donc plus d'appels que le nombre annoncé par le diagnostic de l'accueil (égalité du constat C4)
 export function retenuPourLaStructure<T extends AppelReco>(aap: T, profil: ProfilReco) {
   const indetermine = profil.typeEtablissement === 'autre' || destinatairesDuProfil(profil.structureType).length === 0;
   if (indetermine && !(aap.qualification?.destinataires ?? []).includes('tous')) return null;
   const recherche = (aap.qualification?.objets ?? []).includes('recherche-innovation');
-  if (indetermine && recherche && !profilDeRecherche(profil)) return null;
+  if (indetermine && recherche && !profilDeRecherche(profil, profil.objetsProjet ?? [])) return null;
   return evaluerAppel(aap, profil, { diagnostic: true });
 }
 

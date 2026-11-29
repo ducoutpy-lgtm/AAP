@@ -67,7 +67,14 @@ discutables, 11 hors sujet**. Lecture stricte de la piste 3 (relecture adverse d
   le 2026-11-13 et n'aurait rien changé. Effet fort : la MSP passe de 21 à 5 appels, la structure « autre » de 19 à 3 ;
   ne sont plus proposés l'appel ReSP-Ir (recherche en soins primaires), qui pouvait intéresser une MSP, ni, pour la
   structure « autre », l'appel de la CNSA « Expérimenter pour accompagner l'évolution de l'offre médico-sociale ».
-  `[À VALIDER — Monsieur DUCOUT]`
+  `[À VALIDER — Monsieur DUCOUT]` Relecture adverse du 29/11 au soir (choix par défaut D19, à revoir) : un compte qui
+  a déclaré « recherche et innovation » dans les objets de son projet compte aussi comme profil de recherche dans le
+  filtre « Adaptés à votre structure » ; il retrouve les appels mixtes qui comptent la recherche (mesure sur la vitrine
+  figée : MSP de Rennes connectée avec ces objets, 21 appels dont ReSP-Ir, au lieu de 5 ; structure « autre » de
+  Guadeloupe, 19 au lieu de 3). Les appels de recherche seule restent écartés du filtre : en mode diagnostic,
+  `evaluerAppel` ignore les objets du projet (décision D1). Le diagnostic de l'accueil n'a pas d'objets : les dix cas
+  ne changent pas. Conséquence : pour un tel compte, le filtre montre plus d'appels que le nombre annoncé par le
+  diagnostic de l'accueil (l'égalité du constat C4 ne vaut plus pour lui), ce qui est voulu.
 - **Piste 7, libellés** : « Ouvert aux Privé non lucratif (associations, fondations, ESPIC), votre statut » devient
   « Ouvert à votre statut : privé non lucratif (associations, fondations, ESPIC) » (de même pour les autres statuts).
   La seconde moitié de la piste (raison « Cite votre type d'établissement » affichée en premier) n'est pas faite.
@@ -381,8 +388,8 @@ base de demain aura changé (veille du lundi, tri, nouvelles fiches).
 
 Vérifié : les dix diagnostics calculés par `diagnostiquer()` du code après les pistes 3, 4 et 7 sur la vitrine figée du
 2026-11-29, date figée au 2026-11-29 (`npx vitest run src/test/diagnosticsTypes.test.ts src/utils/diagnostic.test.ts
-src/utils/recommandations.test.ts src/pages/porteur/premiereArrivee.test.tsx src/pages/public/accueil.test.tsx` : 5 fichiers, 80 tests verts
-après la lecture stricte de la piste 3) ;
+src/utils/recommandations.test.ts src/pages/porteur/premiereArrivee.test.tsx src/pages/public/accueil.test.tsx` : 5 fichiers, 81 tests verts
+après la lecture stricte de la piste 3 et les objets du compte dans la piste 4) ;
 les propriétés de D1 et de la piste 4 et l'ordre « région d'abord » pour les 30 cartes ; les chiffres, les cartes et les
 deux raisons affichées de ce document, tirés du même calcul ; les appels écartés par chaque piste (calcul comparé à
 l'ancienne règle) ; la simulation de la piste 1 (même calcul, sans les 13 fiches) ; la description et l'éligibilité
