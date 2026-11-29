@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
@@ -43,21 +43,23 @@ export default function CalendarPage() {
   const [loading, setLoading] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
 
-  useEffect(() => {
-    if (currentUser) {
-      loadEvents();
-    }
-  }, [currentUser, currentMonth]);
+  // Valeurs du profil lues par le chargement plutôt que l'objet entier : son identité change à chaque relecture du profil
+  // (refreshUserProfile) et relancerait la lecture des échéances sans raison (règle react-hooks/exhaustive-deps
+  // rétablie, point 16 du plan niveau A)
+  const profilCharge = !!userProfile;
+  const typeCompte = userProfile?.userType;
 
-  const loadEvents = async () => {
+  // Fonction mémorisée : elle ne change qu'avec le compte, le profil ou le mois affiché, ce qui relance l'effet
+  // ci-dessous au bon moment et jamais à chaque rendu
+  const loadEvents = useCallback(async () => {
     setErreurChargement(false);
-    if (!currentUser || !userProfile) return;
+    if (!currentUser || !profilCharge) return;
 
     try {
       const eventsData: DeadlineEvent[] = [];
 
       // Load AAPs deadlines (for porteurs)
-      if (userProfile.userType === 'porteur') {
+      if (typeCompte === 'porteur') {
         // Clôtures du mois affiché lues en jours UTC (constat 4 de la relecture, 2026-11-25) : à l'ouest de Greenwich,
         // les bornes locales écartaient les appels qui clôturent le 1er du mois
         const { debut: start, fin: end } = bornesMoisCloture(currentMonth);
@@ -90,7 +92,7 @@ export default function CalendarPage() {
       }
 
       // Load application deadlines (for financeurs)
-      if (userProfile.userType === 'financeur') {
+      if (typeCompte === 'financeur') {
         const { debut: start, fin: end } = bornesMoisCloture(currentMonth);
 
         const aapsQuery = query(
@@ -124,7 +126,13 @@ export default function CalendarPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentUser, profilCharge, typeCompte, currentMonth]);
+
+  useEffect(() => {
+    if (currentUser) {
+      loadEvents();
+    }
+  }, [currentUser, loadEvents]);
 
   const getDaysInMonth = () => {
     const start = startOfWeek(startOfMonth(currentMonth), { locale: fr });

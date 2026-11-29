@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { lienSur } from '../../utils/liens';
 import { doc, getDoc, updateDoc, Timestamp } from 'firebase/firestore';
@@ -57,13 +57,8 @@ export default function EvaluateApplicationPage() {
   const [financeurFeedback, setFinanceurFeedback] = useState('');
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (applicationId) {
-      loadApplication();
-    }
-  }, [applicationId]);
-
-  const loadApplication = async () => {
+  // Lecture mémorisée par candidature : l'effet ci-dessous ne la relance qu'au changement d'adresse, jamais à chaque rendu
+  const loadApplication = useCallback(async () => {
     if (!applicationId) return;
 
     try {
@@ -79,7 +74,13 @@ export default function EvaluateApplicationPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [applicationId]);
+
+  useEffect(() => {
+    if (applicationId) {
+      loadApplication();
+    }
+  }, [applicationId, loadApplication]);
 
   const handleStatusChange = async (newStatus: Application['status']) => {
     if (!application || !applicationId) return;

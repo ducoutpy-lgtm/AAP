@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { collection, getDocs, query, where } from 'firebase/firestore';
@@ -26,11 +26,8 @@ export default function MyAapPage() {
   const [erreurChargement, setErreurChargement] = useState(false);
   const [filter, setFilter] = useState<'all' | 'draft' | 'published' | 'closed'>('all');
 
-  useEffect(() => {
-    loadAaps();
-  }, [currentUser]);
-
-  const loadAaps = async () => {
+  // Lecture mémorisée par compte : l'effet ci-dessous ne la relance qu'au changement de compte, jamais à chaque rendu
+  const loadAaps = useCallback(async () => {
     setErreurChargement(false);
     if (!currentUser) return;
 
@@ -54,7 +51,11 @@ export default function MyAapPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentUser]);
+
+  useEffect(() => {
+    loadAaps();
+  }, [loadAaps]);
 
   // Clôture d'un appel publié par son auteur (décision 39 du 2026-11-24) : seule écriture que les règles laissent passer
   // sans nouvelle validation (statut publié -> clôturé)

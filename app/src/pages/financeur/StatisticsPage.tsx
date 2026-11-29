@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import type { AAP, Application } from '../../types';
@@ -31,13 +31,8 @@ export default function StatisticsPage() {
   const [loading, setLoading] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
 
-  useEffect(() => {
-    if (currentUser) {
-      loadStatistics();
-    }
-  }, [currentUser]);
-
-  const loadStatistics = async () => {
+  // Lecture mémorisée par compte : l'effet ci-dessous ne la relance qu'au changement de compte, jamais à chaque rendu
+  const loadStatistics = useCallback(async () => {
     setErreurChargement(false);
     if (!currentUser) return;
 
@@ -121,7 +116,13 @@ export default function StatisticsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (currentUser) {
+      loadStatistics();
+    }
+  }, [currentUser, loadStatistics]);
 
   // Lecture en échec : message et « Réessayer » au lieu d'une page vide (plan niveau A, lot 3.1)
   if (erreurChargement) return <MessageErreur onReessayer={loadStatistics} />;
