@@ -63,6 +63,17 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
   Piste 4 appliquée en lecture large (tout appel dont les objets comptent la recherche est écarté pour un profil
   indéterminé, la qualification n'ayant pas de type « recherche ») : la MSP de Rennes passe de 21 à 5 appels et perd
   ReSP-Ir (recherche en soins primaires), qui pouvait l'intéresser. Lecture stricte possible : à décider.
+  Relecture adverse du 29/11 au soir, deux choix par défaut de plus, à revoir. Piste 3 en lecture stricte (`1c2bbf0`) :
+  « autre » n'est ignoré que si la fiche ne nomme qu'un seul type connu ; les hôpitaux retrouvent le label Culture et
+  Santé d'Île-de-France (MCO, HAD), le référentiel NF environnement de Nouvelle-Aquitaine (MCO, SMR, HAD) et, dans le
+  diagnostic et le filtre, deux appels nationaux de la Fondation de France ; UEEA, plateformes de répit et SAFEE restent
+  écartés, « Programme ESMS Numérique » (« IME, autre ») aussi pour un EHPAD ou un SSIAD ; effet de bord : un IME des
+  Hauts-de-France retrouve « Axe 4 - Soutien aux proches aidants » (hors sujet) ; dix cas : 6, 8 et 9 à 37, 51 et 44
+  appels (35, 49, 42 avant), cartes et décompte inchangés. Piste 4 avec les objets du compte (`a759892`) : un compte
+  indéterminé qui déclare « recherche et innovation » retrouve dans le filtre « Adaptés à votre structure » les appels
+  mixtes qui comptent la recherche (MSP de Rennes : 21 appels au lieu de 5, ReSP-Ir compris) ; la recherche seule reste
+  écartée du filtre (D1 : mode diagnostic sans objets) ; pour ce compte, le filtre montre plus d'appels que le nombre
+  annoncé par le diagnostic de l'accueil (constat C4).
 - D20. État des appels côté financeur (relecture du 29/11) : « Publié » seulement pour un appel publié ET validé
   (seuls appels listés dans la recherche des candidats) ; sinon « En attente de contrôle » (badge d'alerte, « Visible
   des candidats après le contrôle de l'administrateur. »), ou « À corriger » (validation `a_corriger`) avec le

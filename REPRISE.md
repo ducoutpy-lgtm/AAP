@@ -516,6 +516,11 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   établissements sanitaires (lecture stricte proposée : « autre » ignoré seulement si la fiche ne nomme qu'un type) ;
   piste 4, qui écarte du filtre « Adaptés à votre structure » les appels de recherche pour une MSP connectée qui a
   déclaré la recherche dans ses objets. Piste 1, statut financeur et reprise du portail européen : rien trouvé.
+  Puis ces deux points, choix par défaut D19 (à revoir, `docs/A_VALIDER.md`), tests ciblés, rien poussé : piste 3 en
+  lecture stricte (`1c2bbf0`, « autre » ignoré seulement si la fiche ne nomme qu'un type connu : hôpitaux rendus, cas 6,
+  8, 9 à 37, 51, 44 appels, cartes et décompte 9 / 10 / 11 inchangés, ESMS Numérique toujours écarté pour un EHPAD) ;
+  piste 4 avec les objets du compte (`a759892`, MSP connectée qui déclare la recherche : 21 appels dans le filtre au
+  lieu de 5 ; diagnostic de l'accueil inchangé).
 - 2026-11-29, vers 16 h : point 15 (documentation, choix D15) fait en local, sans code : `docs/A_VALIDER.md` (section
   « Ouvertes » réduite aux questions 18 et 19 et aux gestes 5 et 9, D1 à D15 gardés), `docs/FEUILLE_DE_ROUTE.md` (état au
   2026-11-29, relevé des 68 changements OpenSpec ouverts), `app/README.md` (React Router 7, Firebase 12, messagerie,

@@ -5,6 +5,13 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Modifié (2026-11-29 soir, suites de la relecture adverse, choix par défaut D19, à revoir)
+- Règle de sélection partagée : « autre » parmi les types cités n'est ignoré que si la fiche ne nomme qu'un seul type
+  connu (piste 3 en lecture stricte, `1c2bbf0` : label Culture et Santé et référentiel NF environnement rendus aux
+  hôpitaux, cas 6, 8 et 9 des dix diagnostics à 37, 51 et 44 appels, cartes inchangées) ; filtre « Adaptés à votre
+  structure » : un compte indéterminé qui déclare la recherche dans ses objets retrouve les appels mixtes de recherche
+  (piste 4, `a759892`).
+
 ### Corrigé (2026-11-29 soir, relecture adverse des commits du soir)
 - Une MAS, un FAM ou un EAM garde les fiches que l'extraction range dans « autre » (piste 3, `17db427`) ; spec
   `consultation-aap-scrapes` : la recherche ne liste que les appels validés, sens rétabli après l'archivage de
