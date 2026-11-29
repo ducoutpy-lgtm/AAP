@@ -42,113 +42,19 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 
-3. (2026-10-27) Relire la file « Proposée, non relue » de `/admin/aaps` (121 fiches au 2026-11-13, même nombre que le
-   2026-10-28, dont 24 appels européens de santé du connecteur Funding & Tenders, titres en anglais). Les appels signalés
-   urgents le 2026-10-28 (novap, Idéa'Dom, Émergence du Cancéropôle Nord-Ouest, CGSS Martinique, CFPPA Aisne) sont clos
-   depuis le 30 et le 31 octobre. À sa charge.
+Rangement du 2026-11-29 (point 15 de la note du jour) : les questions 3, 11, 17, 20, 21, 22 et 34 à 54, déjà
+tranchées, sont en bas avec leur réponse et leur date ; restent ici les gestes à sa charge sans décision (5, 9) et les
+questions sans réponse écrite (18, 19).
+
 5. (2026-10-23) Démonstration financeur complète (`docs/DEMO_FINANCEUR.md`) et ouverture de la facturation Blaze. À sa
    charge. Les testeurs et les mentions légales sont tranchés (voir en bas).
 9. (2026-10-28) Vérification 5.1 du changement `famille-conferences-des-financeurs` : ligne « Conférences des
    financeurs » de `scraping/REGISTRE_SOURCES.md` et fiches CFPPA dans `/admin/aaps`. À sa charge.
-11. (2026-11-13) Netlify : arrêter les constructions du site `teal-twilight-a7fcf3` (décision prise, voir en bas). À
-   faire par lui dans Netlify (Project configuration > Build & deploy > Continuous deployment > Build settings >
-   Configure > Stopped builds).
-
-17. (2026-11-13) Extraction des appels des conférences des financeurs publiés en PDF : devis 0,59 euro au plus pour 211
-   textes (202 PDF, 9 pages web ; trois appels par texte supposés, le réel est souvent la moitié), au-delà du reste de la
-   délégation de la semaine (0,449 euro). Plafond prévu : 3,463 euros (cumul 2,873 plus devis). Puis contrôle et
-   qualification (devis à part, environ 0,07 euro) et import en « à valider ». Oui / non.
 18. (2026-11-13) Bornes de la lecture des PDF : 20 Mo et 40 pages au plus par fichier. À garder ou à changer.
 19. (2026-11-13) Choix par défaut des recommandations (`recommandations-profil`) : GCS rangé en public et privé non
    lucratif ; exercice coordonné sans statut déduit ; appel écarté s'il ne cite que d'autres types d'établissement, si son
    champ contredit le profil, s'il ne finance que de la recherche, ou s'il est national sans élément concret commun ;
    seuil de 3 points. À valider sur le tirage de vingt recommandations.
-
-20. (2026-11-13) Sécurité, relevée par l'audit du parcours candidat : la règle Firestore laisse un compte réécrire son
-   propre rôle (`userType`) dans `users` (`app/firestore.rules`, ligne 46), donc se donner le rôle administrateur ; les
-   pièces de candidature sont lisibles par tout compte connecté qui connaît leur chemin (`app/storage.rules`, ligne 29).
-   Proposition : changement dédié (règle qui interdit de modifier son rôle, tests de règles sur l'émulateur), puis
-   déploiement des règles sur son accord. Oui / non.
-21. (2026-11-13) Candidature à une fiche importée : elle porte `financeurId = "scraped"` et n'est transmise à personne,
-   alors que l'écran dit « transmis à {financeur} ». Proposition : pour une fiche importée, « Candidater sur le site
-   officiel » (lien de l'annonce) et un suivi tenu par le candidat. À trancher.
-22. (2026-11-13) Mise en ligne des corrections du soir (recommandations, parcours candidat sans impasse). Oui / non.
-
-Questions du 2026-11-21, nées de la relecture de l'application (changement `corrections-relecture`, signalements dans
-`openspec/changes/corrections-relecture/signalements.json`) :
-
-34. Mise en ligne groupée des corrections des 20 et 21 novembre : pousser sur GitHub les commits locaux faits depuis
-   le 2026-11-20 à 20 h 20 (de `99bd416` au dernier), puis déployer l'hébergement et les règles Firestore (règles des candidatures et des appels bornées, 43 tests verts). Oui /
-   non.
-35. Compteur de vues des appels (toujours 0, d'où un taux de conversion à 0 %) : (a) l'alimenter (+1 à l'ouverture de la
-   fiche, règle qui n'autorise que cet ajout) ; (b) retirer les vues et le taux de conversion des écrans ; (c) les
-   afficher « non mesuré ».
-36. Case « Se souvenir de moi » de la connexion (sans effet : la session reste ouverte, même décochée, ce qui pose
-   problème sur un poste partagé d'établissement) : (a) la brancher (case décochée : session fermée à la fermeture du
-   navigateur) ; (b) la retirer.
-37. Thématique des appels saisis par un financeur : ils n'ont pas de champ classé, donc le filtre « Santé » ou
-   « Médico-social » les écarte, ainsi que le courriel du lundi. Proposition : déduire la thématique des « Secteurs ciblés »
-   du formulaire, dans l'application et dans `scraping/alertes.py`. Oui / non.
-38. Jour de clôture hors de la métropole : un appel paraît « Clôturé » le soir de son dernier jour en Guadeloupe,
-   Martinique et Guyane (comptage en heures depuis minuit UTC). Proposition : compter en jours du calendrier, règle
-   commune à l'import, à l'application et au courriel. Oui / non.
-39. Clôture d'un appel par son financeur : le tableau de bord annonce « Modifier, clôturer », mais aucun bouton ne clôture.
-   Proposition : un bouton « Clôturer » dans « Mes appels » (les nouvelles règles autorisent déjà publié vers clôturé).
-   Oui / non.
-40. Avis du financeur : la page d'évaluation l'écrit dans `financeurFeedback`, que la page du candidat ne lit pas ; le
-   candidat ne le voit donc jamais (déjà relevé le 2026-11-13, laissé hors périmètre). Le candidat doit-il voir l'avis du
-   financeur ? Oui / non.
-41. Régions d'outre-mer dans Mon profil : le champ Région ne propose que les 13 régions de métropole, alors que le
-   parcours d'intégration enregistre La Réunion, la Guadeloupe, la Martinique, la Guyane ou Mayotte ; l'enregistrement est
-   alors bloqué (déjà noté hors périmètre de `recommandations-profil`). Ajouter ces cinq régions à la liste. Oui / non.
-42. (2026-11-22) Désabonnement du courriel du lundi : aucun écran ne permet de l'arrêter (le courriel renvoyait à un réglage
-   de « Mon profil » qui n'existe pas). Depuis le 2026-11-22, le courriel dit « répondez à ce message en écrivant
-   « Désabonnement » » : la réponse arrive dans la boîte d'envoi, et c'est à vous d'arrêter l'envoi pour ce compte.
-   Proposition : une case « Recevoir le courriel du lundi » dans Mon profil (modification de l'application, puis mise en
-   ligne sur votre accord). Oui / non.
-43. (2026-11-24) Scripts `scripts/depublier_non_controlees.py` (20/10, 34 fiches à dépublier « en attente d'accord ») et
-   `scripts/corriger_financeur_relais.py` : je ne trouve pas la preuve qu'ils ont été joués. Ils écrivent en base par
-   défaut. Les ranger avec les migrations jouées (`scripts/migrations_jouees/`), ou les garder ? À trancher.
-44. (2026-11-25, relecture du plan niveau A) Filtre des liens du nom de structure dans le courriel : un domaine nu n'est
-   retiré que si son extension est l'une des 38 extensions courantes (fr, com, org, net, eu, info, io, ly, co...) ; les
-   extensions qui sont aussi des mots français (de, la, et...) sont écartées pour garder « EHPAD St.Joseph ». Risque
-   restant : « x.ai » ou « x.de » passent. Garder cette liste ? Oui / non.
-45. Suivi externe d'une fiche importée clôturée (« J'ai déposé ma candidature : la suivre ici ») : la règle l'autorise
-   (envoyé d'emblée, fiche visible). Autre voie : masquer le bouton sur une fiche clôturée. Garder la règle ? Oui / non.
-46. Un administrateur qui publie le brouillon d'un financeur depuis `/aap/:id/edit` le valide du même coup (même bloc que
-   « Valider et publier »). D'accord ? Oui / non.
-47. Montants : devant un multiplicateur, le point est lu comme une décimale, d'où « 12.500 k€ » = 12 500 € (et non
-   12,5 millions) ; la seule valeur réelle de ce type (« 1.120 millions d'euros » du GIRCI) vaut bien 1,12 million.
-   D'accord ? Oui / non.
-48. Petits choix faits par la relecture : heure retirée du panneau du jour du calendrier (une clôture n'a pas d'heure) ;
-   corbeille des notifications qui supprime définitivement, sans confirmation ; `rejeux.json` coupé laissé tel quel et
-   signalé chaque lundi, sans réparation automatique ; après une erreur passagère de lecture d'une adresse, la fenêtre
-   du courriel avance quand même pour les autres candidats. D'accord avec les quatre ? Oui / à revoir.
-49. Sécurité : tout compte en période d'essai peut lire par le kit Firebase les appels non publiés (brouillons, rejetés),
-   et un visiteur un appel publié encore « Proposée » ; l'écran ne les montre pas. Resserrer la règle de lecture demande
-   de revoir les requêtes de liste (recherche, calendrier, tableaux de bord). Le faire maintenant ? Oui / plus tard.
-50. Messagerie : la page lit une collection `conversations` sans règle ni code qui l'écrive ; elle n'affiche donc jamais
-   rien. La construire (règles, création des conversations), ou retirer la page du menu en attendant ? Construire /
-   retirer / laisser.
-51. Suspension : un compte suspendu peut supprimer son document `users` puis le recréer en essai. Interdire la
-   suppression par le compte demande de faire passer la suppression du compte par une fonction serveur. Le faire ?
-   Oui / plus tard.
-52. Compteur de vues : un compte peut ajouter une vue à chaque ouverture, sans limite (un candidat qui recharge sa page
-   fait monter le compteur). Une vue par compte et par appel demanderait une collection de plus. Le faire ? Oui / non.
-53. Mises à niveau majeures (tâche 1.5) : `firebase` 10 vers 12 et `react-router-dom` 6 vers 7, pour les 13 failles
-   restantes (5 élevées) ; travail à part, avec tous les parcours rejoués sur les émulateurs. Le lancer ? Oui / plus tard.
-54. Messagerie et suppression du compte (RGPD, relecture du 2026-11-27) : « Supprimer mon compte » n'efface ni les
-   messages ni les conversations ; ils gardent l'identifiant du compte supprimé, et l'autre participant les voit encore.
-   Effacer les messages envoyés par le compte supprimé / les anonymiser (identifiant remplacé par « compte-supprime »,
-   texte gardé pour l'autre participant) / les garder tels quels (à dire dans la page Confidentialité).
-
-Réponses du 2026-11-13 à 21 h 20 (choix à cocher, relayés par la séance de pilotage) : 17 « Oui, 0,59 € » ; 20 « Oui,
-corriger » (fait : changement `regles-role-protege`, 30 tests de règles verts) ; 21 « Lien site officiel » ; 22 « Avec
-le correctif » (une seule mise en ligne, site et règles ensemble). La dépense (17) et la mise en ligne (22) attendent
-son « oui » direct dans la conversation de la séance AAP, selon la règle de la séance.
-« Oui pour les deux » écrit par Monsieur DUCOUT dans la conversation le 2026-11-13 vers 22 h 40 : mise en ligne faite
-(site et règles Firestore, « released rules », version `index-DWY0k7Mk.js` servie) ; extraction des PDF des
-conférences lancée en tâche de fond avec `--plafond 3.463` (journal `scraping/logs/extraction_pdf_cfppa_2026-11-13.log`).
 
 ## Tranchées
 
@@ -165,14 +71,19 @@ conférences lancée en tâche de fond avec `--plafond 3.463` (journal `scraping
 | 2026-11-13 | 3 ter et 7. Ancien test en échec, rapprochement des doublons par numéro d'axe | « Oui, les deux » |
 | 2026-11-13 | 6. Courriel récapitulatif de la veille chaque lundi depuis contact@arcadiaco.fr | « Oui » |
 | 2026-11-13 | 8. Lecture des appels publiés seulement en PDF | « Oui, avec devis » : changement OpenSpec, bibliothèque `pypdf`, devis écrit et accepté avant tout appel au modèle |
-| 2026-11-13 | 11 (suite). Site Netlify `teal-twilight-a7fcf3` (version d'avril) | « Arrêter les constructions », à faire par lui dans Netlify |
+| 2026-11-13 | 11 (suite). Site Netlify `teal-twilight-a7fcf3` (version d'avril) | « Arrêter les constructions », à faire par lui dans Netlify (Project configuration > Build & deploy > Continuous deployment > Build settings > Configure > Stopped builds) ; geste non constaté par la session au 2026-11-29 |
 | 2026-11-13 | 5. Testeurs | « Pas de test, on continue comme ça pour le moment, la plateforme n'est pas assez développée pour soumettre au test » : aucune invitation ; la prochaine livraison est du développement |
 | 2026-11-13 | 5. Mentions légales encore « à valider » | Mesure d'audience : « Oui, aucun outil » pendant le test (mentions à retirer dans Mentions légales et Confidentialité) ; durées de conservation : « Oui, je confirme » ; tarifs et résiliation : « Tarifs provisoires » (aucun paiement pendant le test, résiliation fixée à l'ouverture du paiement) ; clause de litige : « Garder pour le test » (relecture par un conseil avant l'ouverture du paiement) ; emplacement des comptes et des fichiers vérifié le 2026-11-13 (comptes de connexion aux États-Unis, base en Union européenne `eur3`, stockage de fichiers aux États-Unis `US-CENTRAL1`, vide), texte proposé. Pages modifiées dans le code le 2026-11-13 au soir (changement `mentions-legales-decisions`, tests verts) ; mise en ligne sur son accord ; relecture de la clause de litige par un conseil avant l'ouverture du paiement |
 | 2026-11-13 | 13 à 15. Rejet des doublons, mise en ligne, veille sans fenêtre | « Oui, les trois » (dans la conversation) : 43 fiches archivées après sauvegarde `scripts/sauvegardes/doublons_2026-11-13_1744.json` (363 publiées, 109 dans la file) ; hébergement mis en ligne deux fois (pages légales, appels clos masqués, puis date de mise à jour des pages au 13 novembre), version `index-UGUi_gyX.js` servie ; action de la tâche planifiée remplacée par `wscript.exe "...\scraping\veille_cachee.vbs"`, prochain passage lundi 16 novembre à 8 h |
+| 2026-11-13 | 17. Extraction des appels des conférences des financeurs publiés en PDF (devis 0,59 euro au plus pour 211 textes, plafond 3,463 euros) | « Oui, 0,59 € » (choix à cocher de 21 h 20, relayé), puis « Oui pour les deux » écrit par Monsieur DUCOUT dans la conversation vers 22 h 40 : extraction lancée en tâche de fond avec `--plafond 3.463` (journal `scraping/logs/extraction_pdf_cfppa_2026-11-13.log`) ; finie le 2026-11-16 : « 1327 réussites (65 nouvelles), 42 échecs », cumul Haiku 3,462 euros, soit 0,589 euro |
+| 2026-11-13 | 20. Règle Firestore qui laissait un compte réécrire son rôle (`userType`) ; pièces de candidature lisibles par tout compte connecté | « Oui, corriger » (choix à cocher de 21 h 20, relayé) : changement `regles-role-protege`, 30 tests de règles verts |
+| 2026-11-13 | 21. Candidature à une fiche importée (`financeurId = "scraped"`, transmise à personne) | « Lien site officiel » (choix à cocher de 21 h 20, relayé) : « Candidater sur le site officiel » et suivi tenu par le candidat (changement `candidature-site-officiel`) |
+| 2026-11-13 | 22. Mise en ligne des corrections du soir (recommandations, parcours candidat sans impasse) | « Avec le correctif » (choix à cocher de 21 h 20 : une seule mise en ligne, site et règles ensemble), puis « Oui pour les deux » dans la conversation vers 22 h 40 : mise en ligne faite (site et règles Firestore, « released rules », version `index-DWY0k7Mk.js` servie) |
 | 2026-11-16 | 24, 26, 27, 28. Mise en ligne des alertes des recherches, de l'export des données, des règles du stockage et des correctifs financeur et premier clic | « Oui, mets en ligne » (dans la conversation) : relecture à plusieurs agents d'abord (19 constats, 11 confirmés, corrigés par `corrections-relecture-16-novembre`), puis `firebase deploy --only hosting,storage --project aapi-11bc3` : « released rules storage.rules », « Deploy complete! » ; version servie `index-BB_FScPX.js`, qui contient « Enregistrer cette recherche », « Télécharger mes données » et « suivez-le sur cette page ». Règles Firestore non déployées (question 31) |
 | 2026-11-16 | 31. Règles Firestore corrigées après la relecture (propriétaire figé des recherches, favoris et notifications ; financeur suspendu lit ses appels) | « Oui, déploie les règles » (dans la conversation) : 36 tests de règles rejoués juste avant, `firebase deploy --only firestore:rules --project aapi-11bc3` : « released rules firestore.rules », « Deploy complete! » ; contrôle sur la vraie base : lecture sans compte des appels publiés acceptée, lecture sans compte des recherches sauvegardées refusée (« PERMISSION_DENIED ») |
 | 2026-11-16 | 30. Extraction des 341 textes nouveaux de la veille du 16 novembre (devis 0,52 euro) | « Oui, 0,52 € » (dans la conversation) : `extraction_locale.py --extraire --moteur api --plafond 3.982` : « 1516 réussites (189 nouvelles), 50 échecs ; coût cumulé 3.889 euros », soit 0,427 euro ; puis contrôle de 76 fiches dans la délégation (0,054 euro, cumul 3,943), après correction d'un défaut qui rendait le devis du contrôle illisible (sortie des scripts enfants en UTF-8) ; qualification arrêtée au devis (question 32) |
 | 2026-11-17 | 32. Qualification des fiches contrôlées le 16 novembre (devis 0,054 euro) | « Oui, 0,054 € » (dans la conversation) : 74 fiches qualifiées pour 0,028 euro (cumul 3,971), `--plafond 3.997` ; import `--a-valider` : « 159 crees, 435 mis a jour » ; base : 1 080 fiches, 363 visibles du public (inchangé), file « Proposée » 171 (62 créées le 17), 94 « à corriger » et 3 rejetées créées le 17. Semaine du 16 novembre : 0,509 euro dépensé (0,50 de délégation plus ses deux accords) |
+| 2026-11-18 | 3. Relire la file « Proposée, non relue » de `/admin/aaps` (121 fiches au 2026-11-13) | Remplacée par le tri de la file (ligne suivante) : il arrête de relire la file non triée, « tu dois me proposer uniquement les fiches où il y a un doute » ; seules les fiches douteuses restent dans sa file, avec leur motif |
 | 2026-11-18 | Tri de la file « à valider » (il arrête de relire 167 fiches non triées, dont deux Béatrice Denys) | « oui ok change la phrase de délégation » ; « tu dois me proposer uniquement les fiches où il y a un doute » : `scripts/trier_file.py --reel` (sauvegarde `scripts/sauvegardes/tri_file_2026-11-18_1114.json`) : 23 doublons rejetés, 83 fiches publiées, 61 laissées avec leur motif (dont 4 gardées par la séance à la lecture de l'essai à blanc) ; 450 fiches visibles du public ; tri lancé ensuite par la veille de chaque lundi |
 | 2026-11-18 | Mise en ligne de l'hébergement (FAQ corrigée, réglage Firestore, retrait de la conversion d'avril) | « OUI après » : faite après le tri, `firebase deploy --only hosting --project aapi-11bc3` (« Deploy complete! »), version servie `index-DhLlUBUZ.js` avec la nouvelle réponse de la FAQ ; gratuit (offre Firebase sans facturation) |
 | 2026-11-19 | 23. Documents réutilisables | « (b) maintenant, (a) plus tard » (choix à cocher, séance de pilotage) : textes réutilisables sans stockage de fichiers ; pièces jointes à l'ouverture de Blaze |
