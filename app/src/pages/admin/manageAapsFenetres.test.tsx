@@ -159,4 +159,24 @@ describe('Contrôle des fiches : statut absent ou inconnu', () => {
     expect(screen.getAllByText('Statut inconnu')).toHaveLength(2);
     erreur.mockRestore();
   });
+
+  // Même défaut, signalé par la relecture approfondie du 2026-11-29 : une validation au statut inconnu, ou une
+  // qualification sans liste de destinataires, levait aussi une erreur qui remplaçait toute la page
+  it('validation au statut inconnu et qualification sans destinataires : la page reste affichée', async () => {
+    firestore.fiches = [
+      fiche('f1', { validation: { statut: 'en_cours', commentaire: '', date: '', par: '' } }),
+      fiche('f2', {
+        qualification: { typeAppel: 'appel-a-projets', objets: [], dateOuverture: null, par: 'modele', le: '' },
+      }),
+      fiche('f3'),
+    ];
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    afficher();
+    expect(await screen.findByText('Appel f1')).toBeInTheDocument();
+    expect(screen.getByText('Appel f2')).toBeInTheDocument();
+    expect(screen.getByText('Appel f3')).toBeInTheDocument();
+    expect(screen.getByText('Validation inconnue')).toBeInTheDocument();
+    expect(screen.getByText(/destinataires non précisés/)).toBeInTheDocument();
+    erreur.mockRestore();
+  });
 });

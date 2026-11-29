@@ -20,6 +20,12 @@ interface LigneAppelProps {
 export function LigneAppel({ aap, selectionnee, basculer, actions }: LigneAppelProps) {
   // Statut absent ou hors des quatre valeurs (fiche écrite hors de l'application) : badge gris, la page reste affichée
   const statut = STATUT_LIBELLES[aap.status] ?? { libelle: 'Statut inconnu', variant: 'gray' };
+  // Validation au statut inconnu, qualification sans liste de destinataires (écrites hors de l'application) : affichées
+  // sans lever d'erreur, qui remplaçait toute la page (relecture approfondie du 2026-11-29)
+  const validation = aap.validation
+    ? (VALIDATION_LIBELLES[aap.validation.statut] ?? { libelle: 'Validation inconnue', variant: 'gray' })
+    : null;
+  const destinataires = aap.qualification?.destinataires ?? [];
   return (
     <Card className={`p-6 ${selectionnee ? 'ring-2 ring-primary-300' : ''}`}>
       <div className="flex items-start justify-between mb-4">
@@ -34,11 +40,7 @@ export function LigneAppel({ aap, selectionnee, basculer, actions }: LigneAppelP
           <div className="flex items-center gap-3 mb-2">
             <h3 className="text-xl font-semibold text-gray-900">{aap.title}</h3>
             <Badge variant={statut.variant}>{statut.libelle}</Badge>
-            {aap.validation && (
-              <Badge variant={VALIDATION_LIBELLES[aap.validation.statut].variant}>
-                {VALIDATION_LIBELLES[aap.validation.statut].libelle}
-              </Badge>
-            )}
+            {validation && <Badge variant={validation.variant}>{validation.libelle}</Badge>}
           </div>
           {aap.validation && (aap.validation.par || aap.validation.commentaire) && (
             <p className="text-sm text-gray-500 mb-2">
@@ -53,8 +55,7 @@ export function LigneAppel({ aap, selectionnee, basculer, actions }: LigneAppelP
               Qualification ({aap.qualification.par}) :{' '}
               {LIBELLES_TYPES_APPEL[aap.qualification.typeAppel] ?? aap.qualification.typeAppel}
               {' · '}
-              {aap.qualification.destinataires.map((d) => LIBELLES_DESTINATAIRES[d] ?? d).join(', ') ||
-                'destinataires non précisés'}
+              {destinataires.map((d) => LIBELLES_DESTINATAIRES[d] ?? d).join(', ') || 'destinataires non précisés'}
             </p>
           )}
           <p className="text-gray-600 line-clamp-2">{aap.description}</p>
