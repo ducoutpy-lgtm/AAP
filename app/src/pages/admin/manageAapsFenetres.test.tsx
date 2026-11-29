@@ -1,13 +1,14 @@
 // Contrôle des fiches : confirmations et motif de rejet dans la fenêtre de l'application (troisième passe du plan
 // niveau A, point 12, 2026-11-27), au lieu des fenêtres confirm et prompt du navigateur. Les textes et le comportement
 // restent ceux d'avant : « Annuler » (ou Échap) n'écrit rien, le motif est enregistré sans espaces autour.
-// Firestore est remplacé par des doublures.
+// Firestore est remplacé par des doublures ; getDocs compte ses appels (lectures de toute la collection aap).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 const firestore = vi.hoisted(() => ({
   fiches: [] as { id: string; donnees: Record<string, unknown> }[],
+  lectures: 0,
   updateDoc: vi.fn(),
   deleteDoc: vi.fn(),
 }));
@@ -15,7 +16,10 @@ vi.mock('../../config/firebase', () => ({ db: {} }));
 vi.mock('firebase/firestore', () => ({
   collection: (_db: unknown, nom: string) => nom,
   doc: (_db: unknown, collection: string, id: string) => `${collection}/${id}`,
-  getDocs: () => Promise.resolve({ docs: firestore.fiches.map((f) => ({ id: f.id, data: () => f.donnees })) }),
+  getDocs: () => {
+    firestore.lectures += 1;
+    return Promise.resolve({ docs: firestore.fiches.map((f) => ({ id: f.id, data: () => f.donnees })) });
+  },
   updateDoc: firestore.updateDoc,
   deleteDoc: firestore.deleteDoc,
   Timestamp: {},
@@ -177,6 +181,97 @@ describe('Contrôle des fiches : statut absent ou inconnu', () => {
     expect(screen.getByText('Appel f3')).toBeInTheDocument();
     expect(screen.getByText('Validation inconnue')).toBeInTheDocument();
     expect(screen.getByText(/destinataires non précisés/)).toBeInTheDocument();
+    erreur.mockRestore();
+  });
+});
+
+// Quota de lectures (note du 2026-11-29, point 1) : chaque verdict relisait toute la collection aap (un millier de
+// fiches, quota gratuit de 50 000 lectures par jour). La fiche traitée est désormais mise à jour en mémoire : une seule
+// lecture, celle de l'ouverture de la page, quel que soit le nombre de verdicts. La doublure n'applique pas les
+// écritures : une relecture remettrait à l'écran l'état d'avant le verdict.
+describe('Contrôle des fiches : un verdict ne relit pas toute la collection', () => {
+  beforeEach(() => {
+    firestore.lectures = 0;
+    firestore.updateDoc.mockReset();
+    firestore.updateDoc.mockResolvedValue(undefined);
+    firestore.deleteDoc.mockReset();
+    firestore.deleteDoc.mockResolvedValue(undefined);
+  });
+  afterEach(cleanup);
+
+  const compteur = (libelle: string) => screen.getByText(`Validation : ${libelle}`).nextElementSibling;
+
+  it('« Valider et publier » : la fiche passe à « Validée » et « Publié » sans seconde lecture', async () => {
+    firestore.fiches = [fiche('f1'), fiche('f2')];
+    afficher();
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Valider et publier' }))[0]);
+    expect(await screen.findByText('Validée')).toBeInTheDocument();
+    expect(screen.getByText('Publié')).toBeInTheDocument();
+    expect(compteur('Validée')).toHaveTextContent('1');
+    expect(compteur('Proposée, non relue')).toHaveTextContent('1');
+    expect(firestore.updateDoc).toHaveBeenCalledTimes(1);
+    expect(firestore.lectures).toBe(1);
+  });
+
+  it('rejet groupé de deux fiches : deux écritures, les deux fiches « Rejetée », une seule lecture', async () => {
+    firestore.fiches = [fiche('f1'), fiche('f2'), fiche('f3')];
+    afficher();
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Sélectionner Appel f1' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Sélectionner Appel f2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rejeter la sélection' }));
+    await cliquerDans('Confirmer');
+    fireEvent.change(within(await fenetre()).getByRole('textbox'), { target: { value: 'doublon' } });
+    await cliquerDans('Confirmer');
+    await waitFor(() => expect(screen.getAllByText('Rejetée')).toHaveLength(2));
+    expect(screen.getAllByText('Archivé')).toHaveLength(2);
+    expect(compteur('Proposée, non relue')).toHaveTextContent('1');
+    expect(screen.getByText('0 fiche sélectionnée')).toBeInTheDocument();
+    expect(firestore.updateDoc).toHaveBeenCalledTimes(2);
+    expect(firestore.lectures).toBe(1);
+  });
+
+  it('publier, clôturer, archiver puis supprimer : chaque état affiché, la fiche supprimée retirée, une seule lecture', async () => {
+    firestore.fiches = [fiche('f1', { validation: undefined }), fiche('f2')];
+    afficher();
+    const carte = async () => (await screen.findByRole('heading', { name: 'Appel f1' })).closest('.p-6') as HTMLElement;
+    fireEvent.click(within(await carte()).getByRole('button', { name: 'Publier' }));
+    await waitFor(async () => expect(within(await carte()).getByText('Publié')).toBeInTheDocument());
+    fireEvent.click(within(await carte()).getByRole('button', { name: 'Clôturer' }));
+    await cliquerDans('Confirmer');
+    await waitFor(async () => expect(within(await carte()).getByText('Clôturé')).toBeInTheDocument());
+    fireEvent.click(within(await carte()).getByRole('button', { name: 'Archiver' }));
+    await cliquerDans('Confirmer');
+    await waitFor(async () => expect(within(await carte()).getByText('Archivé')).toBeInTheDocument());
+    fireEvent.click(within(await carte()).getByRole('button', { name: 'Supprimer' }));
+    await cliquerDans('Confirmer');
+    await waitFor(() => expect(screen.queryByText('Appel f1')).toBeNull());
+    expect(screen.getByText('Appel f2')).toBeInTheDocument();
+    expect(screen.getByText('1 AAP(s) • 1 au total')).toBeInTheDocument();
+    expect(firestore.updateDoc).toHaveBeenCalledTimes(3);
+    expect(firestore.deleteDoc).toHaveBeenCalledTimes(1);
+    expect(firestore.lectures).toBe(1);
+  });
+
+  it('« Qualifier » puis « Enregistrer » : la qualification affichée sans seconde lecture', async () => {
+    firestore.fiches = [fiche('f1')];
+    afficher();
+    fireEvent.click(await screen.findByRole('button', { name: 'Qualifier' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer' }));
+    expect(await screen.findByText(/^Qualification \(Monsieur DUCOUT\)/)).toBeInTheDocument();
+    expect(firestore.updateDoc).toHaveBeenCalledTimes(1);
+    expect(firestore.lectures).toBe(1);
+  });
+
+  it('écriture refusée : la fiche garde son état à l’écran, aucune relecture', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    firestore.updateDoc.mockRejectedValue(new Error('permission-denied'));
+    firestore.fiches = [fiche('f1')];
+    afficher();
+    fireEvent.click(await screen.findByRole('button', { name: 'Valider et publier' }));
+    await waitFor(() => expect(firestore.updateDoc).toHaveBeenCalledTimes(1));
+    expect(screen.getByText('Proposée, non relue')).toBeInTheDocument();
+    expect(screen.queryByText('Validée')).toBeNull();
+    expect(firestore.lectures).toBe(1);
     erreur.mockRestore();
   });
 });

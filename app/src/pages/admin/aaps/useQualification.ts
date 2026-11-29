@@ -1,6 +1,7 @@
 // Fenêtre « Qualifier » (jour 2 du plan MVP) : correction à la main des destinataires, du type, des objets, de la date.
 // État et enregistrement de la fenêtre, sortis de la page de contrôle des appels (point 15, tâche 4.2, 2026-11-29) sans
-// changement de comportement ; l'affichage est dans FenetreQualification.tsx.
+// changement de comportement ; l'affichage est dans FenetreQualification.tsx. Depuis la note du 2026-11-29 (point 1),
+// la qualification enregistrée est mise à jour en mémoire au lieu de relire toute la collection aap.
 import { useState } from 'react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../../../config/firebase';
@@ -8,8 +9,9 @@ import type { AapAvecId } from '../../../types';
 import { RELECTEUR_HUMAIN } from '../../../utils/relecture';
 import { qualificationManuelle } from '../../../utils/qualification';
 import { annoncer } from '../../../utils/annonces';
+import type { AppliquerEcriture } from './moderation';
 
-export function useQualification(recharger: () => Promise<void>) {
+export function useQualification(appliquer: AppliquerEcriture) {
   const [aQualifier, setAQualifier] = useState<AapAvecId | null>(null);
   const [destinataires, setDestinataires] = useState<string[]>([]);
   const [typeAppel, setTypeAppel] = useState('');
@@ -30,14 +32,13 @@ export function useQualification(recharger: () => Promise<void>) {
     if (!aQualifier) return;
     setEnregistrement(true);
     try {
-      await updateDoc(doc(db, 'aap', aQualifier.id), {
-        qualification: qualificationManuelle(
-          { destinataires, typeAppel, objets, dateOuverture: dateOuverture || null },
-          RELECTEUR_HUMAIN,
-        ),
-      });
+      const qualification = qualificationManuelle(
+        { destinataires, typeAppel, objets, dateOuverture: dateOuverture || null },
+        RELECTEUR_HUMAIN,
+      );
+      await updateDoc(doc(db, 'aap', aQualifier.id), { qualification });
+      appliquer(aQualifier.id, { qualification });
       setAQualifier(null);
-      await recharger();
     } catch (err) {
       console.error('Erreur de qualification :', err);
       annoncer("Erreur lors de l'enregistrement de la qualification", 'erreur');

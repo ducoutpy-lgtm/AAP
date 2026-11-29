@@ -6,7 +6,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import { AapAvecId } from '../../types';
+import type { AAP, AapAvecId } from '../../types';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { ArrowLeft } from 'lucide-react';
@@ -98,12 +98,22 @@ export default function ManageAAPsPage() {
     setSelection((prev) => garderAffichees(prev, filteredAaps));
   }, [filteredAaps]);
 
-  const qualification = useQualification(loadAaps);
+  // Après une écriture réussie, la fiche est mise à jour en mémoire (champs écrits fusionnés) ou retirée de la liste
+  // (suppression) : plus de relecture de toute la collection aap à chaque verdict (note du 2026-11-29, point 1, quota
+  // de 50 000 lectures par jour). La lecture complète reste celle de l'ouverture de la page et de « Réessayer ».
+  const appliquer = (aapId: string, ecriture: Partial<AAP> | null) =>
+    setAaps((prev) =>
+      ecriture === null
+        ? prev.filter((a) => a.id !== aapId)
+        : prev.map((a) => (a.id === aapId ? { ...a, ...ecriture } : a)),
+    );
+
+  const qualification = useQualification(appliquer);
   const { traitement, traiterSelection, ...moderation } = useModeration({
     aaps,
     selection,
     setSelection,
-    recharger: loadAaps,
+    appliquer,
     confirmer,
     saisir,
   });
