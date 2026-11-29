@@ -2,13 +2,36 @@
 
 Extrait d'echantillon.py le 2026-11-29 (troisième passe du niveau A, point 15), sans changement de
 comportement : echantillon.py importe et réexporte ces noms, toujours lisibles par echantillon.<nom>.
+Reprise des résultats du modèle d'un fichier à l'autre, commune aux deux connecteurs du lundi (choix D21, 2026-11-29).
 """
 from __future__ import annotations
 
 import json
 import os
 import urllib.error
+from collections.abc import Callable
 from pathlib import Path
+
+# Texte que lisent le classement du champ, le contrôle et la qualification pour une fiche sans texte de page
+# (champ.texte_pour_classement, origine « fiche ») ; les listes d'éligibilité et d'établissements y entrent aussi,
+# toujours vides dans les fiches des deux connecteurs du lundi (portail_recherche.py, funding_tenders.py)
+TEXTE_LU = ("titre", "financeur", "description")
+
+
+def reprendre_enrichissements(nouvelles: list[dict], anciennes: list[dict], cle: Callable[[dict], object],
+                              enrichissements: tuple[str, ...]) -> list[dict]:
+    """Reprend dans chaque fiche relue les résultats du modèle (clés `enrichissements` de scrape_metadata) de la fiche du
+    fichier précédent qui a la même clé, seulement si le texte lu par le modèle (TEXTE_LU) n'a pas changé ; sinon aucun
+    n'est repris et la fiche repasse par la chaîne (fonction pure). Les deux connecteurs du lundi réécrivent leur
+    fichier à chaque veille ; une même adresse ou un même identifiant peut désigner un appel réécrit."""
+    par_cle = {cle(a): a for a in anciennes}
+    for f in nouvelles:
+        ancienne = par_cle.get(cle(f))
+        if not ancienne or any(ancienne.get(k) != f.get(k) for k in TEXTE_LU):
+            continue
+        meta = ancienne.get("scrape_metadata") or {}
+        f["scrape_metadata"].update({k: meta[k] for k in enrichissements if k in meta})
+    return nouvelles
 
 
 def _charger_liste(chemin: Path) -> list:

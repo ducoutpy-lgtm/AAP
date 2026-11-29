@@ -24,7 +24,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import httpx
-from fichiers_resultats import _ecrire_json
+from fichiers_resultats import _ecrire_json, reprendre_enrichissements
 from schema import AapNormalized
 from utils import DEFAULT_HTTP_HEADERS, ensure_utf8_stdout
 
@@ -146,12 +146,12 @@ def fiches_de_sante(resultats: list[dict], maintenant: str, aujourdhui: date) ->
 
 def conserver_enrichissements(nouvelles: list[dict], anciennes: list[dict]) -> list[dict]:
     """Reprend la qualification et le contrôle du modèle des fiches du fichier précédent, par identifiant du portail :
-    le connecteur réécrit son fichier à chaque veille et ces résultats ont été payés (fonction pure)."""
-    par_id = {(a.get("scrape_metadata") or {}).get("identifiant_portail"): a["scrape_metadata"] for a in anciennes}
-    for f in nouvelles:
-        ancien = par_id.get(f["scrape_metadata"]["identifiant_portail"]) or {}
-        f["scrape_metadata"].update({k: ancien[k] for k in ENRICHISSEMENTS if k in ancien})
-    return nouvelles
+    le connecteur réécrit son fichier à chaque veille et ces résultats ont été payés (fonction pure). Depuis le
+    2026-11-29 (choix D21, à revoir), seulement si le titre, le financeur et la description n'ont pas changé, comme
+    portail_recherche.py : un appel réécrit sur le portail sous le même identifiant repasse par la chaîne. Le champ
+    n'est pas repris : le connecteur le pose à chaque lecture d'après l'identifiant."""
+    return reprendre_enrichissements(nouvelles, anciennes,
+                                     lambda f: (f.get("scrape_metadata") or {}).get("identifiant_portail"), ENRICHISSEMENTS)
 
 
 def resume(fiches: list[dict], aujourdhui: date) -> dict:

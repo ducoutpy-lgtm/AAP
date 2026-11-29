@@ -26,7 +26,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import httpx
-from fichiers_resultats import _charger_liste, _ecrire_json
+from fichiers_resultats import _charger_liste, _ecrire_json, reprendre_enrichissements
 from schema import AapNormalized
 from utils import DEFAULT_HTTP_HEADERS, ensure_utf8_stdout
 
@@ -40,9 +40,6 @@ COLONNES = {"partenaire": "Partenaire", "titre": "Titre", "description": "Descri
 # Résultats du modèle (champ.py, verification.py, qualifier_fiches.py), repris d'une lecture à l'autre (point 4 de la
 # note du 2026-11-29, choix D11) : sans eux, chaque lundi remettait les fiches à classer, contrôler et qualifier
 ENRICHISSEMENTS = ("champ", "champ_raison", "champ_modele", "champ_le", "champ_source", "verification", "qualification")
-# Texte que ces trois outils lisent pour une fiche du portail (champ.texte_pour_classement, origine « fiche ») ; les
-# listes d'éligibilité et d'établissements y entrent aussi, toujours vides ici
-TEXTE_LU = ("titre", "financeur", "description")
 
 
 def date_iso(texte: str | None) -> str | None:
@@ -103,15 +100,9 @@ def conserver_enrichissements(nouvelles: list[dict], anciennes: list[dict]) -> l
     """Reprend le champ, le contrôle et la qualification des fiches du fichier précédent, par adresse de l'appel, comme
     funding_tenders.py : le connecteur réécrit son fichier à chaque veille (fonction pure). Une fiche dont le texte lu
     par le modèle a changé n'en reprend aucun et repasse par la chaîne : le portail réutilise parfois une adresse pour
-    un autre appel (1-anr-2010, novembre 2026) ou remplace une pré-annonce par le texte de l'appel."""
-    par_adresse = {a.get("url_source"): a for a in anciennes}
-    for f in nouvelles:
-        ancienne = par_adresse.get(f["url_source"])
-        if not ancienne or any(ancienne.get(k) != f.get(k) for k in TEXTE_LU):
-            continue
-        meta = ancienne.get("scrape_metadata") or {}
-        f["scrape_metadata"].update({k: meta[k] for k in ENRICHISSEMENTS if k in meta})
-    return nouvelles
+    un autre appel (1-anr-2010, novembre 2026) ou remplace une pré-annonce par le texte de l'appel. Fonction commune
+    fichiers_resultats.reprendre_enrichissements (2026-11-29, choix D21)."""
+    return reprendre_enrichissements(nouvelles, anciennes, lambda f: f.get("url_source"), ENRICHISSEMENTS)
 
 
 def telecharger() -> str:

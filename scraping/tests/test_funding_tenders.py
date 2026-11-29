@@ -83,6 +83,25 @@ def test_relance_conserve_qualification_et_controle():
     assert "qualification" not in fusion[1]["scrape_metadata"]
 
 
+def test_texte_change_enrichissements_non_repris():
+    """Un appel réécrit sur le portail (même identifiant, autre description) gardait l'ancien contrôle et l'ancienne
+    qualification : ils portent sur l'ancien texte, ils ne sont plus repris et la fiche repasse par la chaîne, comme
+    pour portail_recherche.py (choix D21, à revoir). Le champ n'est jamais repris : le connecteur le pose à chaque
+    lecture d'après l'identifiant. Un appel inchangé garde contrôle et qualification."""
+    enrichi = {"qualification": {"type_appel": "appel-a-projets"}, "verification": {"douteux": []}}
+    anciennes = ft.fiches_de_sante([resultat("HORIZON-HLTH-2027-01-CARE-02"), resultat("HORIZON-HLTH-2027-01-DISEASE-08")],
+                                   "x", AUJOURDHUI)
+    for a in anciennes:
+        a["scrape_metadata"].update(enrichi)
+    reecrit = resultat("HORIZON-HLTH-2027-01-CARE-02", descriptionByte=["<p>Expected Outcome:</p><p>Another call.</p>"])
+    nouvelles = ft.fiches_de_sante([reecrit, resultat("HORIZON-HLTH-2027-01-DISEASE-08")], "y", AUJOURDHUI)
+    change, inchange = ft.conserver_enrichissements(nouvelles, anciennes)
+    assert not set(enrichi) & set(change["scrape_metadata"])
+    assert (change["scrape_metadata"]["champ"], change["scrape_metadata"]["champ_source"]) == ("sante", "connecteur")
+    assert {k: inchange["scrape_metadata"][k] for k in enrichi} == enrichi
+    assert inchange["scrape_metadata"]["champ"] == "sante"
+
+
 def test_lecture_triee_par_identifiant():
     assert ft.TRI == {"field": "identifier", "order": "ASC"}
 
