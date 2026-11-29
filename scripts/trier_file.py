@@ -53,8 +53,15 @@ def motifs_de_doute(f: dict, maintenant: datetime) -> list[str]:
         if douteux:
             motifs.append("doute du contrôle : " + ", ".join(douteux))
     champ = sm.get("champ")
-    if champ not in DANS_LE_CHAMP:
-        motifs.append("hors champ" if champ == "hors-champ" else "champ incertain")
+    if champ == "hors-champ":
+        motifs.append("hors champ")
+    elif "hors-champ" in (f.get("tags") or []):
+        # Hors champ posé par la qualification après un premier import (note du 2026-11-29, point 6) : sur un document
+        # existant, l'import ne réécrit ni status ni validation et scrapeMetadata.champ garde le premier classement ;
+        # seule l'étiquette en garde la trace (même règle que horsChamp dans app/src/utils/relecture.ts)
+        motifs.append("hors champ (qualification)")
+    elif champ not in DANS_LE_CHAMP:
+        motifs.append("champ incertain")
     cloture = f.get("deadline")
     # Jours du calendrier : appel ouvert tout son dernier jour (règle commune avec l'import, l'application et le courriel,
     # décision 38 du 2026-11-24 ; relecture du 2026-11-25, constat 22)

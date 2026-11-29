@@ -139,3 +139,20 @@ def test_cloture_comptee_en_jours_du_calendrier():
     maintenant = datetime(2026, 11, 30, 9, 0).astimezone()
     assert "appel clos" not in t.motifs_de_doute(fiche(deadline=cloture(date(2026, 11, 30))), maintenant)
     assert "appel clos" in t.motifs_de_doute(fiche(deadline=cloture(date(2026, 11, 29))), maintenant)
+
+
+def test_hors_champ_de_la_qualification_apres_un_premier_import_n_est_jamais_publie():
+    """Note indépendante du 2026-11-29, point 6 : la qualification classe hors champ une fiche déjà en base (« Proposée »,
+    importée un lundi précédent). Sur un document existant, l'import ne réécrit ni status ni validation (champs humains) :
+    il ne laisse que l'étiquette « hors-champ », et scrapeMetadata.champ garde le premier classement (« sante »). Le tri
+    lisait ce seul champ et publiait la fiche. Scénario rejoué avec les fonctions pures de l'import."""
+    import import_to_firestore as imp
+    existant = fiche(tags=["a-verifier"])
+    item = {"scrape_metadata": {"qualification": {"champ": "hors-champ", "destinataires": [], "type_appel": "autre",
+                                                  "modele": "qwen3:8b", "le": "2026-11-30"}}}
+    calcule = imp.appliquer_qualification({**existant, "tags": []}, item, date(2026, 11, 30))
+    en_base = {**existant, **imp.document_a_envoyer(calcule, True, existant)}
+    assert en_base["status"] == "draft" and en_base["validation"]["statut"] == "proposee"  # champs humains protégés
+    assert en_base["scrapeMetadata"]["champ"] == "sante" and "hors-champ" in en_base["tags"]
+    assert "hors champ (qualification)" in t.motifs_de_doute(en_base, MAINTENANT)
+    assert t.decisions([("x", en_base)], [], lambda g: ("", ""), MAINTENANT)["x"][0] == "laisser"
