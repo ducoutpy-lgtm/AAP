@@ -72,9 +72,11 @@ const CAS: CasType[] = [
   {
     nom: 'MSP en exercice coordonné, Rennes (35)',
     reponses: { type: 'msp', statut: 'exercice-coordonne', codePostal: '35000' },
-    total: 21,
-    sous30: 5,
-    cartes: ['scraped-74bd3d98ca184ccf', 'scraped-79d335f19b8baa2e', 'scraped-8b9106bd9dd7cfeb'],
+    // 21 appels et 5 sous 30 jours avant la piste 4 : les 16 appels « ouverts à toute structure » dont les objets
+    // comptent la recherche (EIT Health, THCS, Health Data Hub, ReSP-Ir...) sont écartés pour ce profil indéterminé
+    total: 5,
+    sous30: 0,
+    cartes: ['scraped-79d335f19b8baa2e', 'scraped-8b9106bd9dd7cfeb', 'scraped-2d95687e3a71a8dd'],
   },
   {
     nom: 'Centre hospitalier public MCO, Strasbourg (67)',
@@ -93,9 +95,11 @@ const CAS: CasType[] = [
   {
     nom: 'Structure « autre », association, Pointe-à-Pitre (971)',
     reponses: { type: 'autre', statut: 'association', codePostal: '97110' },
-    total: 19,
-    sous30: 5,
-    cartes: ['scraped-9eb4548b24a993ee', 'scraped-34bc67988ceb55a4', 'scraped-7161009a6cb339ba'],
+    // 19 appels et 5 sous 30 jours avant la piste 4 : 16 appels de recherche écartés (Adoption des Innovations,
+    // TREK, LABREXCLI26, THCS...)
+    total: 3,
+    sous30: 0,
+    cartes: ['scraped-2d95687e3a71a8dd', 'scraped-5d0aa12d7e33338f', 'scraped-f6f0c6df09a6ebe8'],
   },
 ];
 
@@ -135,9 +139,12 @@ describe('dix diagnostics types sur la vitrine du 2026-11-29', () => {
       // Territoire : la région du code postal ou « france »
       expect(territoires.includes(region) || territoires.includes('france'), quoi).toBe(true);
       // Destinataires : « tous » seul pour un profil indéterminé ; sinon « tous », non précisés (gardés par D1) ou un
-      // destinataire commun avec le statut
-      if (indetermine) expect(destinataires, quoi).toContain('tous');
-      else
+      // destinataire commun avec le statut. Profil indéterminé : aucun appel dont les objets comptent la recherche
+      // (piste 4)
+      if (indetermine) {
+        expect(destinataires, quoi).toContain('tous');
+        expect(c.appel.objets, quoi).not.toContain('recherche-innovation');
+      } else
         expect(
           destinataires.length === 0 || destinataires.includes('tous') || destinataires.some((d) => statut.includes(d)),
           quoi,

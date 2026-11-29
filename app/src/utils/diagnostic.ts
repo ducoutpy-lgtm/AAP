@@ -4,7 +4,13 @@
 // (décision D1) plutôt qu'une règle à part : une seule version des règles de sélection, partagée avec les
 // recommandations (deux copies d'une règle divergent : cas vu entre recherche.ts et scraping/alertes.py).
 import { getDaysUntilDeadline } from './deadline';
-import { destinatairesDuProfil, evaluerAppel, type AppelReco, type ProfilReco } from './recommandations';
+import {
+  destinatairesDuProfil,
+  evaluerAppel,
+  profilDeRecherche,
+  type AppelReco,
+  type ProfilReco,
+} from './recommandations';
 import { regionDepuisCodePostal } from '../pages/onboarding/parcours';
 
 // Réponses du visiteur, valeurs des listes TYPES_ETABLISSEMENT et FORMES_JURIDIQUES du parcours ; gardées aussi dans
@@ -98,10 +104,16 @@ export function appelDepuisVitrine(e: AppelVitrine): AppelReco {
 // indéterminé n'était appliqué que par le diagnostic).
 // Type « autre » ou statut sans destinataire déduit (exercice coordonné, autre) : rien ne permet de comparer l'appel à
 // la structure ; seuls les appels ouverts à toute structure sont retenus (brief, section 4.3), et evaluerAppel en
-// donne la raison « Ouvert à toute structure »
+// donne la raison « Ouvert à toute structure ».
+// Piste 4 des dix diagnostics types (docs/DIAGNOSTICS_TYPES.md, choix D19 du 2026-11-29) : pour ce profil, un appel dont
+// les objets comptent la recherche et l'innovation est écarté aussi, même avec d'autres objets (les appels de recherche
+// seule le sont déjà par evaluerAppel), sauf profil de recherche ; sans quoi les appels de recherche « ouverts à toute
+// structure » prenaient les cartes d'une MSP ou d'une structure « autre »
 export function retenuPourLaStructure<T extends AppelReco>(aap: T, profil: ProfilReco) {
   const indetermine = profil.typeEtablissement === 'autre' || destinatairesDuProfil(profil.structureType).length === 0;
   if (indetermine && !(aap.qualification?.destinataires ?? []).includes('tous')) return null;
+  const recherche = (aap.qualification?.objets ?? []).includes('recherche-innovation');
+  if (indetermine && recherche && !profilDeRecherche(profil)) return null;
   return evaluerAppel(aap, profil, { diagnostic: true });
 }
 

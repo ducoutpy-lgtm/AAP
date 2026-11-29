@@ -96,6 +96,16 @@ export function champDuProfil(typeEtablissement?: string): string {
   return '';
 }
 
+// Structure qui fait de la recherche : seule à recevoir les appels de recherche (evaluerAppel, et pour un profil
+// indéterminé retenuPourLaStructure du diagnostic) ; une seule définition pour les deux
+export function profilDeRecherche(p: ProfilReco, objetsProjet: string[] = []): boolean {
+  return (
+    objetsProjet.includes('recherche-innovation') ||
+    p.typeEtablissement === 'recherche' ||
+    p.structureType === 'laboratoire'
+  );
+}
+
 export function manquesDuProfil(p: ProfilReco): string[] {
   const manques: string[] = [];
   if (!regionDuProfil(p)) manques.push('région');
@@ -192,10 +202,7 @@ export function evaluerAppel<T extends AppelReco>(
   const rechercheSeule =
     objetsFiche.includes('recherche-innovation') &&
     objetsFiche.every((o) => o === 'recherche-innovation' || o === 'autre');
-  const faitDeLaRecherche =
-    objetsProjet.includes('recherche-innovation') ||
-    p.typeEtablissement === 'recherche' ||
-    p.structureType === 'laboratoire';
+  const faitDeLaRecherche = profilDeRecherche(p, objetsProjet);
   // Horizon Europe finance des consortiums de recherche (tirage du 2026-11-19 : cinq appels sur vingt proposés à des
   // structures de soin parce que la qualification leur prêtait l'objet « prévention ») : réservé aux profils de recherche
   const horizonEurope = /\bHORIZON-/.test(aap.title ?? '') || /horizon europe/i.test(aap.financeurName ?? '');

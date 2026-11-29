@@ -241,6 +241,43 @@ describe('diagnostiquer', () => {
   });
 });
 
+// Piste 4 des dix diagnostics types (docs/DIAGNOSTICS_TYPES.md, choix D19 du 2026-11-29) : pour un profil indéterminé,
+// seuls les appels « ouverts à toute structure » restaient, dont des appels de recherche (équipements de recherche en
+// cancérologie proposés à une association de Guadeloupe de type « autre »)
+describe('profil indéterminé : appels de recherche écartés (piste 4)', () => {
+  const appels = [
+    entree('soins', { destinataires: ['tous'], champ: 'sante', objets: ['coordination-parcours'] }),
+    entree('recherche-seule', { destinataires: ['tous'], champ: 'sante', objets: ['recherche-innovation'] }),
+    entree('recherche-equipement', {
+      destinataires: ['tous'],
+      champ: 'sante',
+      objets: ['equipement', 'recherche-innovation'],
+    }),
+  ];
+  const indetermines: [string, ReponsesDiagnostic][] = [
+    ['type « autre »', { type: 'autre', statut: 'association', codePostal: '91000' }],
+    ['statut sans destinataire', { type: 'msp', statut: 'exercice-coordonne', codePostal: '91000' }],
+  ];
+  it.each(indetermines)('%s : diagnostic et filtre écartent un appel qui finance la recherche', (_nom, reponses) => {
+    expect(ids(diagnostiquer(appels, reponses).cartes)).toEqual(['soins']);
+    const filtres = adaptesAMaStructure(appels.map(appelDepuisVitrine), profilDepuisReponses(reponses));
+    expect(filtres.map((a) => a.title)).toEqual(['Appel soins']);
+  });
+
+  it('profil de recherche indéterminé, ou profil déterminé : inchangé', () => {
+    // laboratoire de type « autre », type « recherche » en exercice coordonné : les trois appels restent
+    expect(diagnostiquer(appels, { type: 'autre', statut: 'laboratoire', codePostal: '91000' }).total).toBe(3);
+    expect(diagnostiquer(appels, { type: 'recherche', statut: 'exercice-coordonne', codePostal: '91000' }).total).toBe(
+      3,
+    );
+    // EHPAD public : un appel de recherche et d'équipement du médico-social reste (règle de D1, objets non comparés)
+    const ehpad = [
+      entree('recherche-equipement', { destinataires: ['tous'], objets: ['equipement', 'recherche-innovation'] }),
+    ];
+    expect(diagnostiquer(ehpad, ehpadPublic91).total).toBe(1);
+  });
+});
+
 // Correction C4 de la relecture du diagnostic public (2026-11-27, décision « Ce soir ») : pour le type « Autre » ou un
 // statut sans destinataire déduit, le diagnostic ne comptait que les appels ouverts à toute structure, mais le filtre
 // « Adaptés à votre structure » de la recherche gardait aussi les autres : le nombre annoncé et la liste montrée
