@@ -7,6 +7,8 @@ import { MemoryRouter } from 'react-router-dom';
 
 const etat = vi.hoisted(() => ({
   conversations: [] as unknown[],
+  // Écoute des conversations en échec (réseau coupé, quota épuisé), point 7 de la note du 2026-11-29
+  conversationsEnPanne: false,
   envoyer: vi.fn<(c: unknown, uid: string, texte: string) => Promise<void>>(() => Promise.resolve()),
   marquerLue: vi.fn<(id: string) => Promise<void>>(() => Promise.resolve()),
   annoncer: vi.fn(),
@@ -18,8 +20,9 @@ vi.mock('../../contexts/AuthContext', () => ({
 vi.mock('../../utils/annonces', () => ({ annoncer: etat.annoncer }));
 vi.mock('../../services/messagerieService', async (original) => ({
   ...(await original<typeof import('../../services/messagerieService')>()),
-  ecouterConversations: (_uid: string, rappel: (c: unknown[]) => void) => {
-    rappel(etat.conversations);
+  ecouterConversations: (_uid: string, rappel: (c: unknown[]) => void, erreur: (e: Error) => void) => {
+    if (etat.conversationsEnPanne) erreur(Object.assign(new Error('Lecture impossible'), { code: 'unavailable' }));
+    else rappel(etat.conversations);
     return () => {};
   },
   ecouterMessages: (id: string, _uid: string, rappel: (m: unknown[]) => void) => {
@@ -111,5 +114,30 @@ describe('page Messages', () => {
         'erreur',
       ),
     );
+  });
+});
+
+// Lecture en échec n'est pas « aucune conversation » (point 7 de la note du 2026-11-29) : une panne de l'écoute des
+// conversations s'affichait « Aucune conversation », comme si le compte n'en avait pas, sans proposer de réessayer
+describe('page Messages : conversations illisibles', () => {
+  beforeEach(() => {
+    etat.conversations = [CONVERSATION];
+  });
+  afterEach(() => {
+    cleanup();
+    etat.conversationsEnPanne = false;
+  });
+
+  it('écoute en échec : un message d’erreur avec « Réessayer », pas « Aucune conversation » ; « Réessayer » relit', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    etat.conversationsEnPanne = true;
+    ouvrir();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText('Aucune conversation')).toBeNull();
+    etat.conversationsEnPanne = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(await screen.findByRole('heading', { name: 'Financeur de l’appel' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    erreur.mockRestore();
   });
 });

@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
+import { MessageErreur } from '../../components/ui/MessageErreur';
 import { MessageSquare, Send, Search, User } from 'lucide-react';
 import { annoncer } from '../../utils/annonces';
 import { activableAuClavier } from '../../utils/clavier';
@@ -31,6 +32,11 @@ export default function MessagesPage() {
   const [newMessage, setNewMessage] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
+  // Écoute en échec (réseau coupé, quota épuisé) : message et « Réessayer », et non « Aucune conversation », comme si le
+  // compte n'en avait pas (point 7 de la note du 2026-11-29) ; Firestore arrête l'écoute après une erreur, « Réessayer »
+  // la relance
+  const [erreurChargement, setErreurChargement] = useState(false);
+  const [essai, setEssai] = useState(0);
   // Envoi en cours : un second clic ou la touche Entrée n'envoient pas deux fois (relecture du 2026-11-27)
   const [envoi, setEnvoi] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -40,6 +46,7 @@ export default function MessagesPage() {
   // Conversations du compte, à jour en temps réel (une réponse ou une conversation ouverte par l'autre apparaît)
   useEffect(() => {
     if (!uid) return;
+    setErreurChargement(false);
     return ecouterConversations(
       uid,
       (liste) => {
@@ -48,10 +55,11 @@ export default function MessagesPage() {
       },
       (err) => {
         console.error('Conversations non chargées :', err);
+        setErreurChargement(true);
         setLoading(false);
       },
     );
-  }, [uid]);
+  }, [uid, essai]);
 
   // Changement de conversation : les messages de la précédente disparaissent tout de suite (relecture du 2026-11-27)
   useEffect(() => {
@@ -131,6 +139,17 @@ export default function MessagesPage() {
           <p className="text-gray-600">Chargement des messages...</p>
         </div>
       </div>
+    );
+  }
+
+  if (erreurChargement) {
+    return (
+      <MessageErreur
+        onReessayer={() => {
+          setLoading(true);
+          setEssai((n) => n + 1);
+        }}
+      />
     );
   }
 
