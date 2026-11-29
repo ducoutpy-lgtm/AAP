@@ -5,6 +5,41 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Corrigé (2026-11-29 après-midi, points restants de la note indépendante du jour, B- 13,2 sur 20 ; tests ciblés seulement : batterie)
+- Quota de lectures (points 1 et 2, choix D10) : verdict de modération appliqué en mémoire, sans relire la collection
+  `aap` ; compteurs de l'administration par `getCountFromServer` ; page Appels externes en lectures bornées, cumul par
+  agrégats ; fiches publiées lues une fois par session du navigateur, copie partagée par la recherche, le tableau de
+  bord du candidat et les recommandations.
+- Chaîne du lundi (points 4 à 6, choix D11) : la veille garde le champ, le contrôle et la qualification des fiches du
+  portail appelsprojetsrecherche.fr ; fichier de résultats des deux connecteurs écrit de façon atomique ; code de sortie
+  3 quand des appels au modèle échouent, textes en échec comptés sans arrêter la veille ; avertissement au journal avant
+  d'écarter un texte pour toujours ; échecs de collecte mémorisés par source et listés dans `scraping/VEILLE.md` ; une
+  fiche classée hors champ par la qualification après son premier import n'est plus publiée par le tri ; courriel du
+  lundi plus envoyé à un compte suspendu.
+- Lecture en échec (point 7) : profil du compte, fiche d'un appel, détail d'une candidature, évaluation, modification
+  d'un appel, messagerie et profil de structure disent l'erreur avec « Réessayer », au lieu du parcours d'intégration ou
+  d'un « introuvable ».
+- Compte (points 9 à 11, choix D12) : connexion récente revérifiée juste avant l'effacement du compte ; suivi d'une
+  candidature déposée sur le site officiel avec accès vérifié, échec dit, sans doublon ; un compte rétabli retrouve son
+  statut d'abonnement d'avant la suspension.
+- RGPD (point 12, choix D13) : marques de vue et trace de l'essai ajoutées à l'export des données ; page
+  Confidentialité : courriel du lundi sur intérêt légitime, traitements réels et durées de conservation ; alertes
+  gardées cochées par défaut.
+- Accessibilité (point 13) : filtres de la recherche, champs de candidature et d'évaluation et boutons à icône seule
+  nommés ; plus de bouton dans un lien ; bandeaux d'erreur annoncés (`role="alert"`) ; titre de l'onglet par adresse et
+  focus sur le contenu au changement de page.
+- Tests et outillage (point 14, choix D14) : envoi d'une candidature, gardes de rôle et leur câblage, conditions des
+  requêtes du candidat et du financeur testés ; types des tests de règles contrôlés (`npm run typecheck:rules`) ; mypy
+  étendu au contrôle et à la qualification ; pytest, ruff et mypy épinglés ; fonctions serveur dans l'intégration
+  continue.
+- Documentation (point 15, choix D15) : section « Ouvertes » de `docs/A_VALIDER.md` réduite aux questions sans réponse
+  (18, 19) et aux gestes à sa charge (5, 9), D1 à D15 gardés ; `docs/FEUILLE_DE_ROUTE.md` à l'état du 2026-11-29 ;
+  `app/README.md` corrigé (React Router 7, Firebase 12, messagerie, Blaze, API, nombres de tests) ; contradictions de
+  `CLAUDE.md` proposées dans `REPRISE.md`, sans toucher `CLAUDE.md`. Aucun changement OpenSpec archivé : aucun n'a
+  toutes ses cases cochées.
+- Restent pour le 2026-11-30 : point 3 et coupure des écritures d'un compte suspendu (règles, sur l'émulateur), point 8
+  (preuve d'un lundi complet), suites complètes des tests. Rien n'est poussé ni mis en ligne depuis `de1d323`.
+
 ### Modifié (2026-11-29, vague 2 de la troisième passe, tests ciblés seulement : batterie)
 - Code : règle `react-hooks/exhaustive-deps` rétablie partout ; types partagés uniques (`AapAvecId`, Notification,
   Application) ; page de contrôle des appels découpée (`pages/admin/aaps/`) ; `scraping/echantillon.py` en cinq

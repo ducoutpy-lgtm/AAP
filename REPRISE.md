@@ -456,6 +456,64 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   D15 notés dans `docs/A_VALIDER.md`. LUNDI, en plus : 15. règles d'accès (point 3 : brouillon envoyé, aapId figé,
   essai et suspension revérifiés ; point 11 : suspension qui coupe toutes les écritures), tests de règles en échec
   d'abord sur l'émulateur, puis dans le bouton de 20 h. Contradictions de `CLAUDE.md` à lui proposer (D15).
+- 2026-11-29, vers 16 h : point 15 (documentation, choix D15) fait en local, sans code : `docs/A_VALIDER.md` (section
+  « Ouvertes » réduite aux questions 18 et 19 et aux gestes 5 et 9, D1 à D15 gardés), `docs/FEUILLE_DE_ROUTE.md` (état au
+  2026-11-29, relevé des 68 changements OpenSpec ouverts), `app/README.md` (React Router 7, Firebase 12, messagerie,
+  Blaze, API, tests), `CHANGELOG.md`. Aucun changement archivé : aucun n'a toutes ses cases cochées (`openspec list`) ;
+  18 échouent à `openspec validate` (specs sans section de delta, texte d'exigence manquant), à reprendre avant leur
+  archivage. CONTRADICTIONS DE `CLAUDE.md` PROPOSÉES À MONSIEUR DUCOUT (D15 : `CLAUDE.md` non touché, phrase juste
+  proposée pour chacune, à recopier par lui s'il l'approuve) :
+  1. « Phase actuelle : reprise du projet (octobre 2026), objectif : obtenir une démo testable » (démo OK depuis le
+     2026-10-09) -> « Phase actuelle (novembre 2026) : application complète en test sur https://aapi-11bc3.web.app,
+     sans testeurs (décision du 2026-11-13) ; troisième passe vers un niveau A (note B-, 13,2 sur 20, le 2026-11-29). »
+  2. Volet application : « `npm test` (… utilitaires et pages légales) ; `npm run test:rules` (… 88 tests au
+     2026-11-27) » (le tableau dit 100 le soir même) -> « `npm test` (Vitest, Testing Library, jsdom : utilitaires,
+     services et rendu des pages ; 390 tests au dernier passage complet, le 2026-11-28) ; `npm run test:rules`
+     (émulateur, JDK 21 en tête du PATH ; 100 tests au dernier passage complet, le 2026-11-27 au soir, Firestore et
+     Storage). »
+  3. « Règles Firestore des modules rouvertes en écriture (déploiement après accord) » et, au tableau, « dégel des
+     modules : … règles à déployer après accord » (règles en ligne, dernier déploiement le 2026-11-29) -> « Règles
+     Firestore des modules rouvertes en écriture, en ligne (dernier déploiement des règles et de l'hébergement le
+     2026-11-29, `index-DJCRucjc.js`). »
+  4. Blaze : « Storage codé, inactif (forfait Blaze refusé pour l'instant) » (ligne « Pièces jointes ») et « pas de
+     forfait Blaze (facturation) pour l'instant » (décision du 2026-10-09), contre « Blaze accepté le 2026-10-19 » plus
+     haut -> « Storage codé, inactif : forfait Blaze accepté le 2026-10-19, facturation non ouverte (constat du
+     2026-10-21) ; pièces jointes à l'ouverture de Blaze (décision 23 du 2026-11-19). » et « Décision de Monsieur
+     DUCOUT (2026-10-09) : tout tester en local avant de déployer. Forfait Blaze accepté le 2026-10-19 ; facturation
+     à ouvrir par lui avant tout déploiement de fonction ou usage du stockage. »
+  5. API : « Modèle local Ollama (mistral:7b-instruct) : utilisé seulement comme outil de tri et de test … la décision
+     « Claude API pour le MVP » n'est pas remise en cause » (contredit la section « Coût des traitements » du
+     2026-11-19) -> « Modèle local Ollama : `qwen3:8b`, moteur par défaut de tout traitement en lot depuis le
+     2026-11-19 (section « Coût des traitements ») ; `mistral:7b-instruct` n'a servi qu'aux essais d'octobre ; l'API
+     payante (Haiku) seulement sur sa demande. »
+  6. API : « Modèle Anthropic : `claude-sonnet-4-6` » (vrai pour `scraping/extractor.py` des connecteurs du POC, faux
+     pour l'extraction, le contrôle et la qualification en lot) -> « Modèle Anthropic des connecteurs du POC
+     (`extractor.py`) : `claude-sonnet-4-6` (ne pas changer sans demande explicite) ; traitements en lot : modèle local
+     par défaut, `claude-haiku-5-5` sur sa demande. »
+  7. Messagerie : la liste des routes rétablies au dégel du 2026-10-19 cite la messagerie, qui ne fonctionne que depuis
+     le 2026-11-27 -> ajouter « (messagerie par candidature fonctionnelle depuis le 2026-11-27, question 50) ».
+  8. React Router et Firebase : ligne « Plan niveau A », « lots 1 (sécurité, sauf 1.5 : mises à niveau majeures de
+     firebase et react-router-dom) » -> « lots 1 (sécurité ; 1.5, `firebase` 12 et `react-router-dom` 7, faite le
+     2026-11-27 par le chantier 53) ».
+  9. Consultation : ligne « Démo bout en bout testable », « 2026-10-13 : consultation sans compte » sans suite ->
+     ajouter « depuis le 2026-10-20, la recherche et les fiches demandent un compte connecté (décision de Monsieur
+     DUCOUT ; la spec `consultation-aap-scrapes` dit encore « sans compte ») ».
+  10. Abonnement : « essai 14 jours à l'inscription » -> « essai de 14 jours imposé (décision du 2026-11-27, en ligne le
+     2026-11-29) : après 14 jours, plus d'accès aux fonctions connectées ; Stripe non branché ».
+  11. OpenSpec : « Specs en vigueur » en cite 5, `openspec/specs/` en compte 17 -> « Specs en vigueur
+     (`openspec/specs/`, 17 au 2026-11-29) : alertes-courriel, alertes-recherches, comptes-suspendus,
+     consultation-aap-scrapes, decouverte-rubriques-aap, extraction-echantillon-aap, import-aap-scrapes,
+     lecture-appels, messagerie, parcours-candidat, pieces-jointes-hors-ligne, qualification-sources,
+     registre-sources, regles-stockage, selection-des-appels, tri-file, vues-appels. »
+  12. OpenSpec : « Changements archivés » s'arrête au 2026-10-14, et « En cours » cite encore `alertes-courriel` et
+     `extraction-ollama-second-tour`, archivés le 2026-11-27 -> ajouter « 2026-11-27 : alertes-courriel,
+     corrections-relecture-16-novembre, extraction-ollama-second-tour, pieces-jointes-hors-ligne,
+     premier-clic-candidater, regles-stockage-durcies, securite-vues-messagerie, selection-des-appels,
+     tri-automatique-file » et retirer ces deux noms de « En cours ».
+  13. Délégation : `docs/A_VALIDER.md` (2026-11-13) dit qu'elle ne prend effet qu'une fois écrite par lui dans
+     `CLAUDE.md` ; elle n'y est pas, alors que la feuille de route et les comptes rendus l'appliquent. Question posée
+     (marque « À VALIDER » de la feuille de route) : l'écrire, ou la déclarer close depuis la règle « modèle local
+     d'abord ».
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 

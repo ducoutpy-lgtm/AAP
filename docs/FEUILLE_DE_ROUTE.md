@@ -89,7 +89,9 @@ avance en parallèle. Les vérifications de Monsieur DUCOUT sont le goulet : san
 - Modèle local d'abord (2026-11-19, écrit dans `CLAUDE.md` le 2026-11-21) : tout traitement en lot non urgent tourne sur
   le modèle local (`qwen3:8b`), à zéro euro, même lent ; l'API payante (Haiku) n'est utilisée que s'il la demande, ou si
   le modèle local échoue à une mesure, chiffres à l'appui. `[À VALIDER — Monsieur DUCOUT : la délégation de 0,50 euro
-  par semaine (ligne précédente) reste-t-elle ouverte sans demande de votre part ?]`
+  par semaine (ligne précédente) reste-t-elle ouverte sans demande de votre part ? Selon la ligne du 2026-11-13 de
+  docs/A_VALIDER.md, elle ne prend effet qu'une fois écrite par vous dans CLAUDE.md, ce qui n'est pas le cas au
+  2026-11-29.]`
 - Recherche et fiches réservées aux comptes connectés depuis le 2026-10-20 (décision de Monsieur DUCOUT, vérifié dans
   `app/src/App.tsx` le 2026-11-29 ; la spécification `consultation-aap-scrapes` dit encore « sans compte », à mettre à
   jour selon son choix F du point d'étape).
