@@ -51,4 +51,40 @@ describe('annonces', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fermer le message' }));
     expect(lireAnnonces()).toEqual([]);
   });
+
+  // Relecture du 2026-11-29, constat 9 : une erreur restant affichée, trois appuis sur « Envoyer » avec un message trop
+  // long empilaient trois alertes identiques, permanentes, à fermer une à une (sur téléphone, elles couvrent la barre
+  // haute). Une annonce identique déjà affichée est remplacée par la nouvelle (relue par les lecteurs d'écran), pas
+  // répétée ; un autre texte ou un autre type s'ajoute.
+  it('une annonce identique déjà affichée n’est pas répétée ; un autre texte s’ajoute', () => {
+    render(<Annonces />);
+    act(() => annoncer('Le message dépasse 5 000 caractères : raccourcissez-le.', 'erreur'));
+    act(() => annoncer('Le message dépasse 5 000 caractères : raccourcissez-le.', 'erreur'));
+    act(() => annoncer('Le message dépasse 5 000 caractères : raccourcissez-le.', 'erreur'));
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(lireAnnonces()).toHaveLength(1);
+    act(() => annoncer("Le message n'a pas pu être envoyé.", 'erreur'));
+    expect(screen.getAllByRole('alert')).toHaveLength(2);
+    act(() => annoncer('Le message dépasse 5 000 caractères : raccourcissez-le.', 'info'));
+    expect(lireAnnonces()).toHaveLength(3);
+  });
+
+  it('succès répété : une seule annonce, qui part huit secondes après la dernière', () => {
+    vi.useFakeTimers();
+    render(<Annonces />);
+    act(() => annoncer('Évaluation sauvegardée'));
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    act(() => annoncer('Évaluation sauvegardée'));
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.getByText('Évaluation sauvegardée')).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(screen.queryByText('Évaluation sauvegardée')).toBeNull();
+  });
 });

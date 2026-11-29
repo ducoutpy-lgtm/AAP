@@ -20,9 +20,13 @@ export function retirerAnnonce(id: number): void {
   prevenir();
 }
 
+// Une annonce identique (même texte, même type) déjà affichée est remplacée par la nouvelle au lieu d'être répétée
+// (relecture du 2026-11-29, constat 9 : des erreurs identiques, qui ne partent plus seules, s'empilaient et se fermaient
+// une à une). La nouvelle, d'un autre identifiant, est de nouveau lue par les lecteurs d'écran ; le délai d'un succès
+// repart d'elle, celui de l'ancienne ne retire plus rien.
 export function annoncer(texte: string, type: TypeAnnonce = 'succes'): void {
   const annonce = { id: suivant++, texte, type };
-  annonces = [...annonces, annonce];
+  annonces = [...annonces.filter((a) => a.texte !== texte || a.type !== type), annonce];
   prevenir();
   if (type !== 'erreur') setTimeout(() => retirerAnnonce(annonce.id), 8000);
 }
