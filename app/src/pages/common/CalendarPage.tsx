@@ -145,16 +145,18 @@ export default function CalendarPage() {
     return events.filter((event) => memeJourCloture(event.deadline, date));
   };
 
+  // Fonds des étiquettes, écrites en blanc : teintes à 4,5:1 au moins (rouge 600, ambre 700, bleu 600, gris 500 ;
+  // relecture du 2026-11-29, les teintes 500 et le gris 400 donnaient 2,15 à 3,76:1)
   const getUrgencyColor = (urgency: DeadlineEvent['urgency']): string => {
     switch (urgency) {
       case 'high':
-        return 'bg-error-500';
+        return 'bg-error-600';
       case 'medium':
-        return 'bg-warning-500';
+        return 'bg-warning-700';
       case 'low':
-        return 'bg-primary-500';
+        return 'bg-primary-600';
       case 'passee':
-        return 'bg-gray-400';
+        return 'bg-gray-500';
     }
   };
 
@@ -263,15 +265,15 @@ export default function CalendarPage() {
               <h3 className="text-sm font-semibold text-gray-900 mb-3">Légende</h3>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded bg-error-500"></div>
+                  <div className="w-3 h-3 rounded bg-error-600"></div>
                   <span className="text-sm text-gray-600">Urgent (≤ 7 jours)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded bg-warning-500"></div>
+                  <div className="w-3 h-3 rounded bg-warning-700"></div>
                   <span className="text-sm text-gray-600">Bientôt (≤ 30 jours)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded bg-primary-500"></div>
+                  <div className="w-3 h-3 rounded bg-primary-600"></div>
                   <span className="text-sm text-gray-600">À venir (&gt; 30 jours)</span>
                 </div>
               </div>

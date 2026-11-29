@@ -62,7 +62,7 @@ export default function LandingPage() {
               );
             })}
           </div>
-          <p className="text-center text-sm text-gray-500 mt-6">
+          <p className="text-center text-sm text-gray-600 mt-6">
             Déjà un compte ? <Link to="/login" className="text-primary-600 hover:underline">Se connecter</Link>
           </p>
         </div>

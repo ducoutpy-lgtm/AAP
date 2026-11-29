@@ -18,7 +18,8 @@
 // - un texte sans fond dans sa chaîne de classes atteint 4,5:1 contre le fond de l'élément parent qui en déclare un
 //   (arbre JSX du fichier, voir fautesDeFondHerite) ;
 // - chaque variante du composant Button atteint 4,5:1 entre son texte et son fond, au repos et au survol.
-// Limite connue : un fond posé par un autre composant ou calculé par une fonction n'est pas contrôlé ici.
+// Limite connue : un fond posé par un autre composant, ou calculé par une fonction d'un autre fichier, n'est pas
+// contrôlé ici.
 import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
 import couleursTailwind from 'tailwindcss/colors';
@@ -125,7 +126,8 @@ function fautesDuFichier(chemin: string, source: string): string[] {
 // déclare un ; une carte (composant Card, classe card, fond blanc) remet le fond au blanc. Sans fond trouvé, le
 // contrôle sur blanc reste celui du test précédent. Les conditions sont suivies : un fond posé quand « actif » est
 // vrai n'est pas opposé à un texte écrit quand « actif » est faux (message envoyé en blanc sur bleu, reçu en gris
-// sur blanc). Limite : un fond posé par un autre composant ou calculé par une fonction n'est pas vu.
+// sur blanc). Le texte blanc est compris, et un fond rendu par une fonction du même fichier est lu (étiquettes du
+// calendrier). Limite : un fond posé par un autre composant ou une fonction d'un autre fichier n'est pas vu.
 type Conditions = Record<string, boolean>;
 interface ChaineDeClasses {
   texte: string;
@@ -139,34 +141,79 @@ const avec = (conditions: Conditions, condition: ts.Node, valeur: boolean): Cond
 const compatibles = (a: Conditions, b: Conditions): boolean =>
   Object.keys(a).every((cle) => !(cle in b) || b[cle] === a[cle]);
 
+// Texte blanc compris : « text-white » posé sur un fond coloré (étiquettes du calendrier sur bg-warning-500, 2,15:1)
+const CLASSE_TEXTE_OU_BLANC = new RegExp(
+  String.raw`(?<![\w-])(?:[\w-]+:)*text-(white|(?:${FAMILLES_SURVEILLEES.join('|')})-\d+)\b`,
+  'g',
+);
+
+// Fonds d'une chaîne : classes bg-…, et couleurs d'un dégradé (bg-gradient-to-r from-secondary-600 to-primary-600)
+const ARRET_DEGRADE = /(?<![\w:-])(?:from|via|to)-([a-z]+-\d+)\b/g;
 function fondsDe(chaine: string): string[] {
-  return [...chaine.matchAll(CLASSE_FOND)].map((m) => couleur(m[1])).filter((c): c is string => c !== undefined);
+  const degrade = /bg-gradient-/.test(chaine) ? [...chaine.matchAll(ARRET_DEGRADE)] : [];
+  return [...chaine.matchAll(CLASSE_FOND), ...degrade]
+    .map((m) => couleur(m[1]))
+    .filter((c): c is string => c !== undefined);
 }
 
 // Chaînes de classes d'un attribut className, chacune avec les conditions qui l'appliquent : littéraux, parties
-// fixes d'un gabarit réunies (toujours appliquées ensemble), branches de « c ? a : b » et de « c && a »
-function chainesDeClasses(valeur: ts.Node, conditions: Conditions = {}): ChaineDeClasses[] {
+// fixes d'un gabarit réunies (toujours appliquées ensemble), branches de « c ? a : b » et de « c && a », valeurs
+// rendues par une fonction du même fichier (« ${getUrgencyColor(urgence)} »)
+function chainesDeClasses(
+  valeur: ts.Node,
+  conditions: Conditions = {},
+  fonctions = new Map<string, string[]>(),
+): ChaineDeClasses[] {
+  const suite = (n: ts.Node, c: Conditions = conditions) => chainesDeClasses(n, c, fonctions);
+  if (ts.isCallExpression(valeur) && ts.isIdentifier(valeur.expression) && fonctions.has(valeur.expression.text)) {
+    return fonctions.get(valeur.expression.text)!.map((texte) => ({ texte, conditions }));
+  }
   if (ts.isStringLiteral(valeur) || ts.isNoSubstitutionTemplateLiteral(valeur))
     return [{ texte: valeur.text, conditions }];
   if (ts.isTemplateExpression(valeur)) {
     const fixe = [valeur.head.text, ...valeur.templateSpans.map((s) => s.literal.text)].join(' ');
-    return [
-      { texte: fixe, conditions },
-      ...valeur.templateSpans.flatMap((s) => chainesDeClasses(s.expression, conditions)),
-    ];
+    return [{ texte: fixe, conditions }, ...valeur.templateSpans.flatMap((s) => suite(s.expression))];
   }
   if (ts.isConditionalExpression(valeur)) {
     return [
-      ...chainesDeClasses(valeur.whenTrue, avec(conditions, valeur.condition, true)),
-      ...chainesDeClasses(valeur.whenFalse, avec(conditions, valeur.condition, false)),
+      ...suite(valeur.whenTrue, avec(conditions, valeur.condition, true)),
+      ...suite(valeur.whenFalse, avec(conditions, valeur.condition, false)),
     ];
   }
   if (ts.isBinaryExpression(valeur) && valeur.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
-    return chainesDeClasses(valeur.right, avec(conditions, valeur.left, true));
+    return suite(valeur.right, avec(conditions, valeur.left, true));
   }
   const chaines: ChaineDeClasses[] = [];
-  valeur.forEachChild((enfant) => chaines.push(...chainesDeClasses(enfant, conditions)));
+  valeur.forEachChild((enfant) => chaines.push(...suite(enfant)));
   return chaines;
+}
+
+// Valeurs rendues par les fonctions du fichier (« const f = (…) => { switch … return 'bg-error-500'; } »)
+function valeursRendues(arbre: ts.SourceFile): Map<string, string[]> {
+  const fonctions = new Map<string, string[]>();
+  const visiter = (n: ts.Node): void => {
+    const fonction =
+      ts.isVariableDeclaration(n) && n.initializer && ts.isArrowFunction(n.initializer)
+        ? n.initializer
+        : ts.isFunctionDeclaration(n)
+          ? n
+          : undefined;
+    const nom = ts.isVariableDeclaration(n) || ts.isFunctionDeclaration(n) ? n.name : undefined;
+    if (fonction?.body && nom && ts.isIdentifier(nom)) {
+      const valeurs: string[] = [];
+      const retours = (m: ts.Node): void => {
+        if (ts.isReturnStatement(m) && m.expression)
+          valeurs.push(...chainesDeClasses(m.expression).map((c) => c.texte));
+        else if (!ts.isFunctionLike(m)) m.forEachChild(retours);
+      };
+      if (ts.isBlock(fonction.body)) retours(fonction.body);
+      else valeurs.push(...chainesDeClasses(fonction.body).map((c) => c.texte));
+      fonctions.set(nom.text, valeurs);
+    }
+    n.forEachChild(visiter);
+  };
+  visiter(arbre);
+  return fonctions;
 }
 
 interface Fond {
@@ -177,6 +224,7 @@ interface Fond {
 function fautesDeFondHerite(chemin: string, source: string): string[] {
   const icones = iconesImportees(source);
   const arbre = ts.createSourceFile(chemin, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const fonctions = valeursRendues(arbre);
   const fautes: string[] = [];
   // contexte : conditions des branches JSX (« c ? <a/> : <b/> », « c && <a/> ») qui mènent à l'élément
   const parcourir = (n: ts.Node, fondsParent: Fond[], contexte: Conditions): void => {
@@ -198,13 +246,16 @@ function fautesDeFondHerite(chemin: string, source: string): string[] {
     const attributs = balise.attributes.properties.filter(ts.isJsxAttribute);
     const decorative = icones.includes(nom) || attributs.some((a) => a.name.getText(arbre) === 'aria-hidden');
     const classe = attributs.find((a) => a.name.getText(arbre) === 'className')?.initializer;
-    const chaines = (classe ? chainesDeClasses(classe, contexte) : []).map((c) => ({ ...c, fonds: fondsDe(c.texte) }));
+    const chaines = (classe ? chainesDeClasses(classe, contexte, fonctions) : []).map((c) => ({
+      ...c,
+      fonds: fondsDe(c.texte),
+    }));
     const fondsPropres = chaines.flatMap((c) => c.fonds.map((couleur) => ({ couleur, conditions: c.conditions })));
-    const aPart = chaines.filter((c) => c.fonds.length > 0 && ![...c.texte.matchAll(CLASSE_TEXTE)].length);
+    const aPart = chaines.filter((c) => c.fonds.length > 0 && ![...c.texte.matchAll(CLASSE_TEXTE_OU_BLANC)].length);
     const fondsAPart = aPart.flatMap((c) => c.fonds.map((couleur) => ({ couleur, conditions: c.conditions })));
     const fondsDuTexte = fondsAPart.length > 0 ? fondsAPart : fondsParent;
     for (const chaine of decorative ? [] : chaines.filter((c) => c.fonds.length === 0)) {
-      for (const m of chaine.texte.matchAll(CLASSE_TEXTE)) {
+      for (const m of chaine.texte.matchAll(CLASSE_TEXTE_OU_BLANC)) {
         const teinte = couleur(m[1]);
         const faibles = fondsDuTexte
           .filter((fond) => compatibles(fond.conditions, chaine.conditions))
@@ -256,6 +307,14 @@ describe('contrastes des textes', () => {
       <div className={v ? 'bg-primary-600' : 'bg-white'}><span className={v ? 'text-white' : 'text-gray-500'}>x</span></div>
     );`;
     expect(fautesDeFondHerite('essai.tsx', branches)).toEqual([]);
+    // ... et le fond rendu par une fonction du même fichier, sous un texte blanc
+    const calcule = [
+      'const C = () => {',
+      "  const f = (u: string) => (u === 'a' ? 'bg-warning-500' : 'bg-error-700');",
+      "  return <div className={`p-1 ${f('a')} text-white`}>x</div>;",
+      '};',
+    ].join('\n');
+    expect(fautesDeFondHerite('essai.tsx', calcule)).toEqual([expect.stringContaining('text-white sur #f59e0b')]);
     const fautes = Object.entries(SOURCES).flatMap(([chemin, source]) => fautesDeFondHerite(chemin, source));
     expect(fautes).toEqual([]);
   });
