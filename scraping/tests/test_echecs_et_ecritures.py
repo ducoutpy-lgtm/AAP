@@ -73,3 +73,15 @@ def test_echecs_du_passage_compte_les_nouveaux_et_les_tentatives_de_plus():
     apres = [{"fichier": "a.txt", "tentatives": 2}, {"fichier": "b.txt", "tentatives": 3}, {"fichier": "c.txt"},
              {"fichier": "d.txt", "tentatives": 1}]
     assert [e["fichier"] for e in echecs_du_passage(avant, apres)] == ["a.txt", "d.txt"]
+
+
+def test_avertissement_au_journal_avant_d_ecarter_un_texte_pour_toujours(capsys):
+    """Note du 2026-11-29, point 5 : après trois échecs, un texte était écarté pour toujours sans un mot au journal."""
+    echecs = []
+    e.noter_echec(echecs, "a.txt", "TimeoutError: timed out")
+    e.noter_echec(echecs, "a.txt", "TimeoutError: timed out")
+    assert "AVERTISSEMENT" not in capsys.readouterr().out
+    e.noter_echec(echecs, "a.txt", "URLError: refused")
+    sortie = capsys.readouterr().out
+    assert "AVERTISSEMENT" in sortie and "a.txt" in sortie and "URLError: refused" in sortie
+    assert "ne sera plus repris" in sortie and ".errors.json" in sortie

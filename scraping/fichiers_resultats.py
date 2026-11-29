@@ -54,12 +54,20 @@ CODE_TEXTES_EN_ECHEC = 3
 
 
 def noter_echec(echecs: list[dict], fichier: str, erreur: str) -> None:
-    """Ajoute l'échec, ou compte une tentative de plus pour un texte déjà en échec (fonction pure sur la liste)."""
+    """Ajoute l'échec, ou compte une tentative de plus pour un texte déjà en échec (sur la liste seule). À la tentative
+    TENTATIVES_MAX, un avertissement est écrit au journal (sortie standard), avant que le texte ne soit plus repris :
+    il était écarté pour toujours sans un mot (note du 2026-11-29, point 5)."""
     for e in echecs:
         if e.get("fichier") == fichier:
             e.update(erreur=erreur, tentatives=int(e.get("tentatives") or 1) + 1)
-            return
-    echecs.append({"fichier": fichier, "erreur": erreur, "tentatives": 1})
+            break
+    else:
+        e = {"fichier": fichier, "erreur": erreur, "tentatives": 1}
+        echecs.append(e)
+    if e["tentatives"] >= TENTATIVES_MAX:
+        print(f"AVERTISSEMENT : {fichier} en échec pour la {e['tentatives']}e fois ({erreur}) : ce texte est écarté et ne "
+              "sera plus repris par l'extraction. Pour le reprendre, retirer son entrée du fichier .errors.json de cette "
+              "extraction (dossier results/).", flush=True)
 
 
 def retirer_echec(echecs: list[dict], fichier: str) -> bool:

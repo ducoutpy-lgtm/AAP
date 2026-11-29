@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import echantillon  # noqa: E402
 import lecture_pdf  # noqa: E402
 from echantillon import DOSSIER, FICHIERS_IGNORES, ICI, RESULTS, lire_fiche, nettoyer_texte, nom_fiche  # noqa: E402
-from fichiers_resultats import CODE_TEXTES_EN_ECHEC, echecs_du_passage  # noqa: E402
+from fichiers_resultats import CODE_TEXTES_EN_ECHEC, TENTATIVES_MAX, echecs_definitifs, echecs_du_passage  # noqa: E402
 
 REGISTRE = ICI / "sources" / "registre.json"
 SORTIE = RESULTS / "extraction_locale.json"
@@ -244,8 +244,11 @@ def extraire_et_compter(chemin_sortie: Path, extraction: Callable[[], None]) -> 
     du_passage = echecs_du_passage(avant, echantillon._charger_liste(chemin_echecs))
     if not du_passage:
         return 0
-    print(f"{len(du_passage)} textes en échec à ce passage (appels au modèle), liste dans {chemin_echecs} : code de "
-          f"sortie {CODE_TEXTES_EN_ECHEC}, les autres textes ont été traités")
+    ecartes = echecs_definitifs(du_passage)  # chacun déjà annoncé par un AVERTISSEMENT (noter_echec)
+    print(f"{len(du_passage)} textes en échec à ce passage (appels au modèle), dont {len(ecartes)} "
+          f"écarté{'s' if len(ecartes) > 1 else ''} pour toujours "
+          f"({TENTATIVES_MAX} tentatives), liste dans {chemin_echecs} : code de sortie {CODE_TEXTES_EN_ECHEC}, les autres "
+          "textes ont été traités")
     return CODE_TEXTES_EN_ECHEC
 
 

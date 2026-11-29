@@ -218,3 +218,15 @@ def test_extraction_rend_zero_sans_nouvel_echec(tmp_path, monkeypatch):
     erreurs.write_text(json.dumps([{"fichier": str(Path("decouverte") / "src" / "fiches" / "a.txt"),
                                     "erreur": "TimeoutError: timed out", "tentatives": 3}]), encoding="utf-8")
     assert _veille_locale_simulee(tmp_path, monkeypatch, en_panne={"a"}) == 0
+
+
+def test_le_bilan_de_l_extraction_nomme_les_textes_ecartes_pour_toujours(tmp_path, monkeypatch, capsys):
+    """Note du 2026-11-29, point 5 : un texte qui échoue pour la troisième fois est annoncé au journal comme écarté."""
+    from fichiers_resultats import CODE_TEXTES_EN_ECHEC
+    erreurs = tmp_path / "results" / "extraction_veille_locale.errors.json"
+    erreurs.parent.mkdir(parents=True)
+    erreurs.write_text(json.dumps([{"fichier": str(Path("decouverte") / "src" / "fiches" / "a.txt"),
+                                    "erreur": "TimeoutError: timed out", "tentatives": 2}]), encoding="utf-8")
+    assert _veille_locale_simulee(tmp_path, monkeypatch, en_panne={"a"}) == CODE_TEXTES_EN_ECHEC
+    sortie = capsys.readouterr().out
+    assert "AVERTISSEMENT" in sortie and "dont 1 écarté pour toujours" in sortie
