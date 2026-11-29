@@ -10,23 +10,21 @@ import { Card } from '../../components/ui/Card';
 import { LienBouton } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { ListeDemarrage } from '../../components/demarrage/ListeDemarrage';
-import type { AapAvecId, PorteurProfile } from '../../types';
+import type { AapAvecId, Application, PorteurProfile } from '../../types';
 import { lireAppelsPublies } from '../../services/appelsPublies';
 import { appelsPourProfil, echeancesProches, libelleMontant, LIBELLES_STATUT_CANDIDATURE } from '../../utils/candidat';
 import { deadlineLabel, getDaysUntilDeadline } from '../../utils/deadline';
 import { libelleTerritoire } from '../../utils/territoires';
 import { LIBELLES_STATUT, statutAppel } from '../../utils/recherche';
-import type { ApplicationStatus } from '../../types';
 import { MessageErreur } from '../../components/ui/MessageErreur';
+import { enDate } from '../../utils/dates';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 
-interface CandidatureCourte {
-  id: string;
-  projectTitle: string;
-  aapTitle?: string;
-  status: ApplicationStatus;
-  submittedAt?: { toMillis: () => number };
-}
+// Champs lus du type partagé (note du 2026-11-29, constat 17) : dates Timestamp ou Date, lues par enDate
+type CandidatureCourte = Pick<
+  Application,
+  'aapId' | 'aapTitle' | 'projectTitle' | 'status' | 'submittedAt' | 'createdAt'
+> & { id: string };
 
 export default function PorteurDashboard() {
   const { currentUser } = useAuth();
@@ -59,7 +57,7 @@ export default function PorteurDashboard() {
         .then((s) =>
           setCandidatures(
             (s.docs.map((d) => ({ id: d.id, ...d.data() })) as CandidatureCourte[]).sort(
-              (a, b) => (b.submittedAt?.toMillis() ?? 0) - (a.submittedAt?.toMillis() ?? 0),
+              (a, b) => (enDate(b.submittedAt)?.getTime() ?? 0) - (enDate(a.submittedAt)?.getTime() ?? 0),
             ),
           ),
         )

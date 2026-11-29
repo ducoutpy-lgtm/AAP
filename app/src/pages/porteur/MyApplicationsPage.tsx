@@ -3,26 +3,22 @@
 // absent et laissait la liste vide (constat du jour).
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { collection, getDocs, query, where, Timestamp } from 'firebase/firestore';
+import { collection, getDocs, query, where } from 'firebase/firestore';
 import { Calendar, Search } from 'lucide-react';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
 import { LienBouton } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
-import type { ApplicationStatus } from '../../types';
+import type { Application } from '../../types';
 import { COLONNES_CANDIDATURES, repartirCandidatures } from '../../utils/candidat';
 import { messageErreur } from '../../utils/erreurs';
+import { enDate } from '../../utils/dates';
 
-interface Candidature {
-  id: string;
-  aapId: string;
-  aapTitle?: string;
-  projectTitle: string;
-  status: ApplicationStatus;
-  submittedAt?: Timestamp;
-  createdAt?: Timestamp;
-  budget?: { total?: number };
-}
+// Champs lus du type partagé (note du 2026-11-29, constat 17) : dates Timestamp ou Date, lues par enDate
+type Candidature = Pick<
+  Application,
+  'aapId' | 'aapTitle' | 'projectTitle' | 'status' | 'submittedAt' | 'createdAt' | 'budget'
+> & { id: string };
 
 export default function MyApplicationsPage() {
   const { currentUser } = useAuth();
@@ -40,7 +36,7 @@ export default function MyApplicationsPage() {
     if (!currentUser) return;
     getDocs(query(collection(db, 'applications'), where('porteurId', '==', currentUser.uid)))
       .then((snap) => {
-        const dateDe = (c: Candidature) => (c.submittedAt ?? c.createdAt)?.toMillis() ?? 0;
+        const dateDe = (c: Candidature) => enDate(c.submittedAt ?? c.createdAt)?.getTime() ?? 0;
         setCandidatures(
           (snap.docs.map((d) => ({ id: d.id, ...d.data() })) as Candidature[]).sort((a, b) => dateDe(b) - dateDe(a)),
         );
@@ -53,7 +49,7 @@ export default function MyApplicationsPage() {
   }, [currentUser]);
 
   const colonnes = repartirCandidatures(candidatures);
-  const dateFr = (c: Candidature) => (c.submittedAt ?? c.createdAt)?.toDate().toLocaleDateString('fr-FR') ?? '';
+  const dateFr = (c: Candidature) => enDate(c.submittedAt ?? c.createdAt)?.toLocaleDateString('fr-FR') ?? '';
 
   if (loading) {
     return (
