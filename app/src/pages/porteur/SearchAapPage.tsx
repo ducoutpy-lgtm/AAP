@@ -434,10 +434,13 @@ export default function SearchAapPage() {
 
               {/* Recherche textuelle */}
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Recherche</label>
+                <label htmlFor="filtre-recherche" className="block text-sm font-medium text-gray-700 mb-2">
+                  Recherche
+                </label>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                   <Input
+                    id="filtre-recherche"
                     type="text"
                     placeholder="Mots-clés..."
                     value={searchTerm}
@@ -449,8 +452,11 @@ export default function SearchAapPage() {
 
               {/* Thématique */}
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Thématique</label>
+                <label htmlFor="filtre-thematique" className="block text-sm font-medium text-gray-700 mb-2">
+                  Thématique
+                </label>
                 <select
+                  id="filtre-thematique"
                   value={filters.thematique}
                   onChange={(e) => setFilters({ ...filters, thematique: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -466,8 +472,11 @@ export default function SearchAapPage() {
 
               {/* Territoire */}
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Territoire</label>
+                <label htmlFor="filtre-territoire" className="block text-sm font-medium text-gray-700 mb-2">
+                  Territoire
+                </label>
                 <select
+                  id="filtre-territoire"
                   value={filters.territory}
                   onChange={(e) => setFilters({ ...filters, territory: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -483,8 +492,11 @@ export default function SearchAapPage() {
 
               {/* Financeur */}
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Financeur</label>
+                <label htmlFor="filtre-financeur" className="block text-sm font-medium text-gray-700 mb-2">
+                  Financeur
+                </label>
                 <select
+                  id="filtre-financeur"
                   value={filters.financeur}
                   onChange={(e) => setFilters({ ...filters, financeur: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -500,8 +512,11 @@ export default function SearchAapPage() {
 
               {/* À qui s'adresse l'appel et type d'appel (qualification-appels, jour 2) */}
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">À qui s'adresse l'appel</label>
+                <label htmlFor="filtre-destinataire" className="block text-sm font-medium text-gray-700 mb-2">
+                  À qui s'adresse l'appel
+                </label>
                 <select
+                  id="filtre-destinataire"
                   value={filters.destinataire}
                   onChange={(e) => setFilters({ ...filters, destinataire: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -518,8 +533,11 @@ export default function SearchAapPage() {
               </div>
 
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Type d'appel</label>
+                <label htmlFor="filtre-type" className="block text-sm font-medium text-gray-700 mb-2">
+                  Type d'appel
+                </label>
                 <select
+                  id="filtre-type"
                   value={filters.typeAppel}
                   onChange={(e) => setFilters({ ...filters, typeAppel: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -535,8 +553,11 @@ export default function SearchAapPage() {
 
               {/* Statut à quatre valeurs (recherche-guidee) */}
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Statut</label>
+                <label htmlFor="filtre-statut" className="block text-sm font-medium text-gray-700 mb-2">
+                  Statut
+                </label>
                 <select
+                  id="filtre-statut"
                   value={filters.statut}
                   onChange={(e) => setFilters({ ...filters, statut: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -552,8 +573,10 @@ export default function SearchAapPage() {
               </div>
 
               {/* Budget */}
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Budget (€)</label>
+              <div className="mb-4" role="group" aria-labelledby="filtre-budget">
+                <p id="filtre-budget" className="block text-sm font-medium text-gray-700 mb-2">
+                  Budget (€)
+                </p>
                 <div className="grid grid-cols-2 gap-2">
                   <Input
                     type="number"
