@@ -1,0 +1,156 @@
+// Dix diagnostics types sur la vraie vitrine du 2026-11-29 (changement diagnostic-public, tâche 7.1, partie contenu ;
+// jugement de chaque carte dans docs/DIAGNOSTICS_TYPES.md). Pourquoi une vitrine figée plutôt que des appels inventés :
+// la règle de sélection se juge sur les fiches réellement publiées (298 appels publiés, validés et non clos au jour de
+// la publication, document public statistiquesPubliques/vitrine). Pourquoi la date figée au 2026-11-29 : sans elle, les
+// appels se clôturent au fil des jours et le résultat changerait d'une exécution à l'autre.
+// Les propriétés vérifiées sont celles de la décision D1 (design.md) : territoire égal à la région ou « france »,
+// destinataires compatibles avec le statut (« tous » ou non précisés gardés ; « tous » seul pour un profil
+// indéterminé), champ compatible avec le type, appel non clos, cartes de la région d'abord. Le total, les échéances sous
+// 30 jours et les trois appels montrés sont aussi fixés, pour que le document reste vrai : une modification de la règle
+// qui les change doit mettre à jour le document dans le même commit.
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import vitrineFigee from './donnees/vitrine_2026-11-29.json';
+import { diagnostiquer, type ReponsesDiagnostic, type Vitrine } from '../utils/diagnostic';
+import { champDuProfil, destinatairesDuProfil } from '../utils/recommandations';
+import { regionDepuisCodePostal } from '../pages/onboarding/parcours';
+
+const vitrine = vitrineFigee as Vitrine;
+const JOUR_DE_LA_VITRINE = '2026-11-29';
+
+interface CasType {
+  nom: string;
+  reponses: ReponsesDiagnostic;
+  total: number;
+  sous30: number;
+  cartes: string[]; // identifiants des appels montrés, dans l'ordre de l'écran
+}
+
+// Types et statuts pris dans TYPES_ETABLISSEMENT et FORMES_JURIDIQUES ; dix régions différentes, dont la Guadeloupe
+const CAS: CasType[] = [
+  {
+    nom: 'EHPAD public, Évry (91)',
+    reponses: { type: 'ehpad', statut: 'etablissement-public', codePostal: '91000' },
+    total: 13,
+    sous30: 2,
+    cartes: ['scraped-2a9520a7545de3b8', 'scraped-ab28d624007657fb', 'scraped-1d9df07eaa59b5e9'],
+  },
+  {
+    nom: 'SSIAD associatif, Lyon (69)',
+    reponses: { type: 'ssiad', statut: 'association', codePostal: '69003' },
+    total: 16,
+    sous30: 2,
+    cartes: ['scraped-0e3bbefb31a7881f', 'scraped-2e93f4cbcafbd970', 'scraped-5af00b6c8742edf5'],
+  },
+  {
+    nom: 'IME associatif, Marseille (13)',
+    reponses: { type: 'ime', statut: 'association', codePostal: '13008' },
+    total: 14,
+    sous30: 2,
+    cartes: ['scraped-943da9b0db871523', 'scraped-918a947ea3bbc3a6', 'scraped-cda9442ced57dbd2'],
+  },
+  {
+    nom: 'Centre de santé municipal, Toulouse (31)',
+    reponses: { type: 'centre-sante', statut: 'collectivite', codePostal: '31000' },
+    total: 33,
+    sous30: 6,
+    cartes: ['scraped-8971175309364ead', 'scraped-9a1ed65c7fc4e18a', 'scraped-308f665dbf6790bb'],
+  },
+  {
+    nom: 'ESAT associatif, Lille (59)',
+    reponses: { type: 'esat', statut: 'association', codePostal: '59000' },
+    total: 12,
+    sous30: 6,
+    cartes: ['scraped-0f9bac3c0014c6f7', 'scraped-8b26c926a10611c9', 'scraped-e4faaded28356ee8'],
+  },
+  {
+    nom: 'Clinique privée lucrative MCO, Bordeaux (33)',
+    reponses: { type: 'mco', statut: 'prive-lucratif', codePostal: '33000' },
+    total: 37,
+    sous30: 5,
+    cartes: ['scraped-1fef1fae4d8f0c79', 'scraped-5cbc9dd207b36b15', 'scraped-64df8d9856507a8d'],
+  },
+  {
+    nom: 'MSP en exercice coordonné, Rennes (35)',
+    reponses: { type: 'msp', statut: 'exercice-coordonne', codePostal: '35000' },
+    total: 21,
+    sous30: 5,
+    cartes: ['scraped-74bd3d98ca184ccf', 'scraped-79d335f19b8baa2e', 'scraped-8b9106bd9dd7cfeb'],
+  },
+  {
+    nom: 'Centre hospitalier public MCO, Strasbourg (67)',
+    reponses: { type: 'mco', statut: 'etablissement-public', codePostal: '67000' },
+    total: 51,
+    sous30: 6,
+    cartes: ['scraped-041501c1d991c078', 'scraped-460e1b98948c4125', 'scraped-478e599ae148b91f'],
+  },
+  {
+    nom: 'SMR privé non lucratif (ESPIC), Rouen (76)',
+    reponses: { type: 'smr', statut: 'espic', codePostal: '76000' },
+    total: 44,
+    sous30: 9,
+    cartes: ['scraped-25759148cf8e5c65', 'scraped-abbcd23dff386ceb', 'scraped-e17f9fc8688e0109'],
+  },
+  {
+    nom: 'Structure « autre », association, Pointe-à-Pitre (971)',
+    reponses: { type: 'autre', statut: 'association', codePostal: '97110' },
+    total: 19,
+    sous30: 5,
+    cartes: ['scraped-9eb4548b24a993ee', 'scraped-34bc67988ceb55a4', 'scraped-7161009a6cb339ba'],
+  },
+];
+
+describe('dix diagnostics types sur la vitrine du 2026-11-29', () => {
+  beforeAll(() => {
+    // Midi heure locale : le décompte des jours compte en jours du calendrier (décision 38), l'heure ne joue pas
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 29, 12));
+  });
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
+  it('la vitrine figée est celle publiée le 2026-11-29', () => {
+    expect(vitrine.publieLe.slice(0, 10)).toBe(JOUR_DE_LA_VITRINE);
+    expect(vitrine.appels).toHaveLength(298);
+  });
+
+  it.each(CAS)('$nom', ({ nom, reponses, total, sous30, cartes }) => {
+    const r = diagnostiquer(vitrine.appels, reponses);
+    const region = regionDepuisCodePostal(reponses.codePostal);
+    expect(region, nom).not.toBe('');
+    expect(r.region, nom).toBe(region);
+    expect(r.total, nom).toBe(total);
+    expect(r.clotureSous30Jours, nom).toBe(sous30);
+    expect(
+      r.cartes.map((c) => c.appel.id),
+      nom,
+    ).toEqual(cartes);
+
+    const statut = destinatairesDuProfil(reponses.statut);
+    const indetermine = reponses.type === 'autre' || statut.length === 0;
+    const champ = champDuProfil(reponses.type);
+    for (const c of r.cartes) {
+      const { id, territoires, destinataires, cloture } = c.appel;
+      const quoi = `${nom}, ${id}`;
+      // Territoire : la région du code postal ou « france »
+      expect(territoires.includes(region) || territoires.includes('france'), quoi).toBe(true);
+      // Destinataires : « tous » seul pour un profil indéterminé ; sinon « tous », non précisés (gardés par D1) ou un
+      // destinataire commun avec le statut
+      if (indetermine) expect(destinataires, quoi).toContain('tous');
+      else
+        expect(
+          destinataires.length === 0 || destinataires.includes('tous') || destinataires.some((d) => statut.includes(d)),
+          quoi,
+        ).toBe(true);
+      // Champ : égal à celui du type, non précisé, ou contredit seulement quand la fiche cite le type d'établissement
+      const citeLeType = c.raisons.some((x) => x.startsWith("Cite votre type d'établissement"));
+      expect(champ === '' || citeLeType || [champ, '', 'incertain'].includes(c.appel.champ), quoi).toBe(true);
+      // Appel non clos au jour de la vitrine
+      expect(cloture === null || cloture >= JOUR_DE_LA_VITRINE, quoi).toBe(true);
+      expect(c.jours === null || c.jours >= 0, quoi).toBe(true);
+    }
+    // Les cartes de la région d'abord, puis les nationales (D1)
+    const rangs = r.cartes.map((c) => (c.appel.territoires.includes(region) ? 0 : 1));
+    expect(rangs, nom).toEqual([...rangs].sort((a, b) => a - b));
+  });
+});

@@ -5,6 +5,11 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Ajouté (2026-11-29 soir, diagnostic public, tâche 7.1, partie contenu)
+- Dix diagnostics types calculés sur la vitrine figée du 29/11 (`app/src/test/diagnosticsTypes.test.ts`, propriétés de
+  D1 vérifiées) et jugés dans `docs/DIAGNOSTICS_TYPES.md` : 8 cartes pertinentes, 7 discutables, 15 hors sujet sur 30 ;
+  critère « aucun hors sujet » non atteint, pistes à décider ; partie à l'écran sur l'émulateur à faire.
+
 ### Corrigé (2026-11-29 soir, relecture adverse des corrections de l'après-midi : 12 constats confirmés)
 - Régression de l'après-midi (2 constats importants) : une fiche ou une candidature refusée par les règles (archivée,
   « Proposée », d'un autre compte) s'affichait comme une panne de connexion avec un « Réessayer » sans fin ; elle dit

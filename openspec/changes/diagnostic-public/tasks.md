@@ -71,6 +71,13 @@ Brief `docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md`. Aucun code avant l'accord de
 
 - [ ] 7.1 Dix diagnostics types joués à l'écran sur l'émulateur : liste des dix cas et des trois appels montrés, aucun
   hors sujet.
+  (2026-11-29, partie contenu faite, partie à l'écran à faire : dix cas calculés par `diagnostiquer()` sur la vitrine
+  figée du jour (`app/src/test/donnees/vitrine_2026-11-29.json`, 298 appels), test
+  `app/src/test/diagnosticsTypes.test.ts` vert (propriétés de D1 tenues pour les 30 cartes, aucun défaut du code) ;
+  jugement dans `docs/DIAGNOSTICS_TYPES.md` : 8 cartes pertinentes, 7 discutables, 15 hors sujet. Critère « aucun hors
+  sujet » NON atteint : causes (appels d'un autre département, fiches qui ne sont pas des financements, appels de
+  recherche « ouverts à toute structure », type « autre », qualification erronée) et pistes à décider par Monsieur
+  DUCOUT dans le document.)
 - [x] 7.2 Lint, types, mise en forme, tests de l'application, tests de règles, tests Python, ruff et mypy verts ;
   relecture adverse.
   (2026-11-27 : contrôles verts ; relecture faite, 10 constats confirmés non corrigés, listés dans `REPRISE.md`
