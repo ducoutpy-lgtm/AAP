@@ -532,7 +532,12 @@ Pourquoi : des fiches reprenaient l'écran anti-robot du site source (Grand Est)
   Cloudflare « Sorry, you have been blocked » ; un rejet « page bloquée à la collecte » du nettoyage est levé quand la
   page relue n'est plus bloquée ; corrections de la relecture lues dans `sources/corrections_fiches.json` à
   chaque import ;
-- consigne du modèle version 5 (exemples hors champ de Monsieur DUCOUT, marchés publics, relais).
+- consigne du modèle version 5 (exemples hors champ de Monsieur DUCOUT, marchés publics, relais) ;
+- encart répété (changement `encart-repete`, 2026-11-29) : un même titre et une même date de clôture sur au moins trois
+  pages d'un même site sont un encart recopié par le modèle (31 pages de promotion-sante-occitanie.org titrées comme un
+  appel de la Fondation de France) ; l'import ne les écrit pas (compteur « encart-repete ») et `nettoyer_selection.py
+  --base` les archive (motif « encart répété ») ; seule est gardée la page dont l'adresse reprend au moins la moitié
+  des mots du titre (`filtres_pages.encarts_repetes`).
 
 Nettoyage de l'existant, essai à blanc par défaut, sauvegarde avant toute écriture :
 
