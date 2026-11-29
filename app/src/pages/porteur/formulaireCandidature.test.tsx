@@ -99,3 +99,13 @@ describe('formulaire de candidature : champs nommés', () => {
     expect(screen.getByLabelText(/Résumé du projet/).tagName).toBe('TEXTAREA');
   });
 });
+
+// Bandeau d'erreur annoncé (point 13 de la note du 2026-11-29) : le refus d'une étape incomplète s'affichait sans
+// rôle, muet pour un lecteur d'écran
+describe('formulaire de candidature : erreur annoncée', () => {
+  it('« Suivant » sans titre : le message est annoncé (role="alert")', async () => {
+    ouvrir();
+    fireEvent.click(await screen.findByRole('button', { name: 'Suivant' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Donnez un titre à votre projet/);
+  });
+});

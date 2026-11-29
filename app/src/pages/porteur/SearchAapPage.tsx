@@ -415,6 +415,7 @@ export default function SearchAapPage() {
         )}
         {enregistrement && (
           <div
+            role={enregistrement.ok ? 'status' : 'alert'}
             className={`mb-6 p-3 rounded-lg text-sm border ${enregistrement.ok ? 'bg-green-50 border-green-200 text-green-800' : 'bg-error-50 border-error-200 text-error-700'}`}
           >
             {enregistrement.texte}{' '}

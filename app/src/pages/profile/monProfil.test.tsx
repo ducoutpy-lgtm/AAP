@@ -108,6 +108,8 @@ describe('Mon profil : suppression du compte', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Supprimer mon compte' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Confirmer' }));
     expect(await screen.findByText(/la suppression demande une connexion récente/)).toBeInTheDocument();
+    // Message annoncé par les lecteurs d'écran (point 13 de la note du 2026-11-29)
+    expect(screen.getByRole('alert')).toHaveTextContent(/la suppression demande une connexion récente/);
     expect(screen.queryByText(/La suppression n'a pas abouti/)).toBeNull();
     expect(supprimerMonCompte).toHaveBeenCalledTimes(1);
     erreur.mockRestore();

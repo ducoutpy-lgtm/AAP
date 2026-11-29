@@ -168,7 +168,9 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
           {ecran > 0 && <Stepper steps={ETAPES} currentStep={ecran - 1} />}
 
           {erreur && (
-            <div className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-700">{erreur}</div>
+            <div role="alert" className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-700">
+              {erreur}
+            </div>
           )}
 
           {ecran === 0 && (

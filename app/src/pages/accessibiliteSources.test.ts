@@ -93,4 +93,14 @@ describe('sources : accessibilité', () => {
     );
     expect(imbriques.map(repere)).toEqual([]);
   });
+
+  // Bandeau d'erreur (fond rouge clair, texte rouge) : affiché sans rôle, il n'était pas lu par un lecteur d'écran à son
+  // apparition ; l'utilisateur aveugle ne savait pas pourquoi rien ne se passait. Rôle « alert », ou un rôle calculé
+  // quand le même bandeau dit aussi un succès (« status »).
+  it('un bandeau d’erreur est annoncé (role="alert")', () => {
+    const muets = ['div', 'p', 'span']
+      .flatMap((nom) => elements(nom))
+      .filter((e) => /bg-error-50/.test(e.balise) && /text-error-/.test(e.balise) && !/\brole=/.test(e.balise));
+    expect(muets.map(repere)).toEqual([]);
+  });
 });

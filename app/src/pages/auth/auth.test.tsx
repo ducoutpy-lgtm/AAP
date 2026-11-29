@@ -86,7 +86,8 @@ describe('inscription', () => {
   it('deux mots de passe différents : message, aucun compte créé', () => {
     ouvrir('/signup');
     remplir('c@test.local', 'secret12', 'secret13');
-    expect(screen.getByText('Les mots de passe ne correspondent pas')).toBeInTheDocument();
+    // Bandeau annoncé par les lecteurs d'écran (point 13 de la note du 2026-11-29)
+    expect(screen.getByRole('alert')).toHaveTextContent('Les mots de passe ne correspondent pas');
     expect(compte.signup).not.toHaveBeenCalled();
   });
 
@@ -169,6 +170,7 @@ describe('connexion refusée', () => {
     fireEvent.change(screen.getByLabelText(/^Mot de passe/), { target: { value: 'mauvais' } });
     fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
     expect(await screen.findByText('Adresse ou mot de passe incorrect.')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Adresse ou mot de passe incorrect.');
     expect(screen.queryByText(/Firebase/)).toBeNull();
   });
 });

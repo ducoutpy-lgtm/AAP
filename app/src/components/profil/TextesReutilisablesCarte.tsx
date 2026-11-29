@@ -50,7 +50,9 @@ export function TextesReutilisablesCarte({ uid, initial }: { uid: string; initia
         </Button>
         {etat === 'enregistre' && <span className="text-green-700">Textes enregistrés.</span>}
         {etat === 'echec' && (
-          <span className="text-error-600">Les textes n'ont pas pu être enregistrés. Réessayez.</span>
+          <span role="alert" className="text-error-600">
+            Les textes n'ont pas pu être enregistrés. Réessayez.
+          </span>
         )}
       </div>
     </div>

@@ -56,7 +56,7 @@ export default function ContactPage() {
         <div className="grid md:grid-cols-3 gap-8">
           <form onSubmit={envoyer} className="md:col-span-2 bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-4">
             {resultat && (
-              <div className={`p-3 rounded-lg text-sm border ${resultat.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-error-50 border-error-200 text-error-700'}`}>
+              <div role={resultat.ok ? 'status' : 'alert'} className={`p-3 rounded-lg text-sm border ${resultat.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-error-50 border-error-200 text-error-700'}`}>
                 {resultat.texte}
               </div>
             )}

@@ -174,7 +174,7 @@ export default function ProfilPage() {
               {exportEtat === 'en-cours' ? 'Préparation du fichier...' : 'Télécharger mes données'}
             </Button>
             {exportEtat === 'echec' && (
-              <p className="text-error-600 mt-2">
+              <p role="alert" className="text-error-600 mt-2">
                 Le fichier n'a pas pu être produit. Réessayez, ou écrivez au délégué à la protection des données.
               </p>
             )}
@@ -183,13 +183,13 @@ export default function ProfilPage() {
                 {suppression === 'en-cours' ? 'Suppression...' : 'Supprimer mon compte'}
               </Button>
               {suppression === 'reconnexion' && (
-                <p className="text-amber-700 mt-2">
+                <p role="alert" className="text-amber-700 mt-2">
                   Par sécurité, la suppression demande une connexion récente : déconnectez-vous, reconnectez-vous, puis
                   recommencez dans les cinq minutes.
                 </p>
               )}
               {suppression === 'echec' && (
-                <p className="text-error-600 mt-2">
+                <p role="alert" className="text-error-600 mt-2">
                   La suppression n'a pas abouti. Reconnectez-vous et recommencez, ou écrivez au délégué à la protection
                   des données ({EDITEUR.contact}).
                 </p>

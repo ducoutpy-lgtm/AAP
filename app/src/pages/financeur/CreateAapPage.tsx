@@ -460,7 +460,9 @@ export default function CreateAapPage({ aapExistant }: { aapExistant?: AAP } = {
         {/* Form */}
         <div className="bg-white rounded-lg shadow-md p-8">
           {error && (
-            <div className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-700">{error}</div>
+            <div role="alert" className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-700">
+              {error}
+            </div>
           )}
 
           {renderStep()}

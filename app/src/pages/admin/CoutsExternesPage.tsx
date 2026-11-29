@@ -107,7 +107,9 @@ export default function CoutsExternesPage() {
           </p>
         </div>
         {erreur && (
-          <div className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-700 text-sm">{erreur}</div>
+          <div role="alert" className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-700 text-sm">
+            {erreur}
+          </div>
         )}
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">

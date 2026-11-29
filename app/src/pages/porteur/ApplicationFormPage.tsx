@@ -272,7 +272,9 @@ export default function ApplicationFormPage() {
 
         <Card className="p-8">
           {error && (
-            <div className="bg-error-50 border border-error-200 text-error-700 px-4 py-3 rounded-lg mb-6">{error}</div>
+            <div role="alert" className="bg-error-50 border border-error-200 text-error-700 px-4 py-3 rounded-lg mb-6">
+              {error}
+            </div>
           )}
 
           {etape === 0 && (

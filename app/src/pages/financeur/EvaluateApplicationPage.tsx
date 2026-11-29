@@ -325,7 +325,9 @@ export default function EvaluateApplicationPage() {
           <h2 className="text-xl font-bold text-gray-900 mb-4">Votre évaluation</h2>
 
           {error && (
-            <div className="bg-error-50 border border-error-200 text-error-700 px-4 py-3 rounded-lg mb-4">{error}</div>
+            <div role="alert" className="bg-error-50 border border-error-200 text-error-700 px-4 py-3 rounded-lg mb-4">
+              {error}
+            </div>
           )}
 
           <div className="space-y-4">
