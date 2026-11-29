@@ -143,3 +143,20 @@ describe('Contrôle des fiches : fenêtres de confirmation et de saisie', () => 
     await waitFor(() => expect(firestore.deleteDoc).toHaveBeenCalledWith('aap/f1'));
   });
 });
+
+// Fiche au statut absent ou inconnu (écrite par un client hors de l'application) : depuis le découpage de la page
+// (2026-11-29), la lecture de son libellé levait une erreur et la limite d'erreur remplaçait toute la page.
+describe('Contrôle des fiches : statut absent ou inconnu', () => {
+  afterEach(cleanup);
+
+  it('la page reste affichée, la fiche porte un badge « Statut inconnu »', async () => {
+    firestore.fiches = [fiche('f1', { status: undefined }), fiche('f2', { status: 'en_attente' }), fiche('f3')];
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    afficher();
+    expect(await screen.findByText('Appel f1')).toBeInTheDocument();
+    expect(screen.getByText('Appel f2')).toBeInTheDocument();
+    expect(screen.getByText('Appel f3')).toBeInTheDocument();
+    expect(screen.getAllByText('Statut inconnu')).toHaveLength(2);
+    erreur.mockRestore();
+  });
+});

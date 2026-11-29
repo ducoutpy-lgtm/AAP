@@ -18,6 +18,8 @@ interface LigneAppelProps {
 }
 
 export function LigneAppel({ aap, selectionnee, basculer, actions }: LigneAppelProps) {
+  // Statut absent ou hors des quatre valeurs (fiche écrite hors de l'application) : badge gris, la page reste affichée
+  const statut = STATUT_LIBELLES[aap.status] ?? { libelle: 'Statut inconnu', variant: 'gray' };
   return (
     <Card className={`p-6 ${selectionnee ? 'ring-2 ring-primary-300' : ''}`}>
       <div className="flex items-start justify-between mb-4">
@@ -31,7 +33,7 @@ export function LigneAppel({ aap, selectionnee, basculer, actions }: LigneAppelP
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
             <h3 className="text-xl font-semibold text-gray-900">{aap.title}</h3>
-            <Badge variant={STATUT_LIBELLES[aap.status].variant}>{STATUT_LIBELLES[aap.status].libelle}</Badge>
+            <Badge variant={statut.variant}>{statut.libelle}</Badge>
             {aap.validation && (
               <Badge variant={VALIDATION_LIBELLES[aap.validation.statut].variant}>
                 {VALIDATION_LIBELLES[aap.validation.statut].libelle}
