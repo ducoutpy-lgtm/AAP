@@ -9,9 +9,12 @@ Usage :
   python portail_recherche.py            # écrit results/appelsprojetsrecherche.json
   python portail_recherche.py --fichier export.csv   # depuis un export déjà téléchargé (essai sans réseau)
 
-Le classement du champ (champ.py), le contrôle, la qualification et l'import suivent la chaîne habituelle : ce script
-ne fait aucun appel au modèle. Leurs résultats sont repris du fichier précédent pour les fiches dont le texte n'a pas
-changé (conserver_enrichissements, 2026-11-29).
+Ce script ne fait aucun appel au modèle. Lancé chaque lundi par veille.cmd, il ne fait que réécrire le fichier : le
+classement du champ (champ.py), le contrôle (verification.py), la qualification (qualifier_fiches.py) et l'import
+(import_to_firestore.py --source appelsprojetsrecherche --a-valider) de ses fiches attendent une séance, lancés à la
+main ; veille_payante.py ne traite que results/extraction_veille_locale.json (note du 2026-11-29, constat 9). Les
+résultats du modèle sont repris du fichier précédent pour les fiches dont le texte n'a pas changé
+(conserver_enrichissements, 2026-11-29).
 """
 from __future__ import annotations
 

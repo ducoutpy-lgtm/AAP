@@ -9,7 +9,10 @@ Usage :
   python funding_tenders.py                    # écrit results/funding_tenders.json
   python funding_tenders.py --fichier rep.json # depuis une liste de résultats déjà enregistrée (essai sans réseau)
 
-La qualification (qualifier_fiches.py, Haiku) et l'import suivent la chaîne habituelle : ce script ne paie rien.
+Ce script ne paie rien. Lancé chaque lundi par veille.cmd, il ne fait que réécrire le fichier : le contrôle
+(verification.py), la qualification (qualifier_fiches.py) et l'import (import_to_firestore.py --source funding_tenders
+--a-valider) de ses fiches attendent une séance, lancés à la main ; veille_payante.py ne traite que
+results/extraction_veille_locale.json (note du 2026-11-29, constat 9).
 """
 from __future__ import annotations
 

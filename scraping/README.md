@@ -317,8 +317,12 @@ python portail_recherche.py                      # results/appelsprojetsrecherch
 python champ.py --classer --moteur api --fichier results/appelsprojetsrecherche.json --dry-run   # devis du champ
 ```
 
-Appelé chaque semaine par `veille.cmd`. Limite : le portail relaie des appels déjà collectés chez les partenaires
-(PEPR PROPSY de l'ANR, Emergences de l'ANRS) sous une autre adresse ; `scripts/doublons.py` les signale.
+Appelé chaque semaine par `veille.cmd`, qui ne fait que réécrire le fichier : le champ, le contrôle, la qualification
+et l'import (`import_to_firestore.py --source appelsprojetsrecherche --a-valider`) de ses fiches attendent une séance
+et se lancent à la main, `veille_payante.py` ne traitant que `results/extraction_veille_locale.json` (note du
+2026-11-29, constat 9 ; mise en chaîne à décider par Monsieur DUCOUT). Limite : le portail relaie des appels déjà
+collectés chez les partenaires (PEPR PROPSY de l'ANR, Emergences de l'ANRS) sous une autre adresse ;
+`scripts/doublons.py` les signale.
 
 ## Portail européen Funding & Tenders (connecteur sans modèle)
 
@@ -338,8 +342,9 @@ python qualifier_fiches.py --qualifier --dry-run # devis de la qualification des
 Précautions apprises au premier passage : lecture triée par identifiant (sans tri, deux lectures différaient de 190
 appels) ; appels que le portail laisse « ouverts » avec des clôtures de 2023-2024 écartés ; qualification et contrôle du
 modèle repris d'une lecture à l'autre (le fichier est réécrit à chaque veille) ; le contrôle du modèle ne retire pas les
-dates et montants structurés (`moteur` = `api-portail`). Appelé chaque semaine par `veille.cmd`. Hors programmes de
-santé (I3, Digital, ESF+) : non retenus.
+dates et montants structurés (`moteur` = `api-portail`). Appelé chaque semaine par `veille.cmd`, qui ne fait que
+réécrire le fichier : contrôle, qualification et import (`import_to_firestore.py --source funding_tenders
+--a-valider`) attendent une séance (même constat 9). Hors programmes de santé (I3, Digital, ESF+) : non retenus.
 
 ## Découverte des rubriques appels à projets
 
