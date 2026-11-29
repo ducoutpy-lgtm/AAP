@@ -199,3 +199,11 @@ def test_courriel_des_candidats_en_tete_de_veille_et_journal_horodate():
     assert rang("rejeu.py") < rang("alertes.py --admin") < rang("veille_payante.py")
     assert all(" -u " in c for c in commandes)
     assert sum("%time%" in l for l in lignes if l.startswith("echo")) >= len(commandes)
+
+
+def test_controle_et_qualification_bornes_comme_l_extraction():
+    """Note du 2026-11-29, constat 4 : seule l'extraction recevait --limite ; le contrôle et la qualification traitaient
+    tout ce qui restait, dans la fenêtre de 4 heures de la tâche Windows."""
+    for nom in ("contrôle", "qualification"):
+        commande = dict(vp.etapes("ollama"))[nom]
+        assert commande[commande.index("--limite") + 1] == str(vp.TEXTES_PAR_VEILLE)

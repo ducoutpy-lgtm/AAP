@@ -28,6 +28,7 @@ from typing import cast
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import echantillon  # noqa: E402
+import filtres_pages  # noqa: E402
 from champ import DANS_LE_CHAMP, fichiers_de_l_import, texte_pour_classement  # noqa: E402
 from extractor import CHAMPS_VERIFIES, VERDICTS_VERIFICATION  # noqa: E402
 from fichiers_resultats import CODE_TEXTES_EN_ECHEC  # noqa: E402
@@ -174,10 +175,22 @@ def restantes_a_relire(fiches: list[dict]) -> list[dict]:
     return retenues
 
 
+def sans_versions_d_encart(fiches: list[dict]) -> list[dict]:
+    """Fiches d'un fichier moins les versions d'un encart répété, que l'import écartera (même règle que
+    scripts/import_to_firestore.sans_encarts : filtres_pages.versions_d_encart, clôture lue après les corrections du
+    contrôle). Les contrôler ou les qualifier ne sert à rien (note du 2026-11-29, constat 4 : 16 versions de l'encart de
+    promotion-sante-occitanie.org, environ 100 s chacune, dans la fenêtre de 4 heures du lundi)."""
+    cles = [{"url": f.get("url_source"), "titre": f.get("titre"),
+             "cloture": appliquer_corrections(f, decision_du_modele(f)).get("date_cloture")} for f in fiches]
+    ecartees = filtres_pages.versions_d_encart(cles)
+    return [f for f, c in zip(fiches, cles, strict=True) if (c["url"], filtres_pages.cle_encart(c)) not in ecartees]
+
+
 def a_verifier(fiches: list[dict], aujourdhui: str) -> list[dict]:
-    """Fiches à vérifier : dans le champ ou incertaines, encore ouvertes, pas encore vérifiées avec cette consigne."""
+    """Fiches à vérifier : dans le champ ou incertaines, encore ouvertes, pas encore vérifiées avec cette consigne, hors
+    versions d'un encart répété (sans_versions_d_encart)."""
     retenues = []
-    for f in fiches:
+    for f in sans_versions_d_encart(fiches):
         meta = f.get("scrape_metadata") or {}
         if meta.get("champ") not in CHAMPS_INCLUS:
             continue

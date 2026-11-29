@@ -143,3 +143,19 @@ def test_question_de_controle_partagee_et_moteur_local(monkeypatch):
     assert v.demander("ollama", "qwen3:8b", "Texte de la page", {"titre": "T"}, "https://x.fr/a", "src") == {"ok": 1}
     assert vu["m"] == "qwen3:8b" and vu["s"] == extractor.VERIFICATION_TOOL["input_schema"]
     assert vu["msg"][0] == {"role": "system", "content": v.CONSIGNE_VERIFICATION} and "https://x.fr/a" in vu["msg"][1]["content"]
+
+
+def _encart(chemin: str, **kw):
+    """Version d'un encart répété : même site, même titre, même clôture, chemin sans les mots du titre."""
+    return {"titre": "Appel à projets prévention 2027", "url_source": f"https://promotion-sante.fr/{chemin}",
+            "date_cloture": "2027-01-15", "scrape_metadata": {"champ": "sante"}, **kw}
+
+
+def test_le_controle_saute_les_versions_d_un_encart_que_l_import_ecartera():
+    """Note du 2026-11-29, constat 4 : 16 versions de l'encart de promotion-sante-occitanie.org étaient contrôlées et
+    qualifiées (100 s chacune) puis jetées à l'import (sans_encarts). Même règle : filtres_pages.versions_d_encart ;
+    la page dont le chemin reprend le titre (la vraie page de l'appel) reste."""
+    fiches = [_encart("actualites/une"), _encart("agenda/deux"), _encart("appel-a-projets-prevention-2027"),
+              {"titre": "Autre appel", "url_source": "https://promotion-sante.fr/autre", "scrape_metadata": {"champ": "sante"}}]
+    assert [f["url_source"].rsplit("/", 1)[1] for f in v.a_verifier(fiches, "2026-11-30")] == [
+        "appel-a-projets-prevention-2027", "autre"]

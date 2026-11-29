@@ -67,3 +67,14 @@ def test_qualification_par_le_moteur_local(monkeypatch):
     monkeypatch.setattr(echantillon, "appeler_ollama", lambda modele, messages, schema: vu.update(s=schema, msg=messages) or {"ok": 1})
     assert q.demander("ollama", "qwen3:8b", "Texte de la page", "https://x.fr/a", "src") == {"ok": 1}
     assert vu["s"] == q.QUALIFICATION_TOOL["input_schema"] and vu["msg"][0]["content"] == q.CONSIGNE_QUALIFICATION
+
+
+def test_la_qualification_saute_les_versions_d_encart_d_apres_la_cloture_controlee():
+    """Note du 2026-11-29, constat 4 : comme l'import, la clôture lue est celle d'après le contrôle. Une version dont le
+    contrôle a corrigé la date ne fait plus partie du groupe et reste à qualifier ; les trois autres sont sautées."""
+    from test_verification import _encart
+    controle = {"est_un_appel": True, "douteux": ["date_cloture"],
+                "champs": {"date_cloture": {"verdict": "faux", "correction": "2027-03-01"}}}
+    fiches = [_encart("un"), _encart("deux"), _encart("trois"),
+              _encart("corrigee", scrape_metadata={"champ": "sante", "verification": controle})]
+    assert [f["url_source"].rsplit("/", 1)[1] for f in q.a_qualifier(fiches, "2026-11-30")] == ["corrigee"]

@@ -53,10 +53,12 @@ ETAPES_API = [("extraction", ["extraction_locale.py", "--extraire", "--moteur", 
 # d'après. Décision 5a de Monsieur DUCOUT (2026-11-27, « Passer à 20 textes ») : le 26/11, 40 textes ont pris plus de
 # 4 heures (extraction 2 h 12, puis contrôle et qualification) et la limite de la tâche Windows n'a pas coupé la chaîne.
 TEXTES_PAR_VEILLE = 20
+# Contrôle et qualification bornés de même (note du 2026-11-29, constat 4) : ils traitaient tout ce qui restait à faire
 ETAPES_LOCALES = [("extraction", ["extraction_locale.py", "--extraire", "--sans-pdf", "--limite", str(TEXTES_PAR_VEILLE)]),
-                  ("contrôle", ["verification.py", "--verifier", "--moteur", "ollama", "--fichier", FICHES_VEILLE_LOCALE]),
-                  ("qualification", ["qualifier_fiches.py", "--qualifier", "--moteur", "ollama", "--fichier",
-                                     FICHES_VEILLE_LOCALE])]
+                  ("contrôle", ["verification.py", "--verifier", "--limite", str(TEXTES_PAR_VEILLE), "--moteur", "ollama",
+                                "--fichier", FICHES_VEILLE_LOCALE]),
+                  ("qualification", ["qualifier_fiches.py", "--qualifier", "--limite", str(TEXTES_PAR_VEILLE), "--moteur",
+                                     "ollama", "--fichier", FICHES_VEILLE_LOCALE])]
 
 
 def etapes(moteur: str) -> list[tuple[str, list[str]]]:

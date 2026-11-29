@@ -26,7 +26,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import echantillon  # noqa: E402
 from champ import fichiers_de_l_import, texte_pour_classement  # noqa: E402
 from fichiers_resultats import CODE_TEXTES_EN_ECHEC  # noqa: E402
-from verification import CHAMPS_INCLUS, MOTIF_DATE, TOKENS_CONSIGNE, TOKENS_PAR_CARACTERE  # noqa: E402
+from verification import (  # noqa: E402
+    CHAMPS_INCLUS,
+    MOTIF_DATE,
+    TOKENS_CONSIGNE,
+    TOKENS_PAR_CARACTERE,
+    sans_versions_d_encart,
+)
 
 ICI = Path(__file__).resolve().parent
 SAUVEGARDES = ICI.parent / "scripts" / "sauvegardes"
@@ -104,9 +110,10 @@ def a_qualifier(fiches: list[dict], aujourdhui: str, deja_couvertes: set[str] | 
     """Fiches à qualifier : dans le champ ou incertaines, encore ouvertes ou sans date, pas encore qualifiées avec
     cette consigne. Même périmètre que le contrôle (ce que l'application peut publier). deja_couvertes : adresses
     déjà portées par un fichier prioritaire (l'import garde la version API ou connecteur plutôt que la locale), pour ne
-    pas payer deux fois le même appel."""
+    pas payer deux fois le même appel. Les versions d'un encart répété, que l'import écartera, sont sautées
+    (verification.sans_versions_d_encart, note du 2026-11-29, constat 4)."""
     retenues = []
-    for f in fiches:
+    for f in sans_versions_d_encart(fiches):
         meta = f.get("scrape_metadata") or {}
         if meta.get("champ") not in CHAMPS_INCLUS:
             continue
