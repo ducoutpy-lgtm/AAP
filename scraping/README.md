@@ -643,7 +643,9 @@ sous-estime d'environ moitié), ne lance une étape que si son devis tient dans 
 sous 4,50 euros de cumul, avec `--plafond` = cumul + devis, puis importe les fiches nouvelles en « à valider »
 (`import_to_firestore.py --a-valider` : jamais publiées). Au-delà, l'étape attend son accord (motif écrit au journal).
 Ordre actuel (plan niveau A, lot 2.1, 2026-11-24) : courriel des candidats d'abord, puis relecture, collecte et
-portails, bilan de l'administrateur, chiffres publics et coûts, modèle local en dernier. `python veille_payante.py
+portails, bilan de l'administrateur, chiffres publics et coûts, modèle local, puis `rejeu.py --rapport` réécrit
+`VEILLE.md` avec les textes en échec de l'extraction du jour (relecture de la note du 2026-11-29, constat 2 : le
+rapport de l'étape de relecture est écrit avant l'extraction). `python veille_payante.py
 --moteur api` sans `--reel` n'écrit que les devis.
 
 Depuis le 2026-11-22 (changement `corrections-chaine-du-lundi`, décision « Ordre des étapes ») : la tâche Windows coupe
@@ -939,7 +941,9 @@ Mesures POC (20 avril 2026, Sonnet 4.6 + prompt caching activé) :
   écarté après trois tentatives. Un modèle local injoignable (connexion refusée, modèle absent) n'en compte aucune :
   l'extraction s'arrête avec le code 1, et la veille avec elle. L'extraction, le contrôle et la qualification rendent le
   code 3 quand des appels au modèle ont échoué ; `veille_payante.py` lance quand même les étapes suivantes et rend 3 à la
-  fin. VEILLE.md liste ces textes (section « Textes en échec à l'extraction »), les textes écartés en premier.
+  fin. VEILLE.md liste ces textes (section « Textes en échec à l'extraction »), les textes écartés en premier ; il est
+  réécrit en dernière étape de `veille.cmd` et de la chaîne des PDF, après l'extraction, pour que les textes du jour
+  y figurent le jour même (relecture de la note du 2026-11-29, constat 2).
 - Échecs de collecte (note du 2026-11-29, constat 5) : un lien dont le texte n'a pas pu être lu est noté dans
   `decouverte/<source>/echecs_collecte.json` (motif, jours d'essai en échec, dates). La collecte saute les liens
   disparus de la page au dernier rejeu (`absences` >= 1) et, après trois jours d'essai en échec, met un lien en pause

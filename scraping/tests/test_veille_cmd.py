@@ -23,6 +23,8 @@ COMMANDES = [
     '"..\\.venv\\Scripts\\python.exe" -u ..\\scripts\\publier_couts.py',
     '"%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe" list >nul 2>&1',
     '"..\\.venv\\Scripts\\python.exe" -u veille_payante.py --reel',
+    # Ajouté le 2026-11-29 (relecture de la note, constat 2) : VEILLE.md réécrit après l'extraction du jour
+    '"..\\.venv\\Scripts\\python.exe" -u rejeu.py --rapport',
 ]
 
 
@@ -64,7 +66,8 @@ def test_chaque_etape_note_son_code_en_cas_d_echec():
         script = lignes[i].split(" -u ", 1)[1].split()[0].split("\\")[-1]
         assert etiquette.startswith(script), (etiquette, script)
         etiquettes.append(etiquette)
-    assert len(etiquettes) == 9 and len(set(etiquettes)) == 9  # alertes.py --candidats et --admin distinguées
+    # alertes.py --candidats et --admin distinguées, de même rejeu.py et rejeu.py --rapport
+    assert len(etiquettes) == 10 and len(set(etiquettes)) == 10
     # Le sous-programme compte l'échec et écrit l'étape et son code (la sortie va au journal en mode auto)
     debut = lignes.index(":echec")
     corps = [l.strip() for l in lignes[debut:] if _active(l)]
@@ -90,3 +93,15 @@ def test_bilan_final_honnete():
     assert any(l.startswith("if %ECHECS% equ 0 ") for l in fins)
     assert any(l.startswith("if %ECHECS% neq 0 ") and "%ECHECS% etape(s) en echec" in l and "%ETAPES_EN_ECHEC%" in l
                for l in fins)
+
+
+def test_le_rapport_est_reecrit_apres_l_extraction_du_jour():
+    """Relecture de la note du 2026-11-29, constat 2 : VEILLE.md était écrit à l'étape 2 (rejeu.py --rapport), avant
+    l'extraction du jour (veille_payante.py --reel) ; un texte écarté ce lundi n'y figurait que le lundi suivant, et le
+    bilan final renvoyait à un rapport qui le disait « repris au passage suivant ». Le rapport est réécrit en dernier ;
+    celui de l'étape 2 reste, pour le bilan de l'administrateur qui le lit avant l'extraction."""
+    lignes = _lignes()
+    commandes = [l for l in lignes if l.startswith('"')]
+    assert commandes[-2:] == ['"..\\.venv\\Scripts\\python.exe" -u veille_payante.py --reel',
+                              '"..\\.venv\\Scripts\\python.exe" -u rejeu.py --rapport']
+    assert lignes.index(commandes[-1]) < min(i for i, l in enumerate(lignes) if "Veille terminee" in l)

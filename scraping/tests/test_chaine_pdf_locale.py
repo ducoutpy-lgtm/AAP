@@ -8,7 +8,10 @@ import chaine_pdf_locale as c  # noqa: E402
 
 def test_etapes_dans_l_ordre_et_toutes_locales():
     noms = [Path(e[0]).name for e in c.ETAPES]
-    assert noms == ["extraction_locale.py", "verification.py", "qualifier_fiches.py", "import_to_firestore.py", "trier_file.py"]
+    assert noms == ["extraction_locale.py", "verification.py", "qualifier_fiches.py", "import_to_firestore.py", "trier_file.py",
+                    "rejeu.py"]
+    # Relecture de la note du 2026-11-29, constat 2 : VEILLE.md réécrit en dernier, avec les PDF en échec de la nuit
+    assert c.ETAPES[-1] == ["rejeu.py", "--rapport"]
     assert all("api" not in e for e in c.ETAPES)
     assert ["--moteur", "ollama"] == c.ETAPES[1][2:4] == c.ETAPES[2][2:4]
 
@@ -47,11 +50,11 @@ def test_la_chaine_rend_compte_de_sa_fin_et_de_ses_echecs(monkeypatch, capsys):
     extrait), mais la chaîne le dit et rend un code d'erreur."""
     import types
     monkeypatch.setattr(c, "_definir_etat", lambda drapeaux: None)
-    codes = iter([1, 0, 0, 0, 0])
+    codes = iter([1, 0, 0, 0, 0, 0])
     monkeypatch.setattr(c.subprocess, "run", lambda args, **kw: types.SimpleNamespace(returncode=next(codes)))
     assert c.main() == 1
     sortie = capsys.readouterr().out
     assert "terminée" in sortie and "extraction_locale.py (code 1)" in sortie
-    codes = iter([0] * 5)
+    codes = iter([0] * 6)
     monkeypatch.setattr(c.subprocess, "run", lambda args, **kw: types.SimpleNamespace(returncode=next(codes)))
-    assert c.main() == 0 and "5 étapes réussies" in capsys.readouterr().out
+    assert c.main() == 0 and "6 étapes réussies" in capsys.readouterr().out

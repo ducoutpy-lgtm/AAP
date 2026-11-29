@@ -4,7 +4,8 @@ rem rubriques confirmees, collecte le texte des liens nouveaux, marque les fiche
 rem hebdomadaires (bilan a l'administrateur, appels de la semaine aux candidats) et publie les chiffres, puis lance
 rem l'extraction, le controle et la qualification par le modele local, au plus 20 textes (veille_payante.py --reel,
 rem changements veille-modele-local du 2026-11-21 et corrections-chaine-du-lundi du 2026-11-22 : zero euro, reportes sur
-rem batterie, import en « a valider » puis tri ; l'API Haiku seulement sur demande de Monsieur DUCOUT, --moteur api).
+rem batterie, import en « a valider » puis tri ; l'API Haiku seulement sur demande de Monsieur DUCOUT, --moteur api),
+rem et reecrit enfin VEILLE.md avec les textes en echec de cette extraction.
 rem Ordre choisi par Monsieur DUCOUT le 2026-11-22 (« Ordre des etapes ») : la tache Windows coupe la veille a 4 h.
 rem Constat du 2026-11-26 : la tache s'est dite arretee a 4 h (code 0x41306) mais veille.cmd et ses etapes ont continue ;
 rem 40 textes depassaient 4 h, d'ou 20 textes par lundi (decision 5a du 2026-11-27, veille_payante.TEXTES_PAR_VEILLE).
@@ -72,6 +73,12 @@ rem Demarre le serveur Ollama s'il ne tourne pas (la commande list le lance), co
 "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" list >nul 2>&1
 "..\.venv\Scripts\python.exe" -u veille_payante.py --reel
 if %errorlevel% neq 0 call :echec "veille_payante.py --reel" %errorlevel%
+echo.
+rem Relecture de la note du 2026-11-29, constat 2 : le rapport de l'etape de relecture est ecrit avant l'extraction ; un
+rem texte ecarte ce lundi n'y figurait que le lundi suivant. VEILLE.md est reecrit ici (fichiers seulement, zero euro).
+echo [%time%] Rapport VEILLE.md mis a jour avec les textes en echec a l'extraction du jour :
+"..\.venv\Scripts\python.exe" -u rejeu.py --rapport
+if %errorlevel% neq 0 call :echec "rejeu.py --rapport" %errorlevel%
 echo.
 if %ECHECS% equ 0 echo Veille terminee le %date% %time%, aucune etape en echec. Rapport : VEILLE.md.
 if %ECHECS% neq 0 echo Veille terminee le %date% %time% avec %ECHECS% etape(s) en echec :%ETAPES_EN_ECHEC%. Rapport : VEILLE.md.

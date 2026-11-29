@@ -1,6 +1,7 @@
 """Chaîne locale des PDF (changement lecture-pdf-locale, voie A « tout local » du 2026-11-19), lancée par
 chaine_pdf_locale.cmd (tâche « AAP Sante - lecture locale des PDF », lundi 23 h) : extraction des PDF jamais lus
-(question du champ comprise), contrôle, qualification, import en « à valider », tri de la file. Zéro euro.
+(question du champ comprise), contrôle, qualification, import en « à valider », tri de la file, puis réécriture de
+VEILLE.md avec les PDF en échec (rejeu.py --rapport). Zéro euro.
 
 Pendant toute la chaîne, le processus demande à Windows de ne pas se mettre en veille (SetThreadExecutionState) : le
 2026-11-19, une mesure locale de la séance Perroquet a échoué sur une mise en veille. Aucun réglage d'alimentation
@@ -27,6 +28,9 @@ ETAPES = [
     ["qualifier_fiches.py", "--qualifier", "--moteur", "ollama", "--fichier", PDF],
     [str(SCRIPTS / "import_to_firestore.py"), "--source", "extraction_pdf_locale", "--a-valider"],
     [str(SCRIPTS / "trier_file.py"), "--reel"],
+    # VEILLE.md réécrit avec les PDF en échec de la nuit, sinon visibles au rapport du lundi suivant seulement
+    # (relecture de la note du 2026-11-29, constat 2)
+    ["rejeu.py", "--rapport"],
 ]
 ES_CONTINUOUS = 0x80000000
 ES_SYSTEM_REQUIRED = 0x00000001
