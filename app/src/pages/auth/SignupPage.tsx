@@ -106,7 +106,7 @@ export default function SignupPage() {
                 }`}
               >
                 <div className="font-semibold">Candidat</div>
-                <div className="text-xs text-gray-500 mt-1">établissement, association</div>
+                <div className="text-xs text-gray-600 mt-1">établissement, association</div>
               </button>
 
               <button
@@ -119,7 +119,7 @@ export default function SignupPage() {
                 }`}
               >
                 <div className="font-semibold">Financeur</div>
-                <div className="text-xs text-gray-500 mt-1">ARS, fondation, collectivité</div>
+                <div className="text-xs text-gray-600 mt-1">ARS, fondation, collectivité</div>
               </button>
             </div>
           </div>

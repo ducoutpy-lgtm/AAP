@@ -181,13 +181,13 @@ export default function MessagesPage() {
                       {conversation.nonLuPar === uid && <Badge variant="primary">Non lu</Badge>}
                     </div>
 
-                    <div className="text-xs text-gray-500 mb-1">
+                    <div className="text-xs text-gray-600 mb-1">
                       {conversation.titre}
                       {conversation.appel && ` · ${conversation.appel}`}
                     </div>
 
                     <p className="text-sm text-gray-600 truncate">{conversation.lastMessage}</p>
-                    <span className="text-xs text-gray-500 mt-1 block">
+                    <span className="text-xs text-gray-600 mt-1 block">
                       {formatMessageTime(conversation.lastMessageAt)}
                     </span>
                   </div>

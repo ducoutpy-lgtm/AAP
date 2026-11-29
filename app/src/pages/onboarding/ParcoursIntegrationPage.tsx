@@ -196,7 +196,7 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
                         }`}
                       >
                         <div className="font-semibold">{titre}</div>
-                        <div className="text-xs text-gray-500 mt-1">{sous}</div>
+                        <div className="text-xs text-gray-600 mt-1">{sous}</div>
                       </button>
                     ))}
                   </div>

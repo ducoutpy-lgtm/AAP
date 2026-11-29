@@ -15,10 +15,12 @@
 //   aria-hidden ; une icône décorative n'est pas un texte et peut garder une teinte claire ;
 // - exception 2 : la ligne déclare son propre fond (classe bg-… sans préfixe de variante) et la teinte atteint
 //   4,5:1 contre chacun de ces fonds (pied de page sombre en text-gray-400 sur bg-gray-900) ;
+// - un texte sans fond dans sa chaîne de classes atteint 4,5:1 contre le fond de l'élément parent qui en déclare un
+//   (arbre JSX du fichier, voir fautesDeFondHerite) ;
 // - chaque variante du composant Button atteint 4,5:1 entre son texte et son fond, au repos et au survol.
-// Limite connue : une teinte lisible sur blanc mais posée sur un fond clair coloré déclaré ailleurs n'est pas
-// contrôlée ici (par exemple text-error-600 sur bg-error-50 des bandeaux d'erreur, environ 4,4:1).
+// Limite connue : un fond posé par un autre composant ou calculé par une fonction n'est pas contrôlé ici.
 import { describe, expect, it } from 'vitest';
+import ts from 'typescript';
 import couleursTailwind from 'tailwindcss/colors';
 import configuration from '../../tailwind.config.js?raw';
 import bouton from '../components/ui/Button.tsx?raw';
@@ -116,6 +118,112 @@ function fautesDuFichier(chemin: string, source: string): string[] {
   });
 }
 
+// Fond hérité (relecture adverse du 2026-11-29) : un texte gris de colonne « Aucune » sur bg-gray-100 (4,39:1) ou de
+// ligne choisie sur bg-primary-50 (4,44:1) passait, sa chaîne de classes ne déclarant aucun fond. Lecture de l'arbre
+// JSX de chaque fichier : un texte sans fond dans sa chaîne est contrôlé contre le fond posé à part sur le même
+// élément (« ${actif ? 'bg-primary-50' : ''} »), sinon contre celui de l'élément parent le plus proche qui en
+// déclare un ; une carte (composant Card, classe card, fond blanc) remet le fond au blanc. Sans fond trouvé, le
+// contrôle sur blanc reste celui du test précédent. Les conditions sont suivies : un fond posé quand « actif » est
+// vrai n'est pas opposé à un texte écrit quand « actif » est faux (message envoyé en blanc sur bleu, reçu en gris
+// sur blanc). Limite : un fond posé par un autre composant ou calculé par une fonction n'est pas vu.
+type Conditions = Record<string, boolean>;
+interface ChaineDeClasses {
+  texte: string;
+  conditions: Conditions;
+}
+
+const avec = (conditions: Conditions, condition: ts.Node, valeur: boolean): Conditions => ({
+  ...conditions,
+  [condition.getText()]: valeur,
+});
+const compatibles = (a: Conditions, b: Conditions): boolean =>
+  Object.keys(a).every((cle) => !(cle in b) || b[cle] === a[cle]);
+
+function fondsDe(chaine: string): string[] {
+  return [...chaine.matchAll(CLASSE_FOND)].map((m) => couleur(m[1])).filter((c): c is string => c !== undefined);
+}
+
+// Chaînes de classes d'un attribut className, chacune avec les conditions qui l'appliquent : littéraux, parties
+// fixes d'un gabarit réunies (toujours appliquées ensemble), branches de « c ? a : b » et de « c && a »
+function chainesDeClasses(valeur: ts.Node, conditions: Conditions = {}): ChaineDeClasses[] {
+  if (ts.isStringLiteral(valeur) || ts.isNoSubstitutionTemplateLiteral(valeur))
+    return [{ texte: valeur.text, conditions }];
+  if (ts.isTemplateExpression(valeur)) {
+    const fixe = [valeur.head.text, ...valeur.templateSpans.map((s) => s.literal.text)].join(' ');
+    return [
+      { texte: fixe, conditions },
+      ...valeur.templateSpans.flatMap((s) => chainesDeClasses(s.expression, conditions)),
+    ];
+  }
+  if (ts.isConditionalExpression(valeur)) {
+    return [
+      ...chainesDeClasses(valeur.whenTrue, avec(conditions, valeur.condition, true)),
+      ...chainesDeClasses(valeur.whenFalse, avec(conditions, valeur.condition, false)),
+    ];
+  }
+  if (ts.isBinaryExpression(valeur) && valeur.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
+    return chainesDeClasses(valeur.right, avec(conditions, valeur.left, true));
+  }
+  const chaines: ChaineDeClasses[] = [];
+  valeur.forEachChild((enfant) => chaines.push(...chainesDeClasses(enfant, conditions)));
+  return chaines;
+}
+
+interface Fond {
+  couleur: string;
+  conditions: Conditions;
+}
+
+function fautesDeFondHerite(chemin: string, source: string): string[] {
+  const icones = iconesImportees(source);
+  const arbre = ts.createSourceFile(chemin, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const fautes: string[] = [];
+  // contexte : conditions des branches JSX (« c ? <a/> : <b/> », « c && <a/> ») qui mènent à l'élément
+  const parcourir = (n: ts.Node, fondsParent: Fond[], contexte: Conditions): void => {
+    if (ts.isConditionalExpression(n) && !ts.isJsxAttribute(n.parent)) {
+      parcourir(n.whenTrue, fondsParent, avec(contexte, n.condition, true));
+      parcourir(n.whenFalse, fondsParent, avec(contexte, n.condition, false));
+      return;
+    }
+    if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
+      parcourir(n.right, fondsParent, avec(contexte, n.left, true));
+      return;
+    }
+    const balise = ts.isJsxElement(n) ? n.openingElement : ts.isJsxSelfClosingElement(n) ? n : null;
+    if (!balise) {
+      n.forEachChild((enfant) => parcourir(enfant, fondsParent, contexte));
+      return;
+    }
+    const nom = balise.tagName.getText(arbre);
+    const attributs = balise.attributes.properties.filter(ts.isJsxAttribute);
+    const decorative = icones.includes(nom) || attributs.some((a) => a.name.getText(arbre) === 'aria-hidden');
+    const classe = attributs.find((a) => a.name.getText(arbre) === 'className')?.initializer;
+    const chaines = (classe ? chainesDeClasses(classe, contexte) : []).map((c) => ({ ...c, fonds: fondsDe(c.texte) }));
+    const fondsPropres = chaines.flatMap((c) => c.fonds.map((couleur) => ({ couleur, conditions: c.conditions })));
+    const aPart = chaines.filter((c) => c.fonds.length > 0 && ![...c.texte.matchAll(CLASSE_TEXTE)].length);
+    const fondsAPart = aPart.flatMap((c) => c.fonds.map((couleur) => ({ couleur, conditions: c.conditions })));
+    const fondsDuTexte = fondsAPart.length > 0 ? fondsAPart : fondsParent;
+    for (const chaine of decorative ? [] : chaines.filter((c) => c.fonds.length === 0)) {
+      for (const m of chaine.texte.matchAll(CLASSE_TEXTE)) {
+        const teinte = couleur(m[1]);
+        const faibles = fondsDuTexte
+          .filter((fond) => compatibles(fond.conditions, chaine.conditions))
+          .filter((fond) => teinte !== undefined && contraste(teinte, fond.couleur) < SEUIL);
+        if (faibles.length === 0) continue;
+        const ligne = arbre.getLineAndCharacterOfPosition(balise.getStart(arbre)).line + 1;
+        fautes.push(`${chemin}:${ligne} ${m[0]} sur ${faibles.map((f) => f.couleur).join(', ')}`);
+      }
+    }
+    const carte = nom === 'Card' || chaines.some((c) => /(?<![\w-])card(?![\w-])/.test(c.texte));
+    const blanc = [{ couleur: BLANC, conditions: contexte }];
+    const fondsEnfants = fondsPropres.length > 0 ? fondsPropres : carte ? blanc : fondsParent;
+    balise.attributes.forEachChild((enfant) => parcourir(enfant, fondsParent, contexte));
+    if (ts.isJsxElement(n)) n.children.forEach((enfant) => parcourir(enfant, fondsEnfants, contexte));
+  };
+  parcourir(arbre, [], {});
+  return fautes;
+}
+
 describe('contrastes des textes', () => {
   it('la formule et la palette donnent les rapports attendus', () => {
     // Valeur de référence connue : #767676 est le gris le plus clair qui atteint 4,5:1 sur blanc
@@ -137,6 +245,18 @@ describe('contrastes des textes', () => {
     );
     expect(Object.keys(SOURCES).some((chemin) => chemin.includes('.test.'))).toBe(false);
     const fautes = Object.entries(SOURCES).flatMap(([chemin, source]) => fautesDuFichier(chemin, source));
+    expect(fautes).toEqual([]);
+  });
+
+  it('un texte sans fond propre est lisible sur le fond de l’élément parent', () => {
+    // Garde-fou : le contrôle voit le fond d'un parent, et pas celui d'une branche contraire de la même condition
+    const parent = `const A = () => <div className="bg-gray-100"><p className="text-gray-500">x</p></div>;`;
+    expect(fautesDeFondHerite('essai.tsx', parent)).toHaveLength(1);
+    const branches = `const B = ({ v }: { v: boolean }) => (
+      <div className={v ? 'bg-primary-600' : 'bg-white'}><span className={v ? 'text-white' : 'text-gray-500'}>x</span></div>
+    );`;
+    expect(fautesDeFondHerite('essai.tsx', branches)).toEqual([]);
+    const fautes = Object.entries(SOURCES).flatMap(([chemin, source]) => fautesDeFondHerite(chemin, source));
     expect(fautes).toEqual([]);
   });
 

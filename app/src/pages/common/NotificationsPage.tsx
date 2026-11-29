@@ -266,7 +266,7 @@ export default function NotificationsPage() {
                     <p className="text-sm text-gray-600 mb-2">{notification.message}</p>
 
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-gray-500">{formatDate(notification.createdAt)}</span>
+                      <span className="text-xs text-gray-600">{formatDate(notification.createdAt)}</span>
 
                       <div className="flex items-center gap-2">
                         {!notification.read && (

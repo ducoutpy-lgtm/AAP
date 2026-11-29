@@ -106,7 +106,7 @@ export default function RetourPage() {
                       <span>
                         <span className="font-medium text-gray-900">{t.libelle}</span>
                         <br />
-                        <span className="text-xs text-gray-500">{t.aide}</span>
+                        <span className="text-xs text-gray-600">{t.aide}</span>
                       </span>
                     </label>
                   ))}

@@ -247,7 +247,7 @@ export default function CalendarPage() {
                             {event.title}
                           </div>
                         ))}
-                        {dayEvents.length > 2 && <div className="text-xs text-gray-500">+{dayEvents.length - 2}</div>}
+                        {dayEvents.length > 2 && <div className="text-xs text-gray-600">+{dayEvents.length - 2}</div>}
                       </div>
                     </div>
                   );

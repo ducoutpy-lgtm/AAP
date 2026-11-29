@@ -203,7 +203,7 @@ export default function TesteursPage() {
                     className={`cursor-pointer hover:bg-gray-50 ${ouvert === r.uid ? 'bg-primary-50' : ''}`}
                   >
                     <td className="px-4 py-3 text-gray-900">
-                      {r.email || <span className="text-gray-500">(sans adresse)</span>}
+                      {r.email || <span className="text-gray-600">(sans adresse)</span>}
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant={r.role === 'financeur' ? 'primary' : 'gray'}>{ROLES[r.role]}</Badge>

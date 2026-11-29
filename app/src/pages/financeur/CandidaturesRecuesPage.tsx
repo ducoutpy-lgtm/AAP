@@ -81,7 +81,7 @@ export default function CandidaturesRecuesPage() {
               <div key={statut} className="bg-gray-100 rounded-lg p-3 min-h-[12rem]">
                 <h2 className="text-sm font-semibold text-gray-700 mb-3 flex justify-between">
                   <span>{LIBELLES_STATUTS_CANDIDATURE[statut]}</span>
-                  <span className="text-gray-500">{colonnes[statut].length}</span>
+                  <span className="text-gray-600">{colonnes[statut].length}</span>
                 </h2>
                 <div className="space-y-3">
                   {colonnes[statut].map((c) => (
