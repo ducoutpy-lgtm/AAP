@@ -4,6 +4,14 @@ Ce fichier liste les changements notables apportés au POC AAP Santé.
 
 ## [Non publié]
 
+### Corrigé (2026-11-29, relecture des corrections de la note)
+- `extraction_locale.liens_par_source` : une adresse partagée va à la première source où elle est encore en ligne ou
+  déjà collectée ; disparue de la première source sans avoir été collectée, elle n'était plus lue nulle part.
+- `veille.cmd` et `chaine_pdf_locale.py` réécrivent `VEILLE.md` en dernière étape : les textes en échec à l'extraction
+  du jour y figurent le jour même, et non au rapport du lundi suivant.
+- `champ.py` : les mesures d'exactitude (`exactitude_*.json`) sont ignorées, comme par l'import ; un classement sans
+  `--fichier` les prenait pour des fiches.
+
 ### Modifié (2026-11-29, vague 2 de la troisième passe et changement `encart-repete`)
 - `echantillon.py` découpé en cinq modules (`consignes_extraction.py`, `controle_echantillon.py`, `couts.py`,
   `fichiers_resultats.py`, `textes_collectes.py`), sans changement de comportement ; `echantillon.py` reste le point

@@ -948,6 +948,8 @@ Mesures POC (20 avril 2026, Sonnet 4.6 + prompt caching activé) :
   `decouverte/<source>/echecs_collecte.json` (motif, jours d'essai en échec, dates). La collecte saute les liens
   disparus de la page au dernier rejeu (`absences` >= 1) et, après trois jours d'essai en échec, met un lien en pause
   28 jours avant de le réessayer (`extraction_locale.liens_a_collecter`) : aucun lien n'est abandonné pour toujours.
+  Une adresse partagée entre sources va à la première où elle est encore en ligne ou déjà collectée
+  (`extraction_locale.liens_par_source`) : disparue chez l'une, elle reste lue chez une autre qui l'affiche.
 - `liens.json` et `rejeux.json` de la veille s'écrivent par fichier temporaire ; un fichier coupé (même au milieu d'un
   caractère accentué) est sauté avec la ligne « illisible ... à réparer ou à recréer » et un bilan d'erreur au
   journal de la source ; les autres sources continuent. Une liste de résultats coupée arrête l'étape avec le même mot.
