@@ -5,9 +5,10 @@
 # demande de fusion : une régression se voit sur la page du dépôt, même si un contrôle a été oublié en local.
 # Les commandes sont celles du README (section « Commandes de contrôle »), pour qu'un échec ici se reproduise sur le PC.
 #
-# Trois travaux indépendants, lancés en parallèle : application, Python, règles Firebase. Aucun ne lit de secret, aucun
-# n'écrit dans le vrai projet Firebase (les règles sont testées sur l'émulateur, projet fictif demo-aap) et aucun ne
-# déploie quoi que ce soit.
+# Quatre travaux indépendants, lancés en parallèle : application, fonctions serveur, Python, règles Firebase (le travail
+# des fonctions serveur est ajouté le 2026-11-29, point 14 de la note du jour). Aucun ne lit de secret, aucun n'écrit
+# dans le vrai projet Firebase (les règles sont testées sur l'émulateur, projet fictif demo-aap) et aucun ne déploie
+# quoi que ce soit.
 
 name: Intégration continue
 
@@ -62,6 +63,30 @@ jobs:
       # à part d'un refus des règles.
       - run: npm run typecheck:rules
       - run: npm test
+      - run: npm run build
+
+  # Fonctions serveur (app/functions, point 14 de la note du 2026-11-29) : écrites mais non déployées, elles n'étaient
+  # contrôlées par aucun travail, si bien qu'une erreur de type ou de lint pouvait y rester jusqu'au jour du déploiement.
+  # Paquet à part (son propre package.json, son verrou et sa configuration ESLint) : il a donc son propre travail.
+  # Rien n'y est déployé ni appelé : « npm run build » compile seulement le TypeScript dans lib/, sur la machine de
+  # GitHub, et aucune variable ni aucun secret n'est fourni.
+  fonctions:
+    name: Fonctions serveur (lint, compilation)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/functions
+    steps:
+      - uses: actions/checkout@v4
+      # Node 20 : version déclarée par app/functions/package.json (« engines »), celle de l'environnement d'exécution
+      # des fonctions chez Firebase ; l'application garde Node 22.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/functions/package-lock.json
+      - run: npm ci
+      - run: npm run lint
       - run: npm run build
 
   python:
