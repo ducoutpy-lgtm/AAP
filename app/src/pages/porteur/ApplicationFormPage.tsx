@@ -36,6 +36,7 @@ import { useMarquerDemarrage } from '../../hooks/useMarquerDemarrage';
 import { candidatureOuverte, ficheConsultable, libelleMontant } from '../../utils/candidat';
 import { pieceNonDeposee } from '../../utils/recherche';
 import { journaliser } from '../../services/journalService';
+import { messageErreur } from '../../utils/erreurs';
 
 const ETAPES = [
   { label: 'Votre projet', description: 'Titre et résumé' },
@@ -212,10 +213,12 @@ export default function ApplicationFormPage() {
     } catch (err) {
       console.error('Candidature non envoyée :', err);
       const message = err instanceof Error ? err.message : '';
+      // Refus ou panne de Firestore : message traduit (utils/erreurs.ts) et non le texte anglais de Firebase, affiché tel
+      // quel jusqu'au 2026-11-29 (« Missing or insufficient permissions. », défaut trouvé par envoiCandidature.test.tsx)
       setError(
         message.includes('storage/unauthorized')
           ? "Le dépôt du fichier a été refusé par le stockage (règles Storage non déployées) : prévenez l'administrateur, votre saisie est conservée"
-          : message || "Erreur lors de l'envoi",
+          : messageErreur(err, "Erreur lors de l'envoi"),
       );
     } finally {
       setSubmitting(false);
