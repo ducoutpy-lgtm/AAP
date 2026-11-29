@@ -29,6 +29,13 @@ export function connexionRecente(derniereConnexion: string | undefined, maintena
 // connexion est effacé en dernier, et un refus de Firebase à cette étape laisserait un compte sans données.
 // Marge (point 9 de la note du 2026-11-29) : temps réservé aux effacements qui précèdent celui du compte de connexion ;
 // la connexion doit rester récente jusqu'à cette dernière étape, pas seulement au moment du contrôle.
+// Temps réservé aux effacements des données avant celui du compte de connexion (une minute, large : quelques secondes
+// suffisent d'ordinaire). La même marge sert au contrôle de la page, avant la fenêtre de confirmation, et à celui du
+// service, après (relecture du 2026-11-29, constat 6 : sans marge côté page, la fenêtre s'ouvrait entre la 4e et la 5e
+// minute puis le service refusait). La suppression doit donc être confirmée dans les quatre minutes qui suivent la
+// connexion.
+export const MARGE_EFFACEMENTS_MS = 60 * 1000;
+
 export function connexionRecenteSelonServeur(jeton: { authTime: string; issuedAtTime: string }, margeMs = 0): boolean {
   return connexionRecente(jeton.authTime, new Date(new Date(jeton.issuedAtTime).getTime() + margeMs));
 }

@@ -4,11 +4,12 @@ import { deleteUser, type User } from 'firebase/auth';
 import { collection, collectionGroup, deleteDoc, doc, getDocs, query, updateDoc, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import type { UserType } from '../types';
-import { ANONYME, connexionRecenteSelonServeur, planDeSuppression } from '../utils/suppressionCompte';
-
-// Temps réservé aux effacements des données avant celui du compte de connexion (une minute, large : quelques secondes
-// suffisent d'ordinaire)
-const MARGE_EFFACEMENTS_MS = 60 * 1000;
+import {
+  ANONYME,
+  connexionRecenteSelonServeur,
+  MARGE_EFFACEMENTS_MS,
+  planDeSuppression,
+} from '../utils/suppressionCompte';
 
 async function supprimerLesSiens(chemin: string, uid: string) {
   const snap = await getDocs(query(collection(db, chemin), where('userId', '==', uid)));

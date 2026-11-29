@@ -114,4 +114,23 @@ describe('Mon profil : suppression du compte', () => {
     expect(supprimerMonCompte).toHaveBeenCalledTimes(1);
     erreur.mockRestore();
   });
+
+  // Relecture du 2026-11-29, constat 6 : le service garde une minute de marge pour les effacements, la page n'en gardait
+  // aucune. Connecté depuis 4 min 30 s, le compte voyait la fenêtre de confirmation s'ouvrir, confirmait, puis le service
+  // refusait ; le message promettait cinq minutes alors que la fenêtre réelle est de quatre.
+  it('connexion de plus de quatre minutes : reconnexion demandée avant la confirmation, fenêtre de quatre minutes annoncée', async () => {
+    const jetonInitial = etat.compte.currentUser.getIdTokenResult;
+    etat.compte.currentUser.getIdTokenResult = () =>
+      Promise.resolve({ authTime: '2026-11-29T10:00:00Z', issuedAtTime: '2026-11-29T10:04:30Z' });
+    vi.mocked(supprimerMonCompte).mockClear();
+    try {
+      ouvrir();
+      fireEvent.click(await screen.findByRole('button', { name: 'Supprimer mon compte' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent(/recommencez dans les quatre minutes/);
+      expect(screen.queryByRole('button', { name: 'Confirmer' })).toBeNull();
+      expect(supprimerMonCompte).not.toHaveBeenCalled();
+    } finally {
+      etat.compte.currentUser.getIdTokenResult = jetonInitial;
+    }
+  });
 });

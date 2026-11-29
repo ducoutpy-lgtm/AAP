@@ -18,7 +18,7 @@ import { useFenetreConfirmation } from '../../hooks/useFenetreConfirmation';
 import { EDITEUR } from '../legal/editeur';
 import { exporterMesDonnees } from '../../services/exportService';
 import { supprimerMonCompte } from '../../services/suppressionService';
-import { connexionRecenteSelonServeur } from '../../utils/suppressionCompte';
+import { connexionRecenteSelonServeur, MARGE_EFFACEMENTS_MS } from '../../utils/suppressionCompte';
 import { TextesReutilisablesCarte } from '../../components/profil/TextesReutilisablesCarte';
 import { PreferenceCourrielCarte } from '../../components/profil/PreferenceCourrielCarte';
 import { nomFichierExport, SUR_DEMANDE_AU_DPO } from '../../utils/exportDonnees';
@@ -45,10 +45,11 @@ export default function ProfilPage() {
   const { confirmer, fenetre } = useFenetreConfirmation();
   const supprimerCompte = async () => {
     if (!currentUser || !userProfile) return;
-    // Heures du serveur (jeton renouvelé), pas celle du poste (corrections-relecture 3.5)
+    // Heures du serveur (jeton renouvelé), pas celle du poste (corrections-relecture 3.5) ; même marge que le service,
+    // qui recontrôle après la confirmation (relecture du 2026-11-29, constat 6)
     let recente = false;
     try {
-      recente = connexionRecenteSelonServeur(await currentUser.getIdTokenResult(true));
+      recente = connexionRecenteSelonServeur(await currentUser.getIdTokenResult(true), MARGE_EFFACEMENTS_MS);
     } catch {
       setSuppression('echec');
       return;
@@ -179,7 +180,7 @@ export default function ProfilPage() {
               {suppression === 'reconnexion' && (
                 <p role="alert" className="text-amber-700 mt-2">
                   Par sécurité, la suppression demande une connexion récente : déconnectez-vous, reconnectez-vous, puis
-                  recommencez dans les cinq minutes.
+                  recommencez dans les quatre minutes.
                 </p>
               )}
               {suppression === 'echec' && (
