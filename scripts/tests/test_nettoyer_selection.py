@@ -78,3 +78,15 @@ def test_plan_de_la_base_archive_l_encart_repete():
     assert all(p["changements"]["status"] == "archived" and p["changements"]["validation"]["statut"] == "rejetee"
                and "encart" in p["changements"]["validation"]["commentaire"] for p in plan)
     assert relues == ["id-relue"]
+
+
+def test_plan_de_la_base_compte_les_fiches_deja_archivees_du_groupe():
+    # Relecture du 2026-11-29 (D3 de design.md, « le nettoyage voit toute la base ») : une nouvelle page de l'encart
+    # arrive seule par la veille ; le groupe n'atteint trois adresses qu'avec les fiches déjà archivées et rejetées
+    rejet = {"statut": "rejetee", "par": imp.PAR_NETTOYAGE, "commentaire": imp.COMMENTAIRE_ENCART}
+    docs = [_encart("fonds-durgence", status="archived", validation=rejet),
+            _encart("appel-a-projet-acces-a-la-sante", status="archived", validation=rejet),
+            _encart("nouvelle-page"),
+            _encart("appel-a-projet-prevention-des-violences-des-le-plus-jeune-age")]
+    plan, relues = ns.plan_base(docs, {}, {}, "2026-11-29")
+    assert [p["id"] for p in plan] == ["id-nouvelle-page"] and relues == []
