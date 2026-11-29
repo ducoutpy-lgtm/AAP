@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { collection, getDocs, doc, updateDoc, deleteDoc, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
@@ -50,7 +50,6 @@ export default function ManageAAPsPage() {
   // plus tard, l'e-mail de la veille ouvrent la liste déjà filtrée
   const [params] = useSearchParams();
   const [aaps, setAaps] = useState<AAPWithId[]>([]);
-  const [filteredAaps, setFilteredAaps] = useState<AAPWithId[]>([]);
   const [loading, setLoading] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -102,8 +101,9 @@ export default function ManageAAPsPage() {
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [traitement, setTraitement] = useState(false);
   // Financeurs proposés : seulement ceux des fiches qui passent déjà les autres filtres (recherche, statut, validation),
-  // avec leur nombre (retour de Monsieur DUCOUT du 2026-10-20 : « uniquement les financeurs des fiches que j'ai à trier »)
-  const financeursPresents = (() => {
+  // avec leur nombre (retour de Monsieur DUCOUT du 2026-10-20 : « uniquement les financeurs des fiches que j'ai à trier »).
+  // Liste mémorisée (useMemo) : elle ne change qu'avec les fiches et ces trois filtres, ce qui borne l'effet plus bas
+  const financeursPresents = useMemo(() => {
     const compte = new Map<string, number>();
     for (const aap of aaps) {
       if (
@@ -120,25 +120,17 @@ export default function ManageAAPsPage() {
       compte.set(nom, (compte.get(nom) ?? 0) + 1);
     }
     return Array.from(compte.entries()).sort((x, y) => x[0].localeCompare(y[0], 'fr'));
-  })();
+  }, [aaps, searchTerm, statusFilter, validationFilter]);
 
   useEffect(() => {
     loadAaps();
   }, []);
 
-  useEffect(() => {
-    applyFilters();
-    // Fonction redéfinie à chaque rendu : la lister relancerait l'effet en boucle (chargement ou filtrage voulu
-    // seulement quand les valeurs listées changent).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm, statusFilter, validationFilter, financeurFilter, aaps]);
-
+  // Financeur choisi absent de la liste proposée : filtre remis à « Tous »
   useEffect(() => {
     if (financeurFilter !== 'all' && !financeursPresents.some(([f]) => f === financeurFilter))
       setFinanceurFilter('all');
-    // financeursPresents est recalculé à chaque rendu : la dépendance utile est le trio de filtres
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm, statusFilter, validationFilter, aaps]);
+  }, [financeurFilter, financeursPresents]);
 
   const loadAaps = async () => {
     setErreurChargement(false);
@@ -150,7 +142,6 @@ export default function ManageAAPsPage() {
       })) as AAPWithId[];
 
       setAaps(aapsData);
-      setFilteredAaps(aapsData);
     } catch (err) {
       console.error('Error loading AAPs:', err);
       setErreurChargement(true);
@@ -159,7 +150,8 @@ export default function ManageAAPsPage() {
     }
   };
 
-  const applyFilters = () => {
+  // Liste affichée dérivée des fiches et des filtres (useMemo) au lieu d'un second état recopié par un effet
+  const filteredAaps = useMemo(() => {
     let result = [...aaps];
 
     // Search filter
@@ -186,10 +178,13 @@ export default function ManageAAPsPage() {
       result = result.filter((aap) => (aap.financeurName || 'Non précisé') === financeurFilter);
     }
 
-    setFilteredAaps(result);
-    // La sélection ne garde que des fiches encore affichées
-    setSelection((prev) => new Set([...prev].filter((id) => result.some((a) => a.id === id))));
-  };
+    return result;
+  }, [searchTerm, statusFilter, validationFilter, financeurFilter, aaps]);
+
+  // La sélection ne garde que des fiches encore affichées
+  useEffect(() => {
+    setSelection((prev) => new Set([...prev].filter((id) => filteredAaps.some((a) => a.id === id))));
+  }, [filteredAaps]);
 
   const basculerSelection = (id: string) =>
     setSelection((prev) => {

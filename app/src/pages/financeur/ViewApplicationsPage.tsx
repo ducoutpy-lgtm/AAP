@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { collection, query, where, getDocs, doc, getDoc, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
@@ -32,23 +32,14 @@ export default function ViewApplicationsPage() {
   const { currentUser } = useAuth();
   const [aap, setAap] = useState<AAP | null>(null);
   const [applications, setApplications] = useState<Application[]>([]);
-  const [filteredApplications, setFilteredApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'date' | 'score'>('date');
 
-  useEffect(() => {
-    if (aapId && currentUser) {
-      loadData();
-    }
-  }, [aapId, currentUser]);
-
-  useEffect(() => {
-    applyFiltersAndSort();
-  }, [statusFilter, sortBy, applications]);
-
-  const loadData = async () => {
+  // Lecture mémorisée par appel et par compte : l'effet ci-dessous ne la relance qu'à leur changement, jamais à chaque
+  // rendu
+  const loadData = useCallback(async () => {
     setErreurChargement(false);
     if (!aapId || !currentUser) return;
 
@@ -76,16 +67,22 @@ export default function ViewApplicationsPage() {
       })) as Application[];
 
       setApplications(applicationsData);
-      setFilteredApplications(applicationsData);
     } catch (err) {
       console.error('Error loading data:', err);
       setErreurChargement(true);
     } finally {
       setLoading(false);
     }
-  };
+  }, [aapId, currentUser]);
 
-  const applyFiltersAndSort = () => {
+  useEffect(() => {
+    if (aapId && currentUser) {
+      loadData();
+    }
+  }, [aapId, currentUser, loadData]);
+
+  // Liste affichée dérivée des candidatures, du filtre et du tri (useMemo) au lieu d'un second état recopié par un effet
+  const filteredApplications = useMemo(() => {
     let result = [...applications];
 
     // Filter by status
@@ -100,8 +97,8 @@ export default function ViewApplicationsPage() {
       result.sort((a, b) => (b.prequalificationScore || 0) - (a.prequalificationScore || 0));
     }
 
-    setFilteredApplications(result);
-  };
+    return result;
+  }, [statusFilter, sortBy, applications]);
 
   const getStatusLabel = (status: Application['status']): string => {
     const labels = {

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, query, where, orderBy, getDocs, doc, updateDoc, deleteDoc, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
@@ -27,22 +27,12 @@ export default function NotificationsPage() {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [filteredNotifications, setFilteredNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
 
-  useEffect(() => {
-    if (currentUser) {
-      loadNotifications();
-    }
-  }, [currentUser]);
-
-  useEffect(() => {
-    applyFilter();
-  }, [filter, notifications]);
-
-  const loadNotifications = async () => {
+  // Lecture mémorisée par compte : l'effet ci-dessous ne la relance qu'au changement de compte, jamais à chaque rendu
+  const loadNotifications = useCallback(async () => {
     setErreurChargement(false);
     if (!currentUser) return;
 
@@ -60,22 +50,25 @@ export default function NotificationsPage() {
       })) as Notification[];
 
       setNotifications(notificationsData);
-      setFilteredNotifications(notificationsData);
     } catch (err) {
       console.error('Error loading notifications:', err);
       setErreurChargement(true);
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentUser]);
 
-  const applyFilter = () => {
-    if (filter === 'unread') {
-      setFilteredNotifications(notifications.filter((n) => !n.read));
-    } else {
-      setFilteredNotifications(notifications);
+  useEffect(() => {
+    if (currentUser) {
+      loadNotifications();
     }
-  };
+  }, [currentUser, loadNotifications]);
+
+  // Liste affichée dérivée des notifications et du filtre (useMemo) au lieu d'un second état recopié par un effet
+  const filteredNotifications = useMemo(
+    () => (filter === 'unread' ? notifications.filter((n) => !n.read) : notifications),
+    [filter, notifications],
+  );
 
   const markAsRead = async (notificationId: string) => {
     try {

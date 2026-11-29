@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, getDocs, doc, writeBatch, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
@@ -46,7 +46,6 @@ export default function ManageUsersPage() {
   // Confirmation dans la fenêtre de l'application (troisième passe du plan niveau A, point 12)
   const { confirmer, fenetre } = useFenetreConfirmation();
   const [users, setUsers] = useState<UserWithId[]>([]);
-  const [filteredUsers, setFilteredUsers] = useState<UserWithId[]>([]);
   const [sansDocument, setSansDocument] = useState<CompteSansDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
@@ -57,13 +56,6 @@ export default function ManageUsersPage() {
   useEffect(() => {
     loadUsers();
   }, []);
-
-  useEffect(() => {
-    applyFilters();
-    // Fonction redéfinie à chaque rendu : la lister relancerait l'effet en boucle (chargement ou filtrage voulu
-    // seulement quand les valeurs listées changent).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm, userTypeFilter, statusFilter, users]);
 
   const loadUsers = async () => {
     setErreurChargement(false);
@@ -90,7 +82,6 @@ export default function ManageUsersPage() {
       });
 
       setUsers(usersData);
-      setFilteredUsers(usersData);
       setSansDocument([...orphelins.values()]);
     } catch (err) {
       console.error('Error loading users:', err);
@@ -100,7 +91,8 @@ export default function ManageUsersPage() {
     }
   };
 
-  const applyFilters = () => {
+  // Liste affichée dérivée des comptes et des filtres (useMemo) au lieu d'un second état recopié par un effet
+  const filteredUsers = useMemo(() => {
     let result = [...users];
 
     // Search filter
@@ -118,8 +110,8 @@ export default function ManageUsersPage() {
       result = result.filter((user) => user.subscriptionStatus === statusFilter);
     }
 
-    setFilteredUsers(result);
-  };
+    return result;
+  }, [searchTerm, userTypeFilter, statusFilter, users]);
 
   // Écriture groupée (writeBatch) : statut et fiches de suspension passent ensemble ou pas du tout ; une suspension sans
   // fiche laisserait le compte supprimer son document puis le recréer en essai
