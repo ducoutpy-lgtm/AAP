@@ -139,7 +139,8 @@ def rapport_markdown(journaux: dict[str, list[dict]], perimables: list[dict], au
     lignes += [f"- {(f.get('titre') or '')[:80]} ({(f.get('scrape_metadata') or {}).get('source', '')}, {(f.get('scrape_metadata') or {}).get('absences')} absences, "
                f"vue le {(f.get('scrape_metadata') or {}).get('vue_rubrique_le', '')[:10]}) : {f.get('url_source', '')}" for f in perimables] or ["Aucune."]
     lignes += ["", "## Liens dont le texte n'a pas pu être collecté", "",
-               "Repris à chaque veille ; un lien collecté sort de la liste. Les plus anciens échecs en premier.", ""]
+               "Repris à chaque veille ; un lien collecté sort de la liste. Les liens qui ont échoué le plus de jours en "
+               "premier.", ""]
     echecs = sorted(((sid, href, e) for sid, par_href in (echecs_collecte or {}).items() for href, e in par_href.items()),
                     key=lambda t: (-int(t[2].get("echecs") or 0), t[0], t[1]))
     lignes += [f"- {sid} : {href} ({e.get('motif', '')}, {e.get('echecs', 0)} essai{'s' if int(e.get('echecs') or 0) > 1 else ''} "
