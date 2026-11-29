@@ -31,6 +31,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
 import { Stepper } from '../../components/ui/Stepper';
+import { MessageErreur } from '../../components/ui/MessageErreur';
 import { useMarquerDemarrage } from '../../hooks/useMarquerDemarrage';
 import { candidatureOuverte, ficheConsultable, libelleMontant } from '../../utils/candidat';
 import { pieceNonDeposee } from '../../utils/recherche';
@@ -112,13 +113,22 @@ export default function ApplicationFormPage() {
     }
   };
 
+  // Lecture en échec (réseau coupé, quota épuisé) : message et « Réessayer », et non « Appel introuvable », comme si
+  // l'appel n'existait pas (défaut constaté par le test de la tâche 5.3 le 2026-11-29)
+  const [erreurChargement, setErreurChargement] = useState(false);
+  const [essai, setEssai] = useState(0);
   useEffect(() => {
     if (!aapId) return;
+    setLoading(true);
+    setErreurChargement(false);
     getDoc(doc(db, 'aap', aapId))
       .then((snap) => setAap(snap.exists() ? (snap.data() as AAP) : null))
-      .catch((err) => console.error('Appel non chargé :', err))
+      .catch((err) => {
+        console.error('Appel non chargé :', err);
+        setErreurChargement(true);
+      })
       .finally(() => setLoading(false));
-  }, [aapId]);
+  }, [aapId, essai]);
 
   const piecesExigees =
     (aap?.requiredDocuments?.length ?? 0) > 0 || (aap?.scrapeMetadata?.fichiersJoints?.length ?? 0) > 0;
@@ -219,6 +229,7 @@ export default function ApplicationFormPage() {
       </div>
     );
   }
+  if (erreurChargement) return <MessageErreur onReessayer={() => setEssai((n) => n + 1)} />;
   if (!aap || !ficheConsultable(aap, userProfile?.userType, currentUser?.uid)) {
     return (
       <div className="min-h-screen flex items-center justify-center">

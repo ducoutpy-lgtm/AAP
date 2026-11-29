@@ -71,7 +71,7 @@ describe('formulaire de candidature : lecture de l’appel', () => {
   // lecture de l'appel échoue (réseau coupé, quota Firestore épuisé), l'erreur part seulement dans la console
   // (« Appel non chargé : ») et la page affiche « Appel introuvable », comme si l'appel n'existait pas ; le candidat
   // n'est pas invité à réessayer. Attendu : un message d'erreur de lecture (role="alert") avec « Réessayer ».
-  it.skip('lecture de l’appel en échec : un message d’erreur, pas « Appel introuvable »', async () => {
+  it('lecture de l’appel en échec : un message d’erreur, pas « Appel introuvable »', async () => {
     const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
     etat.appelEnPanne = true;
     ouvrir();
