@@ -38,3 +38,30 @@ Firestore »).
 
 - **WHEN** un visiteur sans compte veut candidater à partir de l'adresse d'une fiche
 - **THEN** la page de connexion s'affiche, et après connexion il revient sur la même fiche, où « Candidater » est disponible
+
+### Requirement: Lecture publique des AAP publiés dans Firestore
+
+Les règles Firestore (question 49 du 2026-11-26) SHALL autoriser sans authentification la lecture par son adresse d'un
+appel `published` ou `closed` dont le bloc `validation` est absent ou `validee`, et SHALL limiter les listes à ces
+appels quand `validation.statut` vaut `validee`. Tout autre appel SHALL n'être lisible que par l'administrateur et par
+le financeur auteur ; l'écriture est inchangée (note du 2026-11-29, point 2).
+
+#### Scenario: Brouillon protégé
+
+- **WHEN** un visiteur non connecté tente de lire un AAP dont le statut n'est ni `published` ni `closed`
+- **THEN** Firestore refuse la lecture
+
+#### Scenario: Appel publié encore Proposée refusé à un visiteur
+
+- **WHEN** un visiteur non connecté tente de lire, par son adresse ou par une liste, un AAP publié dont `validation.statut` vaut `proposee`
+- **THEN** Firestore refuse la lecture
+
+#### Scenario: Appel publié et validé lisible de tous
+
+- **WHEN** un visiteur non connecté lit par son adresse un AAP publié dont `validation.statut` vaut `validee`
+- **THEN** Firestore rend le document
+
+#### Scenario: Appel publié sans bloc de validation
+
+- **WHEN** un visiteur non connecté lit un AAP publié sans bloc `validation`
+- **THEN** la lecture par son adresse réussit, et une requête de liste filtrée sur `validation.statut == 'validee'` ne le rend pas

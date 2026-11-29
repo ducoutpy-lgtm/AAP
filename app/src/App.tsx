@@ -146,7 +146,6 @@ function App() {
               }
             />
 
-            {/* Consultation publique : les AAP publiés sont lisibles sans compte (changement consultation-aap-sans-compte) */}
             {/* Depuis le 2026-10-20 (décision de Monsieur DUCOUT) la recherche et les fiches demandent un compte connecté */}
             <Route
               path="/aap/search"

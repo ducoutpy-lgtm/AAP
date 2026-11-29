@@ -8,13 +8,20 @@ scraping, exactement comme des AAP saisis à la main.
 
 ### Requirement: Les AAP scrapés apparaissent dans la recherche
 
-La page « Rechercher des AAP » SHALL lister les AAP publiés, scrapés ou saisis, avec titre et nom
-du financeur, pour tout visiteur, connecté ou non.
+La page « Rechercher des AAP » SHALL lister les AAP publiés et validés, scrapés ou saisis, avec titre et nom du
+financeur, pour tout compte connecté. Depuis le 2026-10-20 (décision de Monsieur DUCOUT), la recherche demande un compte
+connecté : un visiteur sans compte est renvoyé vers la connexion, puis ramené à la recherche (point 26 de la note du
+2026-11-25 : la spec disait encore « sans être connecté »).
 
 #### Scenario: Liste après import
 
-- **WHEN** Monsieur DUCOUT ouvre http://localhost:3000/aap/search sans être connecté, après un import
-- **THEN** la liste affiche des AAP dont le financeur est « ARS Île-de-France », « Fondation de France », « CNSA » ou « ARS Normandie », sans passer par l'écran de connexion
+- **WHEN** Monsieur DUCOUT, connecté, ouvre /aap/search après un import
+- **THEN** la liste affiche des AAP dont le financeur est « ARS Île-de-France », « Fondation de France », « CNSA » ou « ARS Normandie »
+
+#### Scenario: Visiteur sans compte
+
+- **WHEN** un visiteur non connecté ouvre /aap/search
+- **THEN** la page de connexion s'affiche, et après connexion il revient sur la recherche
 
 #### Scenario: Recherche par mot
 
@@ -79,31 +86,47 @@ La liste de recherche SHALL indiquer le nombre de pièces jointes de chaque AAP.
 
 ### Requirement: Consultation d'une fiche sans compte
 
-La fiche d'un AAP publié SHALL être consultable par tout visiteur, connecté ou non, avec les mêmes
-contenus que pour un compte connecté (description, clôture, critères, lien d'origine, pièces
-jointes). Les actions « Candidater » et « favori » SHALL rester réservées aux comptes connectés :
-pour un visiteur sans compte, elles SHALL mener à la page de connexion puis ramener sur la fiche.
+Depuis le 2026-10-20 (décision de Monsieur DUCOUT), la fiche d'un AAP publié SHALL être réservée aux comptes connectés :
+un visiteur sans compte qui l'ouvre est renvoyé vers la page de connexion, puis ramené sur la fiche. Les règles
+Firestore gardent la lecture publique des appels publiés et validés (exigence « Lecture publique des AAP publiés dans
+Firestore »).
 
 #### Scenario: Fiche ouverte sans compte
 
-- **WHEN** Monsieur DUCOUT, non connecté, clique sur l'AAP « Appel à candidatures – Déploiement du Dentobus dans l'Orne »
-- **THEN** la fiche affiche la description, la date de clôture 15/10/2026 et le lien vers normandie.ars.sante.fr
+- **WHEN** un visiteur non connecté ouvre l'adresse d'une fiche publiée
+- **THEN** la page de connexion s'affiche, et après connexion il revient sur la même fiche
 
 #### Scenario: Candidater sans compte
 
-- **WHEN** il clique sur « Candidater » sans être connecté
-- **THEN** la page de connexion s'affiche, et après connexion il revient sur la même fiche
+- **WHEN** un visiteur sans compte veut candidater à partir de l'adresse d'une fiche
+- **THEN** la page de connexion s'affiche, et après connexion il revient sur la même fiche, où « Candidater » est disponible
 
 ### Requirement: Lecture publique des AAP publiés dans Firestore
 
-Les règles Firestore SHALL autoriser la lecture d'un document de `aap` dont `status` vaut
-`published` sans authentification, et SHALL conserver les conditions actuelles pour toute autre
-lecture et pour l'écriture.
+Les règles Firestore (question 49 du 2026-11-26) SHALL autoriser sans authentification la lecture par son adresse d'un
+appel `published` ou `closed` dont le bloc `validation` est absent ou `validee`, et SHALL limiter les listes à ces
+appels quand `validation.statut` vaut `validee`. Tout autre appel SHALL n'être lisible que par l'administrateur et par
+le financeur auteur ; l'écriture est inchangée (note du 2026-11-29, point 2).
 
 #### Scenario: Brouillon protégé
 
-- **WHEN** un visiteur non connecté tente de lire un AAP dont le statut n'est pas `published`
+- **WHEN** un visiteur non connecté tente de lire un AAP dont le statut n'est ni `published` ni `closed`
 - **THEN** Firestore refuse la lecture
+
+#### Scenario: Appel publié encore Proposée refusé à un visiteur
+
+- **WHEN** un visiteur non connecté tente de lire, par son adresse ou par une liste, un AAP publié dont `validation.statut` vaut `proposee`
+- **THEN** Firestore refuse la lecture
+
+#### Scenario: Appel publié et validé lisible de tous
+
+- **WHEN** un visiteur non connecté lit par son adresse un AAP publié dont `validation.statut` vaut `validee`
+- **THEN** Firestore rend le document
+
+#### Scenario: Appel publié sans bloc de validation
+
+- **WHEN** un visiteur non connecté lit un AAP publié sans bloc `validation`
+- **THEN** la lecture par son adresse réussit, et une requête de liste filtrée sur `validation.statut == 'validee'` ne le rend pas
 
 ### Requirement: Accès à la recherche depuis la page d'accueil
 
