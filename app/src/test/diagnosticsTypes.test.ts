@@ -8,6 +8,9 @@
 // indéterminé), champ compatible avec le type, appel non clos, cartes de la région d'abord. Le total, les échéances sous
 // 30 jours et les trois appels montrés sont aussi fixés, pour que le document reste vrai : une modification de la règle
 // qui les change doit mettre à jour le document dans le même commit.
+// Pistes 3 (« autre » parmi les types cités) et 4 (appels de recherche pour un profil indéterminé) appliquées le
+// 2026-11-29 au soir (choix D19) : chaque chiffre changé garde son ancienne valeur en commentaire, et le document compte
+// désormais 9 cartes pertinentes, 10 discutables et 11 hors sujet (8, 7 et 15 avant).
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import vitrineFigee from './donnees/vitrine_2026-11-29.json';
 import { diagnostiquer, type ReponsesDiagnostic, type Vitrine } from '../utils/diagnostic';
