@@ -26,6 +26,14 @@ la vraie page de l'appel reprend son titre dans son adresse ; une page où l'enc
 `encarts_repetes(fiches)` rend les adresses à écarter. L'import l'applique au lot lu (avant l'écriture) ; le nettoyage
 l'applique à toute la collection lue (fiches déjà archivées comprises, pour que le groupe reste reconnu).
 
+### D4. Par version de fiche, et rejet levé quand la page relue change (relecture approfondie du 2026-11-29)
+
+Une même adresse peut avoir deux versions (extraction locale et extraction par l'API) : seule la version qui porte le
+titre et la date de l'encart est écartée, l'autre (« Mécénat pour le handicap 2027 ») reste (`versions_d_encart`,
+commit `339623e`). Un rejet « encart répété » posé par le nettoyage est levé à l'import quand la version relue de la
+page n'a plus la clé (site, titre, date) de l'encart ; il reste si la relecture reprend le même encart (commit
+`a61e0ec`, même principe que le rejet « page bloquée »).
+
 ## Risks / Trade-offs
 
 - [Un site publie vraiment trois appels au même titre et à la même date sur trois pages] → ils seraient écartés sauf un ;

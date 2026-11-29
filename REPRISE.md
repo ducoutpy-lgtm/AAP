@@ -441,6 +441,13 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   lecture, un journal), calendrier, notifications, candidatures reçues, comptes ; compter les lectures dans l'onglet
   réseau ; 11. `python echantillon.py --rapport` puis `git diff scraping/ECHANTILLON.md` vide ; 12. intégration
   continue après la poussée (les trois tâches vertes).
+  Vers 14 h : RELECTURE APPROFONDIE (six angles, 18 agents, chaque constat contre-vérifié par un sceptique) : 10
+  constats confirmés, tous corrigés (`82d431a` à `ecd83ba`), puis 2 voisins (`304829b`, `632593a`). Important : pièce
+  non déposée montrée au financeur comme jointe, bouton vide. LISTE DE LUNDI, ajouts : 13. sur les émulateurs,
+  `/aap/:aapId/candidatures/:id` avec une pièce non déposée (mention, aucun bouton) ; `/admin/aaps` avec une fiche sans
+  statut, une validation inconnue, une qualification sans destinataires ; `/calendrier` (teintes des étiquettes et de
+  la légende) ; textes indicatifs en gris 500 et les 12 textes passés en gris 600 ; 14. `npm run build` : compilation
+  de la règle `theme('colors.gray.500')` ajoutée à `app/src/index.css`.
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 

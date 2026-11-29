@@ -20,6 +20,18 @@ modifiée par le nettoyage.
 - **WHEN** un site publie trois appels de titres différents, ou deux pages seulement partagent un titre et une date
 - **THEN** aucune de ces fiches n'est écartée par cette règle
 
+#### Scenario: Deux versions d'une même page
+
+- **WHEN** une adresse de l'encart a aussi une version extraite par l'API avec son vrai titre (« Mécénat pour le handicap
+  2027 »)
+- **THEN** seule la version au titre de l'encart est écartée ; la version au vrai titre est importée
+
+#### Scenario: Page relue après le rejet
+
+- **WHEN** une fiche archivée « encart répété » est relue et sa nouvelle version n'a plus le titre ni la date de l'encart
+- **THEN** l'import lève le rejet et la fiche repart dans la file « à valider » ; si la relecture reprend le même encart,
+  le rejet reste
+
 #### Scenario: Nettoyage de la base
 
 - **WHEN** Monsieur DUCOUT lance `python scripts/nettoyer_selection.py --base` sans option d'écriture

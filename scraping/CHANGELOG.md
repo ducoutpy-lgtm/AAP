@@ -9,7 +9,8 @@ Ce fichier liste les changements notables apportés au POC AAP Santé.
   `fichiers_resultats.py`, `textes_collectes.py`), sans changement de comportement ; `echantillon.py` reste le point
   d'entrée et réexporte les anciens noms (vague 2 de la troisième passe, point 15).
 - `filtres_pages.encarts_repetes` : un même titre et une même date sur au moins trois pages d'un site sont un encart
-  recopié par le modèle ; l'import ne les écrit pas (changement `encart-repete`).
+  recopié par le modèle ; l'import ne les écrit pas (changement `encart-repete`). Après relecture approfondie : règle
+  par version de fiche, rejet levé quand la page relue n'a plus le titre et la date de l'encart.
 
 ### Modifié (2026-11-27, décision 5a de Monsieur DUCOUT, « Passer à 20 textes »)
 - Veille du lundi : le modèle local traite au plus 20 textes (40 avant). Le 26/11, 40 textes ont pris plus de 4 heures

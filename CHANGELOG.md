@@ -17,6 +17,11 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
   (« Appel introuvable » au lieu d'une erreur de lecture) ; statut « Complément demandé » sans libellé ; budget
   détaillé des données d'émulateur ; intégration continue (navigateur des tests Python). Relecture adverse : aucun
   constat important. Suites complètes et parcours sur les émulateurs le 2026-11-30.
+- Relecture approfondie (six angles, chaque constat contre-vérifié, 10 confirmés, tous corrigés) : pièce non déposée
+  dite au financeur, sans bouton de téléchargement vide (important) ; page de contrôle des appels qui ne plante plus sur
+  un statut, une validation ou une qualification inattendus ; contraste contrôlé contre le fond de l'élément parent
+  (12 textes en gris 600), étiquettes du calendrier, textes indicatifs des champs ; champs du budget nommés ; encart
+  répété appliqué par version de fiche et rejet levé à la relecture ; trois tests renforcés (prouvés par mutants).
 
 ### Ajouté (2026-11-29, changement `encart-repete`, décisions « Oui, l'ajouter » et « Oui, archiver les 17 »)
 - Un même titre et une même date sur au moins trois pages d'un même site sont reconnus comme un encart recopié par le

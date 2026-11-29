@@ -42,8 +42,10 @@ son accord direct.
 - [x] 3.1 (11) Contraste des textes d'erreur et des textes gris.
   (2026-11-29 : `328d4a3`, puis après relecture adverse `0b3f23d` (toutes les familles de couleur contrôlées : verts et
   jaunes 700, textes clairs des bandeaux en blanc, coches décoratives masquées) et `b19ff50` (texte contrôlé contre
-  le fond de sa chaîne de classes : 17 bandeaux d'erreur en rouge 700) ; test en échec avant chaque fois. Restent :
-  étiquettes du calendrier (couleur calculée par une fonction, non vue par le test). Suites complètes et parcours sur les émulateurs à rejouer le 2026-11-30 (batterie, tests ciblés seulement le 29/11).)
+  le fond de sa chaîne de classes : 17 bandeaux d'erreur en rouge 700) ; test en échec avant chaque fois. Relecture
+  approfondie : `e7a4e76` (fond de l'élément parent lu dans l'arbre JSX, 12 textes en gris 600), `12b273a` (étiquettes
+  du calendrier et légende, texte blanc et fonds calculés contrôlés), `600f1f8` (textes indicatifs des champs en gris
+  500), `632593a` (champs du budget nommés). Classe `.btn-danger` de `index.css` inutilisée (signalée, non touchée). Suites complètes et parcours sur les émulateurs à rejouer le 2026-11-30 (batterie, tests ciblés seulement le 29/11).)
 - [x] 3.2 (12) Fenêtres natives `confirm()` et `prompt()` remplacées par une fenêtre de l'application.
   (`552c299` : 12 appels (10 confirm, 2 prompt) ; fenêtre accessible ; tests d'annulation renforcés après relecture,
   prouvés par une page volontairement fautive (1 échec). Recherches sauvegardées et suppression du compte sans test de

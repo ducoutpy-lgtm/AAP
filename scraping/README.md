@@ -537,7 +537,9 @@ Pourquoi : des fiches reprenaient l'écran anti-robot du site source (Grand Est)
   pages d'un même site sont un encart recopié par le modèle (31 pages de promotion-sante-occitanie.org titrées comme un
   appel de la Fondation de France) ; l'import ne les écrit pas (compteur « encart-repete ») et `nettoyer_selection.py
   --base` les archive (motif « encart répété ») ; seule est gardée la page dont l'adresse reprend au moins la moitié
-  des mots du titre (`filtres_pages.encarts_repetes`).
+  des mots du titre (`filtres_pages.encarts_repetes`) ; la règle s'applique par version de fiche (une version de la
+  même adresse au vrai titre reste) et un rejet « encart répété » est levé à l'import quand la page relue n'a plus le
+  titre et la date de l'encart.
 
 Nettoyage de l'existant, essai à blanc par défaut, sauvegarde avant toute écriture :
 

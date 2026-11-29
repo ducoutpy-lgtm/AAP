@@ -14,6 +14,9 @@ faible jusqu'au 2026-11-30 : tests ciblés seulement ; vérification complète l
   38 tests ciblés verts, ruff et mypy de l'import verts. Sur les 40 vraies fiches du site, 30 écartées, la page
   `appel-a-projet-prevention-des-violences-des-le-plus-jeune...` gardée.)
 
+- [x] 1.4 Relecture approfondie du 2026-11-29 : règle par version (`339623e`), rejet levé quand la page relue change
+  (`a61e0ec`), groupe reconnu avec les fiches déjà archivées (`ecd83ba`, prouvé par mutant) ; tests en échec avant.
+
 ## 2. Base
 
 - [x] 2.1 Essai à blanc du nettoyage sur la base ; liste montrée à Monsieur DUCOUT.
