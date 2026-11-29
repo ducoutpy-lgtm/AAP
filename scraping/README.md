@@ -475,6 +475,25 @@ le 2026-10-14 (ligne `api_claude-haiku-5-5` de `ECHANTILLON.md`) : 45 textes, 21
 textes sont trouvés par adresse dans toutes les rubriques découvertes (`fiches_par_adresse`), sans dépendre de la rubrique
 retenue par famille ; une relance de la commande reprend sans refaire les textes déjà traités.
 
+Organisation du code (découpage du 2026-11-29, troisième passe du niveau A, point 15 : le fichier faisait 1 058 lignes).
+`echantillon.py` reste le point d'entrée : mêmes commandes, et tous ses anciens noms restent lisibles par
+`echantillon.<nom>` (`champ.py`, `rejeu.py`, `verification.py`, `extraction_locale.py`, les tests). Les fonctions pures
+et les constantes sont rangées dans cinq modules qu'il importe :
+
+| Module | Contenu |
+|---|---|
+| `consignes_extraction.py` | consignes et schémas (question fermée, fiche, champ), indice du financeur, `appeler_ollama`, contrôle des formats, `valider_fiche` |
+| `controle_echantillon.py` | comparaison aux fiches de référence, seuil de Monsieur DUCOUT, texte du rapport `ECHANTILLON.md` |
+| `couts.py` | estimation du coût, `cout_cumule` (journal `logs/extraction_costs.jsonl`), plafond |
+| `fichiers_resultats.py` | `_charger_liste`, `_charger_ou_signaler`, `_ecrire_json` (écriture sans fichier coupé), textes en échec |
+| `textes_collectes.py` | liens à lire, nettoyage, en-tête daté `# collecte_le`, `lire_fiche`, texte d'une page, filtre avant le modèle |
+
+Restent dans `echantillon.py` les commandes (`collecter`, `extraire`, `extraire_api`, `controler`, `dater_collecte`...)
+et tout ce qui lit les chemins de l'échantillon (`ICI`, `DOSSIER`, `RESULTS`...) ou appelle `appeler_ollama`,
+`cout_cumule` ou `poser_question_champ`. Pourquoi : les tests remplacent ces noms dans `echantillon`
+(`monkeypatch.setattr(echantillon, ...)`) ; une fonction déplacée lirait ceux de son propre module, et le remplacement
+ne jouerait plus.
+
 ### Comparaison de deux moteurs sur 50 pages jamais traitées (changement `comparaison-moteurs-50-pages`, 2026-10-14)
 
 Demande de Monsieur DUCOUT : comparer le modèle local et `claude-haiku-5-5` sur les mêmes 50 pages tirées au sort parmi
@@ -529,7 +548,8 @@ python ../scripts/nettoyer_selection.py --base --reel   # base : sur l'accord de
 Définition décidée par Monsieur DUCOUT : `sante` (objet santé, ou bénéficiaire hôpital ou clinique quel que soit l'objet :
 numérique, cybersécurité CaRE, rénovation), `medico-social` (handicap, autonomie, grand âge, établissements et services
 médico-sociaux), `hors-champ` (social sans dimension sanitaire, agriculture, culture, tourisme, environnement...),
-`incertain`. La consigne complète est `CONSIGNE_CHAMP` dans `echantillon.py`, reprise dans `CHAMP.md`.
+`incertain`. La consigne complète est `CONSIGNE_CHAMP` dans `consignes_extraction.py` (lue aussi par
+`echantillon.CONSIGNE_CHAMP`), reprise dans `CHAMP.md`.
 
 ```bash
 python champ.py --classer --dry-run                                   # fiches à classer par fichier, rien d'écrit

@@ -1,0 +1,73 @@
+"""Lecture et écriture sûres des fichiers JSON de résultats, et suivi des textes en échec (fichiers .errors.json).
+
+Extrait d'echantillon.py le 2026-11-29 (troisième passe du niveau A, point 15), sans changement de
+comportement : echantillon.py importe et réexporte ces noms, toujours lisibles par echantillon.<nom>.
+"""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+
+def _charger_liste(chemin: Path) -> list:
+    """Liste lue dans un fichier de résultats ; un fichier illisible arrête l'étape avec un message clair, plutôt que de
+    tout reprendre en silence (plan niveau A, lot 2.2, 2026-11-24)."""
+    if not chemin.exists():
+        return []
+    try:
+        return json.loads(chemin.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as err:  # coupé, éventuellement au milieu d'un caractère accentué
+        raise ValueError(f"{chemin} illisible ({err}) : le restaurer depuis Git ou une sauvegarde avant de relancer") from err
+
+
+def _charger_ou_signaler(chemin: Path):
+    """Contenu d'un fichier JSON lu source par source (liens.json, rejeux.json de la veille), ou None s'il manque ou s'il
+    est coupé. Un fichier coupé est signalé et laissé tel quel pour être réparé : il n'arrête plus les autres sources,
+    là où _charger_liste arrête l'étape (relecture du plan niveau A, 2026-11-25)."""
+    if not chemin.exists():
+        return None
+    try:
+        return json.loads(chemin.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as err:
+        # UnicodeDecodeError : fichier coupé au milieu d'un caractère accentué (deux octets en UTF-8), avant json.loads
+        print(f"{chemin} illisible ({err}) : ignoré et laissé tel quel, à réparer ou à recréer")
+        return None
+
+
+def _ecrire_json(chemin: Path, donnees, indent: int = 2) -> None:
+    """Écriture sans fichier coupé (plan niveau A, lot 2.2) : un fichier temporaire, puis remplacement d'un coup ; une
+    coupure pendant l'écriture laisse l'ancien fichier intact. indent garde la mise en forme des fichiers de la veille
+    (1 pour liens.json et rejeux.json)."""
+    temporaire = chemin.with_name(chemin.name + ".tmp")
+    temporaire.write_text(json.dumps(donnees, ensure_ascii=False, indent=indent), encoding="utf-8")
+    os.replace(temporaire, chemin)
+
+
+# Tentatives d'un texte en échec avant de l'écarter (plan niveau A, lot 2.2) : une panne passagère d'Ollama (délai
+# dépassé, serveur arrêté) écartait sinon le texte pour toujours
+TENTATIVES_MAX = 3
+
+
+def noter_echec(echecs: list[dict], fichier: str, erreur: str) -> None:
+    """Ajoute l'échec, ou compte une tentative de plus pour un texte déjà en échec (fonction pure sur la liste)."""
+    for e in echecs:
+        if e.get("fichier") == fichier:
+            e.update(erreur=erreur, tentatives=int(e.get("tentatives") or 1) + 1)
+            return
+    echecs.append({"fichier": fichier, "erreur": erreur, "tentatives": 1})
+
+
+def retirer_echec(echecs: list[dict], fichier: str) -> bool:
+    """Retire l'échec d'un texte enfin réussi ou refusé (fonction pure sur la liste) ; vrai s'il y en avait un. Sinon le
+    texte restait dans .errors.json : le résumé annonçait un échec à tort et extraction_locale.bilan le comptait deux fois
+    (relecture du plan niveau A, 2026-11-25)."""
+    restants = [e for e in echecs if e.get("fichier") != fichier]
+    retire = len(restants) < len(echecs)
+    echecs[:] = restants
+    return retire
+
+
+def echecs_definitifs(echecs: list[dict]) -> set[str]:
+    """Textes écartés : ceux qui ont échoué TENTATIVES_MAX fois (un ancien échec sans compteur vaut une tentative)."""
+    return {e["fichier"] for e in echecs if int(e.get("tentatives") or 1) >= TENTATIVES_MAX}
