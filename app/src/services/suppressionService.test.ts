@@ -4,35 +4,76 @@
 // compte resté plus de cinq minutes sur cette fenêtre perdait ses données, puis Firebase refusait d'effacer son compte
 // de connexion. Elle est désormais revérifiée ici, juste avant la première écriture. Chaque ligne attendue est cherchée
 // dans le journal avant d'en comparer le rang : une ligne absente (rang -1) ne fait plus passer le test à vide.
+// Note du 2026-11-29, tests (suppression du compte) : la doublure ignorait les filtres des requêtes et rendait des
+// listes vides pour les favoris et les notifications. Elle note désormais chaque requête et ne rend que les documents
+// qui respectent ses filtres ; les documents d'un autre compte (p2) ne doivent jamais être touchés.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const journal = vi.hoisted(() => [] as string[]);
+type Filtre = { champ: string; op: string; valeur: unknown };
+type Requete = { source: string; filtres: Filtre[] };
+type Fiche = { ref: string; donnees: Record<string, unknown> };
+
+const etat = vi.hoisted(() => ({ journal: [] as string[], requetes: [] as unknown[] }));
+const journal = etat.journal;
+
+// Documents en base, par collection (ou groupe de collections), avec les champs sur lesquels portent les filtres
+const BASE: Record<string, Fiche[]> = vi.hoisted(() => ({
+  applications: [
+    { ref: 'applications/imp1', donnees: { porteurId: 'p1', financeurId: 'scraped', status: 'submitted' } },
+    { ref: 'applications/c2', donnees: { porteurId: 'p1', financeurId: 'f1', status: 'submitted' } },
+    { ref: 'applications/autre', donnees: { porteurId: 'p2', financeurId: 'scraped', status: 'draft' } },
+  ],
+  savedSearches: [
+    { ref: 'savedSearches/s1', donnees: { userId: 'p1' } },
+    { ref: 'savedSearches/s2', donnees: { userId: 'p2' } },
+  ],
+  favoriteAap: [
+    { ref: 'favoriteAap/f1', donnees: { userId: 'p1' } },
+    { ref: 'favoriteAap/f2', donnees: { userId: 'p2' } },
+  ],
+  notifications: [
+    { ref: 'notifications/n1', donnees: { userId: 'p1' } },
+    { ref: 'notifications/n2', donnees: { userId: 'p2' } },
+  ],
+  'groupe:vues': [
+    { ref: 'aap/a1/vues/p1', donnees: { uid: 'p1' } },
+    { ref: 'aap/a2/vues/p1', donnees: { uid: 'p1' } },
+    { ref: 'aap/a1/vues/p2', donnees: { uid: 'p2' } },
+  ],
+  messages: [
+    { ref: 'messages/m1', donnees: { senderId: 'p1' } },
+    { ref: 'messages/m2', donnees: { senderId: 'p2' } },
+  ],
+  conversations: [
+    { ref: 'conversations/c2', donnees: { participants: ['p1', 'p2'] } },
+    { ref: 'conversations/c3', donnees: { participants: ['p2', 'p3'] } },
+  ],
+}));
+
+const respecte = (donnees: Record<string, unknown>, { champ, op, valeur }: Filtre): boolean => {
+  if (op === '==') return donnees[champ] === valeur;
+  if (op === 'array-contains') return Array.isArray(donnees[champ]) && (donnees[champ] as unknown[]).includes(valeur);
+  throw new Error(`Opérateur non doublé : ${op}`);
+};
+
 vi.mock('../config/firebase', () => ({ db: {} }));
-vi.mock('firebase/auth', () => ({ deleteUser: () => (journal.push('compte de connexion'), Promise.resolve()) }));
+vi.mock('firebase/auth', () => ({ deleteUser: () => (etat.journal.push('compte de connexion'), Promise.resolve()) }));
 vi.mock('firebase/firestore', () => ({
   collection: (_db: unknown, nom: string) => nom,
   collectionGroup: (_db: unknown, nom: string) => `groupe:${nom}`,
   doc: (_db: unknown, ...chemin: string[]) => chemin.join('/'),
-  query: (source: string, ...filtres: unknown[]) => ({ source, filtres }),
-  where: (...a: unknown[]) => a,
-  getDocs: (q: { source: string }) =>
-    Promise.resolve({
-      docs:
-        q.source === 'groupe:vues'
-          ? [{ ref: 'aap/a1/vues/p1' }, { ref: 'aap/a2/vues/p1' }]
-          : q.source === 'messages'
-            ? [{ ref: 'messages/m1' }]
-            : q.source === 'conversations'
-              ? [{ ref: 'conversations/c2' }]
-              : q.source === 'applications'
-                ? [{ id: 'imp1', data: () => ({ financeurId: 'scraped', status: 'submitted' }) }]
-                : q.source === 'savedSearches'
-                  ? [{ ref: 'savedSearches/s1' }]
-                  : [],
-    }),
-  deleteDoc: (ref: string) => (journal.push(`effacé ${ref}`), Promise.resolve()),
+  query: (source: string, ...filtres: Filtre[]): Requete => ({ source, filtres }),
+  where: (champ: string, op: string, valeur: unknown): Filtre => ({ champ, op, valeur }),
+  getDocs: (q: Requete) => {
+    etat.requetes.push(q);
+    const fiches = (BASE[q.source] ?? []).filter((f) => q.filtres.every((filtre) => respecte(f.donnees, filtre)));
+    return Promise.resolve({
+      docs: fiches.map((f) => ({ id: f.ref.split('/').pop(), ref: f.ref, data: () => f.donnees })),
+    });
+  },
+  deleteDoc: (ref: string) => (etat.journal.push(`effacé ${ref}`), Promise.resolve()),
   updateDoc: (ref: string, donnees: Record<string, unknown>) => (
-    journal.push(`modifié ${ref} ${JSON.stringify(donnees)}`), Promise.resolve()
+    etat.journal.push(`modifié ${ref} ${JSON.stringify(donnees)}`), Promise.resolve()
   ),
 }));
 
@@ -57,6 +98,7 @@ const rang = (ligne: string) => {
 describe('suppression du compte', () => {
   beforeEach(() => {
     journal.length = 0;
+    etat.requetes.length = 0;
   });
 
   it('efface les marques de vue après le document users et avant le compte de connexion', async () => {
@@ -80,6 +122,45 @@ describe('suppression du compte', () => {
     expect(rang('compte de connexion')).toBeGreaterThan(rang('effacé savedSearches/s1'));
     expect(rang('compte de connexion')).toBeGreaterThan(rang('effacé porteurProfiles/p1'));
     expect(journal[journal.length - 1]).toBe('compte de connexion');
+  });
+
+  it('efface ses favoris et ses notifications avant le compte de connexion', async () => {
+    await supprimerMonCompte(compte(60) as never, 'porteur');
+    expect(rang('compte de connexion')).toBeGreaterThan(rang('effacé favoriteAap/f1'));
+    expect(rang('compte de connexion')).toBeGreaterThan(rang('effacé notifications/n1'));
+  });
+
+  // Candidature envoyée à un financeur inscrit : gardée pour lui, sans identifiant du candidat (planDeSuppression)
+  it('anonymise sa candidature envoyée à un financeur inscrit, sans l’effacer', async () => {
+    await supprimerMonCompte(compte(60) as never, 'porteur');
+    expect(rang('compte de connexion')).toBeGreaterThan(
+      rang('modifié applications/c2 {"porteurId":"compte-supprime"}'),
+    );
+    expect(journal).not.toContain('effacé applications/c2');
+  });
+
+  it('chaque lecture ne porte que sur les documents du compte, et rien d’un autre compte n’est touché', async () => {
+    await supprimerMonCompte(compte(60) as never, 'porteur');
+    const filtre = (champ: string, op = '==') => [{ champ, op, valeur: 'p1' }];
+    expect(etat.requetes).toEqual(
+      expect.arrayContaining([
+        { source: 'applications', filtres: filtre('porteurId') },
+        { source: 'savedSearches', filtres: filtre('userId') },
+        { source: 'favoriteAap', filtres: filtre('userId') },
+        { source: 'notifications', filtres: filtre('userId') },
+        { source: 'groupe:vues', filtres: filtre('uid') },
+        { source: 'messages', filtres: filtre('senderId') },
+        { source: 'conversations', filtres: filtre('participants', 'array-contains') },
+      ]),
+    );
+    expect(etat.requetes).toHaveLength(7);
+    expect(journal.filter((ligne) => /p2|s2|f2|n2|m2|c3|autre/.test(ligne))).toEqual([]);
+  });
+
+  it('financeur : efface son profil de financeur, pas un profil de candidat', async () => {
+    await supprimerMonCompte(compte(60) as never, 'financeur');
+    expect(rang('compte de connexion')).toBeGreaterThan(rang('effacé financeurProfiles/p1'));
+    expect(journal.some((ligne) => ligne.includes('porteurProfiles'))).toBe(false);
   });
 
   it('revérifie la connexion récente juste avant d’effacer, sur un jeton renouvelé (heure du serveur)', async () => {
