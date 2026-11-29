@@ -6,6 +6,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
+import { MessageErreur } from '../../components/ui/MessageErreur';
 import { Badge } from '../../components/ui/Badge';
 import type { FinanceurProfile, PorteurProfile, SubscriptionStatus, UserType } from '../../types';
 import { enDate } from '../../utils/dates';
@@ -38,6 +39,10 @@ export default function ProfilPage() {
   const { currentUser, userProfile, loading } = useAuth();
   const [profil, setProfil] = useState<PorteurProfile | FinanceurProfile | null>(null);
   const [chargement, setChargement] = useState(true);
+  // Lecture du profil de structure en échec (réseau coupé, quota épuisé) : message et « Réessayer », et non le renvoi
+  // vers le parcours d'intégration, réservé au profil jamais rempli (point 7 de la note du 2026-11-29)
+  const [erreurChargement, setErreurChargement] = useState(false);
+  const [essai, setEssai] = useState(0);
   // Export RGPD (export-donnees-personnelles, 2026-11-16) : fichier JSON construit dans le navigateur
   const [exportEtat, setExportEtat] = useState<'' | 'en-cours' | 'echec'>('');
   // Suppression du compte (suppression-compte, question 25, 2026-11-19)
@@ -99,13 +104,30 @@ export default function ProfilPage() {
       return;
     }
     const collectionProfil = userProfile.userType === 'porteur' ? 'porteurProfiles' : 'financeurProfiles';
+    setErreurChargement(false);
     getDoc(doc(db, collectionProfil, currentUser.uid))
       .then((snap) => setProfil(snap.exists() ? (snap.data() as PorteurProfile | FinanceurProfile) : null))
+      .catch((err) => {
+        console.error('Profil de structure non chargé :', err);
+        setErreurChargement(true);
+      })
       .finally(() => setChargement(false));
-  }, [currentUser, userProfile]);
+  }, [currentUser, userProfile, essai]);
 
   if (loading || chargement) return <LoadingSpinner fullScreen />;
   if (!currentUser || !userProfile) return <Navigate to="/login" replace />;
+  // Attente remise au seul « Réessayer » : la lecture est aussi relancée quand le profil du compte est relu (nouvel
+  // objet), et le formulaire ouvert ne doit pas être démonté pour autant
+  if (erreurChargement) {
+    return (
+      <MessageErreur
+        onReessayer={() => {
+          setChargement(true);
+          setEssai((n) => n + 1);
+        }}
+      />
+    );
+  }
   if (userProfile.userType !== 'admin' && (!userProfile.profileComplete || !profil)) {
     return <Navigate to="/complete-profile" replace />;
   }
