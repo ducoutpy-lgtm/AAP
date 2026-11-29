@@ -496,6 +496,10 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   ligne à modifier, marché public, page bloquée, encart ou relais, à lui montrer avant d'écrire), puis sur son accord
   `.venv/Scripts/python.exe -X utf8 scripts/nettoyer_selection.py --base --reel` (sauvegarde
   `scripts/sauvegardes/selection_base_<date>.json` avant l'écriture).
+  Soir, formats OpenSpec (sans code, `8cdf65e`, `9f0493c`) : les 18 changements en échec passent `openspec validate`
+  (68 valides sur 68, puis 67 sur 67 après l'archivage), `niveau-a` archivé (`changes/archive/2026-11-29-niveau-a/`, la spec `consultation-aap-scrapes`
+  dit désormais « Consultation d'une fiche par un compte connecté »), `openspec validate --specs` 17 valides ; aucun
+  autre archivage (D15).
 - 2026-11-29, vers 16 h : point 15 (documentation, choix D15) fait en local, sans code : `docs/A_VALIDER.md` (section
   « Ouvertes » réduite aux questions 18 et 19 et aux gestes 5 et 9, D1 à D15 gardés), `docs/FEUILLE_DE_ROUTE.md` (état au
   2026-11-29, relevé des 68 changements OpenSpec ouverts), `app/README.md` (React Router 7, Firebase 12, messagerie,

@@ -5,6 +5,15 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Modifié (2026-11-29 soir, formats OpenSpec, documentation seulement)
+- Specs de 18 changements mises au format des deltas sans en changer le sens (en-tête « ## ADDED Requirements »,
+  scénario WHEN / THEN ajouté à 6 exigences qui n'en avaient pas, phrase SHALL tirée des scénarios pour
+  `suppression-compte` et `textes-reutilisables`, spec de `lecture-pdf-locale` créée depuis sa proposition et ses
+  tâches ; `8cdf65e`) : `openspec validate --changes` passe de 50 valides et 18 en échec à 68 valides (67 après
+  l'archivage) ; changement
+  `niveau-a` (39 tâches sur 39) archivé, spec `consultation-aap-scrapes` fusionnée (`9f0493c`), `openspec validate
+  --specs` : 17 valides ; aucun autre changement archivé (D15).
+
 ### Corrigé (2026-11-29 soir, état des appels côté financeur, choix par défaut D20, à revoir)
 - Tableau de bord du financeur et « Mes appels » : « Publié » seulement pour un appel publié et validé (seuls appels
   listés dans la recherche des candidats) ; sinon « En attente de contrôle » avec la phrase « Visible des candidats
