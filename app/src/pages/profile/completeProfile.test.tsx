@@ -126,7 +126,7 @@ describe('fin du parcours d’intégration : la destination du parcours est tenu
     fireEvent.change(screen.getByLabelText(/Ville/), { target: { value: 'Évry' } });
     fireEvent.change(screen.getByLabelText(/Code postal/), { target: { value: '91000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Suivant' }));
-    fireEvent.change(screen.getAllByRole('combobox')[0], { target: { value: 'ehpad' } });
+    fireEvent.change(screen.getByLabelText(/Type d'établissement/), { target: { value: 'ehpad' } });
     fireEvent.click(screen.getByRole('button', { name: 'Suivant' }));
     // Deux boutons « Choisir » (mensuel et annuel) : tous deux mènent au choix de l'abonnement
     fireEvent.click(screen.getAllByRole('button', { name: 'Choisir' })[0]);

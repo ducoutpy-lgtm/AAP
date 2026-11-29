@@ -173,8 +173,8 @@ describe('intégration sans diagnostic : parcours à trois écrans inchangé', (
     fireEvent.change(screen.getByLabelText(/Code postal/), { target: { value: '91000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Suivant' }));
     expect(screen.getByText('Étape 2 sur 3')).toBeInTheDocument();
-    // Premier menu de l'écran 2 : le type d'établissement (son étiquette n'est pas reliée au champ)
-    fireEvent.change(screen.getAllByRole('combobox')[0], { target: { value: 'ehpad' } });
+    // Type d'établissement trouvé par son étiquette (reliée au champ depuis le point 13 de la note du 2026-11-29)
+    fireEvent.change(screen.getByLabelText(/Type d'établissement/), { target: { value: 'ehpad' } });
     fireEvent.click(screen.getByRole('button', { name: 'Suivant' }));
     expect(screen.getByText('Étape 3 sur 3')).toBeInTheDocument();
     expect(screen.getByText('Choisissez votre offre')).toBeInTheDocument();

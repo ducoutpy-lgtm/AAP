@@ -287,10 +287,11 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
             <div className="space-y-4">
               <h2 className="text-xl font-semibold text-gray-900">Votre établissement</h2>
               <div className="w-full">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="type-etablissement" className="block text-sm font-medium text-gray-700 mb-1">
                   Type d'établissement <span className="text-error-600">*</span>
                 </label>
                 <select
+                  id="type-etablissement"
                   value={f.typeEtablissement}
                   onChange={(e) => champ('typeEtablissement', e.target.value)}
                   className="input-field"

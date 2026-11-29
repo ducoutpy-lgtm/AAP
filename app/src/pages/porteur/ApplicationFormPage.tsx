@@ -317,10 +317,11 @@ export default function ApplicationFormPage() {
                 required
               />
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="resume-projet" className="block text-sm font-medium text-gray-700 mb-1">
                   Résumé du projet <span className="text-error-600">*</span>
                 </label>
                 <textarea
+                  id="resume-projet"
                   value={resume}
                   onChange={(e) => setResume(e.target.value)}
                   rows={6}

@@ -88,3 +88,14 @@ describe('formulaire de candidature : lecture de l’appel', () => {
     erreur.mockRestore();
   });
 });
+
+// Accessibilité (point 13 de la note du 2026-11-29) : l'étiquette « Résumé du projet » n'était pas reliée à sa zone de
+// texte, annoncée sans nom par un lecteur d'écran
+describe('formulaire de candidature : champs nommés', () => {
+  it('le titre et le résumé du projet sont trouvés par leur étiquette', async () => {
+    ouvrir();
+    await screen.findByRole('heading', { name: 'Candidater : Prévention des chutes' });
+    expect(screen.getByLabelText(/Titre du projet/).tagName).toBe('INPUT');
+    expect(screen.getByLabelText(/Résumé du projet/).tagName).toBe('TEXTAREA');
+  });
+});

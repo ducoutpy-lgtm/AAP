@@ -190,8 +190,11 @@ export default function CompletePorteurProfile({ profilExistant }: { profilExist
                 />
 
                 <div className="w-full">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Type d'établissement</label>
+                  <label htmlFor="type-etablissement" className="block text-sm font-medium text-gray-700 mb-1">
+                    Type d'établissement
+                  </label>
                   <select
+                    id="type-etablissement"
                     value={formData.typeEtablissement}
                     onChange={(e) => setFormData({ ...formData, typeEtablissement: e.target.value })}
                     className="input-field"

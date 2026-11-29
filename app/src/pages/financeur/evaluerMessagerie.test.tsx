@@ -107,3 +107,16 @@ describe('évaluation : candidature illisible', () => {
     erreur.mockRestore();
   });
 });
+
+// Accessibilité (point 13 de la note du 2026-11-29) : les étiquettes du score et des commentaires n'étaient pas reliées
+// à leur champ, annoncés sans nom par un lecteur d'écran
+describe('évaluation : champs nommés', () => {
+  afterEach(cleanup);
+
+  it('le score et les commentaires sont trouvés par leur étiquette', async () => {
+    ouvrir({});
+    await screen.findByText('Ateliers équilibre');
+    expect(screen.getByRole('spinbutton', { name: "Score d'évaluation (0-100)" })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Commentaires et feedback' }).tagName).toBe('TEXTAREA');
+  });
+});

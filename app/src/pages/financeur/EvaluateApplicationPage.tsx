@@ -329,8 +329,11 @@ export default function EvaluateApplicationPage() {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Score d'évaluation (0-100)</label>
+              <label htmlFor="score-evaluation" className="block text-sm font-medium text-gray-700 mb-2">
+                Score d'évaluation (0-100)
+              </label>
               <input
+                id="score-evaluation"
                 type="number"
                 min="0"
                 max="100"
@@ -341,8 +344,11 @@ export default function EvaluateApplicationPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Commentaires et feedback</label>
+              <label htmlFor="commentaires-evaluation" className="block text-sm font-medium text-gray-700 mb-2">
+                Commentaires et feedback
+              </label>
               <textarea
+                id="commentaires-evaluation"
                 value={financeurFeedback}
                 onChange={(e) => setFinanceurFeedback(e.target.value)}
                 rows={6}
