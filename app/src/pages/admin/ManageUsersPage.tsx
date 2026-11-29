@@ -84,7 +84,7 @@ export default function ManageUsersPage() {
       setUsers(usersData);
       setSansDocument([...orphelins.values()]);
     } catch (err) {
-      console.error('Error loading users:', err);
+      console.error('Utilisateurs non chargés :', err);
       setErreurChargement(true);
     } finally {
       setLoading(false);
@@ -134,7 +134,7 @@ export default function ManageUsersPage() {
       annoncer('Utilisateur suspendu avec succès');
       loadUsers();
     } catch (err) {
-      console.error('Error suspending user:', err);
+      console.error('Utilisateur non suspendu :', err);
       annoncer('Erreur lors de la suspension', 'erreur');
     }
   };
@@ -151,7 +151,7 @@ export default function ManageUsersPage() {
       annoncer('Utilisateur activé avec succès');
       loadUsers();
     } catch (err) {
-      console.error('Error activating user:', err);
+      console.error('Utilisateur non activé :', err);
       annoncer("Erreur lors de l'activation", 'erreur');
     }
   };
@@ -166,7 +166,7 @@ export default function ManageUsersPage() {
       annoncer('Suspension levée avec succès');
       loadUsers();
     } catch (err) {
-      console.error('Error lifting suspension:', err);
+      console.error('Suspension non levée :', err);
       annoncer('Erreur lors du rétablissement', 'erreur');
     }
   };

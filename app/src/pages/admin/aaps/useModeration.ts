@@ -81,7 +81,7 @@ export function useModeration({ aaps, selection, setSelection, recharger, confir
       annoncer('AAP archivé avec succès');
       recharger();
     } catch (err) {
-      console.error('Error archiving AAP:', err);
+      console.error('Appel non archivé :', err);
       annoncer("Erreur lors de l'archivage", 'erreur');
     }
   };
@@ -97,7 +97,7 @@ export function useModeration({ aaps, selection, setSelection, recharger, confir
       annoncer('AAP supprimé avec succès');
       recharger();
     } catch (err) {
-      console.error('Error deleting AAP:', err);
+      console.error('Appel non supprimé :', err);
       annoncer('Erreur lors de la suppression', 'erreur');
     }
   };
@@ -111,7 +111,7 @@ export function useModeration({ aaps, selection, setSelection, recharger, confir
       annoncer('AAP publié avec succès');
       recharger();
     } catch (err) {
-      console.error('Error publishing AAP:', err);
+      console.error('Appel non publié :', err);
       annoncer('Erreur lors de la publication', 'erreur');
     }
   };
@@ -155,7 +155,7 @@ export function useModeration({ aaps, selection, setSelection, recharger, confir
       annoncer('AAP clôturé avec succès');
       recharger();
     } catch (err) {
-      console.error('Error closing AAP:', err);
+      console.error('Appel non clôturé :', err);
       annoncer('Erreur lors de la clôture', 'erreur');
     }
   };

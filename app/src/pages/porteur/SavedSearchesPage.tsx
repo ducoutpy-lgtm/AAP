@@ -34,7 +34,7 @@ export default function SavedSearchesPage() {
     getDocs(query(collection(db, 'savedSearches'), where('userId', '==', currentUser.uid)))
       .then((snap) => setRecherches(snap.docs.map((d) => ({ id: d.id, ...d.data() })) as RechercheSauvegardee[]))
       .catch((err) => {
-        console.error('Error loading saved searches:', err);
+        console.error('Recherches sauvegardées non chargées :', err);
         setErreur("Les recherches n'ont pas pu être chargées.");
       })
       .finally(() => setLoading(false));
@@ -48,7 +48,7 @@ export default function SavedSearchesPage() {
       await updateDoc(doc(db, 'savedSearches', r.id), { alertEnabled: active, frequency: 'weekly' });
       setRecherches((rs) => rs.map((x) => (x.id === r.id ? { ...x, alertEnabled: active } : x)));
     } catch (err) {
-      console.error('Error toggling alert:', err);
+      console.error('Alerte non modifiée :', err);
       setErreur("L'alerte n'a pas pu être modifiée.");
     }
   };
@@ -60,7 +60,7 @@ export default function SavedSearchesPage() {
       await deleteDoc(doc(db, 'savedSearches', r.id));
       setRecherches((rs) => rs.filter((x) => x.id !== r.id));
     } catch (err) {
-      console.error('Error deleting search:', err);
+      console.error('Recherche non supprimée :', err);
       setErreur("La recherche n'a pas pu être supprimée.");
     }
   };

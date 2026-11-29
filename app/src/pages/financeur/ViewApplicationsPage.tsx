@@ -54,7 +54,7 @@ export default function ViewApplicationsPage() {
 
       setApplications(applicationsData);
     } catch (err) {
-      console.error('Error loading data:', err);
+      console.error('Appel et candidatures non chargés :', err);
       setErreurChargement(true);
     } finally {
       setLoading(false);

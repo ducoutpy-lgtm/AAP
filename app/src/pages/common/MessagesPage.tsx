@@ -47,7 +47,7 @@ export default function MessagesPage() {
         setLoading(false);
       },
       (err) => {
-        console.error('Error loading conversations:', err);
+        console.error('Conversations non chargées :', err);
         setLoading(false);
       },
     );
@@ -58,7 +58,7 @@ export default function MessagesPage() {
     setMessages([]);
     if (!uid || !selectedId) return;
     return ecouterMessages(selectedId, uid, setMessages, (err) => {
-      console.error('Error loading messages:', err);
+      console.error('Messages non chargés :', err);
       annoncer("Les messages n'ont pas pu être chargés : réessayez dans un instant.", 'erreur');
     });
   }, [uid, selectedId]);
@@ -86,7 +86,7 @@ export default function MessagesPage() {
       await envoyerMessage(selectedConversation, uid, newMessage);
       setNewMessage('');
     } catch (err) {
-      console.error('Error sending message:', err);
+      console.error('Message non envoyé :', err);
       annoncer("Le message n'a pas pu être envoyé : réessayez dans un instant.", 'erreur');
     } finally {
       setEnvoi(false);

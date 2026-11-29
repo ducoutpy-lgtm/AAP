@@ -72,7 +72,7 @@ export default function ProfilPage() {
       await supprimerMonCompte(currentUser, userProfile.userType);
       window.location.assign('/');
     } catch (err) {
-      console.error('Error deleting account:', err);
+      console.error('Compte non supprimé :', err);
       setSuppression('echec');
     }
   };
@@ -88,7 +88,7 @@ export default function ProfilPage() {
       URL.revokeObjectURL(lien.href);
       setExportEtat('');
     } catch (err) {
-      console.error('Error exporting data:', err);
+      console.error('Données non exportées :', err);
       setExportEtat('echec');
     }
   };

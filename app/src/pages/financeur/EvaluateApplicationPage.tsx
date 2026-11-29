@@ -35,7 +35,7 @@ export default function EvaluateApplicationPage() {
         setFinanceurFeedback(appData.financeurFeedback || '');
       }
     } catch (err) {
-      console.error('Error loading application:', err);
+      console.error('Candidature non chargée :', err);
     } finally {
       setLoading(false);
     }
@@ -65,7 +65,7 @@ export default function EvaluateApplicationPage() {
       annoncer('Statut mis à jour avec succès');
       navigate(`/aap/${aapId}/candidatures`);
     } catch (err) {
-      console.error('Error updating status:', err);
+      console.error('Statut non mis à jour :', err);
       setError(messageErreur(err, 'Erreur lors de la mise à jour'));
     } finally {
       setSaving(false);
@@ -87,7 +87,7 @@ export default function EvaluateApplicationPage() {
 
       annoncer('Évaluation sauvegardée');
     } catch (err) {
-      console.error('Error saving:', err);
+      console.error('Évaluation non sauvegardée :', err);
       setError(messageErreur(err, 'Erreur lors de la sauvegarde'));
     } finally {
       setSaving(false);

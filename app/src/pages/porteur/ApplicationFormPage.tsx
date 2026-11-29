@@ -68,7 +68,7 @@ export default function ApplicationFormPage() {
       .then((snap) =>
         setTextes((snap.data() as { textesReutilisables?: TextesReutilisables } | undefined)?.textesReutilisables),
       )
-      .catch((err) => console.error('Error loading reusable texts:', err));
+      .catch((err) => console.error('Textes réutilisables non lus :', err));
   }, [currentUser]);
 
   const preremplir = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -200,7 +200,7 @@ export default function ApplicationFormPage() {
         state: { envoyee: { aapTitle: aap.title, financeurName: aap.financeurName || 'le financeur', nonDeposees } },
       });
     } catch (err) {
-      console.error('Error submitting application:', err);
+      console.error('Candidature non envoyée :', err);
       const message = err instanceof Error ? err.message : '';
       setError(
         message.includes('storage/unauthorized')

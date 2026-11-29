@@ -46,7 +46,7 @@ export default function MyAapPage() {
       const parAppel = candidaturesParAppel(recues.docs.map((d) => ({ id: d.id, ...d.data() }) as Application));
       setAaps(data.map((a) => ({ ...a, applicationsCount: parAppel[a.id!] ?? 0 })));
     } catch (error) {
-      console.error('Error loading AAPs:', error);
+      console.error('Appels non chargés :', error);
       setErreurChargement(true);
     } finally {
       setLoading(false);
@@ -65,7 +65,7 @@ export default function MyAapPage() {
       await aapService.updateAapStatus(aapId, 'closed');
       setAaps((prev) => prev.map((aap) => (aap.id === aapId ? { ...aap, status: 'closed' } : aap)));
     } catch (error) {
-      console.error('Error closing AAP:', error);
+      console.error('Appel non clôturé :', error);
       annoncer('La clôture a échoué : réessayez dans un instant.', 'erreur');
     }
   };
@@ -77,7 +77,7 @@ export default function MyAapPage() {
       await aapService.deleteAap(aapId);
       setAaps((prev) => prev.filter((aap) => aap.id !== aapId));
     } catch (error) {
-      console.error('Error deleting AAP:', error);
+      console.error('Appel non supprimé :', error);
       annoncer('Erreur lors de la suppression', 'erreur');
     }
   };

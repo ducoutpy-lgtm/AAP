@@ -145,7 +145,7 @@ export default function AdminDashboard() {
       activities.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
       setRecentActivity(activities.slice(0, 10));
     } catch (err) {
-      console.error('Error loading dashboard data:', err);
+      console.error('Tableau de bord non chargé :', err);
       setErreurChargement(true);
     } finally {
       setLoading(false);

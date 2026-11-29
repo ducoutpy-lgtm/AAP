@@ -171,7 +171,7 @@ export default function SearchAapPage() {
         await journaliser(currentUser.uid, userProfile.userType, 'recherche-sauvegardee', '', recherche.name);
       setEnregistrement({ ok: true, texte: `Recherche « ${recherche.name} » enregistrée : ${alerte}.${sansAdaptes}` });
     } catch (err) {
-      console.error('Error saving search:', err);
+      console.error('Recherche non sauvegardée :', err);
       setEnregistrement({ ok: false, texte: "La recherche n'a pas pu être enregistrée. Réessayez dans un instant." });
     } finally {
       setEnregistrementEnCours(false);
@@ -285,7 +285,7 @@ export default function SearchAapPage() {
 
       setAaps(aapsData);
     } catch (err) {
-      console.error('Error loading AAPs:', err);
+      console.error('Appels non chargés :', err);
       setErreurChargement(true);
     } finally {
       setLoading(false);

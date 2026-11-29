@@ -186,7 +186,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             setUserProfile(null);
           }
         } catch (error) {
-          console.error('Error fetching user profile:', error);
+          console.error('Profil utilisateur non lu :', error);
           if (rappel !== dernierRappel) return;
           setUserProfile(null);
         }

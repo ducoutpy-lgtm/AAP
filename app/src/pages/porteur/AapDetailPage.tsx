@@ -127,7 +127,7 @@ export default function AapDetailPage() {
         }
       }
     } catch (err) {
-      console.error('Error loading AAP:', err);
+      console.error('Appel non chargé :', err);
     } finally {
       setLoading(false);
     }

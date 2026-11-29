@@ -111,7 +111,7 @@ export default function StatisticsPage() {
         applicationsOverTime,
       });
     } catch (err) {
-      console.error('Error loading statistics:', err);
+      console.error('Statistiques non chargées :', err);
       setErreurChargement(true);
     } finally {
       setLoading(false);

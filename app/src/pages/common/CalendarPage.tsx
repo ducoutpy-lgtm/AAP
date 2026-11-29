@@ -121,7 +121,7 @@ export default function CalendarPage() {
 
       setEvents(eventsData);
     } catch (err) {
-      console.error('Error loading calendar events:', err);
+      console.error('Événements du calendrier non chargés :', err);
       setErreurChargement(true);
     } finally {
       setLoading(false);

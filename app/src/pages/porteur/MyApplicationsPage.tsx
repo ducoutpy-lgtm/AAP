@@ -46,7 +46,7 @@ export default function MyApplicationsPage() {
         );
       })
       .catch((err) => {
-        console.error('Error loading applications:', err);
+        console.error('Candidatures non chargées :', err);
         setErreur(messageErreur(err, "Les candidatures n'ont pas pu être chargées"));
       })
       .finally(() => setLoading(false));

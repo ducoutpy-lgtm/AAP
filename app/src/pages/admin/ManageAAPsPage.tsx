@@ -74,7 +74,7 @@ export default function ManageAAPsPage() {
 
       setAaps(aapsData);
     } catch (err) {
-      console.error('Error loading AAPs:', err);
+      console.error('Appels non chargés :', err);
       setErreurChargement(true);
     } finally {
       setLoading(false);

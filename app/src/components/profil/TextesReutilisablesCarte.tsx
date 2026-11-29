@@ -16,7 +16,7 @@ export function TextesReutilisablesCarte({ uid, initial }: { uid: string; initia
       await setDoc(doc(db, 'porteurProfiles', uid), { textesReutilisables: textes }, { merge: true });
       setEtat('enregistre');
     } catch (err) {
-      console.error('Error saving reusable texts:', err);
+      console.error('Textes réutilisables non enregistrés :', err);
       setEtat('echec');
     }
   };

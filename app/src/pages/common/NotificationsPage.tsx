@@ -43,7 +43,7 @@ export default function NotificationsPage() {
 
       setNotifications(notificationsData);
     } catch (err) {
-      console.error('Error loading notifications:', err);
+      console.error('Notifications non chargées :', err);
       setErreurChargement(true);
     } finally {
       setLoading(false);
@@ -70,7 +70,7 @@ export default function NotificationsPage() {
 
       setNotifications(notifications.map((n) => (n.id === notificationId ? { ...n, read: true } : n)));
     } catch (err) {
-      console.error('Error marking notification as read:', err);
+      console.error('Notification non marquée lue :', err);
     }
   };
 
@@ -82,7 +82,7 @@ export default function NotificationsPage() {
 
       setNotifications(notifications.map((n) => ({ ...n, read: true })));
     } catch (err) {
-      console.error('Error marking all as read:', err);
+      console.error('Notifications non marquées lues :', err);
     }
   };
 
@@ -94,7 +94,7 @@ export default function NotificationsPage() {
       await deleteDoc(doc(db, 'notifications', notificationId));
       setNotifications((courantes) => courantes.filter((n) => n.id !== notificationId));
     } catch (err) {
-      console.error('Error deleting notification:', err);
+      console.error('Notification non supprimée :', err);
       annoncer("La notification n'a pas pu être supprimée : réessayez dans un instant.", 'erreur');
     }
   };
