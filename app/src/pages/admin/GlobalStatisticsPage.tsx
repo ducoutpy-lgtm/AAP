@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import type { AAP, Application, User } from '../../types';
+import type { AapAvecId, Application, User } from '../../types';
 import { enDate } from '../../utils/dates';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -66,7 +66,7 @@ export default function GlobalStatisticsPage() {
 
       // Load AAPs
       const aapsSnapshot = await getDocs(collection(db, 'aap'));
-      const aaps = aapsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) as (AAP & { id: string })[];
+      const aaps = aapsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) as AapAvecId[];
       const publishedAaps = aaps.filter((a) => a.status === 'published').length;
 
       // Load applications

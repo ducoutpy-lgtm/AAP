@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
-import { AAP, PorteurProfile } from '../../types';
+import { AapAvecId, PorteurProfile } from '../../types';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Sparkles, Target, Calendar, Euro, MapPin, Building, AlertTriangle, CheckCircle } from 'lucide-react';
@@ -16,12 +16,10 @@ import { libelleTerritoire } from '../../utils/territoires';
 import { manquesDuProfil, recommander, type Recommandation } from '../../utils/recommandations';
 import { MessageErreur } from '../../components/ui/MessageErreur';
 
-type Appel = AAP & { id: string };
-
 export default function RecommendationsPage() {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
-  const [recommandations, setRecommandations] = useState<Recommandation<Appel>[]>([]);
+  const [recommandations, setRecommandations] = useState<Recommandation<AapAvecId>[]>([]);
   const [manques, setManques] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
@@ -36,7 +34,7 @@ export default function RecommendationsPage() {
         const snapshot = await getDocs(
           query(collection(db, 'aap'), where('status', '==', 'published'), where('validation.statut', '==', 'validee')),
         );
-        const aaps = snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as Appel[];
+        const aaps = snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as AapAvecId[];
         setManques(manquesDuProfil(profil));
         setRecommandations(recommander(aaps, profil));
       } catch (err) {

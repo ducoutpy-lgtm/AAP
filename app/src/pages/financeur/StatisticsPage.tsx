@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import type { AAP, Application } from '../../types';
+import type { AapAvecId, Application } from '../../types';
 import { enDate } from '../../utils/dates';
 import { useAuth } from '../../contexts/AuthContext';
 import { Card } from '../../components/ui/Card';
@@ -40,7 +40,7 @@ export default function StatisticsPage() {
       // Load AAPs
       const aapsQuery = query(collection(db, 'aap'), where('financeurId', '==', currentUser.uid));
       const aapsSnapshot = await getDocs(aapsQuery);
-      const aaps = aapsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) as (AAP & { id: string })[];
+      const aaps = aapsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) as AapAvecId[];
 
       // Load applications
       const applicationsQuery = query(

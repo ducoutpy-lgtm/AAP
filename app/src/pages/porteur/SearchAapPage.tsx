@@ -4,7 +4,7 @@ import { lienSur } from '../../utils/liens';
 import { addDoc, collection, query, where, orderBy, getDocs, doc, getDoc, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
-import { AAP, PorteurProfile } from '../../types';
+import { AapAvecId, PorteurProfile } from '../../types';
 import { mentionRelecture, dateExtraction, visiblePubliquement } from '../../utils/relecture';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -65,7 +65,7 @@ export default function SearchAapPage() {
   // Favoris (plan niveau A, lot 3.7) : le cœur des cartes n'exécutait qu'un commentaire
   const { favoris, basculer } = useFavoris();
   const { currentUser, userProfile } = useAuth();
-  const [aaps, setAaps] = useState<(AAP & { id: string })[]>([]);
+  const [aaps, setAaps] = useState<AapAvecId[]>([]);
   const [loading, setLoading] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
   // Filtres dans l'adresse de la page (recherche-guidee, 2026-10-20) : une recherche se partage par son lien et
@@ -280,7 +280,7 @@ export default function SearchAapPage() {
         snapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
-        })) as (AAP & { id: string })[]
+        })) as AapAvecId[]
       ).filter(visiblePubliquement);
 
       setAaps(aapsData);
@@ -300,7 +300,7 @@ export default function SearchAapPage() {
 
   const aapsAffiches =
     onglet === 'consultees'
-      ? consultees.map((id) => aaps.find((a) => a.id === id)).filter((a): a is AAP & { id: string } => Boolean(a))
+      ? consultees.map((id) => aaps.find((a) => a.id === id)).filter((a): a is AapAvecId => Boolean(a))
       : filteredAaps;
 
   // Lecture en échec : message et « Réessayer » au lieu d'une page vide (plan niveau A, lot 3.1)

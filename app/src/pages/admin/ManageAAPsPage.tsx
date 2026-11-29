@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { collection, getDocs, doc, updateDoc, deleteDoc, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import { AAP, ValidationStatut } from '../../types';
+import { AAP, AapAvecId, ValidationStatut } from '../../types';
 import { horsChamp, messageHorsChamp, RELECTEUR_HUMAIN, selectionATraiter } from '../../utils/relecture';
 import { formatDateCloture } from '../../utils/datesCloture';
 import { Modal } from '../../components/ui/Modal';
@@ -37,10 +37,6 @@ import { MessageErreur } from '../../components/ui/MessageErreur';
 import { useFenetreConfirmation } from '../../hooks/useFenetreConfirmation';
 import { annoncer } from '../../utils/annonces';
 
-interface AAPWithId extends AAP {
-  id: string;
-}
-
 export default function ManageAAPsPage() {
   const navigate = useNavigate();
   // Confirmations et motif de rejet dans la fenêtre de l'application (troisième passe du plan niveau A, point 12) ;
@@ -49,7 +45,7 @@ export default function ManageAAPsPage() {
   // Filtres initiaux lus dans l'adresse (administration-controle, 2026-10-20) : la carte « Fiches à contrôler » et,
   // plus tard, l'e-mail de la veille ouvrent la liste déjà filtrée
   const [params] = useSearchParams();
-  const [aaps, setAaps] = useState<AAPWithId[]>([]);
+  const [aaps, setAaps] = useState<AapAvecId[]>([]);
   const [loading, setLoading] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -64,13 +60,13 @@ export default function ManageAAPsPage() {
   // Traitement en masse (2026-10-20) : filtre par financeur, sélection par cases, valider ou rejeter la sélection
   const [financeurFilter, setFinanceurFilter] = useState<string>(params.get('financeur') ?? 'all');
   // Fenêtre « Qualifier » (jour 2 du plan MVP) : correction à la main des destinataires, du type, des objets, de la date
-  const [aQualifier, setAQualifier] = useState<AAPWithId | null>(null);
+  const [aQualifier, setAQualifier] = useState<AapAvecId | null>(null);
   const [qDestinataires, setQDestinataires] = useState<string[]>([]);
   const [qType, setQType] = useState('');
   const [qObjets, setQObjets] = useState<string[]>([]);
   const [qDate, setQDate] = useState('');
   const [qEnregistrement, setQEnregistrement] = useState(false);
-  const ouvrirQualification = (aap: AAPWithId) => {
+  const ouvrirQualification = (aap: AapAvecId) => {
     setAQualifier(aap);
     setQDestinataires(aap.qualification?.destinataires ?? []);
     setQType(aap.qualification?.typeAppel ?? '');
@@ -139,7 +135,7 @@ export default function ManageAAPsPage() {
       const aapsData = aapsSnapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
-      })) as AAPWithId[];
+      })) as AapAvecId[];
 
       setAaps(aapsData);
     } catch (err) {
@@ -394,7 +390,7 @@ export default function ManageAAPsPage() {
 
   // Publication soumise au verdict humain (rapport du 2026-10-14, instruction 9) : une fiche « proposee » ou
   // « a_corriger » ne se publie pas depuis l'administration ; un AAP sans bloc validation (saisi à la main) garde le bouton.
-  const publiable = (aap: AAPWithId): boolean =>
+  const publiable = (aap: AapAvecId): boolean =>
     !aap.validation || (aap.validation.statut !== 'proposee' && aap.validation.statut !== 'a_corriger');
 
   // Lecture en échec : message et « Réessayer » au lieu d'une page vide (plan niveau A, lot 3.1)

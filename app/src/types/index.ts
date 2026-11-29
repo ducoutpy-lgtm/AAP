@@ -173,6 +173,11 @@ export interface AAP {
   qualification?: AapQualification;
 }
 
+// Appel lu dans Firestore avec l'identifiant de son document ({ id: doc.id, ...doc.data() }) : alias unique (audit
+// niveau A, point 14, tâche 4.1) qui remplace les variantes AAP & { id: string }, AAPWithId, AapAvecId et Appel des
+// pages. Le type AAP lui-même n'est pas modifié (son id reste facultatif).
+export type AapAvecId = AAP & { id: string };
+
 export interface AapQualification {
   // Identifiants de utils/qualification.ts : public, prive-non-lucratif, prive-lucratif, collectivites, recherche, tous
   destinataires: string[];

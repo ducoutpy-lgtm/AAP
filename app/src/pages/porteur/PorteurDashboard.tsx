@@ -10,7 +10,7 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { ListeDemarrage } from '../../components/demarrage/ListeDemarrage';
-import type { AAP, PorteurProfile } from '../../types';
+import type { AapAvecId, PorteurProfile } from '../../types';
 import { visiblePubliquement } from '../../utils/relecture';
 import { appelsPourProfil, echeancesProches, libelleMontant, LIBELLES_STATUT_CANDIDATURE } from '../../utils/candidat';
 import { deadlineLabel, getDaysUntilDeadline } from '../../utils/deadline';
@@ -19,7 +19,6 @@ import { LIBELLES_STATUT, statutAppel } from '../../utils/recherche';
 import type { ApplicationStatus } from '../../types';
 import { MessageErreur } from '../../components/ui/MessageErreur';
 
-type AapAvecId = AAP & { id: string };
 interface CandidatureCourte {
   id: string;
   projectTitle: string;

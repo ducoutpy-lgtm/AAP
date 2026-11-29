@@ -18,7 +18,7 @@ import {
   resultatsRecherche,
 } from './recherche';
 import cas from './cas_filtres_recherche.json';
-import type { AAP } from '../types';
+import type { AapAvecId } from '../types';
 
 // Échéance à minuit UTC d'un jour du calendrier compté depuis la date locale, comme l'import (décision 38) : le décompte
 // ne dépend ni de l'heure ni du fuseau du poste (relecture, constat 40 ; avant, deux échecs sous Pacific/Pago_Pago)
@@ -131,7 +131,7 @@ describe('filtrerAppels (cas communs)', () => {
     budgetMin: f.budgetMin ?? undefined,
     budgetMax: f.budgetMax ?? undefined,
     sectorsTargeted: (f as { sectorsTargeted?: string[] }).sectorsTargeted ?? [],
-  })) as unknown as (AAP & { id: string })[];
+  })) as unknown as AapAvecId[];
   for (const c of cas.cas) {
     it(c.nom, () => {
       const filtres = filtresDepuisParams(new URLSearchParams(c.params));
@@ -176,7 +176,7 @@ describe('resultatsRecherche (ordre de la liste affichée)', () => {
       territoriesEligible: ['france'],
       deadline: jours === null ? null : dans(jours),
       budgetMax,
-    }) as unknown as AAP & { id: string };
+    }) as unknown as AapAvecId;
   const fiches = [fiche('sans-date-chiffree', null, 5000), fiche('datee', 60), fiche('datee-chiffree', 90, 8000)];
 
   it('sans filtre de montant : appels datés d abord, ordre d arrivée conservé', () => {
