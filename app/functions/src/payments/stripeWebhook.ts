@@ -16,9 +16,9 @@ export const stripeWebhook = functions
 
     try {
       event = stripe.webhooks.constructEvent(req.rawBody, sig, webhookSecret);
-    } catch (err: any) {
-      console.error('Webhook signature verification failed:', err.message);
-      res.status(400).send(`Webhook Error: ${err.message}`);
+    } catch (err) {
+      console.error('Webhook signature verification failed:', (err as Error).message);
+      res.status(400).send(`Webhook Error: ${(err as Error).message}`);
       return;
     }
 
@@ -50,9 +50,9 @@ export const stripeWebhook = functions
       }
 
       res.json({ received: true });
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error processing webhook:', error);
-      res.status(500).send(`Webhook Error: ${error.message}`);
+      res.status(500).send(`Webhook Error: ${(error as Error).message}`);
     }
   });
 

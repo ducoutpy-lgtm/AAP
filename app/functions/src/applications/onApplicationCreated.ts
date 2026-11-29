@@ -59,7 +59,7 @@ export const onApplicationCreated = functions
     }
   });
 
-function calculateBasicScore(application: any) {
+function calculateBasicScore(application: admin.firestore.DocumentData) {
   let completenessScore = 100;
   const flags: string[] = [];
   const suggestions: string[] = [];

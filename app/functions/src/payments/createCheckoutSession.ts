@@ -65,8 +65,8 @@ export const createCheckoutSession = functions
       });
 
       return { sessionId: session.id };
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error creating checkout session:', error);
-      throw new functions.https.HttpsError('internal', error.message || 'Unable to create checkout session');
+      throw new functions.https.HttpsError('internal', (error as Error).message || 'Unable to create checkout session');
     }
   });

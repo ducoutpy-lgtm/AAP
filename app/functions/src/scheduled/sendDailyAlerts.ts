@@ -5,7 +5,7 @@ export const sendDailyAlerts = functions
   .region('europe-west1')
   .pubsub.schedule('0 9 * * *') // Tous les jours à 9h
   .timeZone('Europe/Paris')
-  .onRun(async (context) => {
+  .onRun(async () => {
     const db = admin.firestore();
 
     try {
