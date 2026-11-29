@@ -6,6 +6,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { aapService } from '../../services/aapService';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
+import { MessageErreur } from '../../components/ui/MessageErreur';
 import type { AAP } from '../../types';
 import CreateAapPage from './CreateAapPage';
 
@@ -14,16 +15,27 @@ export default function EditAapPage() {
   const { currentUser, userProfile } = useAuth();
   const [aap, setAap] = useState<AAP | null>(null);
   const [chargement, setChargement] = useState(true);
+  // Lecture en échec (réseau coupé, quota épuisé) : message et « Réessayer », et non « Appel introuvable », comme si
+  // l'appel n'existait pas (point 7 de la note du 2026-11-29)
+  const [erreurChargement, setErreurChargement] = useState(false);
+  const [essai, setEssai] = useState(0);
 
   useEffect(() => {
     if (!aapId) return;
+    setChargement(true);
+    setErreurChargement(false);
     aapService
       .getAapById(aapId)
       .then(setAap)
+      .catch((err) => {
+        console.error('Appel non chargé :', err);
+        setErreurChargement(true);
+      })
       .finally(() => setChargement(false));
-  }, [aapId]);
+  }, [aapId, essai]);
 
   if (chargement) return <LoadingSpinner fullScreen />;
+  if (erreurChargement) return <MessageErreur onReessayer={() => setEssai((n) => n + 1)} />;
 
   // L'administrateur corrige toute fiche, importée comprise (administration-controle, 2026-10-20)
   const estAdmin = userProfile?.userType === 'admin';
