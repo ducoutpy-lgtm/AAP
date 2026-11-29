@@ -193,7 +193,7 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
 
 - 2026-11-24 : audit « niveau A » demandé par Monsieur DUCOUT (note 11/20, une faille P0), plan validé par boutons
   (« Tout, failles d'abord », « Validation admin » pour les appels de financeurs, favori branché, écran Abonnement gardé
-  avec « paiement bientôt disponible »). Changement `openspec/changes/niveau-a/` (`proposal.md`, `tasks.md` à jour,
+  avec « paiement bientôt disponible »). Changement `openspec/changes/archive/2026-11-29-niveau-a/` (`proposal.md`, `tasks.md` à jour,
   `audit.json` complet). Faits et commités en local : 1.1 à 1.4 (courriel du lundi vers l'adresse vérifiée seulement,
   profil limité, validation des appels de financeurs, contact et liens, dépendances : 20 vulnérabilités à 13, aucune
   critique) et 2.1 (courriel des candidats en tête de veille). Puis 2.2 à 2.6 le même jour : échecs retentés et JSON
@@ -209,7 +209,7 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   substitution qui n'affiche qu'un avertissement) dans le cache npm ; dépôt vérifié intact.
 
 - 2026-11-25, matinée (relance « Oui, relance-les ») : décisions 35 à 43 inscrites (`docs/A_VALIDER.md`) et ajoutées
-  au plan (`openspec/changes/niveau-a/tasks.md`, section 6). Faits : 6.9 (`depublier_non_controlees` bloqué derrière
+  au plan (`openspec/changes/archive/2026-11-29-niveau-a/tasks.md`, section 6). Faits : 6.9 (`depublier_non_controlees` bloqué derrière
   `--reel` ; les deux scripts ont servi d'après leurs sauvegardes), 6.7 (régions d'outre-mer), 6.6 (avis du financeur
   visible), 6.5 (bouton « Clôturer »). 179 tests de l'application, 265 tests Python verts. **Reprendre à** : 6.8 (case
   « Recevoir le courriel du lundi » : écrit `notificationPreferences.email`, déjà autorisé par la règle `users`), 6.2
@@ -223,7 +223,7 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
 
 - 2026-11-25, journée : plan niveau A terminé dans le code (lots 1 à 4, décisions 35 à 43), parcours des trois rôles
   joués sur les émulateurs, puis relecture indépendante par agents (mode « ultracode » activé par Monsieur DUCOUT) :
-  47 constats confirmés, note B-, corrigés en deux passes contre-vérifiées (14 commits, `openspec/changes/niveau-a/
+  47 constats confirmés, note B-, corrigés en deux passes contre-vérifiées (14 commits, `openspec/changes/archive/2026-11-29-niveau-a/
   tasks.md` section 7). 254 tests de l'application, 61 de règles, 297 Python, lint, types, mise en forme, ruff, mypy
   verts. 2026-11-26 : sur son accord, 60 commits poussés, règles Firestore et hébergement en ligne (`index-C6x4fVWp.js`,
   brouillons refusés sans compte). **Reprendre à** : ses réponses aux questions 44 à 53 de `docs/A_VALIDER.md` (posées
@@ -486,6 +486,13 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   hors sujet sur 30 ; choix D19 (pistes 3, 4, 7 en code ; piste 1 dans le bouton de lundi). Écart 291 / 298 de la tâche
   7.3 expliqué : vitrine republiée après le tri de 10 h. Ensuite, une tâche à la fois : statut « Publié » côté
   financeur, verdicts du portail européen, formats OpenSpec.
+  Soir (une tâche et un sous-agent à la fois, tests ciblés) : pistes 3, 4, 7 du diagnostic (`135deb9` à `47c7c4e`,
+  hors sujet 15 -> 11 sur 30 ; piste 4 en lecture large, D19) ; piste 1 prête pour le bouton de lundi
+  (`scripts/nettoyer_selection.py --base`, essai à blanc puis `--reel`, liste `scraping/sources/fiches_non_financement.json`) ;
+  statut « Publié » du financeur seulement pour un appel publié et contrôlé (`a17e6ea`, `2991449`, D20) ; portail
+  européen : verdicts repris seulement si le texte est inchangé (`398958a`, D21) ; 18 changements OpenSpec au format,
+  niveau-a archivé (`8cdf65e`, `9f0493c`) ; à relire : la spec de `lecture-pdf-locale`, créée par un agent d'après sa
+  proposition (aucune n'existait). Tout est commité, rien poussé ; la poussée se fera dans le bouton de lundi 20 h.
   Soir, D19 appliqué en local (`135deb9` à `d99e36b`, tests ciblés seulement) : pistes 3, 4 et 7 en code, dix
   diagnostics recalculés (9 pertinentes, 10 discutables, 11 hors sujet ; lecture large de la piste 4 à lui dire : MSP
   21 -> 5 appels, structure « autre » 19 -> 3). PISTE 1 POUR LE BOUTON GROUPÉ DU 30/11 (après l'import et le tri,

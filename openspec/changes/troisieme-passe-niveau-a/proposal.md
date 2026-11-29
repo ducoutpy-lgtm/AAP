@@ -3,7 +3,7 @@
 ## Pourquoi
 
 La note indépendante du 2026-11-25 (B, 14,3 sur 20) a laissé 27 points pour un A franc, hors questions 44 à 53
-(`openspec/changes/niveau-a/tasks.md`, tâche 5.1 ; liste détaillée dans la note de l'agent de notation). Monsieur
+(`openspec/changes/archive/2026-11-29-niveau-a/tasks.md`, tâche 5.1 ; liste détaillée dans la note de l'agent de notation). Monsieur
 DUCOUT demande, par la séance de pilotage le 2026-11-27 vers 16 h 10, une troisième passe sur ces points avant la fin de
 son abonnement (29/11), avec la méthode habituelle : test en échec d'abord, parcours sur les émulateurs, relecture
 adverse.

@@ -341,7 +341,7 @@ erreurs de lecture affichées avec « Réessayer » ; retours par bandeau (`util
 d'alerte ; page 404 ; menu sur téléphone (sous 768 px) ; cartes, calendrier et fenêtre modale utilisables au clavier ;
 pages connectées chargées à la demande et Stripe chargé seulement au paiement ; écran Abonnement « Paiement bientôt
 disponible ». Écrans retirés : `/admin/paiements` et `/admin/parametres` (gabarits vides). Détail et preuves :
-`openspec/changes/niveau-a/tasks.md`.
+`openspec/changes/archive/2026-11-29-niveau-a/tasks.md`.
 
 **Relecture indépendante du plan** (2026-11-25, 47 constats confirmés, corrigés en deux passes) : dates de clôture
 affichées en UTC (le jour enregistré, outre-mer compris) et heure retirée du calendrier ; territoires d'outre-mer dans
