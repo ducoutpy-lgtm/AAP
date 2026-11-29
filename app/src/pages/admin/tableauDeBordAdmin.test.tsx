@@ -140,6 +140,19 @@ describe('tableau de bord de l’administrateur', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  // Note du 2026-11-29, application, constat 16 : le badge de l'activité récente montrait le code brut (« trial »,
+  // « active », « published », « draft », « submitted »), lu dans la table de son type d'activité
+  it('activité récente : libellés français des statuts, pas les codes', async () => {
+    ouvrir();
+    await screen.findByRole('heading', { name: 'Tableau de bord Administrateur' });
+    for (const libelle of ["Période d'essai", 'Abonnement actif', 'Publié', 'Brouillon', 'Archivé', 'Envoyée']) {
+      expect(screen.getByText(libelle)).toBeInTheDocument();
+    }
+    for (const code of ['trial', 'active', 'published', 'draft', 'archived', 'submitted']) {
+      expect(screen.queryByText(code)).toBeNull();
+    }
+  });
+
   // Quota de lectures (note du 2026-11-29, point 1) : les compteurs lisaient toutes les fiches, tous les comptes et
   // toutes les candidatures à chaque ouverture (un millier de lectures pour la seule collection aap). Seuls restent
   // lus des documents : les trois derniers de chaque collection (activité récente) et les paiements réussis, dont il

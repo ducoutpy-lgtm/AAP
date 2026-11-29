@@ -111,7 +111,7 @@ export default function CalendarPage() {
 
           eventsData.push({
             id: doc.id,
-            title: `Deadline: ${aap.title}`,
+            title: `Clôture : ${aap.title}`,
             deadline,
             type: 'aap',
             urgency: urgenceEcheance(getDaysUntilDeadline(deadline) ?? 0),
@@ -183,7 +183,7 @@ export default function CalendarPage() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <CalendarIcon className="h-8 w-8 text-primary-600" />
-            <h1 className="text-3xl font-bold text-gray-900">Calendrier des Deadlines</h1>
+            <h1 className="text-3xl font-bold text-gray-900">Calendrier des échéances</h1>
           </div>
           <p className="text-gray-600">Suivez toutes les dates limites de vos AAP</p>
         </div>
@@ -325,7 +325,7 @@ export default function CalendarPage() {
             <Card className="p-4 bg-error-50 border-error-200">
               <div className="flex items-center gap-2 mb-3">
                 <AlertCircle className="h-5 w-5 text-error-600" />
-                <h3 className="text-sm font-semibold text-error-900">Deadlines urgentes</h3>
+                <h3 className="text-sm font-semibold text-error-900">Échéances urgentes</h3>
               </div>
               <div className="space-y-2">
                 {events

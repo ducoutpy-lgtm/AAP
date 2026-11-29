@@ -133,3 +133,17 @@ describe('en Martinique, un appel qui clôt le 1er décembre s’affiche le 1er 
     expect(panneau.textContent).not.toMatch(/\d{2}:\d{2}/);
   });
 });
+
+// Note du 2026-11-29, application, constat 16 : le calendrier du financeur écrivait « Deadline: titre », « Calendrier
+// des Deadlines » et « Deadlines urgentes »
+describe('calendrier : textes en français', () => {
+  it('financeur : « Clôture : titre », « Calendrier des échéances », « Échéances urgentes »', async () => {
+    vi.setSystemTime(new Date('2026-12-01T10:00:00-04:00'));
+    compte.userProfile.userType = 'financeur';
+    afficher(<CalendarPage />);
+    expect((await screen.findAllByText('Clôture : Appel du 1er décembre')).length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: 'Calendrier des échéances' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Échéances urgentes' })).toBeInTheDocument();
+    expect(screen.queryByText(/Deadline/)).toBeNull();
+  });
+});

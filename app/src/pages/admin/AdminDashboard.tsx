@@ -16,6 +16,10 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Users, FileText, Send, CreditCard, TrendingUp, AlertTriangle, BarChart3, Coins } from 'lucide-react';
 import { MessageErreur } from '../../components/ui/MessageErreur';
+import { STATUT_LIBELLES } from './aaps/libelles';
+import { LIBELLES_STATUT_CANDIDATURE } from '../../utils/candidat';
+import { ABONNEMENTS } from '../../utils/abonnements';
+import type { AapStatus, ApplicationStatus, SubscriptionStatus } from '../../types';
 
 interface DashboardStats {
   totalUsers: number;
@@ -188,20 +192,29 @@ export default function AdminDashboard() {
     }
   };
 
-  const getStatusBadge = (status?: string) => {
+  // Libellé du statut lu dans la table du type d'activité (note du 2026-11-29, constat 16) : le badge montrait le code
+  // brut (« trial », « published », « submitted ») ; le code ne reste affiché que s'il est inconnu de la table
+  const getStatusBadge = (type: RecentActivity['type'], status?: string) => {
     if (!status) return null;
 
-    const variants: Record<string, 'success' | 'warning' | 'error' | 'gray'> = {
-      active: 'success',
-      trial: 'warning',
-      published: 'success',
-      draft: 'gray',
+    const variantsCandidature: Record<string, 'success' | 'warning' | 'error' | 'gray'> = {
       submitted: 'warning',
       accepted: 'success',
       rejected: 'error',
     };
+    const lu =
+      type === 'aap'
+        ? STATUT_LIBELLES[status as AapStatus]
+        : type === 'user'
+          ? ABONNEMENTS[status as SubscriptionStatus]
+          : type === 'application' && LIBELLES_STATUT_CANDIDATURE[status as ApplicationStatus]
+            ? {
+                libelle: LIBELLES_STATUT_CANDIDATURE[status as ApplicationStatus],
+                variant: variantsCandidature[status] ?? 'gray',
+              }
+            : undefined;
 
-    return <Badge variant={variants[status] || 'gray'}>{status}</Badge>;
+    return <Badge variant={lu?.variant ?? 'gray'}>{lu?.libelle ?? status}</Badge>;
   };
 
   // Lecture en échec : message et « Réessayer » au lieu d'une page vide (plan niveau A, lot 3.1)
@@ -360,7 +373,7 @@ export default function AdminDashboard() {
                             minute: '2-digit',
                           })}
                         </p>
-                        {getStatusBadge(activity.status)}
+                        {getStatusBadge(activity.type, activity.status)}
                       </div>
                     </div>
                   </div>

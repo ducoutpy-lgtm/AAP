@@ -8,8 +8,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { MessageErreur } from '../../components/ui/MessageErreur';
 import { Badge } from '../../components/ui/Badge';
-import type { FinanceurProfile, PorteurProfile, SubscriptionStatus, UserType } from '../../types';
+import type { FinanceurProfile, PorteurProfile, UserType } from '../../types';
 import { enDate } from '../../utils/dates';
+import { ABONNEMENTS } from '../../utils/abonnements';
 import CompletePorteurProfile from './CompletePorteurProfile';
 import CompleteFinanceurProfile from './CompleteFinanceurProfile';
 import { Button } from '../../components/ui/Button';
@@ -27,13 +28,6 @@ const ROLES: Record<UserType, string> = {
   financeur: 'Financeur',
   admin: 'Administrateur',
 };
-const ABONNEMENTS: Record<SubscriptionStatus, { libelle: string; variant: 'success' | 'warning' | 'error' | 'gray' }> =
-  {
-    active: { libelle: 'Abonnement actif', variant: 'success' },
-    trial: { libelle: "Période d'essai", variant: 'warning' },
-    expired: { libelle: 'Abonnement expiré', variant: 'error' },
-    cancelled: { libelle: 'Abonnement résilié', variant: 'gray' },
-  };
 
 export default function ProfilPage() {
   const { currentUser, userProfile, loading } = useAuth();
