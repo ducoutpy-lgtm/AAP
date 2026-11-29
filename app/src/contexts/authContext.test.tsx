@@ -38,6 +38,8 @@ vi.mock('../services/journalService', () => ({ journaliser: vi.fn() }));
 // Fin de l'essai lue de la trace essais/{uid} (correction C2, 2026-11-27) : jouée contre les règles dans
 // tests/rules/firestore.rules.test.ts
 vi.mock('../services/essaiService', () => ({ finDeLEssai: vi.fn() }));
+// Copie des fiches publiées gardée pour la session (point 2 de la note du 2026-11-29, choix D10)
+vi.mock('../services/appelsPublies', () => ({ viderCacheAppels: vi.fn() }));
 
 import {
   createUserWithEmailAndPassword,
@@ -45,9 +47,11 @@ import {
   sendEmailVerification,
   setPersistence,
   signInWithEmailAndPassword,
+  signOut,
 } from 'firebase/auth';
 import { getDoc, setDoc } from 'firebase/firestore';
 import { finDeLEssai } from '../services/essaiService';
+import { viderCacheAppels } from '../services/appelsPublies';
 import { AuthProvider, useAuth } from './AuthContext';
 import { messageErreur } from '../utils/erreurs';
 
@@ -111,6 +115,20 @@ describe('connexion et « Se souvenir de moi » (décision 36)', () => {
     await act(() => contexte.login('a@test.local', 'secret12'));
     expect(setPersistence).toHaveBeenLastCalledWith(simu.auth, simu.locale);
     expect(setPersistence).not.toHaveBeenCalledWith(simu.auth, simu.session);
+  });
+});
+
+describe('déconnexion', () => {
+  it('vide la copie des fiches publiées gardée pour la session, après la déconnexion', async () => {
+    vi.mocked(signOut).mockReset().mockResolvedValue(undefined);
+    vi.mocked(viderCacheAppels).mockReset();
+    monter();
+    await act(() => contexte.logout());
+    expect(signOut).toHaveBeenCalledWith(simu.auth);
+    expect(viderCacheAppels).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(signOut).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(viderCacheAppels).mock.invocationCallOrder[0],
+    );
   });
 });
 

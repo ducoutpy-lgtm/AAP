@@ -2,7 +2,7 @@
 // appels qui concernent la structure, au lieu de compteurs à zéro et d'un rappel « Complétez votre profil ».
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { collection, doc, getDoc, getDocs, orderBy, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { Search, FileText, Bookmark, Calendar, Building } from 'lucide-react';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -11,7 +11,7 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { ListeDemarrage } from '../../components/demarrage/ListeDemarrage';
 import type { AapAvecId, PorteurProfile } from '../../types';
-import { visiblePubliquement } from '../../utils/relecture';
+import { lireAppelsPublies } from '../../services/appelsPublies';
 import { appelsPourProfil, echeancesProches, libelleMontant, LIBELLES_STATUT_CANDIDATURE } from '../../utils/candidat';
 import { deadlineLabel, getDaysUntilDeadline } from '../../utils/deadline';
 import { libelleTerritoire } from '../../utils/territoires';
@@ -41,16 +41,9 @@ export default function PorteurDashboard() {
     getDoc(doc(db, 'porteurProfiles', uid))
       .then((s) => setProfil(s.exists() ? (s.data() as PorteurProfile) : null))
       .catch(() => undefined);
-    // Contrainte de validation exigée par la règle de lecture des listes (question 49, 2026-11-26)
-    getDocs(
-      query(
-        collection(db, 'aap'),
-        where('status', '==', 'published'),
-        where('validation.statut', '==', 'validee'),
-        orderBy('publishedAt', 'desc'),
-      ),
-    )
-      .then((s) => setAaps((s.docs.map((d) => ({ id: d.id, ...d.data() })) as AapAvecId[]).filter(visiblePubliquement)))
+    // Copie partagée par les pages du candidat pendant la session (point 2 de la note du 2026-11-29, choix D10)
+    lireAppelsPublies()
+      .then(setAaps)
       .catch((err) => {
         console.error('Appels non chargés :', err);
         setErreurChargement(true);

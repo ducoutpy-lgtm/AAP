@@ -41,6 +41,7 @@ vi.mock('firebase/firestore', () => ({
 
 import { addDoc, getDoc } from 'firebase/firestore';
 import SearchAapPage from './SearchAapPage';
+import { viderCacheAppels } from '../../services/appelsPublies';
 
 const appel = (id: string, territoires: string[]) => ({
   id,
@@ -56,6 +57,8 @@ const appel = (id: string, territoires: string[]) => ({
 const MESSAGE = 'Vos 2 appels. Vous recevrez les nouveaux chaque lundi par courriel ; réglage dans Mon profil.';
 
 beforeEach(() => {
+  // Copie des fiches publiées gardée pour la session (choix D10) : chaque test part d'une session neuve
+  viderCacheAppels();
   // Deux appels pour l'Île-de-France (un régional, un national), un pour la Bretagne
   etat.aap = [appel('a1', ['ile-de-france']), appel('a2', ['france']), appel('a3', ['bretagne'])];
   etat.profil = { address: { region: 'ile-de-france' } };

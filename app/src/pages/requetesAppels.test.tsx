@@ -63,6 +63,7 @@ import SearchAapPage from './porteur/SearchAapPage';
 import PorteurDashboard from './porteur/PorteurDashboard';
 import RecommendationsPage from './porteur/RecommendationsPage';
 import CalendarPage from './common/CalendarPage';
+import { viderCacheAppels } from '../services/appelsPublies';
 
 // Clôture dans dix jours, à midi UTC : dans le mois affiché par le calendrier, sauf les dix derniers jours d'un mois
 const dansDixJours = new Date(Date.now() + 10 * 24 * 3600 * 1000);
@@ -84,6 +85,8 @@ const APPEL = {
 const afficher = (page: JSX.Element) => render(<MemoryRouter>{page}</MemoryRouter>);
 
 beforeEach(() => {
+  // Copie des fiches publiées gardée pour la session (choix D10) : chaque test part d'une session neuve
+  viderCacheAppels();
   etat.lecturesAppels = 0;
   etat.refusees = 0;
   etat.appels = [APPEL];

@@ -19,6 +19,7 @@ import { auth, db } from '../config/firebase';
 import { User, UserType } from '../types';
 import { journaliser } from '../services/journalService';
 import { finDeLEssai } from '../services/essaiService';
+import { viderCacheAppels } from '../services/appelsPublies';
 
 // Journal des actions (suivi-testeurs, 2026-10-21) : une ligne « connexion » après une connexion réussie, avec le rôle
 // lu dans users ; un compte sans document (première connexion Google) n'est pas journalisé ici
@@ -143,6 +144,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = async () => {
     await signOut(auth);
+    // Copie des fiches publiées gardée pour la session (choix D10) : la personne suivante sur ce navigateur relit
+    viderCacheAppels();
   };
 
   const resetPassword = async (email: string) => {

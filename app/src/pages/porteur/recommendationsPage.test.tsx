@@ -11,6 +11,7 @@ vi.mock('firebase/firestore', () => ({
   collection: vi.fn(),
   query: vi.fn(),
   where: vi.fn(),
+  orderBy: vi.fn(),
   doc: vi.fn(),
   getDoc: vi.fn(() => Promise.resolve({ exists: () => false })),
   getDocs: vi.fn(() => Promise.resolve({ docs: [] })),

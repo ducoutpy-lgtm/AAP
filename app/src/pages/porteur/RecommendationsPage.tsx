@@ -2,7 +2,7 @@
 // de app/src/utils/recommandations.ts, raisons et réserves affichées, bandeau quand le profil est incomplet.
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
 import { AapAvecId, PorteurProfile } from '../../types';
@@ -15,6 +15,7 @@ import { lienSur } from '../../utils/liens';
 import { libelleTerritoire } from '../../utils/territoires';
 import { manquesDuProfil, recommander, type Recommandation } from '../../utils/recommandations';
 import { MessageErreur } from '../../components/ui/MessageErreur';
+import { lireAppelsPublies } from '../../services/appelsPublies';
 
 export default function RecommendationsPage() {
   const navigate = useNavigate();
@@ -30,11 +31,9 @@ export default function RecommendationsPage() {
       try {
         const profilDoc = await getDoc(doc(db, 'porteurProfiles', currentUser.uid));
         const profil = (profilDoc.exists() ? profilDoc.data() : {}) as PorteurProfile;
-        // Contrainte de validation exigée par la règle de lecture des listes (question 49, 2026-11-26)
-        const snapshot = await getDocs(
-          query(collection(db, 'aap'), where('status', '==', 'published'), where('validation.statut', '==', 'validee')),
-        );
-        const aaps = snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as AapAvecId[];
+        // Copie partagée par les pages du candidat pendant la session (point 2 de la note du 2026-11-29, choix D10) :
+        // les mêmes fiches que la recherche, dont le tri par date de publication écarte une fiche sans publishedAt
+        const aaps = await lireAppelsPublies();
         setManques(manquesDuProfil(profil));
         setRecommandations(recommander(aaps, profil));
       } catch (err) {

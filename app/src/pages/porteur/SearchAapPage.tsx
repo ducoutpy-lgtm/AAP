@@ -1,11 +1,11 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { lienSur } from '../../utils/liens';
-import { addDoc, collection, query, where, orderBy, getDocs, doc, getDoc, Timestamp } from 'firebase/firestore';
+import { addDoc, collection, query, where, getDocs, doc, getDoc, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
 import { AapAvecId, PorteurProfile } from '../../types';
-import { mentionRelecture, dateExtraction, visiblePubliquement } from '../../utils/relecture';
+import { mentionRelecture, dateExtraction } from '../../utils/relecture';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Card } from '../../components/ui/Card';
@@ -28,6 +28,7 @@ import { libelleTerritoire, LIBELLES_THEMATIQUES, valeursPresentes } from '../..
 import { useMarquerDemarrage } from '../../hooks/useMarquerDemarrage';
 import { useFavoris } from '../../hooks/useFavoris';
 import { journaliser } from '../../services/journalService';
+import { lireAppelsPublies } from '../../services/appelsPublies';
 import { libelleFiltres } from '../../utils/journal';
 import { LIBELLES_DESTINATAIRES, LIBELLES_TYPES_APPEL } from '../../utils/qualification';
 import {
@@ -266,24 +267,8 @@ export default function SearchAapPage() {
   const loadAaps = async () => {
     setErreurChargement(false);
     try {
-      // Contrainte de validation exigée par la règle de lecture des listes (question 49, 2026-11-26)
-      const aapsQuery = query(
-        collection(db, 'aap'),
-        where('status', '==', 'published'),
-        where('validation.statut', '==', 'validee'),
-        orderBy('publishedAt', 'desc'),
-      );
-
-      const snapshot = await getDocs(aapsQuery);
-      // Seules les fiches contrôlées (ou saisies à la main) sont visibles des candidats (administration-controle)
-      const aapsData = (
-        snapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        })) as AapAvecId[]
-      ).filter(visiblePubliquement);
-
-      setAaps(aapsData);
+      // Copie partagée par les pages du candidat pendant la session (point 2 de la note du 2026-11-29, choix D10)
+      setAaps(await lireAppelsPublies());
     } catch (err) {
       console.error('Appels non chargés :', err);
       setErreurChargement(true);
