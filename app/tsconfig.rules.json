@@ -1,0 +1,17 @@
+// Contrôle des types des tests de règles (point 14 de la note du 2026-11-29) : « npm run typecheck:rules ».
+//
+// Pourquoi un fichier à part : tsconfig.json ne contrôle que src/, si bien que tests/rules/*.ts n'était lu par aucun
+// tsc (Vitest exécute le TypeScript sans en vérifier les types). Étendre tsconfig.json à tests/ l'aurait aussi fait
+// lire par « npm run build », et ces tests tournent sous Node (node:fs, node:url) et non dans le navigateur.
+// Ce fichier reprend donc toutes les options de tsconfig.json (strict, paths, etc.) et n'y ajoute que :
+// - les types de Node, pour node:fs et node:url (paquet @types/node, installé par le fichier de verrouillage comme
+//   dépendance de protobufjs, lui-même tiré par firebase) ;
+// - le fichier vite-env.d.ts, pour les modules de src/ que ces tests importent.
+// Les modules de src/ importés par les tests sont contrôlés une seconde fois, avec les mêmes options : sans effet.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["tests/rules", "src/vite-env.d.ts"]
+}

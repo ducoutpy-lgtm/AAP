@@ -16,6 +16,7 @@ import {
   collectionGroup,
   deleteDoc,
   doc,
+  type Firestore,
   getCountFromServer,
   getDoc,
   getDocs,
@@ -30,9 +31,10 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import { finDeLEssai } from '../../src/services/essaiService';
+import { finDeLEssai as finDeLEssaiApplication } from '../../src/services/essaiService';
 import { FORMES_JURIDIQUES, TYPES_ETABLISSEMENT } from '../../src/pages/onboarding/parcours';
 import { REGIONS } from '../../src/pages/profile/profilFormulaire';
+import { STATUTS_ENVOYES } from '../../src/utils/candidat';
 
 const regles = readFileSync(fileURLToPath(new URL('../../firestore.rules', import.meta.url)), 'utf8');
 
@@ -91,6 +93,11 @@ const financeur = () => env.authenticatedContext('f1').firestore();
 // Création d'un document users comme AuthContext depuis la correction C2 (2026-11-27) : fin de l'essai lue de la trace
 // essais/{uid}, datée par le serveur
 type Base = ReturnType<typeof porteur>;
+// Contrôle des types de ce fichier (point 14 de la note du 2026-11-29) : finDeLEssai de l'application attend le type
+// Firestore de l'API modulaire, alors que ctx.firestore() est déclaré avec le type de l'API « compat ». À l'exécution,
+// c'est le même objet, que les fonctions modulaires acceptent (documentation de @firebase/rules-unit-testing) : seule
+// la déclaration de type est convertie, et c'est toujours la fonction de l'application qui est appelée.
+const finDeLEssai = (db: Base, uid: string) => finDeLEssaiApplication(db as unknown as Firestore, uid);
 const creerCompte = async (db: Base, uid: string, champs: Record<string, unknown>) =>
   setDoc(doc(db, `users/${uid}`), { ...champs, trialEndsAt: await finDeLEssai(db, uid) });
 
@@ -273,8 +280,9 @@ describe('candidatures : porteur en brouillon, financeur en évaluation', () => 
   // Troisième passe (2026-11-27, points 5 et 6 de la note du 2026-11-25) : le financeur lisait les brouillons de
   // candidature et pouvait rendre à une candidature n'importe quel statut, « brouillon » compris (ce qui rouvrait la
   // modification par le candidat). Ses requêtes de liste filtrent sur les statuts d'une candidature envoyée.
+  // Statuts lus depuis l'application (point 14 de la note du 2026-11-29) plutôt que recopiés : si la liste des pages du
+  // financeur change, ce test rejoue la nouvelle liste contre les règles.
   it('le financeur ne lit ni ne modifie un brouillon, et ne remet jamais une candidature en brouillon ou envoyée', async () => {
-    const ENVOYEES = ['submitted', 'under_review', 'pending_info', 'shortlisted', 'accepted', 'rejected'];
     await assertFails(getDoc(doc(financeur(), 'applications/c1')));
     await assertSucceeds(getDoc(doc(financeur(), 'applications/c2')));
     await assertFails(getDocs(query(collection(financeur(), 'applications'), where('financeurId', '==', 'f1'))));
@@ -283,7 +291,7 @@ describe('candidatures : porteur en brouillon, financeur en évaluation', () => 
         query(
           collection(financeur(), 'applications'),
           where('financeurId', '==', 'f1'),
-          where('status', 'in', ENVOYEES),
+          where('status', 'in', STATUTS_ENVOYES),
         ),
       ),
     );

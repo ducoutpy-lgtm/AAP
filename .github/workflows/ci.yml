@@ -56,6 +56,11 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npx tsc --noEmit -p .
+      # Types des tests de règles (tests/rules), que tsconfig.json ne lit pas (point 14 de la note du 2026-11-29 :
+      # 10 erreurs passaient inaperçues, Vitest exécutant le TypeScript sans en contrôler les types). Contrôle fait ici
+      # et non dans le travail « regles » : il n'a besoin ni de Java ni des émulateurs, et une erreur de type s'y voit
+      # à part d'un refus des règles.
+      - run: npm run typecheck:rules
       - run: npm test
       - run: npm run build
 
