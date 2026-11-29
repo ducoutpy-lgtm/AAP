@@ -379,6 +379,30 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   doublons (bon résultat, mauvais motif) ; les autres sont non qualifiées et restent en file. Les vrais appels de ces
   pages ne sont pas extraits. Piste : écarter une fiche dont le titre et la date se répètent sur plusieurs pages d'un
   même site, et ne jamais nommer un relais comme financeur (« Promotion Santé Occitanie » l'est ici).
+  Mesure du constat (fichiers locaux) : un seul site touché, promotion-sante-occitanie.org, 31 fiches au même titre et à
+  la même date ; dans la base, aucune publiée (14 rejetées, 16 « à corriger », 3 « proposées » : 19 dans sa file).
+- 2026-11-29, vers 11 h (consigne de Monsieur DUCOUT relayée par la séance de pilotage : « la batterie va se decharger
+  ... faire les test avec le vrai chargeur lundi ») : qualification locale des 39 fiches ARRÊTÉE avant la première fiche
+  (journal `scraping/logs/qualification_2026-11-29.log`), modèle déchargé, émulateurs arrêtés (la copie de la vraie
+  vitrine dans l'émulateur est perdue). Vague 2 de la troisième passe relancée avec des tests ciblés seulement (première
+  tentative arrêtée sans commit ; modifications de `app/functions/` reprises par le lot des fonctions).
+  À REJOUER LUNDI 30/11 SUR LE CHARGEUR D'ORIGINE (vérifications lourdes) :
+  1. Suites complètes : `cd app && npm run lint && npx tsc --noEmit -p . && npm test && npm run build` ;
+     `.venv/Scripts/python.exe -X utf8 -m pytest -q`, `ruff check .`, `mypy` ; `cd app/functions && npm run lint && npm run build`.
+  2. Tests de règles : émulateurs (`preview_start emulateurs-firebase`), `cd app && npx vitest run tests/rules
+     --no-file-parallelism`, puis ressemis (`scripts/semer_emulateurs.py`) et vitrine d'émulateur
+     (`publier_chiffres.py --projet demo-aap --reel`).
+  3. Parcours sur les émulateurs des pages changées par la vague 2 : `/admin/aaps` (découpage de ManageAAPsPage :
+     valider, rejeter, publier, filtres), pages touchées par la règle des effets (aucun chargement en boucle : compter les
+     lectures dans l'onglet réseau), contraste (captures de `/login`, `/aap/search`, bouton danger).
+  4. Tâche 7.1 de `diagnostic-public` : dix diagnostics types à l'écran sur l'émulateur, avec la vraie vitrine recopiée
+     (une lecture du vrai projet, une écriture dans l'émulateur).
+  5. Qualification locale des 39 fiches (`qualifier_fiches.py --qualifier --moteur ollama --fichier
+     results/extraction_veille_locale.json`, bornée), puis import « à valider » et tri (sauvegarde, essai à blanc,
+     `--douter` sur les non qualifiées), puis vitrine republiée.
+  6. Veille automatique du lundi 8 h (tâche planifiée) : relire son journal ; l'étape « purge du compteur des
+     diagnostics » doit dire 0 ligne. Si le PC était sur batterie à 8 h, la veille peut avoir été reportée.
+  7. Toute nouvelle mise en ligne : seulement après les points 1 à 3 verts, et sur son accord direct.
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
