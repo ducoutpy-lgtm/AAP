@@ -5,7 +5,7 @@
 Que l'administrateur voie qui utilise l'application et ce que chacun y fait. Vérifiable par Monsieur DUCOUT avec son
 compte administrateur après quelques actions de son compte candidat.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Journal des actions
 
@@ -48,3 +48,8 @@ le tableau de bord.
 ### Requirement: Logique testée sans Firebase
 
 Libellés des actions, résumé par compte et chiffres de la semaine SHALL être des fonctions testées par Vitest.
+
+#### Scenario: Tests de la logique
+
+- WHEN la session lance `npm test` dans `app/`
+- THEN les tests Vitest des libellés des actions, du résumé par compte et des chiffres de la semaine passent.

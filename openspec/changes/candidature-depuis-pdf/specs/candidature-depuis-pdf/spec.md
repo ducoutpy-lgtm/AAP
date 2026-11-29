@@ -5,7 +5,7 @@
 Qu'un candidat dépose son dossier PDF et retrouve les champs de la candidature remplis, à relire plutôt qu'à saisir.
 Vérifiable par Monsieur DUCOUT avec un dossier réel.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Fonction de lecture du dossier
 
@@ -46,3 +46,9 @@ SHALL être journalisé dans `coutsIa` avec ses tokens et son coût en euros.
 
 La conversion de la réponse du modèle en champs du formulaire et la vérification du fichier (type, taille) SHALL être
 des fonctions testées par Vitest ; le calcul du coût SHALL être une fonction pure de la fonction serveur.
+
+#### Scenario: Tests de la logique
+
+- WHEN la session lance `npm test` dans `app/`
+- THEN les tests Vitest de la conversion de la réponse du modèle en champs du formulaire et de la vérification du
+  fichier (type, taille) passent.

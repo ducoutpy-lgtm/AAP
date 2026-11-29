@@ -4,6 +4,12 @@
 
 ### Requirement: Supprimer son compte
 
+Un candidat connecté depuis moins de quatre minutes SHALL pouvoir supprimer son compte en confirmant « Supprimer mon
+compte » : les données énumérées au scénario « candidat » SHALL disparaître, et ses candidatures envoyées à un
+financeur inscrit SHALL rester avec `porteurId` « compte-supprime ». Au-delà, l'écran SHALL demander de se
+reconnecter, sans rien supprimer. Les règles SHALL refuser qu'il change sur sa candidature envoyée autre chose que
+`porteurId` vers « compte-supprime ».
+
 #### Scenario: candidat
 - **WHEN** le candidat de test, connecté depuis moins de quatre minutes, confirme « Supprimer mon compte »
 - **THEN** son profil, ses recherches, ses favoris, ses notifications, ses candidatures aux appels importés, son document

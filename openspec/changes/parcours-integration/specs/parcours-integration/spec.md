@@ -5,7 +5,7 @@
 Faire entrer un nouveau compte dans l'application en trois écrans courts, propres au secteur santé et médico-social,
 dont les réponses deviennent son profil. Vérifiable par Monsieur DUCOUT avec un compte de test neuf.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Parcours en trois écrans après l'inscription
 

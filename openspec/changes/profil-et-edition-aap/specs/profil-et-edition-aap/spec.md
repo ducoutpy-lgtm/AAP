@@ -5,7 +5,7 @@
 Permettre à un utilisateur connecté de revoir et corriger son profil, et à un financeur de modifier un appel à projets
 qu'il a créé. Vérifiable par Monsieur DUCOUT avec deux comptes de test (un porteur, un financeur).
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Page Mon profil
 

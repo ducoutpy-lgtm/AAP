@@ -5,7 +5,7 @@
 Guider les quatre premières actions d'un nouveau compte et les cocher automatiquement. Vérifiable par Monsieur DUCOUT
 avec un compte de test porteur et un compte financeur.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Carte Démarrer sur les tableaux de bord
 

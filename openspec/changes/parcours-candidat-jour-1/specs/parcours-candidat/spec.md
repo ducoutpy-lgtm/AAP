@@ -5,7 +5,7 @@
 Qu'un candidat connecté aille de son tableau de bord à une fiche, à une candidature et à son suivi sans page vide ni
 donnée brute. Vérifiable par Monsieur DUCOUT avec son compte candidat de test.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Fiche d'appel lisible
 
@@ -59,3 +59,9 @@ Refusée, avec le nombre par colonne ; chaque carte (titre du projet, appel, dat
 
 Montant lisible, « à qui s'adresse », appels pour un profil, échéances proches et répartition en colonnes SHALL être
 des fonctions sans Firebase, testées par Vitest.
+
+#### Scenario: Tests de la logique
+
+- WHEN la session lance `npm test` dans `app/`
+- THEN les tests Vitest du montant lisible, de « à qui s'adresse », des appels pour un profil, des échéances proches et
+  de la répartition en colonnes passent.

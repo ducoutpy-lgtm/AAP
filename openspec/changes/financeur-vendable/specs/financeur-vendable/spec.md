@@ -5,7 +5,7 @@
 Qu'un financeur comprenne en une page pourquoi payer, et qu'un compte financeur de test tienne une démonstration
 de dix minutes de bout en bout.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Page publique Financeurs
 

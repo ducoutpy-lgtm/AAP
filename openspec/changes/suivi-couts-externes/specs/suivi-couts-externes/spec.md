@@ -5,7 +5,7 @@
 Que l'administrateur voie chaque appel à un service externe payant, ce qu'il a coûté et ce qu'il a rapporté en
 appels qualifiés. Vérifiable par Monsieur DUCOUT sur `/admin/couts-ia`.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Journal unifié
 
@@ -37,3 +37,9 @@ par étape et par modèle.
 
 Les agrégations (par étape, par modèle, par semaine, cumul du mois, coût par fiche) SHALL être des fonctions testées
 par Vitest ; la conversion d'une ligne du journal en document SHALL être testée par pytest.
+
+#### Scenario: Tests de la logique
+
+- WHEN la session lance `npm test` dans `app/` puis les tests pytest
+- THEN les tests Vitest des agrégations (par étape, par modèle, par semaine, cumul du mois, coût par fiche) et le test
+  pytest de la conversion d'une ligne du journal en document passent.

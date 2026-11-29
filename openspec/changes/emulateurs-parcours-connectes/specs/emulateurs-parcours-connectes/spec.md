@@ -5,7 +5,7 @@
 Que la session puisse jouer les parcours connectés (candidat, financeur, administrateur) sur le PC, sans toucher au
 vrai projet Firebase.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Application sur émulateurs
 

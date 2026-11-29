@@ -5,7 +5,7 @@
 Qu'aucune page ne soit une impasse : un menu, un retour, un pied de page partout ; un accueil qui fait choisir son
 profil ; des pages publiques qui existent. Vérifiable par Monsieur DUCOUT sans compte, puis avec ses comptes de test.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: En-tête public sur toutes les pages
 
@@ -81,3 +81,9 @@ enregistre la demande, avec les coordonnées d'ARCADIA SASU à côté. Aucun lie
 
 La liste des entrées par rôle SHALL être une fonction sans React ni Firebase, testée par Vitest (une entrée Tableau
 de bord en tête, aucune adresse en double, Support et Paramètres présents pour chaque rôle).
+
+#### Scenario: Tests des menus
+
+- WHEN la session lance `npm test` dans `app/`
+- THEN les tests Vitest de la liste des entrées par rôle passent : une entrée Tableau de bord en tête, aucune adresse
+  en double, Support et Paramètres présents pour chaque rôle.

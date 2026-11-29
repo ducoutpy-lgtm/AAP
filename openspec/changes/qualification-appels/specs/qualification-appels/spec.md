@@ -5,7 +5,7 @@
 Que chaque appel visible dise à qui il s'adresse, son type, ce qu'il finance, quand il ouvre et quelles pièces il
 attend, et que le candidat puisse filtrer dessus. Vérifiable par Monsieur DUCOUT sur vingt fiches tirées au sort.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Qualification à choix fermés
 
@@ -60,3 +60,8 @@ date d'ouverture ; « Enregistrer » SHALL écrire `qualification` au nom de Mon
 ### Requirement: Vérification humaine
 
 Sur vingt fiches tirées au sort, Monsieur DUCOUT SHALL confirmer les destinataires d'au moins dix-huit.
+
+#### Scenario: Relecture de vingt fiches
+
+- WHEN Monsieur DUCOUT relit les destinataires de vingt fiches tirées au sort
+- THEN il confirme les destinataires d'au moins dix-huit d'entre elles.
