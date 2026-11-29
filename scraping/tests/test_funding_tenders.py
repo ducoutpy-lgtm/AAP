@@ -4,6 +4,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import funding_tenders as ft  # noqa: E402
 
@@ -88,3 +90,24 @@ def test_lecture_triee_par_identifiant():
 def test_budget_absent_ou_illisible():
     fiche = ft.fiche_depuis_resultat(resultat("HORIZON-HLTH-2027-01-DISEASE-09", budgetOverview=["pas du json"]), "x", AUJOURDHUI)
     assert fiche["montant_min"] is None and fiche["montant_max"] is None
+
+
+def test_ecriture_coupee_laisse_l_ancien_fichier(tmp_path, monkeypatch):
+    """Une coupure pendant l'écriture laissait un fichier tronqué : la relance suivante ne pouvait plus le relire ni en
+    reprendre la qualification. Écriture dans un fichier temporaire, puis remplacement d'un coup (point 4, choix D11)."""
+    lecture = tmp_path / "resultats.json"
+    lecture.write_text(json.dumps([resultat("HORIZON-HLTH-2027-01-CARE-02")]), encoding="utf-8")
+    sortie = tmp_path / "results" / "funding_tenders.json"
+    sortie.parent.mkdir()
+    sortie.write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(ft, "SORTIE", sortie)
+    monkeypatch.setattr(sys, "argv", ["funding_tenders.py", "--fichier", str(lecture)])
+    ecrire = Path.write_text
+
+    def coupure(self, texte, *a, **k):
+        ecrire(self, texte[: len(texte) // 2], *a, **k)
+        raise OSError("coupure de courant simulée")
+    monkeypatch.setattr(Path, "write_text", coupure)
+    with pytest.raises(OSError):
+        ft.main()
+    assert json.loads(sortie.read_text(encoding="utf-8")) == []

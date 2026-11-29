@@ -18,13 +18,12 @@ from __future__ import annotations
 import argparse
 import csv
 import io
-import json
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 import httpx
-from fichiers_resultats import _charger_liste
+from fichiers_resultats import _charger_liste, _ecrire_json
 from schema import AapNormalized
 from utils import DEFAULT_HTTP_HEADERS, ensure_utf8_stdout
 
@@ -137,7 +136,7 @@ def main() -> int:
     fiches = conserver_enrichissements(fiches, _charger_liste(SORTIE))
     r = resume(fiches, date.today())
     SORTIE.parent.mkdir(exist_ok=True)
-    SORTIE.write_text(json.dumps(fiches, ensure_ascii=False, indent=2), encoding="utf-8")
+    _ecrire_json(SORTIE, fiches)  # fichier temporaire puis remplacement : une coupure laisse l'ancien intact
     reprises = sum(1 for f in fiches if f["scrape_metadata"].get("champ"))
     print(f"{len(lignes)} lignes lues, {r['fiches']} fiches écrites ({len(lignes) - r['fiches']} ignorées), "
           f"{r['ouvertes']} encore ouvertes, {reprises} avec leur champ repris -> {SORTIE.relative_to(ICI)}")

@@ -4,6 +4,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import portail_recherche as pr  # noqa: E402
 
@@ -88,3 +90,20 @@ def test_veille_garde_les_enrichissements_du_fichier_existant(tmp_path, monkeypa
     fiches = json.loads(sortie.read_text(encoding="utf-8"))
     assert len(fiches) == 2 and fiches[0]["scrape_metadata"]["champ"] == "sante"
     assert fiches[0]["scrape_metadata"]["qualification"] == {"type_appel": "appel-a-projets"}
+
+
+def test_ecriture_coupee_laisse_l_ancien_fichier(tmp_path, monkeypatch):
+    """Une coupure pendant l'écriture (veille arrêtée, courant coupé) laissait un fichier tronqué, illisible lundi
+    suivant : écriture dans un fichier temporaire, puis remplacement d'un coup (point 4, choix D11)."""
+    sortie = _lancer(tmp_path, monkeypatch)
+    sortie.parent.mkdir()
+    sortie.write_text("[]", encoding="utf-8")
+    ecrire = Path.write_text
+
+    def coupure(self, texte, *a, **k):
+        ecrire(self, texte[: len(texte) // 2], *a, **k)
+        raise OSError("coupure de courant simulée")
+    monkeypatch.setattr(Path, "write_text", coupure)
+    with pytest.raises(OSError):
+        pr.main()
+    assert json.loads(sortie.read_text(encoding="utf-8")) == []

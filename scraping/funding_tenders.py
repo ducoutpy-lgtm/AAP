@@ -21,6 +21,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import httpx
+from fichiers_resultats import _ecrire_json
 from schema import AapNormalized
 from utils import DEFAULT_HTTP_HEADERS, ensure_utf8_stdout
 
@@ -194,7 +195,7 @@ def main() -> int:
     fiches = conserver_enrichissements(fiches, anciennes)
     r = resume(fiches, aujourdhui)
     SORTIE.parent.mkdir(exist_ok=True)
-    SORTIE.write_text(json.dumps(fiches, ensure_ascii=False, indent=2), encoding="utf-8")
+    _ecrire_json(SORTIE, fiches)  # fichier temporaire puis remplacement : une coupure laisse l'ancien intact
     print(f"{len(resultats)} résultats lus, {r['fiches']} appels de santé retenus, dont {r['ouvertes']} ouverts "
           f"-> {SORTIE.name}")
     for financeur, n in sorted(r["par_financeur"].items(), key=lambda x: -x[1]):
