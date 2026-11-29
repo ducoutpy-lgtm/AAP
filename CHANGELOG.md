@@ -32,6 +32,9 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
   listés dans la recherche des candidats) ; sinon « En attente de contrôle » avec la phrase « Visible des candidats
   après le contrôle de l'administrateur. », ou « À corriger » avec le commentaire de l'administrateur ; compteur du
   tableau de bord et filtre « Publiés » alignés (fonction pure `presentationEtatAppel`, `a17e6ea`, `2991449`).
+- Tableau de bord du financeur : « Prochaine échéance » ne retient plus un appel publié en attente de contrôle ou à
+  corriger, invisible des candidats ; même règle que « Publié » (`resumeFinanceur`, `bdb07f1`). Les autres indicateurs
+  de la page ont été relus : aucun ne compte un appel non contrôlé comme visible.
 
 ### Modifié (2026-11-29 soir, pistes des dix diagnostics types, choix par défaut D19)
 - Règle de sélection partagée (diagnostic, filtre « Adaptés à votre structure », recommandations) : « autre » parmi les

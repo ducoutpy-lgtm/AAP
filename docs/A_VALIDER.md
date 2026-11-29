@@ -79,7 +79,9 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
   des candidats après le contrôle de l'administrateur. »), ou « À corriger » (validation `a_corriger`) avec le
   commentaire de l'administrateur s'il existe ; même règle pour le compteur du tableau de bord et le filtre « Publiés »
   de Mes appels, où les appels en attente ne restent visibles que sous « Tous » (`a17e6ea`, `2991449`), et, depuis la
-  relecture adverse du 29/11 au soir, pour le badge « N publiés » de la page Statistiques du financeur. Un appel
+  relecture adverse du 29/11 au soir, pour le badge « N publiés » de la page Statistiques du financeur et pour
+  l'indicateur « Prochaine échéance » du tableau de bord (`bdb07f1` : un appel en attente de contrôle ou à corriger,
+  même plus proche, n'est plus retenu ; les autres indicateurs de la page relus, aucun autre écart). Un appel
   publié sans bloc de validation (saisi avant le lot 1.2), jusqu'ici « Publié », passe « En attente de contrôle » : il
   n'apparaît pas dans la recherche, mais le bouton « Valider et publier » ne le traite pas
   (`scripts/valider_publiees_sans_bloc.py` lui ajoute le bloc). Le motif d'un rejet reste non montré au financeur ;
