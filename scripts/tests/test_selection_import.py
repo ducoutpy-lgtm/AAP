@@ -1,18 +1,63 @@
 """Tests de l'import pour le changement selection-des-appels (2026-11-26) : marchés publics et pages bloquées ignorés,
 hors champ écarté d'office, relais jamais affichés comme financeurs, corrections de la relecture conservées.
-Registre et référentiel réels (Medicen, Biotech Santé Bretagne, Cancéropôle CLARA y figurent). Aucun Firestore."""
+Petit registre et petite table de financeurs recopiés des vrais fichiers (entrées du 2026-11-29), appliqués à chaque
+test : un changement de registre.json ou de financeurs.json ne fait plus échouer ces tests (note du 2026-11-29,
+constat 10, même procédé que test_import_to_firestore.py). Aucun Firestore."""
 import json
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+import pytest
+
 RACINE = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(RACINE / "scripts"))
 sys.path.insert(0, str(RACINE / "scraping"))
+import financeurs  # noqa: E402
 import import_to_firestore as imp  # noqa: E402
 
 MAINTENANT = datetime(2026, 11, 26, 12, 0, tzinfo=timezone.utc)
 AUJOURDHUI = date(2026, 11, 26)
+
+
+def _relais(ident, nom, categorie="autre", perimetre="sante"):
+    return {"id": ident, "nom": nom, "categorie": categorie, "perimetre": perimetre, "connecteur": "", "relais": True}
+
+
+# Entrées recopiées de scraping/sources/registre.json et financeurs.json. Constantes du module et non tables refaites à
+# chaque test : financeurs._index garde son calcul en cache selon id(table). « Rhône » est la concurrente du départage
+# de Lyonbiopôle : nom d'un seul mot d'une collectivité, présent dans la parenthèse, qui ne doit pas être pris pour le
+# financeur cité (un lieu, pas un financeur).
+REGISTRE = [
+    _relais("medicen-paris-region", "Medicen Paris Region – appels à projets"),
+    _relais("biotech-sante-bretagne", "Biotech Santé Bretagne – appels à projets"),
+    _relais("atlanpole-biotherapies-regionaux",
+            "Atlanpole Biotherapies – appels à projets régionaux (Pays de la Loire, Bretagne, Centre-Val de Loire)"),
+    _relais("lyonbiopole", "Lyonbiopôle Auvergne-Rhône-Alpes – appels à projets"),
+    _relais("canceropole-clara", "Cancéropôle Lyon Auvergne Rhône-Alpes (CLARA) – appels à projets", "etablissement"),
+    _relais("gerontopole-aura", "Gérontopôle Auvergne-Rhône-Alpes – actualités", perimetre="medico-social"),
+    _relais("pole-gerontologie-innovation-bfc",
+            "Pôle de Gérontologie et d'Innovation Bourgogne-Franche-Comté – actualités", perimetre="medico-social"),
+    _relais("kozh-ensemble-gerontopole-bretagne",
+            "Kozh Ensemble, gérontopôle de Bretagne – veille sur les appels à projets", perimetre="medico-social"),
+    _relais("eurasante", "Eurasanté – appels à projets"),
+]
+EMETTEURS = financeurs.index_emetteurs(REGISTRE)
+FINANCEURS = {
+    "conseil-regional-auvergne-rhone-alpes": {"nom": "Conseil régional Auvergne-Rhône-Alpes", "categorie": "collectivite",
+                                              "alias": ["Conseil régional Auvergne-Rhône-Alpes", "conseil regional ara",
+                                                        "conseil regional aura"]},
+    "conseil-regional-bretagne": {"nom": "Conseil régional Bretagne", "categorie": "collectivite",
+                                  "alias": ["Conseil régional Bretagne"]},
+    "rhone-appels-a-candidatures-prevention": {"nom": "Rhône", "categorie": "collectivite",
+                                               "alias": ["Rhône", "Rhône – appels à candidatures prévention"]},
+}
+
+
+@pytest.fixture(autouse=True)
+def _tables_du_test(monkeypatch):
+    monkeypatch.setattr(imp, "EMETTEURS", EMETTEURS)
+    monkeypatch.setattr(imp, "FINANCEURS", FINANCEURS)
 
 
 def _item(titre, financeur, url, source, **meta):
@@ -169,21 +214,19 @@ def test_fiche_relue_apres_page_bloquee_repart_avec_son_nouveau_contenu():
 
 
 def test_relais_d_une_meme_famille_distingues():
-    import financeurs
-    aura = imp.EMETTEURS["gerontopole-aura"]
-    assert financeurs.financeur_d_un_relais("Gérontopôle Sud", "Appel à projets", aura, imp.FINANCEURS) is None
-    bfc = imp.EMETTEURS["pole-gerontologie-innovation-bfc"]
-    assert financeurs.financeur_d_un_relais("Pôle emploi Bourgogne-Franche-Comté", "Appel", bfc, imp.FINANCEURS) is None
-    kozh = imp.EMETTEURS["kozh-ensemble-gerontopole-bretagne"]
+    aura = EMETTEURS["gerontopole-aura"]
+    assert financeurs.financeur_d_un_relais("Gérontopôle Sud", "Appel à projets", aura, FINANCEURS) is None
+    bfc = EMETTEURS["pole-gerontologie-innovation-bfc"]
+    assert financeurs.financeur_d_un_relais("Pôle emploi Bourgogne-Franche-Comté", "Appel", bfc, FINANCEURS) is None
+    kozh = EMETTEURS["kozh-ensemble-gerontopole-bretagne"]
     assert financeurs.est_le_relais("Gérontopôle de Bretagne Kozh Ensemble", "kozh-ensemble-gerontopole-bretagne", kozh["nom"])
 
 
 def test_porte_par_ne_fabrique_pas_de_financeur():
-    eura = imp.EMETTEURS["eurasante"]
-    import financeurs
+    eura = EMETTEURS["eurasante"]
     nom = financeurs.financeur_d_un_relais(
         "Eurasanté – appels à projets (appel porté par le département de recherche clinique du CHU de Lille)",
-        "Appel à projets", eura, imp.FINANCEURS)
+        "Appel à projets", eura, FINANCEURS)
     assert nom == "Financeur à préciser (relayé par Eurasanté)"
 
 
@@ -196,11 +239,10 @@ def test_l_import_ne_donne_pas_financeur_a_preciser_a_une_fiche_relue():
 
 
 def test_tete_du_nom_coupee_a_la_virgule():
-    import financeurs
-    lyon = imp.EMETTEURS["lyonbiopole"]
+    lyon = EMETTEURS["lyonbiopole"]
     nom = "Lyonbiopôle Auvergne-Rhône-Alpes (appels à projets), dans le cadre du Programme régional FEDER/FSE+"
     assert financeurs.est_le_relais(nom, "lyonbiopole", lyon["nom"])
-    assert financeurs.financeur_d_un_relais(nom, "Projets collaboratifs", lyon, imp.FINANCEURS).startswith("Financeur à préciser")
+    assert financeurs.financeur_d_un_relais(nom, "Projets collaboratifs", lyon, FINANCEURS).startswith("Financeur à préciser")
 
 
 # ---------------------------------------------------------------- encart répété (changement encart-repete, 2026-11-29)
