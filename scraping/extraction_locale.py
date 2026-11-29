@@ -200,13 +200,22 @@ def rubriques(ids: set[str] | None = None) -> list[dict]:
 
 
 def liens_par_source(sources: list[dict], pdf: bool = False) -> dict[str, list[dict]]:
-    """Liens web uniques de chaque source, dans l'ordre de traitement (une adresse va à la première source)."""
-    vus: set[str] = set()
-    resultat: dict[str, list[dict]] = {}
+    """Liens web uniques de chaque source, dans l'ordre de traitement : une adresse va à la première source où elle est
+    encore en ligne (absences 0) ou déjà collectée, à défaut à la première où elle figure. Avant, elle allait à la
+    première source même disparue de sa page et jamais collectée : liens_a_collecter l'y écartait, et une source suivante
+    qui l'affiche encore ne la recevait jamais (relecture de la note du 2026-11-29, constat 1)."""
+    tous: dict[str, list[dict]] = {}
     for s in sources:
         donnees = echantillon._charger_ou_signaler(DOSSIER / s["id"] / "liens.json")  # absent ou coupé : aucun lien
-        liens = donnees["liens"] if donnees is not None else []
-        resultat[s["id"]] = liens_web(liens, vus, pdf)
+        tous[s["id"]] = donnees["liens"] if donnees is not None else []
+
+    def tenu(sid: str, lien: dict) -> bool:
+        return int(lien.get("absences") or 0) == 0 or (DOSSIER / sid / "fiches" / nom_fiche(lien["href"])).exists()
+
+    vus: set[str] = set()
+    resultat = {sid: liens_web([l for l in liens if tenu(sid, l)], vus, pdf) for sid, liens in tous.items()}
+    for sid, liens in tous.items():
+        resultat[sid] += liens_web([l for l in liens if not tenu(sid, l)], vus, pdf)
     return resultat
 
 

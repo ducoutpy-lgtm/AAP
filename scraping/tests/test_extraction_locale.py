@@ -172,6 +172,28 @@ def test_liens_par_source_saute_un_liens_json_coupe(tmp_path, monkeypatch):
         "s0": [], "s1": [{"href": "https://x/a", "texte": "A"}]}
 
 
+def test_un_lien_disparu_de_la_premiere_source_et_jamais_collecte_va_a_la_source_qui_l_affiche(tmp_path, monkeypatch):
+    """Relecture de la note du 2026-11-29, constat 1 : une adresse partagée allait à la première source même disparue de
+    sa page (absences >= 1) ; liens_a_collecter l'y écartait et la source suivante, qui l'affiche encore, ne la recevait
+    jamais. Un lien disparu mais déjà collecté reste à la première source : il n'est pas relu ailleurs."""
+    monkeypatch.setattr(extraction_locale, "DOSSIER", tmp_path)
+    liens = {"a": [{"href": "https://x/jamais-lu", "absences": 2}, {"href": "https://x/deja-lu", "absences": 1},
+                   {"href": "https://x/vivant"}],
+             "b": [{"href": "https://x/jamais-lu", "absences": 0}, {"href": "https://x/deja-lu", "absences": 0},
+                   {"href": "https://x/vivant"}]}
+    for sid, contenu in liens.items():
+        (tmp_path / sid / "fiches").mkdir(parents=True)
+        (tmp_path / sid / "liens.json").write_text(json.dumps({"liens": contenu}), encoding="utf-8")
+    (tmp_path / "a" / "fiches" / extraction_locale.nom_fiche("https://x/deja-lu")).write_text("texte", encoding="utf-8")
+    par_source = extraction_locale.liens_par_source([{"id": "a"}, {"id": "b"}])
+    a_lire = {sid: [l["href"] for l in extraction_locale.liens_a_collecter(l, {}, "2026-11-30")]
+              for sid, l in par_source.items()}
+    assert a_lire == {"a": ["https://x/vivant"], "b": ["https://x/jamais-lu"]}
+    # Chaque adresse reste comptée une fois (bilan : adresses uniques)
+    assert sorted(l["href"] for ls in par_source.values() for l in ls) == [
+        "https://x/deja-lu", "https://x/jamais-lu", "https://x/vivant"]
+
+
 def _veille_locale_simulee(tmp_path, monkeypatch, en_panne: set[str]):
     """Lance extraction_locale.main (--extraire --sans-pdf) sur deux textes, le vrai echantillon.extraire et un faux
     Ollama : délai dépassé pour les adresses de en_panne, refus (« pas un appel ») pour les autres."""
