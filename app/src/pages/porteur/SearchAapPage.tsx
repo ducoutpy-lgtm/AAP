@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { lienSur } from '../../utils/liens';
 import { addDoc, collection, query, where, orderBy, getDocs, doc, getDoc, Timestamp } from 'firebase/firestore';
@@ -72,6 +72,13 @@ export default function SearchAapPage() {
   // survit au rechargement ; l'état React est dérivé des paramètres, chaque changement réécrit l'adresse sans empiler
   // d'historique.
   const [searchParams, setSearchParams] = useSearchParams();
+  // Dernière adresse connue, lue par les deux effets du compte (journal et profil) au lieu d'être listée dans leurs
+  // dépendances : ils ne courent qu'à l'ouverture et au changement de compte, les rejouer à chaque frappe journaliserait
+  // chaque filtre et écraserait les filtres choisis. setSearchParams change avec l'adresse (react-router), d'où sa place ici
+  const adresse = useRef({ searchParams, setSearchParams });
+  useEffect(() => {
+    adresse.current = { searchParams, setSearchParams };
+  });
   const filters: FiltresRecherche = filtresDepuisParams(searchParams);
   const searchTerm = filters.q;
   // Première arrivée après une inscription par le diagnostic de l'accueil (changement diagnostic-public, tâche 6.1) :
@@ -96,7 +103,8 @@ export default function SearchAapPage() {
   // Marque retirée de l'historique une fois lue : un rechargement ou un retour arrière ne réaffiche pas le message
   useEffect(() => {
     if (premiereArrivee) navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
-    // au montage seulement : la marque n'est lue qu'une fois
+    // Effet joué une seule fois, au montage (désactivation volontaire) : la marque ne se lit qu'à l'arrivée ; lister
+    // premiereArrivee, location et navigate le rejouerait à chaque changement de l'adresse
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Onglet « Consultées » : dernières fiches ouvertes sur ce navigateur
@@ -170,19 +178,21 @@ export default function SearchAapPage() {
     }
   };
 
-  // Journal des actions (suivi-testeurs) : une ligne « recherche » par ouverture de la page, avec les filtres d'arrivée
+  // Journal des actions (suivi-testeurs) : une ligne « recherche » par ouverture de la page, avec les filtres d'arrivée ;
+  // à l'ouverture et au changement de compte seulement (identifiant et type du compte, pas les objets, dont l'identité
+  // change à chaque relecture du profil)
+  const uid = currentUser?.uid;
+  const typeCompte = userProfile?.userType;
   useEffect(() => {
-    if (currentUser && userProfile)
+    if (uid && typeCompte)
       journaliser(
-        currentUser.uid,
-        userProfile.userType,
+        uid,
+        typeCompte,
         'recherche',
         '',
-        libelleFiltres(etiquettesActives(filtresDepuisParams(searchParams))),
+        libelleFiltres(etiquettesActives(filtresDepuisParams(adresse.current.searchParams))),
       );
-    // à l'ouverture et au changement de compte seulement
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentUser?.uid, userProfile?.uid]);
+  }, [uid, typeCompte]);
   // Filtres communs avec le courriel du lundi (alertes-recherches-sauvegardees) : utils/recherche.ts. Sans choix de
   // statut, les appels clos sont masqués ; une fiche sans montant n'est pas écartée par les montants.
   // Avec « Adaptés à votre structure », rien n'est montré avant la lecture du profil : la liste ne passe pas par tous les
@@ -206,6 +216,8 @@ export default function SearchAapPage() {
       if (userProfile) setProfilIllisible(true);
       return;
     }
+    // Adresse lue au lancement de l'effet, comme les valeurs du rendu qui l'a déclenché
+    const { searchParams: parametres, setSearchParams: ecrireParametres } = adresse.current;
     getDoc(doc(db, 'porteurProfiles', currentUser.uid))
       .then((snap) => {
         const region = filtresDepuisProfil(snap.data() as PorteurProfile | undefined).territory ?? '';
@@ -215,15 +227,15 @@ export default function SearchAapPage() {
         setProfilIllisible(profil === null);
         // Arrivée sans filtre : la recherche part du profil (retour de Monsieur DUCOUT du 2026-10-20 : « je devrais
         // n'avoir que ceux qui me concernent ») ; les étiquettes restent retirables d'une croix
-        if (region && searchParams.toString() === '')
-          setSearchParams(paramsDepuisFiltres({ ...FILTRES_VIDES, territory: region }), { replace: true });
+        if (region && parametres.toString() === '')
+          ecrireParametres(paramsDepuisFiltres({ ...FILTRES_VIDES, territory: region }), { replace: true });
       })
       .catch((err) => {
         console.error('Profil porteur non lu :', err);
         setProfilIllisible(true);
       });
-    // Au montage et au changement de compte seulement : rejouer à chaque frappe écraserait les filtres choisis
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Au montage et au changement de compte seulement : rejouer à chaque frappe écraserait les filtres choisis (l'adresse
+    // est lue par la référence ci-dessus)
   }, [currentUser, userProfile]);
 
   const initialiserAuProfil = () => setFilters({ ...filters, territory: regionProfil });
