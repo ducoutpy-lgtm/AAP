@@ -18,19 +18,12 @@ module.exports = {
   ],
   parser: '@typescript-eslint/parser',
   plugins: ['react-refresh'],
+  // react-hooks/exhaustive-deps (avertissement de plugin:react-hooks/recommended) s'applique a toute l'application
+  // depuis le 2026-11-29 (point 16 du plan niveau A, tache 4.3) : elle etait coupee pour une vingtaine de pages d'avril
+  // dont les fonctions de chargement etaient redefinies a chaque rendu. Ces fonctions passent desormais par useCallback,
+  // les listes filtrees par useMemo ; une desactivation n'est gardee que pour un effet joue une seule fois au montage,
+  // avec un commentaire qui dit pourquoi.
   rules: {
     'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
   },
-  // Pages d'avril 2026 degelees le 2026-10-19 : leurs fonctions de chargement sont redefinies a chaque rendu, les
-  // lister dans useEffect relancerait l'effet en boucle (meme motif que les commentaires de SearchAapPage et
-  // ManageAAPsPage). La regle est coupee pour ces fichiers plutot que de poser quinze commentaires identiques.
-  overrides: [
-    {
-      files: ['src/pages/common/*.tsx', 'src/pages/financeur/*.tsx', 'src/pages/profile/*.tsx',
-              'src/pages/porteur/PorteurDashboard.tsx', 'src/pages/porteur/ApplicationFormPage.tsx',
-              'src/pages/porteur/MyApplicationsPage.tsx', 'src/pages/porteur/RecommendationsPage.tsx',
-              'src/pages/porteur/SavedSearchesPage.tsx', 'src/pages/admin/GlobalStatisticsPage.tsx'],
-      rules: { 'react-hooks/exhaustive-deps': 'off' },
-    },
-  ],
 };
