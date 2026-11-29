@@ -1,8 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import {
+  collection,
+  getCountFromServer,
+  getDocs,
+  query,
+  where,
+  type QueryFieldFilterConstraint,
+} from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import type { AapAvecId, Application, User } from '../../types';
+import type { User } from '../../types';
 import { enDate } from '../../utils/dates';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -32,6 +39,10 @@ interface MonthlyData {
   applications: number;
   revenue: number;
 }
+
+// Nombre de documents d'une collection qui passent des filtres, compté par Firestore sans les télécharger
+const compter = async (nom: string, ...filtres: QueryFieldFilterConstraint[]) =>
+  (await getCountFromServer(query(collection(db, nom), ...filtres))).data().count;
 
 export default function GlobalStatisticsPage() {
   const navigate = useNavigate();
@@ -64,17 +75,27 @@ export default function GlobalStatisticsPage() {
         return !!createdAt && createdAt >= firstDayOfMonth;
       }).length;
 
-      // Load AAPs
-      const aapsSnapshot = await getDocs(collection(db, 'aap'));
-      const aaps = aapsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) as AapAvecId[];
-      const publishedAaps = aaps.filter((a) => a.status === 'published').length;
-
-      // Load applications
-      const applicationsSnapshot = await getDocs(collection(db, 'applications'));
-      const applications = applicationsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) as (Application & {
-        id: string;
-      })[];
-      const acceptedApplications = applications.filter((a) => a.status === 'accepted').length;
+      // Appels et candidatures comptés par agrégat (note du 2026-11-29, point 1, quota de 50 000 lectures par jour) : la
+      // page lisait toutes les fiches (un millier) et toutes les candidatures pour les compter. Un comptage est facturé
+      // une lecture par tranche de 1 000 documents. Six derniers mois : date de création de la fiche, date d'envoi de la
+      // candidature, entre le 1er du mois (inclus) et le 1er du mois suivant (exclu) ; filtres sur un seul champ, servis
+      // par les index simples. Les comptes restent lus : le taux de conversion (abonné actif avec une offre) ne se
+      // compte pas sans index composé.
+      const mois = Array.from({ length: 6 }, (_, i) => ({
+        debut: new Date(now.getFullYear(), now.getMonth() - 5 + i, 1),
+        fin: new Date(now.getFullYear(), now.getMonth() - 4 + i, 1),
+      }));
+      const parMois = (nom: string, champ: string) =>
+        Promise.all(mois.map(({ debut, fin }) => compter(nom, where(champ, '>=', debut), where(champ, '<', fin))));
+      const [totalAaps, publishedAaps, totalApplications, acceptedApplications, aapsParMois, applicationsParMois] =
+        await Promise.all([
+          compter('aap'),
+          compter('aap', where('status', '==', 'published')),
+          compter('applications'),
+          compter('applications', where('status', '==', 'accepted')),
+          parMois('aap', 'createdAt'),
+          parMois('applications', 'submittedAt'),
+        ]);
 
       // Load payments
       const paymentsSnapshot = await getDocs(query(collection(db, 'payments'), where('status', '==', 'succeeded')));
@@ -102,9 +123,9 @@ export default function GlobalStatisticsPage() {
         totalPorteurs,
         totalFinanceurs,
         newUsersThisMonth,
-        totalAaps: aaps.length,
+        totalAaps,
         publishedAaps,
-        totalApplications: applications.length,
+        totalApplications,
         acceptedApplications,
         activeSubscriptions,
         trialSubscriptions,
@@ -124,15 +145,8 @@ export default function GlobalStatisticsPage() {
           return !!date && date >= monthDate && date < nextMonthDate;
         }).length;
 
-        const monthAaps = aaps.filter((a) => {
-          const date = enDate(a.createdAt);
-          return !!date && date >= monthDate && date < nextMonthDate;
-        }).length;
-
-        const monthApplications = applications.filter((a) => {
-          const date = enDate(a.submittedAt);
-          return !!date && date >= monthDate && date < nextMonthDate;
-        }).length;
+        const monthAaps = aapsParMois[5 - i];
+        const monthApplications = applicationsParMois[5 - i];
 
         const monthRevenue =
           payments

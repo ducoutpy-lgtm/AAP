@@ -1,6 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { collection, query, getDocs, where, orderBy, limit } from 'firebase/firestore';
+import {
+  collection,
+  query,
+  getDocs,
+  getCountFromServer,
+  where,
+  orderBy,
+  limit,
+  type QueryFieldFilterConstraint,
+} from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -30,6 +39,10 @@ interface RecentActivity {
   status?: string;
 }
 
+// Nombre de documents d'une collection qui passent des filtres d'égalité, compté par Firestore sans les télécharger
+const compter = async (nom: string, ...filtres: QueryFieldFilterConstraint[]) =>
+  (await getCountFromServer(query(collection(db, nom), ...filtres))).data().count;
+
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const [stats, setStats] = useState<DashboardStats>({
@@ -55,26 +68,36 @@ export default function AdminDashboard() {
   const loadDashboardData = async () => {
     setErreurChargement(false);
     try {
-      // Load users
-      const usersSnapshot = await getDocs(collection(db, 'users'));
-      const users = usersSnapshot.docs.map((doc) => doc.data());
-
-      const totalPorteurs = users.filter((u) => u.userType === 'porteur').length;
-      const totalFinanceurs = users.filter((u) => u.userType === 'financeur').length;
-      const activeSubscriptions = users.filter((u) => u.subscriptionStatus === 'active').length;
-      const trialUsers = users.filter((u) => u.subscriptionStatus === 'trial').length;
-
-      // Load AAPs
-      const aapSnapshot = await getDocs(collection(db, 'aap'));
-      const aapDocs = aapSnapshot.docs.map((d) => d.data());
-      const aapPublies = aapDocs.filter((a) => a.status === 'published').length;
-      const aControler = aapDocs.filter(
-        (a) =>
-          a.status !== 'archived' && (a.validation?.statut === 'proposee' || a.validation?.statut === 'a_corriger'),
-      ).length;
-
-      // Load applications
-      const applicationsSnapshot = await getDocs(collection(db, 'applications'));
+      // Compteurs par agrégat (note du 2026-11-29, point 1, quota de 50 000 lectures par jour) : la page lisait tous les
+      // comptes, toutes les fiches (un millier) et toutes les candidatures pour les compter. Un comptage est facturé une
+      // lecture par tranche de 1 000 documents. Filtres d'égalité seulement (« == », « in ») : Firestore les sert en
+      // fusionnant ses index simples, comme la requête des recommandations (statut et validation) ; aucun index composé
+      // ajouté. Fiches à contrôler : proposées ou à corriger, moins les archivées.
+      const aControlerStatuts = ['proposee', 'a_corriger'];
+      const [
+        totalUsers,
+        totalPorteurs,
+        totalFinanceurs,
+        activeSubscriptions,
+        trialUsers,
+        totalAap,
+        aapPublies,
+        proposeesOuACorriger,
+        dontArchivees,
+        totalApplications,
+      ] = await Promise.all([
+        compter('users'),
+        compter('users', where('userType', '==', 'porteur')),
+        compter('users', where('userType', '==', 'financeur')),
+        compter('users', where('subscriptionStatus', '==', 'active')),
+        compter('users', where('subscriptionStatus', '==', 'trial')),
+        compter('aap'),
+        compter('aap', where('status', '==', 'published')),
+        compter('aap', where('validation.statut', 'in', aControlerStatuts)),
+        compter('aap', where('status', '==', 'archived'), where('validation.statut', 'in', aControlerStatuts)),
+        compter('applications'),
+      ]);
+      const aControler = proposeesOuACorriger - dontArchivees;
 
       // Load payments for revenue calculation
       const paymentsSnapshot = await getDocs(query(collection(db, 'payments'), where('status', '==', 'succeeded')));
@@ -84,13 +107,13 @@ export default function AdminDashboard() {
         }, 0) / 100; // Convert from cents to euros
 
       setStats({
-        totalUsers: usersSnapshot.size,
+        totalUsers,
         aapPublies,
         aControler,
         totalPorteurs,
         totalFinanceurs,
-        totalAap: aapSnapshot.size,
-        totalApplications: applicationsSnapshot.size,
+        totalAap,
+        totalApplications,
         activeSubscriptions,
         trialUsers,
         revenue,

@@ -1,7 +1,8 @@
 // Pages connectées jamais rendues en test (troisième passe du plan niveau A, point 20, tâche 5.3, 2026-11-29) : le
 // tableau de bord de l'administrateur. Rendu nominal (comptes, appels, fiches à contrôler, revenus et activité récente
 // calculés d'après les données lues) et lecture en échec (message et « Réessayer », pas des compteurs à zéro ni
-// « Aucune activité récente »). Firestore est remplacé par une doublure.
+// « Aucune activité récente »). Firestore est remplacé par une doublure. Quota de lectures (note du 2026-11-29, point 1) :
+// la doublure note chaque lecture de documents sans limite, les compteurs passent par getCountFromServer.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -10,40 +11,61 @@ const etat = vi.hoisted(() => ({
   donnees: {} as Record<string, Record<string, unknown>[]>,
   enPanne: false,
   lectures: 0,
+  // Collections lues par getDocs sans limite (chaque document lu compte dans le quota) et comptages par agrégat
+  sansLimite: [] as string[],
+  comptages: 0,
 }));
 vi.mock('../../config/firebase', () => ({ db: {} }));
 // collection rend le nom de la collection, query le nom et ses contraintes : getDocs répond les documents de
 // etat.donnees pour ce nom, filtrés (where « == »), triés (orderBy, sur une date) et limités (limit) comme Firestore.
 // Relecture adverse du 2026-11-29 : la doublure ignorait ces contraintes, la perte du filtre des paiements réussis ou un
-// tri inversé de l'activité récente passaient sans qu'aucun test échoue.
+// tri inversé de l'activité récente passaient sans qu'aucun test échoue. getCountFromServer compte les mêmes documents
+// (filtres « == » et « in »), sans les lire.
 type Contrainte =
   | { type: 'where'; champ: string; op: string; valeur: unknown }
   | { type: 'orderBy'; champ: string; sens: string }
   | { type: 'limit'; n: number };
+type Requete = string | { nom: string; contraintes: Contrainte[] };
+const temps = (v: unknown) => (v as { toDate?: () => Date } | undefined)?.toDate?.().getTime() ?? 0;
+// Champ éventuellement imbriqué (« validation.statut »)
+const valeur = (d: Record<string, unknown>, champ: string) =>
+  champ.split('.').reduce<unknown>((v, cle) => (v as Record<string, unknown> | undefined)?.[cle], d);
+const repondre = (requete: Requete) => {
+  const { nom, contraintes } = typeof requete === 'string' ? { nom: requete, contraintes: [] } : requete;
+  let docs = (etat.donnees[nom] ?? []).map((d, i) => ({ id: `${nom}-${i}`, d }));
+  for (const c of contraintes) {
+    if (c.type === 'where') {
+      if (c.op === '==') docs = docs.filter((x) => valeur(x.d, c.champ) === c.valeur);
+      else if (c.op === 'in') docs = docs.filter((x) => (c.valeur as unknown[]).includes(valeur(x.d, c.champ)));
+      else throw new Error(`opérateur non simulé : ${c.op}`);
+    } else if (c.type === 'orderBy') {
+      const sens = c.sens === 'desc' ? -1 : 1;
+      docs = [...docs].sort((a, b) => sens * (temps(a.d[c.champ]) - temps(b.d[c.champ])));
+    } else {
+      docs = docs.slice(0, c.n);
+    }
+  }
+  return { nom, borne: contraintes.some((c) => c.type === 'limit'), docs };
+};
 vi.mock('firebase/firestore', () => ({
   collection: vi.fn((_db: unknown, nom: string) => nom),
   query: vi.fn((nom: string, ...contraintes: Contrainte[]) => ({ nom, contraintes })),
   where: vi.fn((champ: string, op: string, valeur: unknown) => ({ type: 'where', champ, op, valeur })),
   orderBy: vi.fn((champ: string, sens = 'asc') => ({ type: 'orderBy', champ, sens })),
   limit: vi.fn((n: number) => ({ type: 'limit', n })),
-  getDocs: vi.fn((requete: string | { nom: string; contraintes: Contrainte[] }) => {
+  getDocs: vi.fn((requete: Requete) => {
     etat.lectures += 1;
     if (etat.enPanne) return Promise.reject(new Error('unavailable'));
-    const { nom, contraintes } = typeof requete === 'string' ? { nom: requete, contraintes: [] } : requete;
-    const temps = (v: unknown) => (v as { toDate?: () => Date } | undefined)?.toDate?.().getTime() ?? 0;
-    let docs = (etat.donnees[nom] ?? []).map((d, i) => ({ id: `${nom}-${i}`, d }));
-    for (const c of contraintes) {
-      if (c.type === 'where') {
-        if (c.op !== '==') throw new Error(`opérateur non simulé : ${c.op}`);
-        docs = docs.filter((x) => x.d[c.champ] === c.valeur);
-      } else if (c.type === 'orderBy') {
-        const sens = c.sens === 'desc' ? -1 : 1;
-        docs = [...docs].sort((a, b) => sens * (temps(a.d[c.champ]) - temps(b.d[c.champ])));
-      } else {
-        docs = docs.slice(0, c.n);
-      }
-    }
+    const { nom, borne, docs } = repondre(requete);
+    if (!borne) etat.sansLimite.push(nom);
     return Promise.resolve({ size: docs.length, docs: docs.map((x) => ({ id: x.id, data: () => x.d })) });
+  }),
+  getCountFromServer: vi.fn((requete: Requete) => {
+    etat.lectures += 1;
+    etat.comptages += 1;
+    if (etat.enPanne) return Promise.reject(new Error('unavailable'));
+    const { docs } = repondre(requete);
+    return Promise.resolve({ data: () => ({ count: docs.length }) });
   }),
 }));
 
@@ -60,6 +82,8 @@ const ouvrir = () =>
 
 beforeEach(() => {
   etat.enPanne = false;
+  etat.sansLimite = [];
+  etat.comptages = 0;
   etat.donnees = {
     users: [
       { email: 'candidat@exemple.fr', userType: 'porteur', subscriptionStatus: 'trial', createdAt: le('2026-11-20') },
@@ -114,6 +138,34 @@ describe('tableau de bord de l’administrateur', () => {
     ]);
     expect(screen.queryByText('Aucune activité récente')).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  // Quota de lectures (note du 2026-11-29, point 1) : les compteurs lisaient toutes les fiches, tous les comptes et
+  // toutes les candidatures à chaque ouverture (un millier de lectures pour la seule collection aap). Seuls restent
+  // lus des documents : les trois derniers de chaque collection (activité récente) et les paiements réussis, dont il
+  // faut la somme (Stripe non branché, collection vide aujourd'hui).
+  it('compteurs par agrégat : aucune collection lue en entier, sauf les paiements réussis', async () => {
+    etat.donnees.aap.push(
+      // Fiche « à corriger » non archivée et fiche validée : seule la première est à contrôler
+      {
+        title: 'Appel à corriger',
+        status: 'published',
+        validation: { statut: 'a_corriger' },
+        createdAt: le('2026-07-01'),
+      },
+      { title: 'Appel validé', status: 'published', validation: { statut: 'validee' }, createdAt: le('2026-07-02') },
+    );
+    ouvrir();
+    expect(await screen.findByRole('heading', { name: 'Tableau de bord Administrateur' })).toBeInTheDocument();
+    expect(screen.getByText('Comptes').nextElementSibling).toHaveTextContent('4');
+    expect(screen.getByText('1 candidats (établissements) • 1 financeurs')).toBeInTheDocument();
+    expect(screen.getByText('Appels publiés').nextElementSibling).toHaveTextContent('3');
+    expect(screen.getByText('6 fiches en tout • 1 candidatures reçues')).toBeInTheDocument();
+    expect(screen.getByText('Fiches à contrôler').nextElementSibling).toHaveTextContent('2');
+    expect(screen.getByText('Abonnements actifs').nextElementSibling).toHaveTextContent('1');
+    expect(screen.getByText("1 en période d'essai")).toBeInTheDocument();
+    expect(etat.sansLimite).toEqual(['payments']);
+    expect(etat.comptages).toBeGreaterThan(0);
   });
 
   it('lecture en échec : un message d’erreur, ni compteurs à zéro ni chargement sans fin ; « Réessayer » relit', async () => {
