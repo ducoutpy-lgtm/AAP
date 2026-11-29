@@ -75,7 +75,9 @@ const CAS: CasType[] = [
   {
     nom: 'Clinique privée lucrative MCO, Bordeaux (33)',
     reponses: { type: 'mco', statut: 'prive-lucratif', codePostal: '33000' },
-    total: 35, // 37 avant la piste 3 : deux fiches « SSIAD, IME, autre » (et HAD, EHPAD) écartées
+    // 35 après la piste 3 (deux fiches de la Fondation de France « SSIAD, IME, autre » et « EHPAD, SSIAD, HAD, IME,
+    // autre » écartées), 37 de nouveau avec sa lecture stricte : ces fiches nomment plusieurs types connus
+    total: 37,
     sous30: 5,
     cartes: ['scraped-1fef1fae4d8f0c79', 'scraped-5cbc9dd207b36b15', 'scraped-64df8d9856507a8d'],
   },
@@ -91,14 +93,14 @@ const CAS: CasType[] = [
   {
     nom: 'Centre hospitalier public MCO, Strasbourg (67)',
     reponses: { type: 'mco', statut: 'etablissement-public', codePostal: '67000' },
-    total: 49, // 51 avant la piste 3 : les deux mêmes fiches que la clinique
+    total: 51, // 49 après la piste 3, 51 de nouveau avec sa lecture stricte : les deux mêmes fiches que la clinique
     sous30: 6,
     cartes: ['scraped-041501c1d991c078', 'scraped-460e1b98948c4125', 'scraped-478e599ae148b91f'],
   },
   {
     nom: 'SMR privé non lucratif (ESPIC), Rouen (76)',
     reponses: { type: 'smr', statut: 'espic', codePostal: '76000' },
-    total: 42, // 44 avant la piste 3 : les deux mêmes fiches que la clinique
+    total: 44, // 42 après la piste 3, 44 de nouveau avec sa lecture stricte : les deux mêmes fiches que la clinique
     sous30: 9,
     cartes: ['scraped-25759148cf8e5c65', 'scraped-abbcd23dff386ceb', 'scraped-e17f9fc8688e0109'],
   },
@@ -180,5 +182,42 @@ describe('dix diagnostics types sur la vitrine du 2026-11-29', () => {
     expect(appel.types).toEqual(['SSIAD', 'autre']);
     // Même fonction pour le diagnostic et le filtre « Adaptés à votre structure »
     expect(retenuPourLaStructure(appelDepuisVitrine(appel), profil)).not.toBeNull();
+  });
+
+  // Relecture adverse du 2026-11-29, lecture stricte de la piste 3 (choix par défaut D19, à revoir) : « autre » n'est
+  // ignoré que si la fiche ne nomme qu'un seul type connu. Les hôpitaux retrouvent deux appels qui les concernent ; les
+  // fiches qui ne nomment qu'un type, plus « autre », restent écartées (ESMS Numérique « IME, autre » pour un EHPAD)
+  const LABEL = { id: 'scraped-2a9520a7545de3b8', titre: 'Label Culture et Santé' };
+  const NF = { id: 'scraped-3d8bf1f5304af0a4', titre: 'NF environnement' };
+  it.each([
+    {
+      nom: 'Hôpital MCO public, Paris (75)',
+      type: 'mco',
+      statut: 'etablissement-public',
+      codePostal: '75001',
+      ...LABEL,
+    },
+    { nom: 'HAD associative, Paris (75)', type: 'had', statut: 'association', codePostal: '75001', ...LABEL },
+    {
+      nom: 'Hôpital MCO public, Bordeaux (33)',
+      type: 'mco',
+      statut: 'etablissement-public',
+      codePostal: '33000',
+      ...NF,
+    },
+    { nom: 'SMR public, Bordeaux (33)', type: 'smr', statut: 'etablissement-public', codePostal: '33000', ...NF },
+    { nom: 'HAD publique, Bordeaux (33)', type: 'had', statut: 'etablissement-public', codePostal: '33000', ...NF },
+  ])('$nom : « $titre » retenu (plusieurs types connus et « autre »)', ({ type, statut, codePostal, id, titre }) => {
+    const profil = profilDepuisReponses({ type, statut, codePostal });
+    const appel = vitrine.appels.find((a) => a.id === id)!;
+    expect(appel.titre).toContain(titre);
+    expect(retenuPourLaStructure(appelDepuisVitrine(appel), profil)).not.toBeNull();
+  });
+
+  it('EHPAD public, Bordeaux (33) : « Programme ESMS Numérique » (« IME, autre ») reste écarté', () => {
+    const profil = profilDepuisReponses({ type: 'ehpad', statut: 'etablissement-public', codePostal: '33000' });
+    const appel = vitrine.appels.find((a) => a.id === 'scraped-f671d33ca3588989')!;
+    expect(appel.types).toEqual(['IME', 'autre']);
+    expect(retenuPourLaStructure(appelDepuisVitrine(appel), profil)).toBeNull();
   });
 });

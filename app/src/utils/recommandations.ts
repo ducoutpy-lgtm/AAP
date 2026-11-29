@@ -178,8 +178,12 @@ export function evaluerAppel<T extends AppelReco>(
   // Piste 3 des dix diagnostics types (docs/DIAGNOSTICS_TYPES.md, choix D19 du 2026-11-29) : « autre » ne dit rien du
   // public visé et ne compte plus ; une fiche « IME, autre » est écartée pour un EHPAD, une fiche « autre » seule reste.
   // Relecture adverse du 2026-11-29 : seulement pour un type que l'extraction sait nommer ; pour un FAM, une MAS ou un
-  // EAM, « autre » peut être son nom, et il garde la fiche comme avant la piste 3
-  const autreSansSens = codesProfil.some((c) => CODES_DE_L_EXTRACTION.has(c));
+  // EAM, « autre » peut être son nom, et il garde la fiche comme avant la piste 3. Lecture stricte (même relecture, choix
+  // par défaut D19, à revoir) : seulement si la fiche ne nomme qu'un seul type connu en plus de « autre » (« IME,
+  // autre » : unité pour enfants autistes) ; une fiche qui en nomme plusieurs s'adresse plus largement (label Culture et
+  // Santé « SSR, EHPAD, IME, autre », gardé pour un hôpital MCO)
+  const unSeulTypeConnu = codesFiche.filter((c) => CODES_CONNUS.has(c)).length === 1;
+  const autreSansSens = unSeulTypeConnu && codesProfil.some((c) => CODES_DE_L_EXTRACTION.has(c));
   const codesNommes = autreSansSens ? codesFiche.filter((c) => c !== 'AUTRE') : codesFiche;
   if (cites.length > 0) {
     points += 3;

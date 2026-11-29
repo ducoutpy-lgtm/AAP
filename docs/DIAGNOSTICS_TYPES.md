@@ -7,7 +7,8 @@ encore relus.
 **Historique** : première version le 2026-11-29 (commit `17895d1`, règle d'avant les pistes) : 8 cartes pertinentes, 7
 discutables, 15 hors sujet. Version actuelle (2026-11-29 au soir) : recalculée après les pistes 3, 4 et 7 appliquées
 selon le choix par défaut D19 de `docs/A_VALIDER.md` (commits `135deb9`, `c759620`, `880af63`) : **9 pertinentes, 10
-discutables, 11 hors sujet**.
+discutables, 11 hors sujet**. Lecture stricte de la piste 3 (relecture adverse du 29/11 au soir, choix par défaut D19,
+à revoir) : les cas 6, 8 et 9 retrouvent leurs totaux de la première version, sans changement de cartes ni de décompte.
 
 ## Méthode
 
@@ -37,12 +38,27 @@ discutables, 11 hors sujet**.
 ## Pistes appliquées (choix D19 du 2026-11-29)
 
 - **Piste 3, type « autre »** (`recommandations.ts`, `evaluerAppel`, règle partagée par le diagnostic, le filtre
-  « Adaptés à votre structure » et les recommandations) : la mention « autre » parmi les types cités ne compte plus ;
-  une fiche « IME, autre » est écartée pour un EHPAD, une fiche « autre » seule, ou avec un type non répertorié
-  (« handicap »), reste. Sauf pour un FAM, une MAS ou un EAM (relecture adverse du 29/11 au soir) : la consigne de
-  l'extraction ne sait les nommer que « autre », et l'appel de l'ARS Bretagne « MAS tous modes d'accueil, EAM accueil
-  de jour », lu « SSIAD, autre », leur était retiré ; pour eux « autre » garde la fiche, comme avant la piste. Aucun des
-  dix cas n'est concerné.
+  « Adaptés à votre structure » et les recommandations) : la mention « autre » parmi les types cités ne compte plus
+  quand la fiche ne nomme qu'**un seul** type connu en plus de « autre » ; une fiche « IME, autre » est écartée pour un
+  EHPAD, une fiche « autre » seule, ou avec un type non répertorié (« handicap »), reste. Deux limites ajoutées par la
+  relecture adverse du 29/11 au soir (choix par défaut D19, à revoir) :
+  - pour un FAM, une MAS ou un EAM, « autre » garde la fiche, comme avant la piste : la consigne de l'extraction ne sait
+    les nommer que « autre », et l'appel de l'ARS Bretagne « MAS tous modes d'accueil, EAM accueil de jour », lu
+    « SSIAD, autre », leur était retiré ;
+  - lecture stricte : une fiche qui nomme plusieurs types connus et « autre » s'adresse plus largement et reste. La
+    première lecture retirait à un hôpital MCO ou une HAD d'Île-de-France le « Label Culture et Santé en Île-de-France
+    2027-2029 » (« SSR, EHPAD, IME, autre »), à un MCO, un SMR ou une HAD de Nouvelle-Aquitaine le « Référentiel NF
+    environnement hébergement et restauration des établissements sanitaires et médico-sociaux » (« EHPAD, IME,
+    autre »), et, dans le diagnostic et le filtre « Adaptés à votre structure » seulement (les recommandations
+    écartent un appel national sans élément commun concret), à tout MCO ou SMR les deux appels nationaux de la
+    Fondation de France « Aide aux soignants et aux aidants » et « Maladies psychiques », à une HAD le second. Effet de
+    bord : un IME des Hauts-de-France retrouve « Appel à projets Axe 4 - Soutien aux proches aidants » (« EHPAD, SSIAD,
+    autre »), jugé hors sujet pour l'ESAT de Lille (cas 5). Mesure sur la vitrine figée (11 types, 6 statuts, 19 codes
+    postaux) : aucun appel perdu, cinq appels rendus, tous ceux-là.
+  Les exclusions visées restent : UEEA des Hauts-de-Seine et « Programme ESMS Numérique » (« IME, autre ») pour un
+  EHPAD ou un SSIAD, plateformes de répit et SAFEE (« EHPAD, autre ») pour un SSIAD ou un IME. Sur les dix cas : la
+  lecture stricte rend aux cas 6, 8 et 9 les deux appels de la Fondation de France, sans changer leurs cartes (appels
+  nationaux sans date, classés après ceux de la région).
 - **Piste 4, profils indéterminés** (`diagnostic.ts`, `retenuPourLaStructure`) : pour un type « autre » ou un statut
   sans destinataire déduit, un appel dont les objets comptent « recherche et innovation » est écarté, même avec
   d'autres objets, sauf profil de recherche (type « recherche » ou statut laboratoire). Lecture retenue : celle de la
@@ -65,10 +81,10 @@ discutables, 11 hors sujet**.
 | 3 | IME associatif, 13008 | Provence-Alpes-Côte d'Azur | 13 (14) | 1 (2) | 9 | absente | 0 / 3 / 0 (0 / 2 / 1) |
 | 4 | Centre de santé municipal (collectivité), 31000 | Occitanie | 33 | 6 | 19 | 30 450 000 euros (10) | 0 / 1 / 2 |
 | 5 | ESAT associatif, 59000 | Hauts-de-France | 12 | 6 | 5 | absente | 0 / 0 / 3 |
-| 6 | Clinique MCO privée lucrative, 33000 | Nouvelle-Aquitaine | 35 (37) | 5 | 21 (23) | 30 450 000 euros (10) | 2 / 0 / 1 |
+| 6 | Clinique MCO privée lucrative, 33000 | Nouvelle-Aquitaine | 37 | 5 | 23 | 30 450 000 euros (10) | 2 / 0 / 1 |
 | 7 | MSP, exercice coordonné, 35000 | Bretagne | 5 (21) | 0 (5) | 5 (15) | absente (30 450 000 euros avant) | 2 / 0 / 1 (1 / 0 / 2) |
-| 8 | Centre hospitalier MCO public, 67000 | Grand Est | 49 (51) | 6 | 32 (34) | 30 450 000 euros (13) | 2 / 1 / 0 |
-| 9 | SMR privé non lucratif (ESPIC), 76000 | Normandie | 42 (44) | 9 | 22 (24) | 30 450 000 euros (13) | 2 / 0 / 1 |
+| 8 | Centre hospitalier MCO public, 67000 | Grand Est | 51 | 6 | 34 | 30 450 000 euros (13) | 2 / 1 / 0 |
+| 9 | SMR privé non lucratif (ESPIC), 76000 | Normandie | 44 | 9 | 24 | 30 450 000 euros (13) | 2 / 0 / 1 |
 | 10 | Structure « autre », association, 97110 | Guadeloupe | 3 (19) | 0 (5) | 3 (13) | absente (30 450 000 euros avant) | 0 / 3 / 0 (0 / 1 / 2) |
 | | **Total des cartes** | | | | | | **9 / 10 / 11** (8 / 7 / 15) |
 
@@ -77,9 +93,10 @@ Entre parenthèses : valeur de la première version, quand elle a changé. Les c
 y sont retenus, et depuis la piste 4 sans les appels dont les objets comptent la recherche.
 
 Appels écartés par les pistes, par cas : piste 3 : cas 1 (UEEA des Hauts-de-Seine), 2 (plateformes de répit), 3
-(SAFEE), 6, 8 et 9 (« Aide aux soignants et aux aidants » et « Maladies psychiques », Fondation de France, qui citent
-« EHPAD, SSIAD, HAD, IME, autre » et « SSIAD, IME, autre ») ; piste 4 : 16 appels de recherche pour chacun des cas 7
-et 10. La piste 7 ne change que le texte des raisons.
+(SAFEE) ; piste 4 : 16 appels de recherche pour chacun des cas 7 et 10. La piste 7 ne change que le texte des raisons.
+Les cas 6, 8 et 9 avaient perdu par la première lecture de la piste 3 « Aide aux soignants et aux aidants » et
+« Maladies psychiques » (Fondation de France, « EHPAD, SSIAD, HAD, IME, autre » et « SSIAD, IME, autre ») ; la lecture
+stricte les leur rend.
 
 ## Détail par cas
 
@@ -181,7 +198,7 @@ Inchangé par les pistes, sauf le libellé de la troisième carte.
 
 ### 6. Clinique MCO privée lucrative, Bordeaux (33000), Nouvelle-Aquitaine
 
-35 appels, 5 sous 30 jours, 21 sans date, « Jusqu'à 30 450 000 euros annoncés (montant connu pour 10 appels sur 35) ».
+37 appels, 5 sous 30 jours, 23 sans date, « Jusqu'à 30 450 000 euros annoncés (montant connu pour 10 appels sur 37) ».
 Les trois cartes sont sans date, alors que cinq appels retenus clôturent dans les 30 jours (nationaux, donc classés
 après les appels de la région). Mêmes cartes que la première version.
 
@@ -197,8 +214,8 @@ après les appels de la région). Mêmes cartes que la première version.
    date. Mêmes raisons affichées. **Pertinent** : ouvert aux établissements publics ou privés autorisés en chirurgie ;
    même réserve sur l'édition 2025.
 
-Appels écartés par la piste 3, sans carte : « Aide aux soignants et aux aidants » et « Maladies psychiques »
-(Fondation de France), sans date.
+« Aide aux soignants et aux aidants » et « Maladies psychiques » (Fondation de France, sans date), écartés par la
+première lecture de la piste 3, sont de nouveau comptés depuis la lecture stricte, sans carte.
 
 ### 7. Maison de santé pluriprofessionnelle, exercice coordonné, Rennes (35000), Bretagne
 
@@ -223,7 +240,7 @@ recherche (THCS, Health Data Hub, bourses, ReSP-Ir...).
 
 ### 8. Centre hospitalier MCO public, Strasbourg (67000), Grand Est
 
-49 appels, 6 sous 30 jours, 32 sans date, « Jusqu'à 30 450 000 euros annoncés (montant connu pour 13 appels sur 49) ».
+51 appels, 6 sous 30 jours, 34 sans date, « Jusqu'à 30 450 000 euros annoncés (montant connu pour 13 appels sur 51) ».
 Trois cartes sans date, les mêmes que la première version.
 
 1. **Renforcement de l'offre en psychiatrie périnatale, de l'enfant et de l'adolescent**, ARS Grand Est, sans date.
@@ -238,7 +255,7 @@ Trois cartes sans date, les mêmes que la première version.
 
 ### 9. SMR privé non lucratif (ESPIC), Rouen (76000), Normandie
 
-42 appels, 9 sous 30 jours, 22 sans date, « Jusqu'à 30 450 000 euros annoncés (montant connu pour 13 appels sur 42) ».
+44 appels, 9 sous 30 jours, 24 sans date, « Jusqu'à 30 450 000 euros annoncés (montant connu pour 13 appels sur 44) ».
 Mêmes cartes que la première version.
 
 1. **Appel à manifestation d'intérêt : Projets Investissements sanitaires à horizon 2035**, ARS Normandie, clôture le
@@ -305,8 +322,9 @@ Promotion Santé Occitanie passe en tête, suivie de « Adoption des Innovations
 être une structure experte des études d'usage liée à une structure de santé) et de TREK (Inserm, **hors sujet** :
 équipements de recherche en cancérologie). MSP de Rennes : 4 appels ; « Aide aux soignants et aux aidants » passe en
 deuxième place et « Humanisation des soins » (Fondation de France, **pertinent** sur le fond pour une équipe
-pluriprofessionnelle, même réserve de fraîcheur) en troisième. SMR de Rouen : 40 appels ; la carte 3 devient
-« Adoption des Innovations » (**discutable**). Centre hospitalier : 48 appels, mêmes cartes.
+pluriprofessionnelle, même réserve de fraîcheur) en troisième. SMR de Rouen : 42 appels (40 avant la lecture stricte
+de la piste 3) ; la carte 3 devient « Adoption des Innovations » (**discutable**). Centre hospitalier : 50 appels (48
+avant), mêmes cartes.
 Décompte attendu après la piste 1 : **10 pertinentes, 12 discutables, 8 hors sujet**. Ce n'est qu'une estimation : la
 base de demain aura changé (veille du lundi, tri, nouvelles fiches).
 
@@ -363,7 +381,8 @@ base de demain aura changé (veille du lundi, tri, nouvelles fiches).
 
 Vérifié : les dix diagnostics calculés par `diagnostiquer()` du code après les pistes 3, 4 et 7 sur la vitrine figée du
 2026-11-29, date figée au 2026-11-29 (`npx vitest run src/test/diagnosticsTypes.test.ts src/utils/diagnostic.test.ts
-src/utils/recommandations.test.ts src/pages/porteur/premiereArrivee.test.tsx src/pages/public/accueil.test.tsx` : 5 fichiers, 71 tests verts) ;
+src/utils/recommandations.test.ts src/pages/porteur/premiereArrivee.test.tsx src/pages/public/accueil.test.tsx` : 5 fichiers, 80 tests verts
+après la lecture stricte de la piste 3) ;
 les propriétés de D1 et de la piste 4 et l'ordre « région d'abord » pour les 30 cartes ; les chiffres, les cartes et les
 deux raisons affichées de ce document, tirés du même calcul ; les appels écartés par chaque piste (calcul comparé à
 l'ancienne règle) ; la simulation de la piste 1 (même calcul, sans les 13 fiches) ; la description et l'éligibilité

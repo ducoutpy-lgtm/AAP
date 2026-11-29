@@ -117,6 +117,28 @@ describe('evaluerAppel', () => {
     expect(evaluerAppel(appel('c', { structureTypeEligible: ['SSIAD'] }), mas as never)).toBeNull();
   });
 
+  // Relecture adverse du 2026-11-29, lecture stricte de la piste 3 (choix par défaut D19, à revoir) : « autre » n'est
+  // ignoré que si la fiche ne nomme qu'un seul type connu ; le label Culture et Santé d'Île-de-France (« SSR, EHPAD, IME,
+  // autre ») et le référentiel NF environnement de Nouvelle-Aquitaine (« EHPAD, IME, autre ») étaient retirés aux
+  // hôpitaux MCO
+  it('garde la fiche qui nomme plusieurs types connus et « autre », écarte celle qui en nomme un seul', () => {
+    const mco = { ...ehpad, typeEtablissement: 'mco' };
+    const had = { ...ehpad, typeEtablissement: 'had' };
+    const ssiad = { ...ehpad, typeEtablissement: 'ssiad' };
+    const label = appel('a', { structureTypeEligible: ['SSR', 'EHPAD', 'IME', 'autre'] });
+    expect(evaluerAppel(label, mco as never)).not.toBeNull();
+    expect(evaluerAppel(label, had as never)).not.toBeNull();
+    expect(
+      evaluerAppel(appel('b', { structureTypeEligible: ['EHPAD', 'IME', ' Autre '] }), mco as never),
+    ).not.toBeNull();
+    // Un seul type connu en plus de « autre » : les exclusions visées restent (UEEA et ESMS Numérique « IME, autre » pour
+    // un EHPAD, plateformes de répit et SAFEE « EHPAD, autre » pour un SSIAD)
+    expect(evaluerAppel(appel('c', { structureTypeEligible: ['IME', 'autre'] }), ehpad as never)).toBeNull();
+    expect(evaluerAppel(appel('d', { structureTypeEligible: ['EHPAD', 'autre'] }), ssiad as never)).toBeNull();
+    // Sans « autre », plusieurs types connus d'autres établissements écartent toujours la fiche
+    expect(evaluerAppel(appel('e', { structureTypeEligible: ['EHPAD', 'IME'] }), mco as never)).toBeNull();
+  });
+
   it('écarte un champ ou un objet qui contredit le profil, garde une fiche sans domaine avec réserve', () => {
     const recherche = { destinataires: ['prive-non-lucratif'], objets: ['recherche-innovation'] };
     expect(
