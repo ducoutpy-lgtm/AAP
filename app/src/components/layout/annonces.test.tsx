@@ -5,12 +5,13 @@ import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Annonces } from './Annonces';
-import { annoncer } from '../../utils/annonces';
+import { annoncer, lireAnnonces, retirerAnnonce } from '../../utils/annonces';
 
 describe('annonces', () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+    lireAnnonces().forEach((a) => retirerAnnonce(a.id));
   });
 
   it('succès en « status », erreur en « alert », fermeture au clic', () => {
@@ -34,5 +35,20 @@ describe('annonces', () => {
       vi.advanceTimersByTime(8000);
     });
     expect(screen.queryByText('Évaluation sauvegardée')).toBeNull();
+  });
+
+  // Note du 2026-11-29, application, constat 11 : une erreur disparaissait seule après huit secondes, parfois avant
+  // d'avoir été lue (lecteur d'écran occupé, utilisateur qui lit lentement). Elle reste jusqu'au clic sur sa croix.
+  it('une erreur reste affichée au-delà de huit secondes, jusqu’à sa fermeture', () => {
+    vi.useFakeTimers();
+    render(<Annonces />);
+    act(() => annoncer('Enregistrement impossible', 'erreur'));
+    act(() => {
+      vi.advanceTimersByTime(9000);
+    });
+    expect(lireAnnonces().map((a) => a.texte)).toContain('Enregistrement impossible');
+    expect(screen.getByRole('alert')).toHaveTextContent('Enregistrement impossible');
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer le message' }));
+    expect(lireAnnonces()).toEqual([]);
   });
 });
