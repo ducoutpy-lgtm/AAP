@@ -187,3 +187,81 @@ def test_veille_md_donne_la_commande_exacte_de_l_essai_a_blanc_de_peremption():
     # Point 21 (2026-11-27) : le script n'ecrit plus qu'avec --reel ; la commande d'ecriture citee doit le porter.
     assert "`python scripts/perimer_fiches.py --reel`" in texte
     assert 'add_argument("--reel"' in script
+
+
+def _collecte_simulee(tmp_path, monkeypatch):
+    """extraction_locale.collecter sur la source s0, sans navigateur : le lien « panne » dépasse le délai, le lien
+    « court » n'a pas assez de texte, le lien « ok » est déjà collecté."""
+    import echantillon
+    import extraction_locale
+    import utils
+
+    class Page:
+        async def goto(self, href, **_k):
+            if href.endswith("panne"):
+                raise TimeoutError("Timeout 30000ms exceeded")
+
+    class Contexte:
+        async def new_page(self):
+            return Page()
+
+        async def close(self):
+            return None
+
+    async def contexte(_navigateur):
+        return Contexte()
+
+    async def sans_cookies(_page):
+        return None
+
+    async def texte_court(_page):
+        return "trop court", None
+    monkeypatch.setattr("playwright.async_api.async_playwright", _FauxPlaywright)
+    monkeypatch.setattr(utils, "make_browser_context", contexte)
+    monkeypatch.setattr(utils, "accept_cookies", sans_cookies)
+    monkeypatch.setattr(echantillon, "texte_de_la_page", texte_court)
+    monkeypatch.setattr(extraction_locale, "DOSSIER", tmp_path)
+    source = tmp_path / "s0"
+    (source / "fiches").mkdir(parents=True, exist_ok=True)
+    liens = [{"href": f"https://x/{n}", "texte": n} for n in ("ok", "panne", "court")]
+    (source / "liens.json").write_text(json.dumps({"liens": liens}), encoding="utf-8")
+    (source / "fiches" / echantillon.nom_fiche("https://x/ok")).write_text("texte déjà collecté", encoding="utf-8")
+    asyncio.run(extraction_locale.collecter([{"id": "s0", "nom": "Source 0", "categorie": "ars"}]))
+    return json.loads((source / "echecs_collecte.json").read_text(encoding="utf-8"))
+
+
+def test_les_echecs_de_collecte_sont_memorises(tmp_path, monkeypatch):
+    """Note du 2026-11-29, point 5 : un lien dont le texte n'avait pas pu être collecté (délai dépassé, page bloquée, texte
+    trop court, PDF illisible) n'était écrit qu'à l'écran ; rien ne gardait qu'il échouait chaque semaine. L'échec est
+    mémorisé par source avec son motif, le nombre de jours d'essai en échec et la date du premier ; un lien collecté en
+    sort ; une relance le même jour ne compte pas un essai de plus."""
+    import time
+    jour = time.strftime("%Y-%m-%d")
+    (tmp_path / "s0").mkdir()
+    (tmp_path / "s0" / "echecs_collecte.json").write_text(json.dumps({
+        "https://x/ok": {"motif": "TimeoutError", "echecs": 2, "premier_echec_le": "2026-01-05",
+                         "dernier_echec_le": "2026-01-12"},
+        "https://x/panne": {"motif": "TimeoutError", "echecs": 1, "premier_echec_le": "2026-01-12",
+                            "dernier_echec_le": "2026-01-12"}}), encoding="utf-8")
+    memoire = _collecte_simulee(tmp_path, monkeypatch)
+    assert set(memoire) == {"https://x/panne", "https://x/court"}
+    assert memoire["https://x/panne"] == {"motif": "TimeoutError", "echecs": 2, "premier_echec_le": "2026-01-12",
+                                          "dernier_echec_le": jour}
+    assert memoire["https://x/court"]["echecs"] == 1 and "trop court" in memoire["https://x/court"]["motif"]
+    assert _collecte_simulee(tmp_path, monkeypatch)["https://x/panne"]["echecs"] == 2
+
+
+def test_veille_md_liste_les_liens_dont_la_collecte_echoue(tmp_path, monkeypatch):
+    monkeypatch.setattr(rejeu, "DOSSIER", tmp_path / "decouverte")
+    monkeypatch.setattr(rejeu, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(rejeu, "RAPPORT", tmp_path / "VEILLE.md")
+    (tmp_path / "results").mkdir()
+    (tmp_path / "decouverte" / "s0").mkdir(parents=True)
+    (tmp_path / "decouverte" / "s0" / "echecs_collecte.json").write_text(json.dumps({
+        "https://x/panne": {"motif": "TimeoutError", "echecs": 3, "premier_echec_le": "2026-11-16",
+                            "dernier_echec_le": "2026-11-30"}}), encoding="utf-8")
+    assert rejeu.rapport() == 0
+    texte = (tmp_path / "VEILLE.md").read_text(encoding="utf-8")
+    assert "## Liens dont le texte n'a pas pu être collecté" in texte
+    assert "- s0 : https://x/panne (TimeoutError, 3 essais en échec depuis le 2026-11-16, dernier le 2026-11-30)" in texte
+    assert "Aucun lien en échec de collecte." in rejeu.rapport_markdown({}, [], "2026-11-30")

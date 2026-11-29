@@ -17,7 +17,9 @@ Garde-fous : une page en erreur ou sans lien d'appel lisible ne touche pas aux c
 relue le jour même est sautée (sinon une relance compterait une absence de trop) ; une page à la fois, deux secondes de
 pause (règle réseau du projet). liens.json et rejeux.json sont écrits par fichier temporaire ; un fichier coupé est
 signalé, laissé tel quel et sa source sautée, sans arrêter les autres (relecture du plan niveau A, 2026-11-25) ; un
-liens.json coupé figure en erreur dans rejeux.json et dans VEILLE.md.
+liens.json coupé figure en erreur dans rejeux.json et dans VEILLE.md. Un lien dont le texte n'a pas pu être collecté
+(délai dépassé, page bloquée, texte trop court, PDF illisible) est mémorisé dans decouverte/<source>/echecs_collecte.json
+avec son motif et le nombre de jours d'essai en échec, et listé dans VEILLE.md (note du 2026-11-29, point 5).
 """
 from __future__ import annotations
 
@@ -103,9 +105,11 @@ def fiches_perimables(fiches: list[dict], seuil: int = SEUIL_PEREMPTION) -> list
     return [f for f in fiches if int((f.get("scrape_metadata") or {}).get("absences") or 0) >= seuil]
 
 
-def rapport_markdown(journaux: dict[str, list[dict]], perimables: list[dict], aujourdhui: str) -> str:
+def rapport_markdown(journaux: dict[str, list[dict]], perimables: list[dict], aujourdhui: str,
+                     echecs_collecte: dict[str, dict[str, dict]] | None = None) -> str:
     """VEILLE.md : dernier rejeu par source (vus, nouveaux, disparus, erreur), liens nouveaux et disparus détaillés,
-    fiches à péremption."""
+    fiches à péremption, liens dont le texte n'a pas pu être collecté (source -> adresse -> échec, fichiers
+    echecs_collecte.json écrits par extraction_locale.collecter ; note du 2026-11-29, point 5)."""
     derniers = {sid: bilans[-1] for sid, bilans in journaux.items() if bilans}
     relues = [b for b in derniers.values() if not b.get("ignore")]
     erreurs = [b for b in derniers.values() if b.get("ignore")]
@@ -134,6 +138,13 @@ def rapport_markdown(journaux: dict[str, list[dict]], perimables: list[dict], au
                "`scripts/sauvegardes/` puis écrit dans Firestore.", ""]
     lignes += [f"- {(f.get('titre') or '')[:80]} ({(f.get('scrape_metadata') or {}).get('source', '')}, {(f.get('scrape_metadata') or {}).get('absences')} absences, "
                f"vue le {(f.get('scrape_metadata') or {}).get('vue_rubrique_le', '')[:10]}) : {f.get('url_source', '')}" for f in perimables] or ["Aucune."]
+    lignes += ["", "## Liens dont le texte n'a pas pu être collecté", "",
+               "Repris à chaque veille ; un lien collecté sort de la liste. Les plus anciens échecs en premier.", ""]
+    echecs = sorted(((sid, href, e) for sid, par_href in (echecs_collecte or {}).items() for href, e in par_href.items()),
+                    key=lambda t: (-int(t[2].get("echecs") or 0), t[0], t[1]))
+    lignes += [f"- {sid} : {href} ({e.get('motif', '')}, {e.get('echecs', 0)} essai{'s' if int(e.get('echecs') or 0) > 1 else ''} "
+               f"en échec depuis le {e.get('premier_echec_le', '')}, dernier le {e.get('dernier_echec_le', '')})"
+               for sid, href, e in echecs] or ["Aucun lien en échec de collecte."]
     return "\n".join(lignes) + "\n"
 
 
@@ -265,8 +276,14 @@ def rapport() -> int:
         fiches = echantillon._charger_liste(chemin)
         if fiches and isinstance(fiches[0], dict) and "url_source" in fiches[0]:
             perimables += fiches_perimables(fiches)
-    RAPPORT.write_text(rapport_markdown(journaux, perimables, time.strftime("%Y-%m-%d")), encoding="utf-8")
-    print(f"Rapport écrit : {RAPPORT.name} ({len(journaux)} sources avec journal, {len(perimables)} fiches à péremption)")
+    echecs_collecte = {}
+    for chemin in DOSSIER.glob(f"*/{extraction_locale.ECHECS_COLLECTE}"):
+        echecs = echantillon._charger_ou_signaler(chemin)
+        if echecs:  # fichier coupé : signalé, source absente de cette section
+            echecs_collecte[chemin.parent.name] = echecs
+    RAPPORT.write_text(rapport_markdown(journaux, perimables, time.strftime("%Y-%m-%d"), echecs_collecte), encoding="utf-8")
+    print(f"Rapport écrit : {RAPPORT.name} ({len(journaux)} sources avec journal, {len(perimables)} fiches à péremption, "
+          f"{sum(len(e) for e in echecs_collecte.values())} liens en échec de collecte)")
     return 0
 
 

@@ -30,6 +30,7 @@ import asyncio
 import json
 import sys
 from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 
 import httpx
@@ -53,6 +54,9 @@ ORDRE_FAMILLES = ["ars", "caisse-nationale", "fondation", "agence-nationale", "m
                   "etablissement", "europe", "autre", "collectivite"]
 # Durées constatées sur l'échantillon avec qwen3:8b (ECHANTILLON.md), pour estimer le temps restant.
 DUREE_REFUS_S, DUREE_FICHE_S = 22, 69
+# Liens dont le texte n'a pas pu être collecté, par source (decouverte/<source>/), lus par rejeu.py pour VEILLE.md (note
+# du 2026-11-29, point 5 : ces échecs n'étaient écrits qu'à l'écran)
+ECHECS_COLLECTE = "echecs_collecte.json"
 
 
 # ---------------------------------------------------------------- fonctions pures (testées)
@@ -116,6 +120,31 @@ def liens_web(liens: list[dict], vus: set[str], pdf: bool = False) -> list[dict]
     return retenus
 
 
+def suivre_echecs_collecte(precedent: dict[str, dict], echecs: dict[str, str], jour: str) -> dict[str, dict]:
+    """Liens d'une source dont le texte n'a pas pu être collecté à ce passage (adresse -> motif), avec le motif, le nombre
+    de jours d'essai en échec et les dates du premier et du dernier (fonction pure). Un lien collecté, ou qui n'a pas
+    été essayé, en sort ; une relance le même jour ne compte pas un essai de plus."""
+    etat = {}
+    for href, motif in echecs.items():
+        avant = precedent.get(href) or {}
+        etat[href] = {"motif": motif,
+                      "echecs": int(avant.get("echecs") or 0) + (0 if avant.get("dernier_echec_le") == jour else 1),
+                      "premier_echec_le": avant.get("premier_echec_le") or jour, "dernier_echec_le": jour}
+    return etat
+
+
+def memoriser_echecs_collecte(dossier: Path, echecs: dict[str, str], jour: str) -> None:
+    """Écrit decouverte/<source>/echecs_collecte.json d'après le passage ; rien à écrire s'il n'y a ni échec ni fichier.
+    Un fichier coupé est signalé et laissé tel quel pour être réparé, comme rejeux.json (rejeu.journaliser)."""
+    chemin = dossier / ECHECS_COLLECTE
+    precedent = echantillon._charger_ou_signaler(chemin)
+    if precedent is None and chemin.exists():
+        return
+    etat = suivre_echecs_collecte(precedent or {}, echecs, jour)
+    if etat or chemin.exists():
+        echantillon._ecrire_json(chemin, etat, indent=1)
+
+
 def bilan(nb_sources: int, nb_liens: int, nb_textes: int, fiches: list[dict], refusees: list[dict], echecs: list[dict]) -> str:
     """Compteurs d'avancement et temps restant estimé d'après les durées constatées."""
     traitees = len(fiches) + len(refusees) + len(echecs)
@@ -175,7 +204,8 @@ async def collecter(sources: list[dict], pdf: bool = False) -> None:
     from utils import DEFAULT_HTTP_HEADERS, accept_cookies, make_browser_context
 
     par_source = liens_par_source(sources, pdf)
-    total_lues = pdf_lus = pdf_vides = 0
+    total_lues = pdf_lus = pdf_vides = total_echecs = 0
+    jour = date.today().isoformat()
     client = httpx.Client(follow_redirects=True, headers=DEFAULT_HTTP_HEADERS, timeout=60) if pdf else None
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
@@ -189,6 +219,7 @@ async def collecter(sources: list[dict], pdf: bool = False) -> None:
                 contexte = await make_browser_context(browser)
                 page = await contexte.new_page()
                 presentes = lues = 0
+                echecs: dict[str, str] = {}  # adresse -> motif, mémorisés en fin de source (memoriser_echecs_collecte)
                 for lien in liens:
                     chemin = dossier_fiches / nom_fiche(lien["href"])
                     if chemin.exists():
@@ -198,6 +229,7 @@ async def collecter(sources: list[dict], pdf: bool = False) -> None:
                         texte, motif = texte_du_pdf(lien["href"], client)
                         if not texte:
                             pdf_vides += 1
+                            echecs[lien["href"]] = motif
                             print(f"  {s['id']} : {lien['href']} -> {motif}")
                             continue
                         chemin.write_text(echantillon.en_tete_collecte() + f"{lien['href']}\n{lien['texte']} ({motif})\n\n{texte}",
@@ -211,25 +243,32 @@ async def collecter(sources: list[dict], pdf: bool = False) -> None:
                         await accept_cookies(page)
                         texte, bloquee = await echantillon.texte_de_la_page(page)
                     except Exception as err:
+                        echecs[lien["href"]] = type(err).__name__
                         print(f"  {s['id']} : {lien['href']} -> {type(err).__name__}")
                         continue
                     if bloquee:  # rien n'est écrit : la veille suivante réessaie (selection-des-appels)
+                        echecs[lien["href"]] = f"page bloquée ({bloquee})"
                         print(f"  {s['id']} : {lien['href']} -> page bloquée ({bloquee}), non enregistrée")
                         continue
                     if len(texte) < 200:
+                        echecs[lien["href"]] = "texte trop court"
                         print(f"  {s['id']} : {lien['href']} -> texte trop court, ignoré")
                         continue
                     chemin.write_text(echantillon.en_tete_collecte() + f"{lien['href']}\n{lien['texte']}\n\n{texte}", encoding="utf-8")
                     lues += 1
                     await asyncio.sleep(2.0)  # rythme humain
                 await contexte.close()
+                memoriser_echecs_collecte(DOSSIER / s["id"], echecs, jour)
                 total_lues += lues
+                total_echecs += len(echecs)
                 print(f"{s['categorie']:16} {s['nom'][:45]:45} {presentes} déjà présentes, {lues} lues sur {len(liens)}")
         finally:
             await browser.close()
             if client is not None:
                 client.close()
-    print(f"\n{total_lues} pages lues à ce passage." + (f" PDF : {pdf_lus} lus, {pdf_vides} sans texte ou introuvables." if pdf else ""))
+    print(f"\n{total_lues} pages lues à ce passage." + (f" PDF : {pdf_lus} lus, {pdf_vides} sans texte ou introuvables." if pdf else "")
+          + (f" {total_echecs} liens non collectés, mémorisés dans decouverte/<source>/{ECHECS_COLLECTE} et repris à la "
+             "veille suivante." if total_echecs else ""))
 
 
 # ---------------------------------------------------------------- entrée
