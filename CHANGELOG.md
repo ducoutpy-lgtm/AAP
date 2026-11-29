@@ -12,6 +12,9 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
   https://aapi-11bc3.web.app sert `assets/index-DJCRucjc.js`. En ligne : diagnostic de l'accueil et vitrine (291
   appels publiés, validés et non clos), essai de 14 jours imposé et borné par la trace, corrections C2 à C10, purge du
   compteur (lancée par la veille dès le 2026-11-30), page Confidentialité à jour.
+- Lecture de nuit importée et triée (accord « Oui, import et tri ») : 78 fiches créées et 24 mises à jour en file « à
+  valider », 7 publiées, 9 rejetées comme doublons, 24 laissées ; sauvegardes dans `scripts/sauvegardes/` ; vitrine
+  republiée (298 appels).
 
 ### Ajouté (2026-11-28, changement `purge-compteur-diagnostics`, question 56 « Un script, lancé par la veille »)
 - `scripts/purger_diagnostics.py` supprime les lignes du compteur des diagnostics de l'accueil créées il y a plus de

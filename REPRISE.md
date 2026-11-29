@@ -363,6 +363,22 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   qualification arrêtée par la borne à 17 fiches sur 56 (fichier `results/extraction_veille_locale.json` lisible, 114
   entrées, écrit à 8 h 31). Reste : finir la qualification (39 fiches, modèle local), puis import et tri dimanche avec
   essai à blanc et sauvegarde.
+- 2026-11-29, vers 9 h 45 à 10 h (relance de la séance de pilotage, quota revenu à 0 %, échéance le 30/11 au soir) :
+  MISE EN LIGNE FAITE sur l'accord direct de Monsieur DUCOUT dans cette séance (bouton « Oui, et prolonger les 3 ») :
+  5 traces d'essai posées, 3 essais terminés prolongés au 29/12 (`scripts/prolonger_essais.py`, `de1d323`, sauvegardes
+  `traces_essai_2026-11-29_0944.json` et `prolongation_essais_2026-11-29_0944.json`), 47 commits poussés, index, règles
+  et hébergement (`index-DJCRucjc.js`), vitrine. Contrôles sans compte : vitrine 200 ; essais, diagnostics, messages,
+  users, liste des conversations 403 (une conversation absente se constate, voulu).
+  Import et tri des fiches de la lecture de nuit (accord « Oui, import et tri ») : sauvegarde des 24 documents existants
+  (`import_veille_locale_2026-11-29_0951.json`), import « à valider » 78 créées, 24 mises à jour (12 expirées ignorées,
+  29 hors champ écartées) ; tri avec `--douter` sur les 80 fiches non qualifiées : 7 publiées, 9 rejetées (doublons),
+  24 laissées, sauvegarde `tri_file_2026-11-29_0954.json` ; vitrine republiée : 298 appels, 121 financeurs.
+  CONSTAT À TRAITER : le modèle local a donné le titre et la date de « Prévention des violences dès le plus jeune âge »
+  (appel de la Fondation de France relayé) à une vingtaine de pages différentes de promotion-sante-occitanie.org
+  (accès au sport, mécénat pour le handicap, contre le racisme...) : encart recopié. 8 de ces fiches rejetées comme
+  doublons (bon résultat, mauvais motif) ; les autres sont non qualifiées et restent en file. Les vrais appels de ces
+  pages ne sont pas extraits. Piste : écarter une fiche dont le titre et la date se répètent sur plusieurs pages d'un
+  même site, et ne jamais nommer un relais comme financeur (« Promotion Santé Occitanie » l'est ici).
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
