@@ -1,0 +1,86 @@
+{
+ "synthese": {
+  "note": 13.2,
+  "lettre": "B-",
+  "justification": "Note d'ensemble : 13,2 sur 20 (B-). Elle vient des notes des cinq axes : application 12,5, sécurité 14, chaîne du lundi 13, documentation 12, tests 14,5. La moyenne simple donne 13,2. La moyenne pondérée donne 13,15, avec ces poids : application 25 %, chaîne 25 %, sécurité 20 %, tests 15 %, documentation 15 %. J'ai mis plus de poids sur l'application et la chaîne parce que ce sont elles qui produisent ce que voient les utilisateurs.\n\nCe qui tient la note (vérifié par les cinq agents) :\n- Les règles Firestore refusent tout par défaut. Chaque collection a sa règle, et 122 cas de règles sont testés. Aucune fuite de données d'un compte vers un autre n'a été trouvée.\n- La méthode « test en échec d'abord » est appliquée, et certains tests ont été éprouvés par mutant.\n- L'intégration continue a trois travaux.\n- Dans la chaîne : modèle local d'abord, plafonds de dépense, écritures atomiques, reprise là où le travail s'était arrêté, liste blanche des champs à l'import.\n- La traçabilité est remarquable : CHANGELOG détaillé, comptes rendus qui séparent le vérifié du supposé.\n- L'interface est soignée : états d'erreur avec « Réessayer », fenêtres accessibles, contraste testé.\n\nCe qui retient la note : 57 constats confirmés, dont 7 importants.\n- Application, 3 importants :\n  - chaque verdict de modération relit toute la collection aap (useModeration.ts:129 : recharger() après chaque updateDoc) ;\n  - la recherche relit toutes les fiches publiées à chaque ouverture ;\n  - un profil illisible est traité comme un compte sans document (AuthContext.tsx:188, setUserProfile(null) dans le catch). L'utilisateur est alors envoyé dans le parcours d'intégration.\n  \n  Les deux premiers suffisent à reproduire la panne de quota du 26/11 : 50 000 lectures par jour pour tout le site.\n- Sécurité, 1 important : une fois la candidature créée, la règle de mise à jour d'un brouillon ne fige que porteurId et financeurId (firestore.rules:358). Le passage à « submitted » ne revérifie ni l'abonnement, ni l'ouverture de l'appel, ni le blocage d'un compte suspendu. L'aapId peut aussi être changé.\n- Chaîne, 3 importants :\n  - portail_recherche.py:116 réécrit chaque lundi tout le fichier de résultats. Le champ, le contrôle et la qualification déjà payés sont perdus : 130 fiches à 0, contre 125 classées dans la sauvegarde du 21/10 ;\n  - les échecs du modèle local rendent le code 0, et les textes concernés sont écartés pour toujours après trois lundis, sans alerte ;\n  - le tri (trier_file.py:55) ne relit pas le hors champ posé par la qualification après l'import.\n- S'y ajoutent :\n  - une accessibilité incomplète ;\n  - des parcours de suppression du compte et de fin d'essai imparfaits ;\n  - une documentation qui s'accumule sans élagage, avec des contradictions et des specs OpenSpec périmées ;\n  - des trous dans les tests : envoi d'une candidature, gardes de rôle, requêtes du candidat.\n\nCe n'est pas encore un A. Les défauts importants touchent la disponibilité du site (quota), une règle d'accès et l'intégrité des données payées. Et la preuve d'un lundi complet manque encore (tâche 2.2).\n\nVérifié : les cinq notes d'axe et leurs constats tels qu'ils m'ont été transmis. J'ai relu moi-même cinq des sept constats importants aux lignes citées : useModeration.ts:119-130, firestore.rules:345-370, portail_recherche.py:100-125, trier_file.py:45-65, AuthContext.tsx:180-195. J'ai aussi relu l'origine de la note du 25/11 (proposal.md de troisieme-passe-niveau-a : « B, 14,3 sur 20 », 27 points) et l'état de la tâche 2.2, non cochée.\n\nNon vérifié ou supposé :\n- les deux autres constats importants (lectures de la recherche et échecs du modèle local) et les 50 constats mineurs, repris des agents sans relecture ;\n- le comportement réel dans un navigateur et sur les émulateurs ;\n- l'état réel de la base Firestore, non lue par prudence sur le quota ;\n- le passage de l'intégration continue après e184b54, commit non poussé.",
+  "comparaison": "On passe de 14,3 (B) le 25/11 à 13,2 (B-) aujourd'hui, soit -1,1 point. La baisse ne veut pas dire que le code a reculé, car les deux notes ne mesurent pas la même chose.\n\n1. Les 27 points de la note du 25/11 ont été traités par la troisième passe, sauf la 2.2 (preuve d'un lundi complet), encore ouverte.\n2. La relecture du jour est plus large et plus profonde. Elle porte sur cinq axes, et 57 constats ont été confirmés, sans aucun réfuté sur quatre des cinq axes. Elle a ouvert des terrains peu fouillés le 25/11 :\n   - le coût en lectures Firestore, devenu critique depuis la panne du 26/11 ;\n   - l'accessibilité ;\n   - les pannes silencieuses de la chaîne ;\n   - la cohérence de la documentation et des specs.\n   La plupart des constats importants étaient déjà dans le code le 25/11 (relecture complète après chaque verdict, profil illisible, connecteur du portail). On les a seulement trouvés maintenant.\n3. Quelques défauts viennent des travaux récents :\n   - l'essai de 14 jours (tâche 1.5) est imposé à la création d'une candidature, mais pas au passage du brouillon à l'envoi ;\n   - le correctif « lecture en échec n'est pas introuvable » du 29/11 n'a pas été étendu aux autres pages ;\n   - la documentation a grossi sans élagage.\n\nSur la grille du 25/11, le projet a donc progressé. Sur la grille plus exigeante d'aujourd'hui, il se situe à B-. Je ne peux pas recalculer la note du 25/11 avec la grille d'aujourd'hui : c'est non vérifié.",
+  "points_restants": [
+   {
+    "point": "Quota de lectures, administration. Après un verdict de modération, mettre à jour la fiche en mémoire au lieu de relire toute la collection aap (useModeration.ts:129). Compter avec getCountFromServer ou un document de compteurs dans /admin/couts-ia et les autres pages d'administration (CoutsExternesPage.tsx:35).",
+    "effort": "petit",
+    "decision": false
+   },
+   {
+    "point": "Quota de lectures, recherche. Ne plus relire toutes les fiches publiées à chaque ouverture de la recherche, du tableau de bord et des recommandations (SearchAapPage.tsx:277). Deux voies possibles : un cache partagé pour la session, ou un résumé publié par script.",
+    "effort": "moyen",
+    "decision": true
+   },
+   {
+    "point": "Règle de mise à jour d'un brouillon de candidature (firestore.rules:358). Figer aapId. Au passage du brouillon à « submitted », exiger hasActiveSubscription, ouvertALaCandidature et un compte non suspendu. Tests de règles en échec d'abord, à jouer sur l'émulateur une fois sur secteur, puis mise en ligne après accord.",
+    "effort": "petit",
+    "decision": false
+   },
+   {
+    "point": "Connecteur du portail appelsprojetsrecherche.fr (portail_recherche.py:116). Fusionner avec le fichier existant comme le fait funding_tenders.py, pour garder le champ, le contrôle et la qualification. Rendre l'écriture des deux connecteurs atomique. Récupérer les métadonnées perdues depuis la sauvegarde du 21/10, sans frais. Repayer la qualification des fiches nouvelles demanderait un devis.",
+    "effort": "petit",
+    "decision": true
+   },
+   {
+    "point": "Pannes silencieuses de la chaîne (extraction_locale.py:305). Rendre un code de sortie non nul quand des appels au modèle échouent, pour que le bilan de veille.cmd les compte. Prévenir avant d'écarter un texte pour toujours après trois tentatives. Mémoriser les échecs de collecte.",
+    "effort": "petit",
+    "decision": false
+   },
+   {
+    "point": "Tri de la file (trier_file.py:55). Tenir compte du hors champ posé par la qualification, après un premier import, et vérifier en base les fiches déjà publiées dans ce cas, par une lecture bornée.",
+    "effort": "petit",
+    "decision": false
+   },
+   {
+    "point": "Distinguer une lecture en échec d'un document absent. Dans AuthContext (ligne 188), afficher une erreur avec « Réessayer » au lieu du parcours d'intégration. Étendre le correctif du 29/11 à la fiche d'un appel, au détail d'une candidature, à l'évaluation, à la modification d'un appel, à la messagerie et à Mon profil.",
+    "effort": "moyen",
+    "decision": false
+   },
+   {
+    "point": "Preuve d'un lundi complet après les corrections (tâche 2.2) : veille, extraction, contrôle, qualification, import et bilan, sur secteur, journal à l'appui.",
+    "effort": "petit",
+    "decision": false
+   },
+   {
+    "point": "Suppression du compte. Contrôler la connexion récente juste avant l'effacement, après la fenêtre de confirmation, ou supprimer le compte de connexion en premier, pour éviter une suppression partielle (ProfilPage.tsx:50). Le test suppressionService ne doit plus pouvoir passer à vide.",
+    "effort": "moyen",
+    "decision": false
+   },
+   {
+    "point": "Bouton « J'ai déposé ma candidature : la suivre ici » (AapDetailPage.tsx:303). Vérifier l'essai avant d'écrire et afficher l'échec. Empêcher les doublons par un identifiant déterministe (compte et appel) ou par une lecture préalable.",
+    "effort": "petit",
+    "decision": false
+   },
+   {
+    "point": "Essai et suspension. Faire porter la trace d'essai par l'adresse, pas seulement par uid, pour qu'elle survive à la recréation du compte (décision 55 à revoir, question RGPD sur la conservation d'un hachage d'adresse). La suspension doit couper toutes les écritures et le courriel du lundi. Le rétablissement doit rendre le statut d'abonnement d'avant et non « active » permanent (ManageUsersPage.tsx:143).",
+    "effort": "moyen",
+    "decision": true
+   },
+   {
+    "point": "RGPD. Alertes par courriel non cochées par défaut, puisqu'elles sont dites « sur consentement » (AuthContext.tsx:88). Export complété des marques de vue et de la trace d'essai. Page Confidentialité complétée des traitements réels et de leurs durées de conservation.",
+    "effort": "petit",
+    "decision": true
+   },
+   {
+    "point": "Accessibilité :\n- un nom accessible pour les six filtres de la recherche, les champs de candidature et d'évaluation, et les boutons à icône seule ;\n- les bandeaux d'erreur annoncés (role=alert) ;\n- plus de bouton dans un lien (20 cas) ;\n- un titre de page par adresse et un focus déplacé au changement de page.\nY joindre la cohérence des libellés : statut « Publié » côté financeur, codes et messages anglais, un seul type de candidature.",
+    "effort": "moyen",
+    "decision": false
+   },
+   {
+    "point": "Tests et intégration continue :\n- tester l'envoi d'une candidature, les gardes de rôle et leur câblage, et les requêtes du financeur et du candidat ;\n- importer STATUTS_ENVOYES dans le test de règles ;\n- contrôler tests/rules par tsc (10 erreurs) ;\n- étendre mypy à verification.py et qualifier_fiches.py (3 erreurs) ;\n- épingler les outils Python ;\n- ajouter app/functions à l'intégration continue ;\n- pousser e184b54 pour prouver une intégration continue verte. La poussée demande son accord.",
+    "effort": "moyen",
+    "decision": true
+   },
+   {
+    "point": "Documentation et OpenSpec :\n- élaguer CLAUDE.md, app/README.md et REPRISE.md (contradictions sur les tests, l'API, Blaze, la messagerie, React Router) ;\n- vider la section « Ouvertes » de A_VALIDER.md des questions déjà tranchées ;\n- mettre à jour la feuille de route ;\n- archiver les changements terminés pour que openspec/specs (import, consultation) redevienne la vérité. Il doit dire quels changements peuvent être archivés alors que sa vérification n'est pas faite.",
+    "effort": "moyen",
+    "decision": true
+   }
+  ]
+ },
+ "axes": null
+}

@@ -22,6 +22,23 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
   jamais écrit ; valeur `deadline_reminder` gardée pour un futur rappel d'échéance ; `echantillon.py` réexporte tous
   ses anciens noms par prudence. Étiquettes du calendrier : fond foncé d'une teinte (rouge 600, ambre 700, bleu 600,
   gris 500) après la relecture approfondie, choix de teinte par défaut, à revoir à l'écran.
+- D10. Lectures de la recherche (point 2 de la note du 29/11) : cache des fiches publiées partagé dans la session du
+  navigateur (recherche, tableau de bord, recommandations), plutôt qu'un résumé publié par un script.
+- D11. Portail appelsprojetsrecherche.fr (point 4) : fusion avec le fichier existant, écriture atomique, métadonnées
+  perdues (champ, contrôle, qualification) récupérées depuis la sauvegarde du 2026-10-21, sans frais ; fiches nouvelles
+  qualifiées par le modèle local lundi, jamais par l'API payante.
+- D12. Essai (point 11) : trace gardée par compte (votre décision 55), sans hachage de l'adresse (nouveau traitement
+  de donnée personnelle) ; la coupure de toutes les écritures d'un compte suspendu (règles) se fait lundi, sur
+  l'émulateur ; le courriel du lundi n'est plus envoyé à un compte suspendu ; un compte rétabli retrouve son statut
+  d'avant la suspension.
+- D13. Alertes par courriel (point 12) : gardées cochées par défaut, base légale corrigée en « intérêt légitime »
+  (alerte d'un service demandé par l'utilisateur, désactivable à tout moment) dans la page Confidentialité, au lieu de
+  les décocher (le diagnostic promet les nouveaux appels chaque lundi). À revoir par le DPO (Monsieur DUCOUT).
+- D14. Outillage (point 14) : versions des outils Python épinglées ; fonctions serveur dans l'intégration continue ;
+  la poussée reste dans le bouton groupé de 19 h.
+- D15. Documentation (point 15) : `CLAUDE.md` n'est touché que dans ses lignes d'état (son élagage est votre
+  décision : liste des contradictions proposée dans REPRISE.md) ; un changement OpenSpec dont il ne reste que votre
+  vérification n'est pas archivé.
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 

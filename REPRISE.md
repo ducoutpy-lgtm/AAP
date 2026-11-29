@@ -448,6 +448,14 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   statut, une validation inconnue, une qualification sans destinataires ; `/calendrier` (teintes des étiquettes et de
   la légende) ; textes indicatifs en gris 500 et les 12 textes passés en gris 600 ; 14. `npm run build` : compilation
   de la règle `theme('colors.gray.500')` ajoutée à `app/src/index.css`.
+  13 h 30 : NOTE INDÉPENDANTE B-, 13,2 sur 20 (`openspec/changes/troisieme-passe-niveau-a/notation_2026-11-29.json`,
+  57 constats confirmés dont 7 importants : relecture complète après chaque verdict de modération, recherche qui relit
+  toutes les fiches à chaque ouverture, profil illisible pris pour un compte neuf, brouillon de candidature envoyé sans
+  revérifier l'essai, connecteur du portail qui efface la qualification, échecs du modèle local silencieux, tri qui
+  ignore le hors champ de la qualification). Corrections lancées dans l'ordre des 15 points, choix par défaut D10 à
+  D15 notés dans `docs/A_VALIDER.md`. LUNDI, en plus : 15. règles d'accès (point 3 : brouillon envoyé, aapId figé,
+  essai et suspension revérifiés ; point 11 : suspension qui coupe toutes les écritures), tests de règles en échec
+  d'abord sur l'émulateur, puis dans le bouton de 20 h. Contradictions de `CLAUDE.md` à lui proposer (D15).
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 

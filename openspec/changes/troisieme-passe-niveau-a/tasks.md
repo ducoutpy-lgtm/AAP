@@ -105,3 +105,8 @@ son accord direct.
 - [x] 7.3 (27) Fichiers bureautiques de la racine ignorés par Git.
   (2026-11-27 : `/*.pptx`, `/*.xlsx`, `/*.pdf` dans `.gitignore` ; les 5 fichiers restent sur le poste.)
 - [ ] 7.4 Relecture adverse, note indépendante, CHANGELOG, `REPRISE.md`.
+  (2026-11-29, 13 h 30 : note indépendante sur cinq axes, chaque constat contre-vérifié (65 agents) : B-, 13,2 sur 20
+  (application 12,5, sécurité 14, chaîne 13, documentation 12, tests 14,5) ; 57 constats confirmés dont 7 importants ;
+  grille plus large que celle du 25/11 (lectures Firestore, accessibilité, pannes silencieuses, documentation). Détail :
+  `notation_2026-11-29.json`. Les 15 points restants sont corrigés dans l'ordre, choix par défaut D10 à D15 ; les
+  règles d'accès (points 3 et 11) lundi sur l'émulateur.)
