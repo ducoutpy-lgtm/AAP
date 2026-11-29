@@ -6,8 +6,8 @@ import { EDITEUR } from './editeur';
 
 export default function ConfidentialitePage() {
   return (
-    // Date propre à cette page : modifiée seule les 16, 19 et 27 novembre 2026, sans que la date commune ait suivi
-    <LegalLayout titre="Politique de confidentialité" miseAJour="27 novembre 2026">
+    // Date propre à cette page : modifiée seule les 16, 19, 27 et 29 novembre 2026, sans que la date commune ait suivi
+    <LegalLayout titre="Politique de confidentialité" miseAJour="29 novembre 2026">
       <Section titre="Responsable du traitement">
         <p>
           {EDITEUR.raisonSociale}, {EDITEUR.siege}, représentée par son président, est responsable des traitements
@@ -27,10 +27,32 @@ export default function ConfidentialitePage() {
           financeur, évaluations. Finalité : transmettre et instruire les candidatures. Base légale : exécution du
           contrat.
         </p>
+        {/* Point 12 de la note du 2026-11-29 : la page omettait des traitements réels (marques de vue, recherches
+            enregistrées et favoris, retours de test, formulaire de contact, registre des suspensions). Choix D13 : le
+            courriel du lundi, coché par défaut à l'inscription, repose sur l'intérêt légitime et non sur le
+            consentement. [À VALIDER — Monsieur DUCOUT, DPO] : base légale du courriel du lundi (choix par défaut D13) */}
         <p>
-          <strong>Messagerie et notifications.</strong> Messages entre utilisateurs, notifications du service, alertes
-          sur les recherches sauvegardées. Base légale : exécution du contrat ; les alertes par e-mail reposent sur le
-          consentement et se désactivent depuis le profil.
+          <strong>Messagerie.</strong> Conversations liées à une candidature, entre le porteur et le financeur :
+          participants, titre, aperçu du dernier message et messages échangés. Finalité : échanger sur une candidature.
+          Base légale : exécution du contrat.
+        </p>
+        <p>
+          <strong>Recherches enregistrées, favoris et notifications.</strong> Critères des recherches enregistrées et
+          réglage de leur alerte, appels mis en favori, notifications du service. Finalité : retrouver ses recherches et
+          ses appels, être prévenu des nouveaux appels. Base légale : exécution du contrat.
+        </p>
+        <p>
+          <strong>Courriel du lundi.</strong> Chaque lundi, un courriel est envoyé à l'adresse du compte avec les
+          nouveaux appels pour sa structure et les alertes de ses recherches enregistrées ; un compte suspendu ne le
+          reçoit pas. Base légale : intérêt légitime (alerte d'un service demandé par l'utilisateur). L'envoi est
+          désactivable à tout moment dans Mon profil, case « Recevoir le courriel du lundi ».
+        </p>
+        <p>
+          <strong>Marques de vue.</strong> Quand un compte connecté ouvre la fiche d'un appel publié, une marque
+          contenant l'identifiant technique du compte et la date d'ouverture est enregistrée avec la fiche, pour ne
+          compter qu'une seule vue par compte et par appel. Seul le nombre de vues est affiché, au financeur de l'appel
+          et à l'éditeur ; dans le service, la marque n'est lue que par le compte lui-même (export de ses données,
+          suppression du compte). Finalité : mesurer la consultation des appels. Base légale : intérêt légitime.
         </p>
         <p>
           <strong>Abonnement et paiement.</strong> Statut de l'essai et de l'abonnement, historique de facturation. Le
@@ -50,6 +72,18 @@ export default function ConfidentialitePage() {
           consultée, recherche sauvegardée, candidature envoyée, appel publié), avec la date et le compte. Finalité :
           suivre la phase de test, améliorer le service et assister les utilisateurs. Base légale : intérêt légitime. Ce
           journal n'est lu que par l'éditeur.
+        </p>
+        <p>
+          <strong>Retours de test et formulaire de contact.</strong> Avis envoyé depuis la page « Donner mon avis »
+          (adresse e-mail et rôle du compte, page concernée, type de retour, message) et message du formulaire de
+          contact (sujet, adresse e-mail, message, compte le cas échéant). Finalité : répondre aux demandes et corriger
+          le service pendant la phase de test. Base légale : intérêt légitime. Ces messages sont lus par l'éditeur seul.
+        </p>
+        <p>
+          <strong>Registre des suspensions.</strong> Quand l'éditeur suspend un compte, il garde son identifiant
+          technique, son adresse e-mail, la date de la suspension et le statut d'abonnement d'avant, rendu au
+          rétablissement. Finalité : empêcher un compte suspendu de se réinscrire avec la même adresse. Base légale :
+          intérêt légitime (sécurité du service et respect des conditions générales).
         </p>
         {/* Changement diagnostic-public (tâche 6.4, 2026-11-27) : compteur des diagnostics (décision D7) et marque
             d'origine du profil (décision D6). Constat C3 de la relecture du 2026-11-27 : la ligne était dite
@@ -91,8 +125,13 @@ export default function ConfidentialitePage() {
           est stockée dans l'Union européenne (région Firebase eur3, Belgique et Pays-Bas). Les comptes de connexion
           (adresse électronique, nom, identifiant Google le cas échéant) sont traités par Firebase Authentication aux
           États-Unis ; les fichiers déposés dans le service (pièces de candidature, logos) sont stockés aux États-Unis
-          (région US-CENTRAL1). Aucune donnée n'est vendue ni cédée à des tiers à des fins commerciales.
+          (région US-CENTRAL1). Le courriel du lundi est envoyé par la messagerie de l'éditeur, Zoho Mail (serveur
+          d'envoi européen), qui reçoit l'adresse du destinataire et le contenu du courriel. Aucune donnée n'est vendue
+          ni cédée à des tiers à des fins commerciales.
         </p>
+        {/* Point 12 de la note du 2026-11-29 : envoi par SMTP depuis scraping/courriel.py (smtp.zoho.eu par défaut,
+            « boîte d'envoi celle d'ARCADIA (Zoho Mail) ») ; scraping/.env non lu par la session. [À VALIDER — Monsieur
+            DUCOUT] : entité contractante de Zoho et accord de sous-traitance */}
       </Section>
 
       <Section titre="Durées de conservation">
@@ -100,10 +139,22 @@ export default function ConfidentialitePage() {
           Compte et profil : pendant la durée de l'abonnement, puis trois ans après la dernière connexion, sauf
           suppression demandée plus tôt. Candidatures et évaluations : cinq ans après la clôture de l'appel, au titre de
           la preuve. Messages : trois ans après le dernier échange ; ceux qu'un compte a envoyés sont effacés à sa
-          suppression. Données de facturation : dix ans (obligation comptable). Journaux de connexion et journal d'usage
-          : un an. Compteur des diagnostics : un an ; les lignes de plus d'un an sont supprimées automatiquement chaque
-          lundi. Fiches d'appels à projets : tant que l'appel est utile aux utilisateurs ; les coordonnées d'un contact
-          sont retirées sur demande.
+          suppression, et l'aperçu du dernier message de ses conversations est vidé. Données de facturation : dix ans
+          (obligation comptable). Journaux de connexion et journal d'usage : un an. Compteur des diagnostics : un an ;
+          les lignes de plus d'un an sont supprimées automatiquement chaque lundi. Fiches d'appels à projets : tant que
+          l'appel est utile aux utilisateurs ; les coordonnées d'un contact sont retirées sur demande.
+        </p>
+        {/* Point 12 de la note du 2026-11-29 : durées écrites d'après le code (services/suppressionService.ts,
+            firestore.rules, pages/admin/ManageUsersPage.tsx). [À VALIDER — Monsieur DUCOUT, DPO] : durée maximale de la
+            trace d'essai, des retours de test et des messages du formulaire de contact, aujourd'hui sans effacement
+            automatique */}
+        <p>
+          Marques de vue : effacées avec le compte. Recherches enregistrées, favoris et notifications : jusqu'à leur
+          suppression par l'utilisateur, au plus tard effacés avec le compte. Trace de début d'essai : conservée après
+          la suppression du compte, pour qu'un même compte ne recommence pas un essai ; aucune durée maximale n'est
+          encore fixée. Registre des suspensions : jusqu'à la levée de la suspension par l'éditeur, y compris après la
+          suppression du compte. Retours de test et messages du formulaire de contact : ils ne sont pas effacés avec le
+          compte ni automatiquement ; ils sont supprimés sur demande au délégué à la protection des données.
         </p>
       </Section>
 
@@ -119,7 +170,9 @@ export default function ConfidentialitePage() {
           Pour l'accès et la portabilité, un compte dont le profil est complété peut aussi télécharger lui-même ses
           données dans un fichier JSON, depuis Mon profil, bouton « Télécharger mes données » ; il peut aussi supprimer
           son compte depuis Mon profil (les candidatures déjà reçues par un financeur restent chez lui, sans identifiant
-          du candidat) ; à défaut, écrivez au délégué à la protection des données.
+          du candidat) ; à défaut, écrivez au délégué à la protection des données. Le fichier contient aussi les marques
+          de vue et la trace de début d'essai du compte ; le journal d'usage, les retours de test et les messages du
+          formulaire de contact, que le compte ne lit pas lui-même, sont communiqués sur demande au délégué.
         </p>
       </Section>
 

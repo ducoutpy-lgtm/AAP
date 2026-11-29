@@ -9,6 +9,8 @@ import ConfidentialitePage from './ConfidentialitePage';
 import { EDITEUR } from './editeur';
 
 const rendre = (page: React.ReactElement) => render(<MemoryRouter>{page}</MemoryRouter>);
+// Paragraphe d'un traitement, trouvé par son titre en gras (le même nom revient dans les durées de conservation)
+const titre = (nom: RegExp) => screen.getByText(nom, { selector: 'strong' }).parentElement!;
 
 describe('pages légales', () => {
   it('les mentions légales nomment l’éditeur, le directeur de la publication et l’hébergeur', () => {
@@ -82,13 +84,58 @@ describe('pages légales', () => {
     // automatique chaque lundi, plus de geste à la main
     expect(durees).toHaveTextContent(/Compteur des diagnostics : un an.*supprimées automatiquement chaque lundi/);
     expect(durees).not.toHaveTextContent(/à la main/);
-    expect(screen.getByText(/Dernière mise à jour/)).toHaveTextContent('Dernière mise à jour : 27 novembre 2026.');
+    expect(screen.getByText(/Dernière mise à jour/)).toHaveTextContent('Dernière mise à jour : 29 novembre 2026.');
     // Les deux autres pages gardent leur date
     cleanup();
     rendre(<CguPage />);
     expect(screen.getByText(/Dernière mise à jour/)).toHaveTextContent(
       `Dernière mise à jour : ${EDITEUR.dateMiseAJour}.`,
     );
+  });
+
+  // Point 12 de la note du 2026-11-29, choix D13 : le courriel du lundi, coché par défaut, était dit « sur
+  // consentement » ; il repose sur l'intérêt légitime (alerte d'un service demandé, désactivable dans Mon profil)
+  it('confidentialité : courriel du lundi sur intérêt légitime, désactivable dans Mon profil', () => {
+    cleanup();
+    rendre(<ConfidentialitePage />);
+    const donnees = screen.getByRole('heading', { name: 'Données traitées et finalités' }).parentElement!;
+    expect(donnees).not.toHaveTextContent(/consentement/);
+    expect(titre(/^Courriel du lundi\./)).toHaveTextContent(
+      /Base légale : intérêt légitime.*service demandé.*désactivable à tout moment.*Mon profil.*Recevoir le courriel du lundi/,
+    );
+    // Envoi par la boîte d'ARCADIA (scraping/courriel.py, Zoho Mail) : destinataire des adresses, nommé
+    const destinataires = screen.getByRole('heading', { name: 'Destinataires et sous-traitants' }).parentElement!;
+    expect(destinataires).toHaveTextContent(/Zoho Mail/);
+  });
+
+  // Point 12 de la note du 2026-11-29 : traitements réels absents de la page (marques de vue, recherches enregistrées,
+  // retours de test, formulaire de contact, registre des suspensions) et durées manquantes pour eux, pour la trace
+  // d'essai et pour les conversations
+  it('confidentialité : traitements réels et leurs durées de conservation', () => {
+    cleanup();
+    rendre(<ConfidentialitePage />);
+    expect(titre(/^Marques de vue\./)).toHaveTextContent(
+      /identifiant technique du compte.*date.*une seule vue par compte et par appel/,
+    );
+    expect(titre(/^Recherches enregistrées, favoris et notifications\./)).toHaveTextContent(
+      /Base légale : exécution du contrat/,
+    );
+    expect(titre(/^Retours de test et formulaire de contact\./)).toHaveTextContent(
+      /adresse e-mail.*lus par l'éditeur seul/,
+    );
+    expect(titre(/^Registre des suspensions\./)).toHaveTextContent(
+      /adresse e-mail.*statut d'abonnement.*intérêt légitime/,
+    );
+    expect(titre(/^Messagerie\./)).toHaveTextContent(
+      /Conversations liées à une candidature.*aperçu du dernier message/,
+    );
+    const durees = screen.getByRole('heading', { name: 'Durées de conservation' }).parentElement!;
+    expect(durees).toHaveTextContent(/aperçu du dernier message de ses conversations est vidé/);
+    expect(durees).toHaveTextContent(/Marques de vue : effacées avec le compte/);
+    expect(durees).toHaveTextContent(/Recherches enregistrées, favoris et notifications : .*effacés avec le compte/);
+    expect(durees).toHaveTextContent(/Trace de début d'essai : conservée après la suppression du compte/);
+    expect(durees).toHaveTextContent(/Registre des suspensions : jusqu'à la levée de la suspension/);
+    expect(durees).toHaveTextContent(/Retours de test et messages du formulaire de contact : .*sur demande/);
   });
 
   it('les conditions générales et les mentions légales ne laissent plus rien en suspens', () => {
