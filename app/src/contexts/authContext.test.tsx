@@ -3,7 +3,8 @@
 // (lot 3.5) n'étaient couverts par aucun test. Ici seuls firebase/auth, firebase/firestore, la configuration Firebase et
 // le journal sont simulés : aucun appel à Firebase.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 const simu = vi.hoisted(() => ({
   auth: { nom: 'auth-simule' },
@@ -53,6 +54,7 @@ import { getDoc, setDoc } from 'firebase/firestore';
 import { finDeLEssai } from '../services/essaiService';
 import { viderCacheAppels } from '../services/appelsPublies';
 import { AuthProvider, useAuth } from './AuthContext';
+import { ProtectedRoute } from '../components/guards/ProtectedRoute';
 import { messageErreur } from '../utils/erreurs';
 
 type Contexte = ReturnType<typeof useAuth>;
@@ -213,6 +215,55 @@ describe('lecture du profil devenue périmée', () => {
     });
     expect(etats[etats.length - 1]).toEqual({ uid: 'u2', loading: false, role: 'financeur' });
     expect(etats.filter((e) => e.uid === 'u2' && e.role === 'porteur')).toEqual([]);
+  });
+});
+
+// Profil illisible (point 7 de la note du 2026-11-29) : une lecture du document users en échec (réseau coupé, quota
+// épuisé) était traitée comme un compte sans document ; l'utilisateur était alors envoyé dans le parcours d'intégration,
+// qui propose de créer le compte. Attendu : un message d'erreur avec « Réessayer », qui relit le profil.
+describe('profil illisible : une erreur, pas le parcours d’intégration (point 7)', () => {
+  const ouvrirPage = () =>
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/complete-profile']}>
+          <Routes>
+            <Route
+              path="/complete-profile"
+              element={
+                <ProtectedRoute>
+                  <p>Parcours d’intégration</p>
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/login" element={<p>Connexion</p>} />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>,
+    );
+
+  it('lecture en échec : un message avec « Réessayer » à la place de la page, qui relit le profil', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    ouvrirPage();
+    vi.mocked(getDoc).mockRejectedValueOnce(Object.assign(new Error('Quota'), { code: 'resource-exhausted' }));
+    await act(() => simu.rappel!({ uid: 'u1' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/compte n'a pas pu être chargé/);
+    expect(screen.queryByText('Parcours d’intégration')).toBeNull();
+
+    vi.mocked(getDoc).mockResolvedValueOnce({ exists: () => true, data: () => ({ userType: 'porteur' }) } as never);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    });
+    expect(await screen.findByText('Parcours d’intégration')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(getDoc).toHaveBeenLastCalledWith('users/u1');
+    erreur.mockRestore();
+  });
+
+  it('compte sans document (première connexion Google) : la page s’affiche, sans message d’erreur', async () => {
+    ouvrirPage();
+    await act(() => simu.rappel!({ uid: 'u1' }));
+    expect(screen.getByText('Parcours d’intégration')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
 

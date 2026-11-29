@@ -1,5 +1,5 @@
 import { fusionnerProfil } from './profil';
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import {
   User as FirebaseUser,
   createUserWithEmailAndPassword,
@@ -33,6 +33,10 @@ interface AuthContextType {
   currentUser: FirebaseUser | null;
   userProfile: User | null;
   loading: boolean;
+  // Lecture du document users en échec (réseau coupé, quota épuisé) : à distinguer d'un compte sans document, qui suit
+  // le parcours d'intégration (point 7 de la note du 2026-11-29) ; relireProfil relance la lecture (« Réessayer »)
+  erreurProfil: boolean;
+  relireProfil: () => Promise<void>;
   signup: (email: string, password: string, userType: UserType) => Promise<void>;
   login: (email: string, password: string, seSouvenir?: boolean) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
@@ -163,50 +167,65 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  useEffect(() => {
-    // Numéro du dernier rappel reçu (relecture, lecture périmée) : une déconnexion ou un changement de compte pendant la
-    // lecture du profil rend sa réponse périmée ; elle est ignorée, le rappel le plus récent fixe seul profil et chargement
-    let dernierRappel = 0;
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      const rappel = ++dernierRappel;
-      // Chargement remis à vrai jusqu'à la lecture du profil (plan niveau A, lot 3.5) : sinon une page voyait le compte
-      // connecté sans son profil, et la connexion menait à « compléter le profil » au lieu du tableau de bord
-      if (user) setLoading(true);
-      setCurrentUser(user);
+  // Numéro de la dernière lecture du profil demandée (relecture, lecture périmée) : une déconnexion, un changement de
+  // compte ou un « Réessayer » pendant la lecture rend sa réponse périmée ; elle est ignorée, la demande la plus récente
+  // fixe seule profil et chargement
+  const derniereLecture = useRef(0);
+  const [erreurProfil, setErreurProfil] = useState(false);
 
-      if (user) {
-        try {
-          // Récupération du profil utilisateur
-          const userDoc = await getDoc(doc(db, 'users', user.uid));
-          if (rappel !== dernierRappel) return;
-          if (userDoc.exists()) {
-            setUserProfile({
-              uid: user.uid,
-              ...userDoc.data(),
-            } as User);
-          } else {
-            // Utilisateur Google sans profil complet
-            setUserProfile(null);
-          }
-        } catch (error) {
-          console.error('Profil utilisateur non lu :', error);
-          if (rappel !== dernierRappel) return;
+  const lireProfil = useCallback(async (user: FirebaseUser | null) => {
+    const lecture = ++derniereLecture.current;
+    // Chargement remis à vrai jusqu'à la lecture du profil (plan niveau A, lot 3.5) : sinon une page voyait le compte
+    // connecté sans son profil, et la connexion menait à « compléter le profil » au lieu du tableau de bord
+    if (user) setLoading(true);
+    setErreurProfil(false);
+
+    if (user) {
+      try {
+        // Récupération du profil utilisateur
+        const userDoc = await getDoc(doc(db, 'users', user.uid));
+        if (lecture !== derniereLecture.current) return;
+        if (userDoc.exists()) {
+          setUserProfile({
+            uid: user.uid,
+            ...userDoc.data(),
+          } as User);
+        } else {
+          // Utilisateur Google sans profil complet
           setUserProfile(null);
         }
-      } else {
+      } catch (error) {
+        console.error('Profil utilisateur non lu :', error);
+        if (lecture !== derniereLecture.current) return;
         setUserProfile(null);
+        // Profil illisible, pas absent : ProtectedRoute affiche l'erreur et « Réessayer » au lieu du parcours
+        // d'intégration (point 7 de la note du 2026-11-29)
+        setErreurProfil(true);
       }
+    } else {
+      setUserProfile(null);
+    }
 
-      setLoading(false);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setCurrentUser(user);
+      await lireProfil(user);
     });
 
     return unsubscribe;
-  }, []);
+  }, [lireProfil]);
+
+  const relireProfil = () => lireProfil(currentUser);
 
   const value: AuthContextType = {
     currentUser,
     userProfile,
     loading,
+    erreurProfil,
+    relireProfil,
     signup,
     login,
     loginWithGoogle,
