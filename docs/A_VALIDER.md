@@ -53,6 +53,12 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
   pourrait, fonctions non déployées) ; à revoir : effacement par une fonction serveur plus tard, et texte de la page.
 - D18. Bandeau d'erreur sur téléphone : les annonces identiques ne s'empilent plus (`dfde2af`), mais une erreur couvre
   encore la barre haute sur un petit écran ; son placement est un choix de présentation, laissé tel quel.
+- D19. Dix diagnostics types (`docs/DIAGNOSTICS_TYPES.md`, 29/11 au soir : 8 cartes pertinentes, 7 discutables, 15
+  hors sujet sur 30) : pistes 3 (« autre » ignoré quand la fiche cite un type connu), 4 (appels de recherche seule
+  écartés pour un profil indéterminé) et 7 (libellés) appliquées avec tests ; piste 1 (13 fiches qui ne sont pas des
+  financements) rejetées dans le bouton groupé du 30/11 vers 20 h, avec sauvegarde et essai à blanc ; pistes 2
+  (département des appels départementaux : demande de changer les données), 5 (ordre des cartes : votre décision D1
+  « la région d'abord ») et 6 (montants européens dans « Jusqu'à ») laissées en l'état. Tout à revoir.
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 

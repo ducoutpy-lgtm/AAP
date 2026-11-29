@@ -481,6 +481,11 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   tests), Python (ruff, mypy, 427 tests, navigateur installé), fonctions serveur (lint, compilation). Les points 1, 2
   et 14 de la liste de lundi sont donc faits par GitHub ; restent lundi les parcours sur les émulateurs, la tâche 7.1,
   les 39 fiches (modèle local), la veille de 8 h, les règles d'accès (15 à 17, 19) et l'import global à blanc (18).
+  18 h 15 (chargeur rebranché, consigne : continuer jusqu'à demain, une tâche et un sous-agent à la fois) : contenu de la
+  tâche 7.1 fait (`17895d1`, vitrine réelle figée, 10 diagnostics, test des propriétés de chaque carte) : 15 cartes
+  hors sujet sur 30 ; choix D19 (pistes 3, 4, 7 en code ; piste 1 dans le bouton de lundi). Écart 291 / 298 de la tâche
+  7.3 expliqué : vitrine republiée après le tri de 10 h. Ensuite, une tâche à la fois : statut « Publié » côté
+  financeur, verdicts du portail européen, formats OpenSpec.
 - 2026-11-29, vers 16 h : point 15 (documentation, choix D15) fait en local, sans code : `docs/A_VALIDER.md` (section
   « Ouvertes » réduite aux questions 18 et 19 et aux gestes 5 et 9, D1 à D15 gardés), `docs/FEUILLE_DE_ROUTE.md` (état au
   2026-11-29, relevé des 68 changements OpenSpec ouverts), `app/README.md` (React Router 7, Firebase 12, messagerie,
