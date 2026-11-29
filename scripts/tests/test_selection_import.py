@@ -201,3 +201,21 @@ def test_tete_du_nom_coupee_a_la_virgule():
     nom = "Lyonbiopôle Auvergne-Rhône-Alpes (appels à projets), dans le cadre du Programme régional FEDER/FSE+"
     assert financeurs.est_le_relais(nom, "lyonbiopole", lyon["nom"])
     assert financeurs.financeur_d_un_relais(nom, "Projets collaboratifs", lyon, imp.FINANCEURS).startswith("Financeur à préciser")
+
+
+# ---------------------------------------------------------------- encart répété (changement encart-repete, 2026-11-29)
+
+def _doc_encart(chemin, titre="Appel à projet : Prévention des violences dès le plus jeune âge"):
+    return (imp.identifiant(f"https://promotion-sante-occitanie.org/{chemin}/"),
+            {"externalUrl": f"https://promotion-sante-occitanie.org/{chemin}/", "title": titre,
+             "deadline": datetime(2027, 2, 24, tzinfo=timezone.utc)})
+
+
+def test_import_ecarte_l_encart_repete_et_garde_la_page_de_l_appel():
+    mapped = [_doc_encart("appel-a-projet-acces-au-sport"), _doc_encart("mecenat-pour-le-handicap"),
+              _doc_encart("appel-a-projet-prevention-des-violences-des-le-plus-jeune-age"),
+              _doc_encart("fonds-durgence"), _doc_encart("autre-appel", titre="Un autre appel")]
+    gardees, ecartees = imp.sans_encarts(mapped)
+    assert ecartees == 3
+    assert sorted(d["externalUrl"].split("/")[3] for _, d in gardees) == [
+        "appel-a-projet-prevention-des-violences-des-le-plus-jeune-age", "autre-appel"]

@@ -335,6 +335,15 @@ PAR_NETTOYAGE = "nettoyage de la sélection, accord de Monsieur DUCOUT"
 COMMENTAIRE_PAGE_BLOQUEE = "page bloquée à la collecte"
 
 
+def sans_encarts(mapped: list[tuple[str, dict]]) -> tuple[list[tuple[str, dict]], int]:
+    """Fiches du lot moins celles d'un encart répété sur plusieurs pages d'un même site (changement encart-repete,
+    2026-11-29) ; rend aussi leur nombre. Règle : filtres_pages.encarts_repetes, commune avec le nettoyage de la base."""
+    ecartees = filtres_pages.encarts_repetes(
+        [{"url": d.get("externalUrl"), "titre": d.get("title"), "cloture": d.get("deadline")} for _, d in mapped])
+    gardees = [(i, d) for i, d in mapped if d.get("externalUrl") not in ecartees]
+    return gardees, len(mapped) - len(gardees)
+
+
 def rejet_page_bloquee(existant: dict | None) -> bool:
     v = (existant or {}).get("validation") or {}
     return v.get("par") == PAR_NETTOYAGE and v.get("commentaire") == COMMENTAIRE_PAGE_BLOQUEE
@@ -636,7 +645,7 @@ def main() -> int:
     verdicts = json.loads(VERDICTS.read_text(encoding="utf-8")) if VERDICTS.exists() else {}
     corrections = json.loads(CORRECTIONS.read_text(encoding="utf-8")) if CORRECTIONS.exists() else {}
     mapped: list[tuple[str, dict]] = []
-    skipped = {"incomplet": 0, "expire": 0, "marche-public": 0, "page-bloquee": 0}
+    skipped = {"incomplet": 0, "expire": 0, "marche-public": 0, "page-bloquee": 0, "encart-repete": 0}
     bloquees: set[str] = set()  # adresses dont une version au moins décrit une page bloquée
     en_attente, hors_champ = 0, 0
 
@@ -684,6 +693,8 @@ def main() -> int:
     restantes = [(i, d) for i, d in mapped if i not in bloquees]
     skipped["page-bloquee"] += len(mapped) - len(restantes)
     mapped = restantes
+    # Encart répété sur plusieurs pages d'un même site : seule la page de l'appel est écrite (encart-repete, 2026-11-29)
+    mapped, skipped["encart-repete"] = sans_encarts(mapped)
 
     # Deux sources peuvent livrer le meme AAP (ars_idf et ars_idf_local, connecteur et modele local) : meme
     # adresse, donc meme document Firestore. On fusionne ici pour que les compteurs affiches correspondent au

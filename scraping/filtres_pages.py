@@ -7,11 +7,14 @@ en tirait une fiche vide (Grand Est) ; une consultation de marché public ressem
     page_bloquee(texte)         -> « page anti-robot », « accès refusé » ou None
     marche_public(url, texte)   -> motif ou None
     fiche_a_exclure(url, desc)  -> « page bloquée », « marché public » ou None (import)
+    encarts_repetes(fiches)     -> adresses d'un encart répété sur plusieurs pages d'un même site (changement
+                                   encart-repete, 2026-11-29)
 """
 from __future__ import annotations
 
 import re
 import unicodedata
+from collections import defaultdict
 from urllib.parse import urlparse
 
 
@@ -88,3 +91,41 @@ def fiche_a_exclure(url: str, description: str) -> str | None:
     if any(m in t for m in DESCRIPTION_BLOQUEE):
         return "page bloquée"
     return None
+
+
+# Encart répété (changement encart-repete, décisions de Monsieur DUCOUT du 2026-11-29) : le 2026-11-29, le modèle local a
+# donné le titre et la date d'un même appel à 31 pages différentes de promotion-sante-occitanie.org (un encart répété sur
+# chaque page). Trois pages au moins (D1 de design.md) : deux pages d'un même site peuvent porter le même appel (page de
+# l'appel et page d'actualité).
+SEUIL_ENCART = 3
+MOTS = re.compile(r"[a-z0-9]{4,}")
+
+
+def _mots(texte: str) -> set[str]:
+    """Mots de quatre caractères au moins, sans accents ni casse (« Prévention » et « prevention » se comparent)."""
+    return set(MOTS.findall(normaliser(texte)))
+
+
+def encarts_repetes(fiches: list[dict]) -> set[str]:
+    """Adresses à écarter : dans un groupe d'au moins trois adresses d'un même site au même titre (normalisé) et à la
+    même date de clôture (jour, ou absence de date), toutes sauf la page dont le chemin reprend au moins la moitié des
+    mots du titre (la vraie page de l'appel, D2 de design.md) ; tout le groupe si aucune ne le reprend.
+    Chaque fiche : {« url », « titre », « cloture »} ; la clôture est une date, un texte AAAA-MM-JJ... ou None."""
+    groupes: dict[tuple, set[str]] = defaultdict(set)
+    for f in fiches:
+        url = f.get("url") or ""
+        titre = normaliser(f.get("titre") or "").strip()
+        if not url or not titre:
+            continue
+        cloture = f.get("cloture")
+        groupes[(urlparse(url).netloc.lower(), titre, str(cloture)[:10] if cloture else None)].add(url)
+    ecartees: set[str] = set()
+    for (_, titre, _), adresses in groupes.items():
+        if len(adresses) < SEUIL_ENCART:
+            continue
+        mots = _mots(titre)
+        scores = {u: len(mots & _mots(urlparse(u).path.replace("-", " ").replace("_", " "))) for u in adresses}
+        meilleur = max(scores.values())
+        gardees = {u for u, n in scores.items() if mots and n == meilleur and 2 * n >= len(mots)}
+        ecartees |= adresses - gardees
+    return ecartees

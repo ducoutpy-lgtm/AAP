@@ -32,7 +32,8 @@ import import_to_firestore as imp  # noqa: E402
 
 PAR = imp.PAR_NETTOYAGE  # même libellé que l'import, qui lève le rejet « page bloquée » quand la page est relue
 RESULTATS = ("extraction_api.json", "extraction_api_non_aap.json", "extraction_locale.json", "extraction_locale_non_aap.json")
-MOTIFS = {"marché public": "marché public", "page bloquée": imp.COMMENTAIRE_PAGE_BLOQUEE}
+MOTIFS = {"marché public": "marché public", "page bloquée": imp.COMMENTAIRE_PAGE_BLOQUEE,
+          "encart répété": "encart répété sur plusieurs pages du même site (titre et date recopiés)"}
 
 
 def _rel(chemin: str) -> str:
@@ -59,9 +60,15 @@ def plan_base(docs: list[tuple[str, dict]], emetteurs: dict, table: dict, jour: 
     jamais recalculé (contre-vérification du 2026-11-26 : « EIT Health » aurait été remplacé)."""
     corrections = corrections or {}
     plan, relues = [], []
+    # Encart répété (changement encart-repete, 2026-11-29) : reconnu sur toute la collection, fiches déjà archivées
+    # comprises, pour que le groupe reste visible
+    encarts = filtres_pages.encarts_repetes(
+        [{"url": d.get("externalUrl"), "titre": d.get("title"), "cloture": d.get("deadline")} for _, d in docs])
     for ident, d in docs:
         v = d.get("validation") or {}
         motif = filtres_pages.fiche_a_exclure(d.get("externalUrl") or "", d.get("description") or "")
+        if not motif and (d.get("externalUrl") or "") in encarts:
+            motif = "encart répété"
         changements: dict = {}
         if motif and not (d.get("status") == "archived" and v.get("statut") == "rejetee"):
             changements = {"status": "archived", "validation": {"statut": "rejetee", "par": PAR, "date": jour,

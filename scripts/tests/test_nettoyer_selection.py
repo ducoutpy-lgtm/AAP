@@ -56,3 +56,25 @@ def test_plan_de_la_base():
     assert par_id["prado"]["changements"]["validation"]["commentaire"] == "marché public"
     assert par_id["urbanisme"]["changements"]["validation"]["commentaire"] == "page bloquée à la collecte"
     assert par_id["medicen"]["changements"] == {"financeurName": "France 2030 (État)"}
+
+
+# ---------------------------------------------------------------- encart répété (changement encart-repete, 2026-11-29)
+
+def _encart(chemin, **k):
+    titre = "Appel à projet : Prévention des violences dès le plus jeune âge"
+    champs = {"title": titre, "externalUrl": f"https://promotion-sante-occitanie.org/{chemin}/",
+              "deadline": "2027-02-24T00:00:00+00:00", "status": "draft",
+              "validation": {"statut": "a_corriger", "par": "import"}}
+    return (f"id-{chemin}", _doc(**{**champs, **k}))
+
+
+def test_plan_de_la_base_archive_l_encart_repete():
+    docs = [_encart("appel-a-projet-acces-au-sport"), _encart("mecenat-pour-le-handicap"),
+            _encart("appel-a-projet-prevention-des-violences-des-le-plus-jeune-age"),
+            _encart("deja-rejetee", status="archived", validation={"statut": "rejetee", "par": "tri"}),
+            _encart("relue", validation={"statut": "a_corriger", "par": imp.RELECTEUR})]
+    plan, relues = ns.plan_base(docs, {}, {}, "2026-11-29")
+    assert sorted(p["id"] for p in plan) == ["id-appel-a-projet-acces-au-sport", "id-mecenat-pour-le-handicap"]
+    assert all(p["changements"]["status"] == "archived" and p["changements"]["validation"]["statut"] == "rejetee"
+               and "encart" in p["changements"]["validation"]["commentaire"] for p in plan)
+    assert relues == ["id-relue"]
