@@ -4,7 +4,7 @@ import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { aapService } from '../../services/aapService';
 import { AAP, Application } from '../../types';
-import { candidaturesParAppel } from '../../utils/financeur';
+import { candidaturesParAppel, etatPourLAuteur, LIBELLES_ETAT_APPEL } from '../../utils/financeur';
 import { formatDateCloture } from '../../utils/datesCloture';
 import { Button, LienBouton } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -86,17 +86,10 @@ export default function MyAapPage() {
     return aap.status === filter;
   });
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'draft':
-        return <Badge variant="gray">Brouillon</Badge>;
-      case 'published':
-        return <Badge variant="success">Publié</Badge>;
-      case 'closed':
-        return <Badge variant="error">Fermé</Badge>;
-      default:
-        return <Badge variant="gray">{status}</Badge>;
-    }
+  // État vu par l'auteur, validation comprise (note du 2026-11-29, constat 13) : jamais le statut brut
+  const getStatusBadge = (aap: AAP) => {
+    const { libelle, variant } = LIBELLES_ETAT_APPEL[etatPourLAuteur(aap)];
+    return <Badge variant={variant}>{libelle}</Badge>;
   };
 
   // Lecture en échec : message et « Réessayer » au lieu d'une page vide (plan niveau A, lot 3.1)
@@ -174,7 +167,7 @@ export default function MyAapPage() {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <h3 className="text-xl font-semibold text-gray-900">{aap.title}</h3>
-                      {getStatusBadge(aap.status)}
+                      {getStatusBadge(aap)}
                     </div>
                     <p className="text-gray-600 line-clamp-2">{aap.description}</p>
                   </div>

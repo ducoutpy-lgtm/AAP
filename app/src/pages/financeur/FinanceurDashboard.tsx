@@ -85,7 +85,8 @@ export default function FinanceurDashboard() {
             <p className="text-sm text-gray-600">Appels publiés</p>
             <p className="text-2xl font-bold text-gray-900">{r.publies}</p>
             <p className="text-xs text-gray-500">
-              {r.brouillons} brouillon{r.brouillons > 1 ? 's' : ''}, {r.clos} clos
+              {r.brouillons} brouillon{r.brouillons > 1 ? 's' : ''}, {r.enAttente} en attente de validation, {r.clos}{' '}
+              clos
             </p>
           </Card>
           <Card className="!p-4">

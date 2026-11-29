@@ -3,6 +3,7 @@
 import type { Timestamp } from 'firebase/firestore';
 import type { AAP, Application, ApplicationStatus } from '../types';
 import { getDaysUntilDeadline, isClosed } from './deadline';
+import { visiblePubliquement } from './relecture';
 
 export const LIBELLES_STATUTS_CANDIDATURE: Record<ApplicationStatus, string> = {
   draft: 'Brouillon',
@@ -37,8 +38,36 @@ export function parColonne(candidatures: Application[]): Record<ApplicationStatu
   return colonnes;
 }
 
+// État d'un appel vu par son auteur (note du 2026-11-29, constat 13) : le statut de publication seul affichait
+// « Publié » un appel encore « Proposée » (invisible des candidats) et « archived » un appel rejeté (la modération écrit
+// validation.statut « rejetee » et status « archived »). Publié sans bloc de validation (saisi à la main avant le lot
+// 1.2) : publié, comme dans visiblePubliquement.
+export type EtatAppelAuteur = 'brouillon' | 'en-attente' | 'publie' | 'ferme' | 'refuse' | 'archive';
+
+export function etatPourLAuteur(aap: Pick<AAP, 'status' | 'validation'>): EtatAppelAuteur {
+  if (aap.validation?.statut === 'rejetee') return 'refuse';
+  if (aap.status === 'draft') return 'brouillon';
+  if (aap.status === 'closed') return 'ferme';
+  if (aap.status === 'archived') return 'archive';
+  return visiblePubliquement(aap) ? 'publie' : 'en-attente';
+}
+
+export const LIBELLES_ETAT_APPEL: Record<
+  EtatAppelAuteur,
+  { libelle: string; variant: 'success' | 'warning' | 'error' | 'gray' }
+> = {
+  brouillon: { libelle: 'Brouillon', variant: 'gray' },
+  'en-attente': { libelle: 'En attente de validation', variant: 'warning' },
+  publie: { libelle: 'Publié', variant: 'success' },
+  ferme: { libelle: 'Fermé', variant: 'error' },
+  refuse: { libelle: 'Refusé', variant: 'error' },
+  archive: { libelle: 'Archivé', variant: 'gray' },
+};
+
 export interface ResumeFinanceur {
   publies: number;
+  // Publiés mais pas encore validés par l'administrateur, donc invisibles des candidats
+  enAttente: number;
   brouillons: number;
   clos: number;
   candidatures: number;
@@ -68,7 +97,8 @@ export function resumeFinanceur(aaps: AAP[], candidatures: Application[], mainte
     .filter((a) => a.status === 'published' && dateDe(a.deadline) && ouvert(dateDe(a.deadline) as Date))
     .sort((a, b) => (dateDe(a.deadline) as Date).getTime() - (dateDe(b.deadline) as Date).getTime());
   return {
-    publies: aaps.filter((a) => a.status === 'published').length,
+    publies: aaps.filter((a) => etatPourLAuteur(a) === 'publie').length,
+    enAttente: aaps.filter((a) => etatPourLAuteur(a) === 'en-attente').length,
     brouillons: aaps.filter((a) => a.status === 'draft').length,
     clos: aaps.filter((a) => a.status === 'closed' || a.status === 'archived').length,
     candidatures: recues.length,

@@ -137,3 +137,39 @@ describe('Mes appels : liens à l’apparence d’un bouton', () => {
     }
   });
 });
+
+// Note du 2026-11-29, application, constat 13 : le badge se fondait sur le seul statut de publication ; un appel publié
+// en attente de validation s'affichait « Publié », un appel rejeté « archived »
+describe('Mes appels : état affiché à l’auteur', () => {
+  afterEach(cleanup);
+
+  it('« En attente de validation », « Refusé » et « Publié », jamais le statut brut', async () => {
+    const appel = (id: string, title: string, status: string, statut: string) => ({
+      id,
+      title,
+      description: 'Description',
+      status,
+      validation: { statut, commentaire: '', date: '2026-11-29', par: '' },
+      deadline: null,
+      views: 0,
+      territoriesEligible: [],
+      sectorsTargeted: [],
+    });
+    service.getFinanceurAaps.mockResolvedValue([
+      appel('p1', 'Appel proposé', 'published', 'proposee'),
+      appel('r1', 'Appel rejeté', 'archived', 'rejetee'),
+      appel('v1', 'Appel validé', 'published', 'validee'),
+    ]);
+    render(
+      <MemoryRouter>
+        <MyAapPage />
+      </MemoryRouter>,
+    );
+    const carte = (titre: string) => screen.getByRole('heading', { name: titre }).parentElement as HTMLElement;
+    await screen.findByRole('heading', { name: 'Appel proposé' });
+    expect(within(carte('Appel proposé')).getByText('En attente de validation')).toBeInTheDocument();
+    expect(within(carte('Appel rejeté')).getByText('Refusé')).toBeInTheDocument();
+    expect(within(carte('Appel validé')).getByText('Publié')).toBeInTheDocument();
+    expect(screen.queryByText('archived')).toBeNull();
+  });
+});

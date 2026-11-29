@@ -1,6 +1,6 @@
 // Tests de l'espace financeur (changement financeur-vendable, tâche 1.1).
 import { describe, expect, it } from 'vitest';
-import { candidaturesParAppel, colonneDe, parColonne, resumeFinanceur } from './financeur';
+import { candidaturesParAppel, colonneDe, etatPourLAuteur, parColonne, resumeFinanceur } from './financeur';
 import type { AAP, Application, ApplicationStatus } from '../types';
 
 const aap = (id: string, status: AAP['status'], deadline: Date | null, views = 0): AAP =>
@@ -63,5 +63,35 @@ describe('espace financeur', () => {
     expect(cols.under_review.map((c) => c.id)).toEqual(['2', '5']);
     expect(cols.shortlisted).toEqual([]);
     expect(candidaturesParAppel(candidatures)).toEqual({ a: 3, b: 2 });
+  });
+});
+
+// Note du 2026-11-29, application, constat 13 : un appel publié encore « Proposée » (invisible des candidats) se
+// comptait et s'affichait « Publié » ; un rejet (status archived, validation rejetee) s'affichait « archived ».
+describe('état d’un appel vu par son auteur', () => {
+  const avec = (status: AAP['status'], statut?: 'proposee' | 'a_corriger' | 'validee' | 'rejetee') =>
+    ({
+      ...aap('x', status, null),
+      ...(statut ? { validation: { statut, commentaire: '', date: '2026-11-29', par: '' } } : {}),
+    }) as AAP;
+
+  it('publié mais pas encore validé : en attente de validation', () => {
+    expect(etatPourLAuteur(avec('published', 'proposee'))).toBe('en-attente');
+    expect(etatPourLAuteur(avec('published', 'a_corriger'))).toBe('en-attente');
+    expect(etatPourLAuteur(avec('published', 'validee'))).toBe('publie');
+    // Saisi à la main avant le bloc de validation : publié, comme dans visiblePubliquement
+    expect(etatPourLAuteur(avec('published'))).toBe('publie');
+  });
+
+  it('rejeté : refusé ; archivé sans rejet : archivé ; clôturé : fermé', () => {
+    expect(etatPourLAuteur(avec('archived', 'rejetee'))).toBe('refuse');
+    expect(etatPourLAuteur(avec('archived', 'validee'))).toBe('archive');
+    expect(etatPourLAuteur(avec('closed', 'validee'))).toBe('ferme');
+    expect(etatPourLAuteur(avec('draft'))).toBe('brouillon');
+  });
+
+  it('tableau de bord : un appel en attente n’est pas compté publié', () => {
+    const r = resumeFinanceur([avec('published', 'validee'), avec('published', 'proposee'), avec('draft')], []);
+    expect([r.publies, r.enAttente, r.brouillons]).toEqual([1, 1, 1]);
   });
 });
