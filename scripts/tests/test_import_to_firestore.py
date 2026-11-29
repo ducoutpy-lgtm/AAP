@@ -283,6 +283,17 @@ def test_load_results_ignore_les_sorties_de_la_comparaison(tmp_path, monkeypatch
     assert [(s, i["titre"]) for s, i in imp.load_results(None)] == [("ars_x", "a")]
 
 
+def test_load_results_ignore_les_mesures_d_exactitude(tmp_path, monkeypatch):
+    # 2026-11-29 (passe de completude de la note) : exactitude_tirage.json (mesure de l'exactitude, 16/11) arretait
+    # l'import global a blanc sur « champ inconnu fichier » ; une mesure n'est pas une fiche a publier
+    (tmp_path / "ars_x.json").write_text('[{"titre": "a"}]', encoding="utf-8")
+    (tmp_path / "exactitude_tirage.json").write_text('[{"fichier": "x"}]', encoding="utf-8")
+    monkeypatch.setattr(imp, "RESULTS_DIR", tmp_path)
+    assert [(s, i["titre"]) for s, i in imp.load_results(None)] == [("ars_x", "a")]
+    # sur demande explicite, le fichier reste lisible
+    assert [s for s, _ in imp.load_results("exactitude_tirage")] == ["exactitude_tirage"]
+
+
 # ---------------------------------------------------------------- nettoyage : source reelle, financeur canonique, territoire
 # (changement nettoyage-financeurs-territoires, 2026-10-14) : petit registre et petite table, pour ne pas dependre du vrai.
 

@@ -621,8 +621,10 @@ def load_results(source_filter: str | None) -> list[tuple[str, dict]]:
         # Idem pour les verdicts humains (validation_*.json) et les pages refusees par le modele (*_non_aap.json) :
         # ce ne sont pas des fiches. Sans ce filtre, ils etaient comptes « incomplets » (audit du 2026-10-14, M4).
         # Idem pour les sorties de la comparaison des moteurs (comparaison_*.json, 2026-10-14) : des fiches de mesure,
-        # pas des fiches a publier.
-        if source_filter is None and (source_name.startswith(("echantillon_", "controle_", "validation_", "comparaison_"))
+        # pas des fiches a publier. Idem pour les mesures d'exactitude (exactitude_*.json, 2026-11-16), qui arretaient
+        # l'import global a blanc (passe de completude du 2026-11-29).
+        if source_filter is None and (source_name.startswith(("echantillon_", "controle_", "validation_", "comparaison_",
+                                                              "exactitude_"))
                                       or source_name.endswith("_non_aap")):
             continue
         if source_filter and source_name != source_filter:
