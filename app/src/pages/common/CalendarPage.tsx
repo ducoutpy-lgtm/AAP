@@ -194,13 +194,23 @@ export default function CalendarPage() {
             <Card className="p-6">
               {/* Month navigation */}
               <div className="flex items-center justify-between mb-6">
-                <Button variant="ghost" size="sm" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
+                  aria-label="Mois précédent"
+                >
                   <ChevronLeft className="h-5 w-5" />
                 </Button>
                 <h2 className="text-xl font-semibold text-gray-900">
                   {format(currentMonth, 'MMMM yyyy', { locale: fr })}
                 </h2>
-                <Button variant="ghost" size="sm" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
+                  aria-label="Mois suivant"
+                >
                   <ChevronRight className="h-5 w-5" />
                 </Button>
               </div>

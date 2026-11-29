@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { lienSur } from '../../utils/liens';
 import { doc, getDoc, updateDoc, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import { Button } from '../../components/ui/Button';
+import { Button, LienExterneBouton } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { MessageErreur } from '../../components/ui/MessageErreur';
@@ -301,16 +301,17 @@ export default function EvaluateApplicationPage() {
                       </span>
                     </div>
                     {!doc.nonDeposee && lienSur(doc.url) && (
-                      <a
+                      <LienExterneBouton
                         href={lienSur(doc.url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Télécharger ${doc.name}`}
                       >
-                        <Button variant="ghost" size="sm">
-                          <Download className="h-4 w-4" />
-                        </Button>
-                      </a>
+                        <Download className="h-4 w-4" />
+                      </LienExterneBouton>
                     )}
                   </div>
                 ))}

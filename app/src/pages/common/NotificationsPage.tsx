@@ -277,6 +277,7 @@ export default function NotificationsPage() {
                               e.stopPropagation();
                               markAsRead(notification.id);
                             }}
+                            aria-label={`Marquer comme lue la notification « ${notification.title} »`}
                           >
                             <Check className="h-4 w-4" />
                           </Button>
@@ -288,6 +289,7 @@ export default function NotificationsPage() {
                             e.stopPropagation();
                             deleteNotification(notification.id);
                           }}
+                          aria-label={`Supprimer la notification « ${notification.title} »`}
                         >
                           <Trash2 className="h-4 w-4 text-error-500" />
                         </Button>

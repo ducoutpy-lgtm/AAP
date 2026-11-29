@@ -120,3 +120,16 @@ describe('évaluation : champs nommés', () => {
     expect(screen.getByRole('textbox', { name: 'Commentaires et feedback' }).tagName).toBe('TEXTAREA');
   });
 });
+
+// Pièce déposée : un seul élément interactif, un lien nommé d'après la pièce (point 13 de la note du 2026-11-29 : un
+// bouton sans nom était placé dans le lien de téléchargement)
+describe('évaluation : lien de téléchargement', () => {
+  afterEach(cleanup);
+
+  it('le téléchargement est un lien nommé, sans bouton imbriqué', async () => {
+    ouvrir({ documents: [{ name: 'budget.xlsx', url: 'https://exemple.fr/b' }] });
+    const lien = await screen.findByRole('link', { name: 'Télécharger budget.xlsx' });
+    expect(lien).toHaveAttribute('href', 'https://exemple.fr/b');
+    expect(lien.querySelector('button')).toBeNull();
+  });
+});

@@ -1,24 +1,34 @@
-import { ButtonHTMLAttributes, ReactNode } from 'react';
+import { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import { Link, LinkProps } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: VarianteBouton;
+  size?: TailleBouton;
   loading?: boolean;
   fullWidth?: boolean;
 }
 
-export function Button({
-  children,
+type VarianteBouton = 'primary' | 'secondary' | 'danger' | 'ghost';
+type TailleBouton = 'sm' | 'md' | 'lg';
+
+interface ApparenceBouton {
+  variant?: VarianteBouton;
+  size?: TailleBouton;
+  fullWidth?: boolean;
+  className?: string;
+}
+
+// Classes d'un bouton, partagées avec les liens qui ont l'apparence d'un bouton (LienBouton, LienExterneBouton) : un
+// lien qui contient un bouton fait deux éléments interactifs imbriqués, que les lecteurs d'écran et la touche Tab
+// traitent mal (point 13 de la note du 2026-11-29)
+function classesBouton({
   variant = 'primary',
   size = 'md',
-  loading = false,
   fullWidth = false,
   className = '',
-  disabled,
-  ...props
-}: ButtonProps) {
+}: ApparenceBouton): string {
   const baseClasses =
     'font-medium rounded-lg transition-colors duration-200 inline-flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed';
 
@@ -37,9 +47,22 @@ export function Button({
 
   const widthClass = fullWidth ? 'w-full' : '';
 
+  return `${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${widthClass} ${className}`;
+}
+
+export function Button({
+  children,
+  variant = 'primary',
+  size = 'md',
+  loading = false,
+  fullWidth = false,
+  className = '',
+  disabled,
+  ...props
+}: ButtonProps) {
   return (
     <button
-      className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${widthClass} ${className}`}
+      className={classesBouton({ variant, size, fullWidth, className })}
       disabled={disabled || loading}
       {...props}
     >
@@ -47,4 +70,20 @@ export function Button({
       {children}
     </button>
   );
+}
+
+// Lien de l'application à l'apparence d'un bouton : un seul élément interactif, annoncé « lien »
+export function LienBouton({ variant, size, fullWidth, className, ...props }: ApparenceBouton & LinkProps) {
+  return <Link {...props} className={classesBouton({ variant, size, fullWidth, className })} />;
+}
+
+// Lien vers une adresse hors de l'application (pièce jointe, site officiel) à l'apparence d'un bouton
+export function LienExterneBouton({
+  variant,
+  size,
+  fullWidth,
+  className,
+  ...props
+}: ApparenceBouton & AnchorHTMLAttributes<HTMLAnchorElement>) {
+  return <a {...props} className={classesBouton({ variant, size, fullWidth, className })} />;
 }

@@ -392,11 +392,21 @@ export default function ManageUsersPage() {
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex items-center justify-end gap-2">
                           {user.subscriptionStatus !== 'cancelled' ? (
-                            <Button variant="ghost" size="sm" onClick={() => handleSuspendUser(user)}>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleSuspendUser(user)}
+                              aria-label={`Suspendre le compte ${user.email}`}
+                            >
                               <UserX className="h-4 w-4" />
                             </Button>
                           ) : (
-                            <Button variant="ghost" size="sm" onClick={() => handleActivateUser(user)}>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleActivateUser(user)}
+                              aria-label={`Rétablir le compte ${user.email}`}
+                            >
                               <UserCheck className="h-4 w-4" />
                             </Button>
                           )}

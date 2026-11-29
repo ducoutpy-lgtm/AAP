@@ -48,8 +48,9 @@ const afficher = () =>
       <NotificationsPage />
     </MemoryRouter>,
   );
-// Le bouton corbeille n'a pas de libellé : il est retrouvé par son icône
-const corbeille = (conteneur: HTMLElement) => conteneur.querySelector('.lucide-trash2')!.closest('button')!;
+// Corbeille retrouvée par son nom (point 13 de la note du 2026-11-29 : elle n'avait qu'une icône, sans libellé pour
+// un lecteur d'écran)
+const corbeille = () => screen.getByRole('button', { name: 'Supprimer la notification « Notification à supprimer »' });
 
 describe('Notifications : la corbeille supprime la notification', () => {
   beforeEach(() => {
@@ -64,18 +65,18 @@ describe('Notifications : la corbeille supprime la notification', () => {
 
   it('la notification est supprimée en base, puis retirée de l’écran', async () => {
     firestore.deleteDoc.mockResolvedValue(undefined);
-    const { container } = afficher();
+    afficher();
     await screen.findByText('Notification à supprimer');
-    fireEvent.click(corbeille(container));
+    fireEvent.click(corbeille());
     await waitFor(() => expect(screen.queryByText('Notification à supprimer')).not.toBeInTheDocument());
     expect(firestore.deleteDoc).toHaveBeenCalledWith('notifications/n1');
   });
 
   it('si la suppression échoue, la notification reste affichée et un message le dit', async () => {
     firestore.deleteDoc.mockRejectedValue(new Error('permission-denied'));
-    const { container } = afficher();
+    afficher();
     await screen.findByText('Notification à supprimer');
-    fireEvent.click(corbeille(container));
+    fireEvent.click(corbeille());
     await waitFor(() => expect(lireAnnonces().map((a) => a.type)).toContain('erreur'));
     expect(screen.getByText('Notification à supprimer')).toBeInTheDocument();
   });

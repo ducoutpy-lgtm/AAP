@@ -80,11 +80,10 @@ const afficher = () =>
       <ManageUsersPage />
     </MemoryRouter>,
   );
-// Les boutons de suspension et de rétablissement n'ont pas de libellé : ils sont retrouvés par leur icône
-const bouton = async (conteneur: HTMLElement, icone: string) => {
-  await waitFor(() => expect(conteneur.querySelector(icone)).not.toBeNull());
-  return conteneur.querySelector(icone)!.closest('button')!;
-};
+// Boutons de suspension et de rétablissement retrouvés par leur nom (point 13 de la note du 2026-11-29 : ils n'avaient
+// qu'une icône, sans libellé pour un lecteur d'écran)
+const bouton = async (action: 'Suspendre' | 'Rétablir') =>
+  (await screen.findAllByRole('button', { name: new RegExp(`^${action} le compte `) }))[0];
 // Suspension confirmée dans la fenêtre de l'application (troisième passe du plan niveau A, point 12, 2026-11-27), qui
 // remplace la fenêtre confirm du navigateur que ces tests remplaçaient par une doublure globale
 const repondre = async (reponse: 'Confirmer' | 'Annuler') => {
@@ -108,8 +107,8 @@ describe('Gestion des utilisateurs : registre des suspensions', () => {
   });
 
   it('suspendre écrit le statut et les deux fiches de suspension dans une même écriture groupée', async () => {
-    const { container } = afficher();
-    fireEvent.click(await bouton(container, '.lucide-user-x'));
+    afficher();
+    fireEvent.click(await bouton('Suspendre'));
     await repondre('Confirmer');
     await waitFor(() => expect(firestore.lot.commit).toHaveBeenCalledTimes(1));
     expect(firestore.lot.update).toHaveBeenCalledWith('users/u1', { subscriptionStatus: 'cancelled' });
@@ -128,8 +127,8 @@ describe('Gestion des utilisateurs : registre des suspensions', () => {
   });
 
   it('« Annuler » dans la fenêtre de confirmation n’écrit rien', async () => {
-    const { container } = afficher();
-    fireEvent.click(await bouton(container, '.lucide-user-x'));
+    afficher();
+    fireEvent.click(await bouton('Suspendre'));
     await repondre('Annuler');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(firestore.lot.commit).not.toHaveBeenCalled();
@@ -140,8 +139,8 @@ describe('Gestion des utilisateurs : registre des suspensions', () => {
   // Point 11 de la note du 2026-11-29 (choix D12) : le rétablissement donnait « active » à tout compte, soit un
   // abonnement permanent sans paiement ; il rend le statut gardé dans la fiche de suspension
   it('rétablir rend le statut d’avant la suspension et efface ses deux fiches dans une même écriture groupée', async () => {
-    const { container } = afficher();
-    fireEvent.click(await bouton(container, '.lucide-user-check'));
+    afficher();
+    fireEvent.click(await bouton('Rétablir'));
     await waitFor(() => expect(firestore.lot.commit).toHaveBeenCalledTimes(1));
     expect(firestore.lot.update).toHaveBeenCalledWith('users/u2', { subscriptionStatus: 'expired' });
     expect(firestore.lot.delete).toHaveBeenCalledWith('suspensions/u2');
@@ -153,16 +152,16 @@ describe('Gestion des utilisateurs : registre des suspensions', () => {
   // paiement n'est branché), dont la date de fin continue de s'appliquer ; jamais « active » d'office
   it('fiche sans statut d’avant (suspension antérieure) : le compte revient en essai, pas en abonnement actif', async () => {
     statutsAvant.u2 = undefined;
-    const { container } = afficher();
-    fireEvent.click(await bouton(container, '.lucide-user-check'));
+    afficher();
+    fireEvent.click(await bouton('Rétablir'));
     await waitFor(() => expect(firestore.lot.commit).toHaveBeenCalledTimes(1));
     expect(firestore.lot.update).toHaveBeenCalledWith('users/u2', { subscriptionStatus: 'trial' });
   });
 
   it('si l’écriture groupée échoue, un message d’erreur le dit', async () => {
     firestore.lot.commit.mockRejectedValue(Object.assign(new Error('refus'), { code: 'permission-denied' }));
-    const { container } = afficher();
-    fireEvent.click(await bouton(container, '.lucide-user-x'));
+    afficher();
+    fireEvent.click(await bouton('Suspendre'));
     await repondre('Confirmer');
     await waitFor(() => expect(lireAnnonces().map((a) => a.type)).toContain('erreur'));
   });
