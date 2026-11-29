@@ -9,6 +9,9 @@ en tirait une fiche vide (Grand Est) ; une consultation de marché public ressem
     fiche_a_exclure(url, desc)  -> « page bloquée », « marché public » ou None (import)
     encarts_repetes(fiches)     -> adresses d'un encart répété sur plusieurs pages d'un même site (changement
                                    encart-repete, 2026-11-29)
+    versions_d_encart(fiches)   -> (adresse, clé) des versions de cet encart : une autre version de la même adresse
+                                   (titre propre) n'en fait pas partie (import)
+    cle_encart(fiche)           -> (site, titre normalisé, jour de clôture) ou None
 """
 from __future__ import annotations
 
@@ -106,26 +109,40 @@ def _mots(texte: str) -> set[str]:
     return set(MOTS.findall(normaliser(texte)))
 
 
-def encarts_repetes(fiches: list[dict]) -> set[str]:
-    """Adresses à écarter : dans un groupe d'au moins trois adresses d'un même site au même titre (normalisé) et à la
-    même date de clôture (jour, ou absence de date), toutes sauf la page dont le chemin reprend au moins la moitié des
-    mots du titre (la vraie page de l'appel, D2 de design.md) ; tout le groupe si aucune ne le reprend.
-    Chaque fiche : {« url », « titre », « cloture »} ; la clôture est une date, un texte AAAA-MM-JJ... ou None."""
+def cle_encart(fiche: dict) -> tuple | None:
+    """Groupe d'une fiche {« url », « titre », « cloture »} : site, titre normalisé, jour de clôture (ou None) ;
+    None sans adresse ou sans titre. La clôture est une date, un texte AAAA-MM-JJ... ou None."""
+    url = fiche.get("url") or ""
+    titre = normaliser(fiche.get("titre") or "").strip()
+    if not url or not titre:
+        return None
+    cloture = fiche.get("cloture")
+    return (urlparse(url).netloc.lower(), titre, str(cloture)[:10] if cloture else None)
+
+
+def versions_d_encart(fiches: list[dict]) -> set[tuple[str, tuple]]:
+    """(adresse, clé du groupe) des versions à écarter : dans un groupe d'au moins trois adresses d'un même site au même
+    titre (normalisé) et à la même date de clôture (jour, ou absence de date), toutes sauf la page dont le chemin reprend
+    au moins la moitié des mots du titre (la vraie page de l'appel, D2 de design.md) ; tout le groupe si aucune ne le
+    reprend. Par version et non par adresse (relecture du 2026-11-29) : la version d'une même adresse lue par un autre
+    moteur avec son vrai titre n'appartient pas au groupe et reste."""
     groupes: dict[tuple, set[str]] = defaultdict(set)
     for f in fiches:
-        url = f.get("url") or ""
-        titre = normaliser(f.get("titre") or "").strip()
-        if not url or not titre:
-            continue
-        cloture = f.get("cloture")
-        groupes[(urlparse(url).netloc.lower(), titre, str(cloture)[:10] if cloture else None)].add(url)
-    ecartees: set[str] = set()
-    for (_, titre, _), adresses in groupes.items():
+        cle = cle_encart(f)
+        if cle:
+            groupes[cle].add(f["url"])
+    ecartees: set[tuple[str, tuple]] = set()
+    for cle, adresses in groupes.items():
         if len(adresses) < SEUIL_ENCART:
             continue
-        mots = _mots(titre)
+        mots = _mots(cle[1])
         scores = {u: len(mots & _mots(urlparse(u).path.replace("-", " ").replace("_", " "))) for u in adresses}
         meilleur = max(scores.values())
         gardees = {u for u, n in scores.items() if mots and n == meilleur and 2 * n >= len(mots)}
-        ecartees |= adresses - gardees
+        ecartees |= {(u, cle) for u in adresses - gardees}
     return ecartees
+
+
+def encarts_repetes(fiches: list[dict]) -> set[str]:
+    """Adresses des versions à écarter (versions_d_encart) : une fiche par adresse dans la base, pour le nettoyage."""
+    return {url for url, _ in versions_d_encart(fiches)}

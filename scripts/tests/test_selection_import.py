@@ -219,3 +219,15 @@ def test_import_ecarte_l_encart_repete_et_garde_la_page_de_l_appel():
     assert ecartees == 3
     assert sorted(d["externalUrl"].split("/")[3] for _, d in gardees) == [
         "appel-a-projet-prevention-des-violences-des-le-plus-jeune-age", "autre-appel"]
+
+
+def test_encart_ecarte_seulement_les_versions_du_groupe():
+    # Relecture du 2026-11-29 : la version de l'API au vrai titre partageait l'adresse d'une copie locale de l'encart,
+    # et le tri par adresse l'écartait avec elle, avant la fusion qui l'aurait gardée
+    vraie = _doc_encart("mecenat-pour-le-handicap", titre="Mécénat pour le handicap 2027")
+    vraie[1]["deadline"] = datetime(2027, 5, 1, tzinfo=timezone.utc)
+    mapped = [_doc_encart("appel-a-projet-acces-au-sport"), _doc_encart("mecenat-pour-le-handicap"),
+              _doc_encart("fonds-durgence"), vraie]
+    gardees, ecartees = imp.sans_encarts(mapped)
+    assert ecartees == 3
+    assert [d["title"] for _, d in gardees] == ["Mécénat pour le handicap 2027"]

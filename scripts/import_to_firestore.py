@@ -337,10 +337,13 @@ COMMENTAIRE_PAGE_BLOQUEE = "page bloquée à la collecte"
 
 def sans_encarts(mapped: list[tuple[str, dict]]) -> tuple[list[tuple[str, dict]], int]:
     """Fiches du lot moins celles d'un encart répété sur plusieurs pages d'un même site (changement encart-repete,
-    2026-11-29) ; rend aussi leur nombre. Règle : filtres_pages.encarts_repetes, commune avec le nettoyage de la base."""
-    ecartees = filtres_pages.encarts_repetes(
-        [{"url": d.get("externalUrl"), "titre": d.get("title"), "cloture": d.get("deadline")} for _, d in mapped])
-    gardees = [(i, d) for i, d in mapped if d.get("externalUrl") not in ecartees]
+    2026-11-29) ; rend aussi leur nombre. Règle : filtres_pages.versions_d_encart, commune avec le nettoyage de la base.
+    Seules les versions du groupe sont écartées : la version d'une même adresse au vrai titre (connecteur) reste pour
+    la fusion (relecture du 2026-11-29)."""
+    fiches = [{"url": d.get("externalUrl"), "titre": d.get("title"), "cloture": d.get("deadline")} for _, d in mapped]
+    ecartees = filtres_pages.versions_d_encart(fiches)
+    gardees = [(i, d) for (i, d), f in zip(mapped, fiches, strict=True)
+               if (f["url"], filtres_pages.cle_encart(f)) not in ecartees]
     return gardees, len(mapped) - len(gardees)
 
 
