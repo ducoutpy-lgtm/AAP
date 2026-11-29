@@ -475,6 +475,12 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   D17 (prémisse de la décision 55 inexacte, à lui dire) et D18 notés. Lundi, en plus : 19. règle de création d'un
   suivi externe (identifiant « uid_appel » occupable par un autre compte) ; 20. sur l'émulateur, une fiche archivée
   ouverte par un candidat affiche « AAP non trouvé ».
+  17 h 40, BOUTON GROUPÉ du 29/11 : « Oui, pousser » (accord direct dans cette séance) ; 132 commits poussés
+  (`de1d323..668e150`), aucune écriture en base ni mise en ligne. Intégration continue (exécution 46287599625) : les
+  quatre tâches vertes : application (lint, mise en forme, types, 766 tests, compilation), règles sur émulateur (100
+  tests), Python (ruff, mypy, 427 tests, navigateur installé), fonctions serveur (lint, compilation). Les points 1, 2
+  et 14 de la liste de lundi sont donc faits par GitHub ; restent lundi les parcours sur les émulateurs, la tâche 7.1,
+  les 39 fiches (modèle local), la veille de 8 h, les règles d'accès (15 à 17, 19) et l'import global à blanc (18).
 - 2026-11-29, vers 16 h : point 15 (documentation, choix D15) fait en local, sans code : `docs/A_VALIDER.md` (section
   « Ouvertes » réduite aux questions 18 et 19 et aux gestes 5 et 9, D1 à D15 gardés), `docs/FEUILLE_DE_ROUTE.md` (état au
   2026-11-29, relevé des 68 changements OpenSpec ouverts), `app/README.md` (React Router 7, Firebase 12, messagerie,
