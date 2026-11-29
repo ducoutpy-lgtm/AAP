@@ -273,7 +273,7 @@ function HabillageConnecte({ role }: { role: 'porteur' | 'financeur' | 'admin' }
           {sections.map((s, i) => (
             <div key={s.titre ?? i} className="mb-3">
               {s.titre && !etroit && (
-                <p className="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">{s.titre}</p>
+                <p className="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">{s.titre}</p>
               )}
               {s.entrees.map((e) => {
                 const Icone = e.icone;

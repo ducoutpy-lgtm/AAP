@@ -187,7 +187,7 @@ export default function MessagesPage() {
                     </div>
 
                     <p className="text-sm text-gray-600 truncate">{conversation.lastMessage}</p>
-                    <span className="text-xs text-gray-400 mt-1 block">
+                    <span className="text-xs text-gray-500 mt-1 block">
                       {formatMessageTime(conversation.lastMessageAt)}
                     </span>
                   </div>

@@ -25,7 +25,7 @@ export default function FaqPage() {
             <details key={q} className="group p-5">
               <summary className="cursor-pointer list-none flex items-center justify-between font-medium text-gray-900">
                 {q}
-                <span className="ml-4 text-gray-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span>
+                <span className="ml-4 text-gray-500 group-open:rotate-45 transition-transform text-xl leading-none">+</span>
               </summary>
               <p className="mt-3 text-gray-700 leading-relaxed">{r}</p>
             </details>

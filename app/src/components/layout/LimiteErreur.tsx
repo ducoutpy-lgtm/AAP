@@ -27,7 +27,7 @@ export class LimiteErreur extends Component<{ children: ReactNode }, Etat> {
           <p className="text-gray-600 mb-2">
             Le reste de l'application fonctionne. Le détail technique a été noté pour correction.
           </p>
-          <p className="text-xs text-gray-400 mb-6 break-words">{this.state.erreur.message}</p>
+          <p className="text-xs text-gray-500 mb-6 break-words">{this.state.erreur.message}</p>
           <Link
             to="/"
             className="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2 rounded-lg font-medium"

@@ -227,7 +227,7 @@ export default function CalendarPage() {
                       {...activableAuClavier(() => setSelectedDate(day))}
                       className={`min-h-[80px] p-2 border rounded-lg cursor-pointer transition-colors ${
                         !isCurrentMonth
-                          ? 'bg-gray-50 text-gray-400'
+                          ? 'bg-gray-50 text-gray-500'
                           : isSelected
                             ? 'bg-primary-50 border-primary-500'
                             : isToday

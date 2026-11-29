@@ -248,7 +248,7 @@ export default function LandingPage() {
               <p className="text-sm text-gray-500 text-center mt-4">
                 ou {STRIPE_PLANS.financeur.annual.amount.toLocaleString('fr-FR')}€/an (2 mois offerts)
               </p>
-              <p className="text-xs text-gray-400 text-center mt-2">
+              <p className="text-xs text-gray-500 text-center mt-2">
                 Tarifs provisoires, paiement en ligne non ouvert pendant la période de test
               </p>
             </div>

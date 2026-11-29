@@ -176,7 +176,7 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
               {!roleInitial && (
                 <div>
                   <p className="block text-sm font-medium text-gray-700 mb-2">
-                    Je suis <span className="text-error-500">*</span>
+                    Je suis <span className="text-error-600">*</span>
                   </p>
                   <div className="grid grid-cols-2 gap-3">
                     {(
@@ -227,7 +227,7 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
                   <Link to="/confidentialite" target="_blank" className="text-primary-600 hover:underline">
                     politique de confidentialité
                   </Link>
-                  . <span className="text-error-500">*</span>
+                  . <span className="text-error-600">*</span>
                 </span>
               </label>
               <div className="flex justify-end">
@@ -288,7 +288,7 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
               <h2 className="text-xl font-semibold text-gray-900">Votre établissement</h2>
               <div className="w-full">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Type d'établissement <span className="text-error-500">*</span>
+                  Type d'établissement <span className="text-error-600">*</span>
                 </label>
                 <select
                   value={f.typeEtablissement}
@@ -345,7 +345,7 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
               <h2 className="text-xl font-semibold text-gray-900">Votre organisation</h2>
               <div>
                 <p className="block text-sm font-medium text-gray-700 mb-2">
-                  Secteurs financés <span className="text-error-500">*</span>
+                  Secteurs financés <span className="text-error-600">*</span>
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   {SECTEURS_FINANCES.map((s) => (

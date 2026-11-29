@@ -125,7 +125,7 @@ export default function TesteursPage() {
         <Card className="mb-8">
           <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
             <MessageCircle className="h-5 w-5 text-primary-600" />
-            Retours des testeurs <span className="text-gray-400 font-normal">({retours.length})</span>
+            Retours des testeurs <span className="text-gray-500 font-normal">({retours.length})</span>
           </h2>
           {retours.length === 0 ? (
             <p className="text-gray-500">
@@ -203,7 +203,7 @@ export default function TesteursPage() {
                     className={`cursor-pointer hover:bg-gray-50 ${ouvert === r.uid ? 'bg-primary-50' : ''}`}
                   >
                     <td className="px-4 py-3 text-gray-900">
-                      {r.email || <span className="text-gray-400">(sans adresse)</span>}
+                      {r.email || <span className="text-gray-500">(sans adresse)</span>}
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant={r.role === 'financeur' ? 'primary' : 'gray'}>{ROLES[r.role]}</Badge>

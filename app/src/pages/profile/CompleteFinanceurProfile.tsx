@@ -188,7 +188,7 @@ export default function CompleteFinanceurProfile({ profilExistant }: { profilExi
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Secteurs financés <span className="text-error-500">*</span>
+                    Secteurs financés <span className="text-error-600">*</span>
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     {SECTEURS.map((secteur) => (
@@ -204,7 +204,7 @@ export default function CompleteFinanceurProfile({ profilExistant }: { profilExi
                     ))}
                   </div>
                   {formData.sectorsSupported.length === 0 && (
-                    <p className="mt-1 text-sm text-error-500">Sélectionnez au moins un secteur</p>
+                    <p className="mt-1 text-sm text-error-600">Sélectionnez au moins un secteur</p>
                   )}
                 </div>
 

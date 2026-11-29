@@ -307,7 +307,7 @@ export default function ApplicationFormPage() {
               />
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Résumé du projet <span className="text-error-500">*</span>
+                  Résumé du projet <span className="text-error-600">*</span>
                 </label>
                 <textarea
                   value={resume}
@@ -407,13 +407,13 @@ export default function ApplicationFormPage() {
                     <li key={i} className="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2 text-sm">
                       <span className="flex items-center gap-2 text-gray-800">
                         <FileText className="h-4 w-4" />
-                        {f.name} <span className="text-gray-400">({(f.size / 1024).toFixed(0)} Ko)</span>
+                        {f.name} <span className="text-gray-500">({(f.size / 1024).toFixed(0)} Ko)</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => setDocuments(documents.filter((_, j) => j !== i))}
                         aria-label={`Retirer ${f.name}`}
-                        className="text-gray-400 hover:text-error-600"
+                        className="text-gray-500 hover:text-error-600"
                       >
                         <X className="h-4 w-4" />
                       </button>

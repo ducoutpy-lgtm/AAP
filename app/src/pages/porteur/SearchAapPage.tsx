@@ -704,7 +704,7 @@ export default function SearchAapPage() {
                       <div className="grid grid-cols-3 gap-4 pt-4 border-t">
                         <div className="flex items-center gap-2 text-sm">
                           <Calendar className={`h-4 w-4 ${isUrgent ? 'text-warning-500' : 'text-gray-400'}`} />
-                          <span className={isUrgent ? 'text-warning-600 font-medium' : 'text-gray-600'}>
+                          <span className={isUrgent ? 'text-warning-700 font-medium' : 'text-gray-600'}>
                             {deadlineLabel(daysLeft)}
                           </span>
                         </div>

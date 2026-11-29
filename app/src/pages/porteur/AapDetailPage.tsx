@@ -254,7 +254,7 @@ export default function AapDetailPage() {
                 <Calendar className="h-4 w-4" />
                 Dates
               </p>
-              <p className={`text-xl font-bold mt-1 ${isUrgent ? 'text-warning-600' : 'text-gray-900'}`}>
+              <p className={`text-xl font-bold mt-1 ${isUrgent ? 'text-warning-700' : 'text-gray-900'}`}>
                 {aap.deadline ? `Clôture le ${formatJour(aap.deadline)}` : 'Date de clôture non précisée'}
               </p>
               <p className="text-sm text-gray-600 mt-1">
@@ -555,7 +555,7 @@ export default function AapDetailPage() {
             )}
             <div className="flex justify-between">
               <span className="text-gray-600">Date limite de candidature:</span>
-              <span className={`font-semibold ${isUrgent ? 'text-warning-600' : 'text-gray-900'}`}>
+              <span className={`font-semibold ${isUrgent ? 'text-warning-700' : 'text-gray-900'}`}>
                 {aap.deadline ? formatJour(aap.deadline) : 'Date de clôture non précisée'}
               </span>
             </div>

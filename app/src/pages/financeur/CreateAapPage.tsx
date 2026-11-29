@@ -226,7 +226,7 @@ export default function CreateAapPage({ aapExistant }: { aapExistant?: AAP } = {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Secteurs ciblés <span className="text-error-500">*</span>
+                Secteurs ciblés <span className="text-error-600">*</span>
               </label>
               <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto border rounded-lg p-4">
                 {SECTEURS.map((secteur) => (
@@ -241,12 +241,12 @@ export default function CreateAapPage({ aapExistant }: { aapExistant?: AAP } = {
                   </label>
                 ))}
               </div>
-              {erreurs.sectorsTargeted && <p className="mt-1 text-sm text-error-500">{erreurs.sectorsTargeted}</p>}
+              {erreurs.sectorsTargeted && <p className="mt-1 text-sm text-error-600">{erreurs.sectorsTargeted}</p>}
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Territoires éligibles <span className="text-error-500">*</span>
+                Territoires éligibles <span className="text-error-600">*</span>
               </label>
               <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto border rounded-lg p-4">
                 {REGIONS.map((region) => (
@@ -262,7 +262,7 @@ export default function CreateAapPage({ aapExistant }: { aapExistant?: AAP } = {
                 ))}
               </div>
               {erreurs.territoriesEligible && (
-                <p className="mt-1 text-sm text-error-500">{erreurs.territoriesEligible}</p>
+                <p className="mt-1 text-sm text-error-600">{erreurs.territoriesEligible}</p>
               )}
             </div>
 

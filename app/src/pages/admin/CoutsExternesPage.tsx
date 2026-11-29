@@ -117,7 +117,7 @@ export default function CoutsExternesPage() {
               {etapes.map((e) => (
                 <li key={e.cle} className="py-2 flex justify-between gap-3">
                   <span className="text-gray-700">
-                    {libelleEtape(e.cle)} <span className="text-gray-400">({e.appels})</span>
+                    {libelleEtape(e.cle)} <span className="text-gray-500">({e.appels})</span>
                   </span>
                   <span className="font-medium text-gray-900">{euros3(e.cout)}</span>
                 </li>
@@ -130,7 +130,7 @@ export default function CoutsExternesPage() {
               {modeles.map((m) => (
                 <li key={m.cle} className="py-2 flex justify-between gap-3">
                   <span className="text-gray-700">
-                    {m.cle} <span className="text-gray-400">({m.appels})</span>
+                    {m.cle} <span className="text-gray-500">({m.appels})</span>
                   </span>
                   <span className="font-medium text-gray-900">{euros3(m.cout)}</span>
                 </li>

@@ -93,7 +93,7 @@ export default function CandidaturesRecuesPage() {
                       <p className="font-medium text-gray-900 text-sm line-clamp-2">{c.projectTitle}</p>
                       <p className="text-xs text-gray-500 mt-1 truncate">{c.porteurName || 'Candidat'}</p>
                       <p className="text-xs text-gray-500 truncate">{c.aapTitle}</p>
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-gray-500 mt-1">
                         {dateDe(c.submittedAt)?.toLocaleDateString('fr-FR') ?? ''}
                         {c.status === 'pending_info' ? ' · complément demandé' : ''}
                         {typeof c.budget?.total === 'number' ? ` · ${c.budget.total.toLocaleString('fr-FR')} €` : ''}

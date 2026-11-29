@@ -197,7 +197,7 @@ export default function ApplicationDetailPage() {
                   {d.nonDeposee || !d.url ? (
                     <span className="text-gray-700">
                       {d.name}{' '}
-                      <span className="text-sm text-warning-600">
+                      <span className="text-sm text-warning-700">
                         (non déposée : à adresser directement au financeur)
                       </span>
                     </span>

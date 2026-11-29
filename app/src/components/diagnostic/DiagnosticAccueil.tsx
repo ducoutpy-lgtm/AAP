@@ -216,7 +216,7 @@ export function DiagnosticAccueil({ lecture }: { lecture: LectureVitrine }) {
           <form onSubmit={voir} className="grid md:grid-cols-3 gap-4 items-start">
             <div className="w-full">
               <label htmlFor={idType} className="block text-sm font-medium text-gray-700 mb-1">
-                Type d'établissement<span className="text-error-500 ml-1">*</span>
+                Type d'établissement<span className="text-error-600 ml-1">*</span>
               </label>
               <select
                 id={idType}

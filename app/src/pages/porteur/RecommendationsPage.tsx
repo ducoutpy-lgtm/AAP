@@ -154,7 +154,7 @@ export default function RecommendationsPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t">
                     <div className="flex items-center gap-2 text-sm">
                       <Calendar className={`h-4 w-4 ${urgent ? 'text-warning-500' : 'text-gray-400'}`} />
-                      <span className={urgent ? 'text-warning-600 font-medium' : 'text-gray-600'}>
+                      <span className={urgent ? 'text-warning-700 font-medium' : 'text-gray-600'}>
                         {deadlineLabel(jours)}
                       </span>
                     </div>

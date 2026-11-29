@@ -16,7 +16,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         {label && (
           <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">
             {label}
-            {props.required && <span className="text-error-500 ml-1">*</span>}
+            {props.required && <span className="text-error-600 ml-1">*</span>}
           </label>
         )}
         <textarea
@@ -25,7 +25,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           className={`input-field resize-y min-h-[100px] ${error ? 'border-error-500 focus:ring-error-500' : ''} ${className}`}
           {...props}
         />
-        {error && <p className="mt-1 text-sm text-error-500">{error}</p>}
+        {error && <p className="mt-1 text-sm text-error-600">{error}</p>}
         {helperText && !error && <p className="mt-1 text-sm text-gray-500">{helperText}</p>}
       </div>
     );

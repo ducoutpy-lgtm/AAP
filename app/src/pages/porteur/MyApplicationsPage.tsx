@@ -119,10 +119,10 @@ export default function MyApplicationsPage() {
           {COLONNES_CANDIDATURES.map((col) => (
             <div key={col.cle} className="bg-gray-100 rounded-lg p-3 min-h-[200px]">
               <h2 className="text-sm font-semibold text-gray-700 mb-3">
-                {col.libelle} <span className="text-gray-400">({colonnes[col.cle].length})</span>
+                {col.libelle} <span className="text-gray-500">({colonnes[col.cle].length})</span>
               </h2>
               {colonnes[col.cle].length === 0 ? (
-                <p className="text-xs text-gray-400 text-center py-6">Aucune</p>
+                <p className="text-xs text-gray-500 text-center py-6">Aucune</p>
               ) : (
                 <ul className="space-y-3">
                   {colonnes[col.cle].map((c) => (
