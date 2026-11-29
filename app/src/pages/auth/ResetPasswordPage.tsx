@@ -48,7 +48,7 @@ export default function ResetPasswordPage() {
           </p>
 
           {error && (
-            <div className="mb-4 p-3 bg-error-50 border border-error-200 rounded-lg text-error-600 text-sm">
+            <div className="mb-4 p-3 bg-error-50 border border-error-200 rounded-lg text-error-700 text-sm">
               {error}
             </div>
           )}

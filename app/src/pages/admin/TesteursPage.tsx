@@ -118,7 +118,7 @@ export default function TesteursPage() {
           </p>
         </div>
         {erreur && (
-          <div className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-600 text-sm">{erreur}</div>
+          <div className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-700 text-sm">{erreur}</div>
         )}
 
         {/* Retours des testeurs (mise-en-ligne-testeurs, 2026-10-21) : formulaire « Donner mon avis », collection retours */}

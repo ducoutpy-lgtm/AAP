@@ -160,7 +160,7 @@ export default function CompleteFinanceurProfile({ profilExistant }: { profilExi
         {/* Form */}
         <div className="bg-white rounded-lg shadow-md p-8">
           {error && (
-            <div className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-600">{error}</div>
+            <div className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-700">{error}</div>
           )}
           {message && (
             <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700">{message}</div>

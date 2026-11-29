@@ -98,14 +98,20 @@ function fautesDuFichier(chemin: string, source: string): string[] {
   const balise = icones.length > 0 ? new RegExp(String.raw`<(?:${icones.join('|')})\b`) : null;
   return source.split('\n').flatMap((ligne, i) => {
     if (/aria-hidden/.test(ligne) || balise?.test(ligne)) return [];
-    const fonds = [...ligne.matchAll(CLASSE_FOND)]
-      .map((m) => couleur(m[1]))
-      .filter((c): c is string => c !== undefined);
-    return [...ligne.matchAll(CLASSE_TEXTE)].flatMap((m) => {
-      const teinte = couleur(m[1]);
-      if (teinte === undefined || contraste(teinte, BLANC) >= SEUIL) return [];
-      if (fonds.length > 0 && fonds.every((fond) => contraste(teinte, fond) >= SEUIL)) return [];
-      return [`${chemin}:${i + 1} ${m[0]}`];
+    // Fond contrôlé : celui que déclare la même chaîne de classes (entre guillemets ou accents graves), sinon le blanc
+    // (2026-11-29 : un bandeau text-error-600 sur bg-error-50, 4,41:1, passait parce que la teinte était lisible sur
+    // blanc). Par chaîne et non par ligne : « actif ? 'bg-primary-600 text-white' : 'bg-white text-gray-700' » porte
+    // deux fonds, chacun pour son texte.
+    return ligne.split(/['"`]/).flatMap((chaine) => {
+      const fonds = [...chaine.matchAll(CLASSE_FOND)]
+        .map((m) => couleur(m[1]))
+        .filter((c): c is string => c !== undefined);
+      const fondsControles = fonds.length > 0 ? fonds : [BLANC];
+      return [...chaine.matchAll(CLASSE_TEXTE)].flatMap((m) => {
+        const teinte = couleur(m[1]);
+        if (teinte === undefined || fondsControles.every((fond) => contraste(teinte, fond) >= SEUIL)) return [];
+        return [`${chemin}:${i + 1} ${m[0]}`];
+      });
     });
   });
 }

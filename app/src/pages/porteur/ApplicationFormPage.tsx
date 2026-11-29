@@ -287,7 +287,7 @@ export default function ApplicationFormPage() {
                   corrigez ensuite. Il sera joint à l'étape Pièces.
                 </p>
                 <label
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer ${lecture ? 'bg-gray-200 text-gray-500' : 'bg-primary-600 hover:bg-primary-700 text-white'}`}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer ${lecture ? 'bg-gray-200 text-gray-600' : 'bg-primary-600 hover:bg-primary-700 text-white'}`}
                 >
                   <Upload className="h-4 w-4" />
                   {lecture ? 'Lecture du dossier en cours...' : 'Déposer mon dossier PDF pour pré-remplir'}

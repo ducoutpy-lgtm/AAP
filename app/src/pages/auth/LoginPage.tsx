@@ -74,7 +74,7 @@ export default function LoginPage() {
           <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Connexion</h2>
 
           {error && (
-            <div className="mb-4 p-3 bg-error-50 border border-error-200 rounded-lg text-error-600 text-sm">
+            <div className="mb-4 p-3 bg-error-50 border border-error-200 rounded-lg text-error-700 text-sm">
               {error}
             </div>
           )}

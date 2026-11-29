@@ -138,7 +138,7 @@ export default function RetourPage() {
                 />
               </div>
               {erreur && (
-                <div className="p-3 bg-error-50 border border-error-200 rounded-lg text-error-600 text-sm" role="alert">
+                <div className="p-3 bg-error-50 border border-error-200 rounded-lg text-error-700 text-sm" role="alert">
                   {erreur}
                 </div>
               )}

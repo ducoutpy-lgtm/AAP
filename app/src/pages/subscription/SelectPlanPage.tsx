@@ -140,7 +140,7 @@ export default function SelectPlanPage() {
         </div>
 
         {error && (
-          <div className="max-w-4xl mx-auto mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-600">
+          <div className="max-w-4xl mx-auto mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-700">
             {error}
           </div>
         )}

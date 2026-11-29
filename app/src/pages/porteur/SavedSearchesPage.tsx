@@ -96,7 +96,7 @@ export default function SavedSearchesPage() {
         </div>
 
         {erreur && (
-          <div className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-600 text-sm">{erreur}</div>
+          <div className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-700 text-sm">{erreur}</div>
         )}
 
         {recherches.length === 0 ? (
