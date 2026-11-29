@@ -8,6 +8,8 @@ const etat = vi.hoisted(() => ({
   candidature: {} as Record<string, unknown>,
   // Lecture de la candidature en échec (réseau coupé, quota épuisé), point 7 de la note du 2026-11-29
   enPanne: false,
+  // Lecture refusée par les règles (candidature en brouillon, d'un autre financeur ou supprimée), code permission-denied
+  refusee: false,
   ouvrir: vi.fn((c: { id: string }) => Promise.resolve(c.id)),
 }));
 vi.mock('../../config/firebase', () => ({ db: {} }));
@@ -15,9 +17,11 @@ vi.mock('firebase/firestore', () => ({
   doc: vi.fn(),
   updateDoc: vi.fn(() => Promise.resolve()),
   getDoc: vi.fn(() =>
-    etat.enPanne
-      ? Promise.reject(Object.assign(new Error('Lecture impossible'), { code: 'unavailable' }))
-      : Promise.resolve({ exists: () => true, id: 'c2', data: () => etat.candidature }),
+    etat.refusee
+      ? Promise.reject(Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' }))
+      : etat.enPanne
+        ? Promise.reject(Object.assign(new Error('Lecture impossible'), { code: 'unavailable' }))
+        : Promise.resolve({ exists: () => true, id: 'c2', data: () => etat.candidature }),
   ),
   Timestamp: { now: () => ({}) },
 }));
@@ -92,6 +96,7 @@ describe('évaluation : candidature illisible', () => {
   afterEach(() => {
     cleanup();
     etat.enPanne = false;
+    etat.refusee = false;
   });
 
   it('lecture en échec : un message d’erreur avec « Réessayer », pas « Candidature non trouvée » ; « Réessayer » relit', async () => {
@@ -104,6 +109,18 @@ describe('évaluation : candidature illisible', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     expect(await screen.findByText('Ateliers équilibre')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
+    erreur.mockRestore();
+  });
+
+  // Relecture du 2026-11-29, constat 4 : une candidature en brouillon, d'un autre financeur ou supprimée est refusée par
+  // les règles ; ce refus s'affichait comme une panne, avec un « Réessayer » qui échouait toujours
+  it('lecture refusée par les règles : « Candidature non trouvée », sans message de panne', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    etat.refusee = true;
+    ouvrir({});
+    expect(await screen.findByText('Candidature non trouvée')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
     erreur.mockRestore();
   });
 });

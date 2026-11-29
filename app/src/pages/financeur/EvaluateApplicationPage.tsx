@@ -8,7 +8,7 @@ import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { MessageErreur } from '../../components/ui/MessageErreur';
 import { ArrowLeft, Download, CheckCircle, XCircle, Clock, TrendingUp, FileText } from 'lucide-react';
-import { messageErreur } from '../../utils/erreurs';
+import { messageErreur, refusDesRegles } from '../../utils/erreurs';
 import { annoncer } from '../../utils/annonces';
 import { ouvrirConversation, peutEcrire } from '../../services/messagerieService';
 import type { ApplicationStatus, CandidatureRecue } from '../../types';
@@ -41,7 +41,10 @@ export default function EvaluateApplicationPage() {
       }
     } catch (err) {
       console.error('Candidature non chargée :', err);
-      setErreurChargement(true);
+      // Refus des règles (candidature en brouillon, d'un autre financeur ou supprimée) : « Candidature non trouvée », pas
+      // le message de panne (relecture du 2026-11-29, constat 4 : « Réessayer » recevait le même refus)
+      if (refusDesRegles(err)) setApplication(null);
+      else setErreurChargement(true);
     } finally {
       setLoading(false);
     }

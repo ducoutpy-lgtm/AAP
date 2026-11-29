@@ -6,7 +6,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 // enPanne : lecture de la candidature en échec (réseau coupé, quota épuisé), point 7 de la note du 2026-11-29
-const donnees = vi.hoisted(() => ({ dossier: {} as Record<string, unknown>, enPanne: false }));
+// refusee : lecture refusée par les règles (candidature d'un autre compte ou supprimée), code permission-denied
+const donnees = vi.hoisted(() => ({ dossier: {} as Record<string, unknown>, enPanne: false, refusee: false }));
 vi.mock('../../config/firebase', () => ({ db: {} }));
 vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ currentUser: { uid: 'p1' } }) }));
 // Question 50 : « Écrire au financeur » ouvre la conversation de la candidature, puis la page Messages
@@ -18,9 +19,11 @@ vi.mock('../../services/messagerieService', async (original) => ({
 vi.mock('firebase/firestore', () => ({
   doc: vi.fn(),
   getDoc: vi.fn(() =>
-    donnees.enPanne
-      ? Promise.reject(Object.assign(new Error('Lecture impossible'), { code: 'unavailable' }))
-      : Promise.resolve({ exists: () => true, data: () => donnees.dossier }),
+    donnees.refusee
+      ? Promise.reject(Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' }))
+      : donnees.enPanne
+        ? Promise.reject(Object.assign(new Error('Lecture impossible'), { code: 'unavailable' }))
+        : Promise.resolve({ exists: () => true, data: () => donnees.dossier }),
   ),
   Timestamp: class {},
 }));
@@ -105,6 +108,7 @@ describe('candidature illisible', () => {
   afterEach(() => {
     cleanup();
     donnees.enPanne = false;
+    donnees.refusee = false;
   });
 
   it('lecture en échec : un message d’erreur avec « Réessayer », pas « Candidature introuvable » ; « Réessayer » relit', async () => {
@@ -117,6 +121,18 @@ describe('candidature illisible', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     expect(await screen.findByText('Mon projet')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
+    erreur.mockRestore();
+  });
+
+  // Relecture du 2026-11-29, constat 4 : la candidature d'un autre compte, ou supprimée, est refusée par les règles ; ce
+  // refus s'affichait comme une panne, avec un « Réessayer » qui échouait toujours
+  it('lecture refusée par les règles : « Candidature introuvable », sans message de panne', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    donnees.refusee = true;
+    ouvrir({ documents: [] });
+    expect(await screen.findByText('Candidature introuvable')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
     erreur.mockRestore();
   });
 });

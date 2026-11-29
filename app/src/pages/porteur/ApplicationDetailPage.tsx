@@ -17,6 +17,7 @@ import { enDate } from '../../utils/dates';
 import { LIBELLES_STATUT_CANDIDATURE } from '../../utils/candidat';
 import { euros } from '../../utils/recherche';
 import { annoncer } from '../../utils/annonces';
+import { refusDesRegles } from '../../utils/erreurs';
 import { ouvrirConversation, peutEcrire } from '../../services/messagerieService';
 
 const VARIANT: Record<ApplicationStatus, 'primary' | 'success' | 'warning' | 'error' | 'gray'> = {
@@ -57,7 +58,10 @@ export default function ApplicationDetailPage() {
       .then((snap) => setDossier(snap.exists() ? (snap.data() as Dossier) : null))
       .catch((err) => {
         console.error('Candidature non chargée :', err);
-        setErreurChargement(true);
+        // Refus des règles (candidature d'un autre compte ou supprimée) : « Candidature introuvable », pas le message de
+        // panne (relecture du 2026-11-29, constat 4 : « Réessayer » recevait le même refus)
+        if (refusDesRegles(err)) setDossier(null);
+        else setErreurChargement(true);
       })
       .finally(() => setChargement(false));
   }, [applicationId, essai]);
