@@ -59,6 +59,10 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
   financements) rejetées dans le bouton groupé du 30/11 vers 20 h, avec sauvegarde et essai à blanc ; pistes 2
   (département des appels départementaux : demande de changer les données), 5 (ordre des cartes : votre décision D1
   « la région d'abord ») et 6 (montants européens dans « Jusqu'à ») laissées en l'état. Tout à revoir.
+  Effet mesuré (`135deb9` à `47c7c4e`) : 9 pertinentes, 10 discutables, 11 hors sujet (environ 8 après la piste 1).
+  Piste 4 appliquée en lecture large (tout appel dont les objets comptent la recherche est écarté pour un profil
+  indéterminé, la qualification n'ayant pas de type « recherche ») : la MSP de Rennes passe de 21 à 5 appels et perd
+  ReSP-Ir (recherche en soins primaires), qui pouvait l'intéresser. Lecture stricte possible : à décider.
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 
