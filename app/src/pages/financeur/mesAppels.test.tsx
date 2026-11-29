@@ -143,7 +143,7 @@ describe('Mes appels : liens à l’apparence d’un bouton', () => {
 describe('Mes appels : état affiché à l’auteur', () => {
   afterEach(cleanup);
 
-  it('« En attente de validation », « Refusé » et « Publié », jamais le statut brut', async () => {
+  it('« En attente de contrôle », « Refusé » et « Publié », jamais le statut brut', async () => {
     const appel = (id: string, title: string, status: string, statut: string) => ({
       id,
       title,
@@ -167,7 +167,7 @@ describe('Mes appels : état affiché à l’auteur', () => {
     );
     const carte = (titre: string) => screen.getByRole('heading', { name: titre }).parentElement as HTMLElement;
     await screen.findByRole('heading', { name: 'Appel proposé' });
-    expect(within(carte('Appel proposé')).getByText('En attente de validation')).toBeInTheDocument();
+    expect(within(carte('Appel proposé')).getByText('En attente de contrôle')).toBeInTheDocument();
     expect(within(carte('Appel rejeté')).getByText('Refusé')).toBeInTheDocument();
     expect(within(carte('Appel validé')).getByText('Publié')).toBeInTheDocument();
     expect(screen.queryByText('archived')).toBeNull();

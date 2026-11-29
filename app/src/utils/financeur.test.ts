@@ -1,6 +1,13 @@
 // Tests de l'espace financeur (changement financeur-vendable, tâche 1.1).
 import { describe, expect, it } from 'vitest';
-import { candidaturesParAppel, colonneDe, etatPourLAuteur, parColonne, resumeFinanceur } from './financeur';
+import {
+  candidaturesParAppel,
+  colonneDe,
+  etatPourLAuteur,
+  parColonne,
+  presentationEtatAppel,
+  resumeFinanceur,
+} from './financeur';
 import type { AAP, Application, ApplicationStatus } from '../types';
 
 const aap = (id: string, status: AAP['status'], deadline: Date | null, views = 0): AAP =>
@@ -17,9 +24,14 @@ const cand = (id: string, aapId: string, status: ApplicationStatus, jour: number
     createdAt: new Date(2026, 9, jour),
   }) as unknown as Application;
 
+// Appel publié et contrôlé : seul compté « publié » (relecture du 2026-11-29, choix D20)
+const valide = (a: AAP): AAP => ({
+  ...a,
+  validation: { statut: 'validee', commentaire: '', date: '2026-10-21', par: 'Monsieur DUCOUT' },
+});
 const aaps = [
-  aap('a', 'published', new Date(2026, 10, 30), 12),
-  aap('b', 'published', new Date(2026, 10, 5), 30),
+  valide(aap('a', 'published', new Date(2026, 10, 30), 12)),
+  valide(aap('b', 'published', new Date(2026, 10, 5), 30)),
   aap('c', 'draft', null),
   aap('d', 'closed', new Date(2026, 8, 1), 8),
 ];
@@ -75,12 +87,17 @@ describe('état d’un appel vu par son auteur', () => {
       ...(statut ? { validation: { statut, commentaire: '', date: '2026-11-29', par: '' } } : {}),
     }) as AAP;
 
-  it('publié mais pas encore validé : en attente de validation', () => {
+  // Relecture du 2026-11-29 (choix D20) : la recherche des candidats ne liste que les appels publiés ET validés
+  // (getPublishedAaps, lireAppelsPublies, règle de lecture des listes) ; un appel publié sans bloc de validation n'y
+  // figure pas, il n'est donc plus « Publié » pour son auteur
+  it('publié mais pas encore contrôlé : en attente de contrôle', () => {
     expect(etatPourLAuteur(avec('published', 'proposee'))).toBe('en-attente');
-    expect(etatPourLAuteur(avec('published', 'a_corriger'))).toBe('en-attente');
+    expect(etatPourLAuteur(avec('published'))).toBe('en-attente');
     expect(etatPourLAuteur(avec('published', 'validee'))).toBe('publie');
-    // Saisi à la main avant le bloc de validation : publié, comme dans visiblePubliquement
-    expect(etatPourLAuteur(avec('published'))).toBe('publie');
+  });
+
+  it('publié avec une correction demandée : à corriger', () => {
+    expect(etatPourLAuteur(avec('published', 'a_corriger'))).toBe('a-corriger');
   });
 
   it('rejeté : refusé ; archivé sans rejet : archivé ; clôturé : fermé', () => {
@@ -90,8 +107,57 @@ describe('état d’un appel vu par son auteur', () => {
     expect(etatPourLAuteur(avec('draft'))).toBe('brouillon');
   });
 
-  it('tableau de bord : un appel en attente n’est pas compté publié', () => {
-    const r = resumeFinanceur([avec('published', 'validee'), avec('published', 'proposee'), avec('draft')], []);
-    expect([r.publies, r.enAttente, r.brouillons]).toEqual([1, 1, 1]);
+  it('tableau de bord : un appel en attente ou à corriger n’est pas compté publié', () => {
+    const r = resumeFinanceur(
+      [
+        avec('published', 'validee'),
+        avec('published', 'proposee'),
+        avec('published'),
+        avec('published', 'a_corriger'),
+        avec('draft'),
+      ],
+      [],
+    );
+    expect([r.publies, r.enAttente, r.aCorriger, r.brouillons]).toEqual([1, 2, 1, 1]);
+  });
+});
+
+describe('présentation de l’état d’un appel à son auteur', () => {
+  const avec = (status: AAP['status'], statut?: 'proposee' | 'a_corriger' | 'validee' | 'rejetee', commentaire = '') =>
+    ({
+      ...aap('x', status, null),
+      ...(statut ? { validation: { statut, commentaire, date: '2026-11-29', par: 'Monsieur DUCOUT' } } : {}),
+    }) as AAP;
+
+  it('en attente de contrôle : badge d’alerte et phrase sur la visibilité', () => {
+    expect(presentationEtatAppel(avec('published', 'proposee'))).toEqual({
+      libelle: 'En attente de contrôle',
+      variant: 'warning',
+      aide: 'Visible des candidats après le contrôle de l’administrateur.',
+    });
+  });
+
+  it('à corriger : commentaire de l’administrateur quand il existe', () => {
+    expect(presentationEtatAppel(avec('published', 'a_corriger', '  Préciser le montant.  '))).toEqual({
+      libelle: 'À corriger',
+      variant: 'error',
+      aide: 'Visible des candidats après correction et contrôle de l’administrateur. Commentaire de l’administrateur : Préciser le montant.',
+    });
+    expect(presentationEtatAppel(avec('published', 'a_corriger', '   ')).aide).toBe(
+      'Visible des candidats après correction et contrôle de l’administrateur.',
+    );
+  });
+
+  it('publié et validé : « Publié », sans phrase ; refusé : motif non montré (décision en attente)', () => {
+    expect(presentationEtatAppel(avec('published', 'validee'))).toEqual({
+      libelle: 'Publié',
+      variant: 'success',
+      aide: null,
+    });
+    expect(presentationEtatAppel(avec('archived', 'rejetee', 'Doublon'))).toEqual({
+      libelle: 'Refusé',
+      variant: 'error',
+      aide: null,
+    });
   });
 });
