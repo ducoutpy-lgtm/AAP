@@ -86,13 +86,14 @@ export default function ViewApplicationsPage() {
     return result;
   }, [statusFilter, sortBy, applications]);
 
-  // Libellés et couleurs de cinq statuts seulement : 'pending_info' (lu par la requête, STATUTS_ENVOYES) et 'draft'
-  // n'en ont pas, d'où undefined, comme avant le passage au type partagé (point 14, tâche 4.1)
+  // Libellés et couleurs des statuts lus par la requête (STATUTS_ENVOYES) ; « pending_info » ajouté le 2026-11-29 (badge
+  // vide et case vide dans l'export avant) ; 'draft' n'est jamais lu ici, d'où undefined
   const getStatusLabel = (status: ApplicationStatus): string | undefined => {
     const labels: Partial<Record<ApplicationStatus, string>> = {
       submitted: 'Soumise',
       under_review: "En cours d'examen",
       shortlisted: 'Pré-sélectionnée',
+      pending_info: 'Complément demandé',
       accepted: 'Acceptée',
       rejected: 'Rejetée',
     };
@@ -104,6 +105,7 @@ export default function ViewApplicationsPage() {
       submitted: 'gray' as const,
       under_review: 'warning' as const,
       shortlisted: 'warning' as const,
+      pending_info: 'warning' as const,
       accepted: 'success' as const,
       rejected: 'error' as const,
     };

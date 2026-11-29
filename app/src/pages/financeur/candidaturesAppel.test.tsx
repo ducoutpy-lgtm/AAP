@@ -103,4 +103,13 @@ describe('candidatures reçues pour un appel', () => {
     expect(where).toHaveBeenCalledWith('aapId', '==', 'a1');
     expect(where).toHaveBeenCalledWith('status', 'in', STATUTS_ENVOYES);
   });
+
+  // Défaut signalé par la vague 2 (2026-11-29) : la requête lit le statut « pending_info » (complément demandé), mais la
+  // page n'avait pour lui ni libellé ni couleur : badge vide, case vide dans l'export
+  it('candidature en « complément demandé » : badge nommé', async () => {
+    etat.candidatures = [candidature('c3', 'Ateliers mémoire', 'pending_info', '2026-11-26T10:00:00')];
+    ouvrir();
+    expect(await screen.findByText('Ateliers mémoire')).toBeInTheDocument();
+    expect(screen.getByText('Complément demandé')).toBeInTheDocument();
+  });
 });
