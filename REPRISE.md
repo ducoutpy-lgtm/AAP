@@ -507,6 +507,15 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   (68 valides sur 68, puis 67 sur 67 après l'archivage), `niveau-a` archivé (`changes/archive/2026-11-29-niveau-a/`, la spec `consultation-aap-scrapes`
   dit désormais « Consultation d'une fiche par un compte connecté »), `openspec validate --specs` 17 valides ; aucun
   autre archivage (D15).
+  Soir, relecture adverse des commits `17895d1` à `6dbac01` (tests ciblés) : 4 défauts corrigés, un commit chacun :
+  piste 3 qui retirait à une MAS l'appel de l'ARS Bretagne qui la nomme, « autre » gardé pour FAM, MAS, EAM (`17db427`) ;
+  spec `consultation-aap-scrapes` dont l'archivage avait rendu à la recherche les appels sans bloc de validation
+  (`f02b281`) ; « N publiés » de la page Statistiques du financeur aligné sur D20 (`41eacca`) ; note de la tâche 7.1
+  (`463e4b6`). À LUI SOUMETTRE (non corrigés, décision de produit) : piste 3, qui retire aussi à un hôpital MCO
+  d'Île-de-France le label Culture et Santé et en Nouvelle-Aquitaine le référentiel NF environnement des
+  établissements sanitaires (lecture stricte proposée : « autre » ignoré seulement si la fiche ne nomme qu'un type) ;
+  piste 4, qui écarte du filtre « Adaptés à votre structure » les appels de recherche pour une MSP connectée qui a
+  déclaré la recherche dans ses objets. Piste 1, statut financeur et reprise du portail européen : rien trouvé.
 - 2026-11-29, vers 16 h : point 15 (documentation, choix D15) fait en local, sans code : `docs/A_VALIDER.md` (section
   « Ouvertes » réduite aux questions 18 et 19 et aux gestes 5 et 9, D1 à D15 gardés), `docs/FEUILLE_DE_ROUTE.md` (état au
   2026-11-29, relevé des 68 changements OpenSpec ouverts), `app/README.md` (React Router 7, Firebase 12, messagerie,

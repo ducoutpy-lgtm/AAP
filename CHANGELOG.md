@@ -5,6 +5,12 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Corrigé (2026-11-29 soir, relecture adverse des commits du soir)
+- Une MAS, un FAM ou un EAM garde les fiches que l'extraction range dans « autre » (piste 3, `17db427`) ; spec
+  `consultation-aap-scrapes` : la recherche ne liste que les appels validés, sens rétabli après l'archivage de
+  niveau-a (`f02b281`) ; page Statistiques du financeur : « N publiés » selon D20 (`41eacca`) ; note de la tâche 7.1
+  du diagnostic public (`463e4b6`).
+
 ### Modifié (2026-11-29 soir, formats OpenSpec, documentation seulement)
 - Specs de 18 changements mises au format des deltas sans en changer le sens (en-tête « ## ADDED Requirements »,
   scénario WHEN / THEN ajouté à 6 exigences qui n'en avaient pas, phrase SHALL tirée des scénarios pour
