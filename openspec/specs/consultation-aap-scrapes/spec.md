@@ -8,10 +8,10 @@ scraping, exactement comme des AAP saisis à la main.
 
 ### Requirement: Les AAP scrapés apparaissent dans la recherche
 
-La page « Rechercher des AAP » SHALL lister, pour un compte connecté, les AAP publiés et visibles du public (fiche
-validée, ou saisie à la main sans bloc de validation), scrapés ou saisis, avec titre et nom du financeur. Depuis le
-2026-10-20 (décision de Monsieur DUCOUT), un visiteur sans compte SHALL être mené à la page de connexion au lieu de la
-liste.
+La page « Rechercher des AAP » SHALL lister, pour un compte connecté, les AAP publiés et validés (`validation.statut`
+vaut `validee`), scrapés ou saisis, avec titre et nom du financeur ; un appel publié sans bloc de validation n'y figure
+pas. Depuis le 2026-10-20 (décision de Monsieur DUCOUT), un visiteur sans compte SHALL être mené à la page de connexion
+au lieu de la liste.
 
 #### Scenario: Liste après import
 
