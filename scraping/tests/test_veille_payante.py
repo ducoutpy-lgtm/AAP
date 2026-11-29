@@ -207,3 +207,47 @@ def test_controle_et_qualification_bornes_comme_l_extraction():
     for nom in ("contrôle", "qualification"):
         commande = dict(vp.etapes("ollama"))[nom]
         assert commande[commande.index("--limite") + 1] == str(vp.TEXTES_PAR_VEILLE)
+
+
+def _options_lues(monkeypatch, module, nom, argv):
+    """Options que main() passe à la fonction de l'étape (verifier ou qualifier), sans rien lancer."""
+    vus = {}
+
+    def etape(fichiers, modele, limite, plafond, dry_run, moteur):
+        vus.update(modele=modele, plafond=plafond, moteur=moteur)
+        return 0
+    monkeypatch.setattr(module, nom, etape)
+    monkeypatch.setattr(sys, "argv", argv)
+    assert module.main() == 0
+    return vus
+
+
+def test_controle_et_qualification_lances_a_la_main_restent_sur_le_modele_local(monkeypatch):
+    """Note du 2026-11-29, constat 8 : « python verification.py --verifier » appelait Haiku par défaut avec un plafond de
+    5 euros, contre la règle « modèle local d'abord » du 2026-11-19. Défaut : modèle local ; avec --moteur api sans
+    --plafond, le plafond vaut le cumul déjà dépensé (arrêt avant tout appel) ; la voie payante de veille_payante passe
+    --moteur api, sans quoi elle basculerait en silence sur le modèle local."""
+    import qualifier_fiches
+    import verification
+    monkeypatch.setattr(vp.echantillon, "cout_cumule", lambda modele: 3.971)
+    for module, nom, option in ((verification, "verifier", "--verifier"), (qualifier_fiches, "qualifier", "--qualifier")):
+        local = _options_lues(monkeypatch, module, nom, ["x.py", option, "--fichier", "x.json"])
+        assert local["moteur"] == "ollama" and local["modele"] == "qwen3:8b"
+        api = _options_lues(monkeypatch, module, nom, ["x.py", option, "--moteur", "api", "--fichier", "x.json"])
+        assert api["moteur"] == "api" and api["modele"] == "claude-haiku-5-5" and api["plafond"] == 3.971
+    etapes_api = dict(vp.etapes("api"))
+    for nom in ("contrôle", "qualification"):
+        assert etapes_api[nom][etapes_api[nom].index("--moteur") + 1] == "api"
+
+
+def test_extraction_par_l_api_sans_plafond_s_arrete_avant_tout_appel(tmp_path, monkeypatch, capsys):
+    """Même constat : extraction_locale.py --moteur api gardait un plafond par défaut de 5 euros."""
+    import echantillon
+    import extraction_locale
+    monkeypatch.setattr(extraction_locale, "rubriques", lambda ids=None: [])
+    monkeypatch.setattr(extraction_locale, "SORTIE_API", tmp_path / "extraction_api.json")
+    monkeypatch.setattr(echantillon, "fiches_disponibles", lambda sources: [])
+    monkeypatch.setattr(echantillon, "cout_cumule", lambda modele: 3.971)
+    monkeypatch.setattr(sys, "argv", ["extraction_locale.py", "--extraire", "--moteur", "api", "--dry-run"])
+    assert extraction_locale.main() == 0
+    assert "plafond 3.97 euros" in capsys.readouterr().out

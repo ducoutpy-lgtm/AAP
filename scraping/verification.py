@@ -7,12 +7,16 @@ DUCOUT relit d'abord les fiches douteuses, puis un échantillon des autres ; la 
 verdict (décision du 2026-10-15 : « 1 ok », devis 0,10 euro pour les 308 fiches publiées).
 
 Usage (depuis scraping/, environnement ../.venv) :
-  python verification.py --verifier --dry-run                 # fiches à vérifier, coût estimé, rien d'écrit ni d'appelé
-  python verification.py --verifier [--modele claude-haiku-5-5] [--limite N] [--plafond 5] [--fichier ...]
+  python verification.py --verifier --dry-run                 # fiches à vérifier, rien d'écrit ni d'appelé
+  python verification.py --verifier [--limite N] [--fichier ...]   # modèle local qwen3:8b (défaut), zéro euro
+  python verification.py --verifier --moteur api [--modele claude-haiku-5-5] --plafond <cumul + devis accepté>
+                                                              # API payante, sur demande de Monsieur DUCOUT seulement
   python verification.py --rapport                            # VERIFICATION.md : doutes par champ, par source, liste
 
-Règles : modèle, prix et coût estimé écrits avant tout appel ; plafond cumulé (5 euros) ; écriture après chaque fiche
-dans scrape_metadata.verification ; sauvegarde des fichiers avant la première écriture.
+Règles : modèle local par défaut (règle « modèle local d'abord » du 2026-11-19 ; note du 2026-11-29, constat 8). Avec
+--moteur api : modèle, prix et coût estimé écrits avant tout appel ; --plafond = cumul déjà dépensé + devis accepté
+(sans --plafond, le cumul déjà dépensé : arrêt avant tout appel). Écriture après chaque fiche dans
+scrape_metadata.verification ; sauvegarde des fichiers avant la première écriture.
 """
 from __future__ import annotations
 
@@ -345,14 +349,17 @@ def main() -> int:
     parser.add_argument("--fichier", nargs="*", help="fichiers de résultats (défaut : ceux que lit l'import)")
     parser.add_argument("--modele", default=MODELE_DEFAUT)
     parser.add_argument("--limite", type=int, help="nombre de fiches à vérifier au plus (essai)")
-    parser.add_argument("--plafond", type=float, default=echantillon.PLAFOND_EUROS)
+    parser.add_argument("--plafond", type=float, help="avec --moteur api : dépense cumulée maximale en euros, cumul + "
+                                                      "devis accepté (défaut : le cumul déjà dépensé, aucun appel)")
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--moteur", default="api", choices=["api", "ollama"], help="ollama : modèle local, zéro euro")
+    parser.add_argument("--moteur", default="ollama", choices=["api", "ollama"],
+                        help="ollama (défaut) : modèle local, zéro euro ; api : sur demande de Monsieur DUCOUT seulement")
     args = parser.parse_args()
     fichiers = [Path(f) for f in args.fichier] if args.fichier else fichiers_de_l_import()
     modele = "qwen3:8b" if args.moteur == "ollama" and args.modele == MODELE_DEFAUT else args.modele
+    plafond = args.plafond if args.plafond is not None else echantillon.cout_cumule(modele) if args.moteur == "api" else 0.0
     if args.verifier:
-        return verifier(fichiers, modele, args.limite, args.plafond, args.dry_run, args.moteur)
+        return verifier(fichiers, modele, args.limite, plafond, args.dry_run, args.moteur)
     if args.rapport:
         rapport()
         return 0

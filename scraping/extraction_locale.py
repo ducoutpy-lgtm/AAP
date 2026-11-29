@@ -13,12 +13,13 @@ Usage (depuis scraping/, environnement .venv) :
                                                            # fiches -> results/extraction_locale.json (reprise)
   python extraction_locale.py --extraire --moteur api --dry-run
                                                            # V4 : devis (textes restants, coût estimé, cumul, plafond), aucun appel
-  python extraction_locale.py --extraire --moteur api [--modele claude-haiku-5-5] [--plafond 5] [--limite N]
+  python extraction_locale.py --extraire --moteur api [--modele claude-haiku-5-5] --plafond <cumul + devis> [--limite N]
                                                            # V4, après accord écrit : fiches -> results/extraction_api.json
 
 V4 (changement extraction-api-v4, décision de Monsieur DUCOUT du 2026-10-19) : même chaîne, moteur API payant ; le
 devis est écrit avant tout appel, le plafond cumulé arrête l'outil avant l'appel qui le dépasserait. Sans --moteur api,
-aucun appel à l'API Anthropic n'est fait par ce script.
+aucun appel à l'API Anthropic n'est fait par ce script. Sans --plafond, le plafond vaut le cumul déjà dépensé : l'outil
+s'arrête avant le premier appel (note du 2026-11-29, constat 8 : il valait 5 euros).
 
 Code de sortie de --extraire (note du 2026-11-29, point 5) : 3 (fichiers_resultats.CODE_TEXTES_EN_ECHEC) quand des
 appels au modèle ont échoué pendant le passage, les autres textes étant traités ; 0 sinon ; 1 sur une erreur qui arrête.
@@ -47,7 +48,7 @@ SORTIE_API = RESULTS / "extraction_api.json"  # V4 : fiches du moteur API, fichi
 SORTIE_PDF_LOCALE = RESULTS / "extraction_pdf_locale.json"  # PDF lus en local par la chaîne de nuit (lecture-pdf-locale)
 SORTIE_VEILLE_LOCALE = RESULTS / "extraction_veille_locale.json"  # pages web de la veille du lundi en local (veille-modele-local)
 MOTEUR, MODELE_DEFAUT = "ollama", "qwen3:8b"
-MODELE_API_DEFAUT, PLAFOND_DEFAUT = "claude-haiku-5-5", 5.0
+MODELE_API_DEFAUT = "claude-haiku-5-5"
 # Familles du registre dans l'ordre de traitement : les plus proches du champ santé d'abord, les collectivités
 # (listes mixtes, 1 528 liens) en dernier (design, décision 4).
 ORDRE_FAMILLES = ["ars", "caisse-nationale", "fondation", "agence-nationale", "ministere", "societe-savante",
@@ -328,7 +329,8 @@ def main() -> int:
     parser.add_argument("--bilan", action="store_true")
     parser.add_argument("--modele", help=f"{MODELE_DEFAUT} en local, {MODELE_API_DEFAUT} avec --moteur api")
     parser.add_argument("--moteur", choices=["ollama", "api"], default=MOTEUR, help="ollama (V3, défaut) ou api (V4, payant)")
-    parser.add_argument("--plafond", type=float, default=PLAFOND_DEFAUT, help="avec --moteur api : dépense cumulée maximale en euros")
+    parser.add_argument("--plafond", type=float, help="avec --moteur api : dépense cumulée maximale en euros, cumul + devis "
+                                                      "accepté (défaut : le cumul déjà dépensé, aucun appel)")
     parser.add_argument("--dry-run", action="store_true", help="avec --moteur api : écrire le devis, n'appeler rien")
     parser.add_argument("--limite", type=int, help="n'extraire que les N premiers textes (essai)")
     parser.add_argument("--ids", help="identifiants de sources séparés par des virgules")
@@ -358,13 +360,14 @@ def main() -> int:
         for _, chemin in fiches:
             _, texte = lire_fiche(chemin)
             caracteres.append(len(texte.split("\n", 1)[1] if "\n" in texte else texte))
-        print(devis(caracteres, modele, extractor.TARIFS_USD_PAR_MTOK[modele], echantillon.cout_cumule(modele), args.plafond,
-                    extractor.EURO_PAR_DOLLAR))
+        cumul = echantillon.cout_cumule(modele)
+        plafond = args.plafond if args.plafond is not None else cumul
+        print(devis(caracteres, modele, extractor.TARIFS_USD_PAR_MTOK[modele], cumul, plafond, extractor.EURO_PAR_DOLLAR))
         if args.dry_run:
             print("Essai à blanc : aucun appel, rien d'écrit.")
             return 0
         code = extraire_et_compter(SORTIE_API, lambda: echantillon.extraire_api(
-            {}, modele, args.limite, args.plafond, chemin_sortie=SORTIE_API, fiches=disponibles,
+            {}, modele, args.limite, plafond, chemin_sortie=SORTIE_API, fiches=disponibles,
             metadonnees={"a_verifier": True}))
     elif args.extraire and args.seulement_pdf:
         pdf = textes_pdf_locaux(echantillon.fiches_disponibles(sources))

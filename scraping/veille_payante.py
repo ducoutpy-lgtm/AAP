@@ -45,9 +45,10 @@ BUDGET_SEMAINE, ARRET_CUMUL = 0.50, 4.50
 FICHES_API = "results/extraction_api.json"
 FICHES_VEILLE_LOCALE = "results/extraction_veille_locale.json"
 MOTEUR = "ollama"  # règle « modèle local d'abord » (2026-11-21) ; « api » sur demande de Monsieur DUCOUT seulement
+# --moteur api explicite (note du 2026-11-29, constat 8) : contrôle et qualification ont le modèle local par défaut
 ETAPES_API = [("extraction", ["extraction_locale.py", "--extraire", "--moteur", "api", "--sans-pdf"]),
-              ("contrôle", ["verification.py", "--verifier", "--fichier", FICHES_API]),
-              ("qualification", ["qualifier_fiches.py", "--qualifier", "--fichier", FICHES_API])]
+              ("contrôle", ["verification.py", "--verifier", "--moteur", "api", "--fichier", FICHES_API]),
+              ("qualification", ["qualifier_fiches.py", "--qualifier", "--moteur", "api", "--fichier", FICHES_API])]
 # La tâche Windows coupe la veille à 4 h (corrections-chaine-du-lundi 1.5, décision « Ordre des étapes » du 2026-11-22) :
 # courriels et chiffres partent avant ce lot (veille.cmd), qui traite au plus 20 textes ; les suivants attendent le lundi
 # d'après. Décision 5a de Monsieur DUCOUT (2026-11-27, « Passer à 20 textes ») : le 26/11, 40 textes ont pris plus de

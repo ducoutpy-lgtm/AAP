@@ -7,11 +7,15 @@ relit chaque fiche publiable à côté du texte de sa page et répond par un out
 (santé, médico-social, hors champ) pour rattraper les appels hors santé validés à tort.
 
 Usage (depuis scraping/, environnement ../.venv) :
-  python qualifier_fiches.py --qualifier --dry-run            # fiches à qualifier, coût estimé, rien d'écrit ni d'appelé
-  python qualifier_fiches.py --qualifier [--modele claude-haiku-5-5] [--limite N] [--plafond 5]
+  python qualifier_fiches.py --qualifier --dry-run            # fiches à qualifier, rien d'écrit ni d'appelé
+  python qualifier_fiches.py --qualifier [--limite N]         # modèle local qwen3:8b (défaut), zéro euro
+  python qualifier_fiches.py --qualifier --moteur api [--modele claude-haiku-5-5] --plafond <cumul + devis accepté>
+                                                              # API payante, sur demande de Monsieur DUCOUT seulement
 
-Règles : modèle, prix et coût estimé écrits avant tout appel ; plafond cumulé (5 euros) ; écriture après chaque fiche
-dans scrape_metadata.qualification ; sauvegarde des fichiers avant la première écriture.
+Règles : modèle local par défaut (règle « modèle local d'abord » du 2026-11-19 ; note du 2026-11-29, constat 8). Avec
+--moteur api : modèle, prix et coût estimé écrits avant tout appel ; --plafond = cumul déjà dépensé + devis accepté
+(sans --plafond, le cumul déjà dépensé : arrêt avant tout appel). Écriture après chaque fiche dans
+scrape_metadata.qualification ; sauvegarde des fichiers avant la première écriture.
 """
 from __future__ import annotations
 
@@ -246,18 +250,21 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--modele", default=MODELE_DEFAUT)
     parser.add_argument("--limite", type=int)
-    parser.add_argument("--plafond", type=float, default=5.0)
+    parser.add_argument("--plafond", type=float, help="avec --moteur api : dépense cumulée maximale en euros, cumul + "
+                                                      "devis accepté (défaut : le cumul déjà dépensé, aucun appel)")
     parser.add_argument("--fichier", action="append", help="fichier de résultats (défaut : ceux de l'import)")
-    parser.add_argument("--moteur", default="api", choices=["api", "ollama"], help="ollama : modèle local, zéro euro")
+    parser.add_argument("--moteur", default="ollama", choices=["api", "ollama"],
+                        help="ollama (défaut) : modèle local, zéro euro ; api : sur demande de Monsieur DUCOUT seulement")
     args = parser.parse_args()
     modele = "qwen3:8b" if args.moteur == "ollama" and args.modele == MODELE_DEFAUT else args.modele
+    plafond = args.plafond if args.plafond is not None else echantillon.cout_cumule(modele) if args.moteur == "api" else 0.0
     fichiers = [Path(f) for f in args.fichier] if args.fichier else fichiers_de_l_import()
     if args.bilan:
         fiches = [f for chemin in fichiers for f in echantillon._charger_liste(chemin)]
         print(bilan(fiches))
         return 0
     if args.qualifier:
-        return qualifier(fichiers, modele, args.limite, args.plafond, args.dry_run, args.moteur)
+        return qualifier(fichiers, modele, args.limite, plafond, args.dry_run, args.moteur)
     parser.print_help()
     return 0
 

@@ -212,8 +212,10 @@ appels hors santé validés à tort. Réponses dans `scrape_metadata.qualificati
 et le passage API n'est qualifié qu'une fois.
 
 ```bash
-python qualifier_fiches.py --qualifier --dry-run   # fiches à qualifier et coût estimé, rien d'appelé
-python qualifier_fiches.py --qualifier             # après accord écrit ; plafond cumulé 5 euros, sauvegarde avant écriture
+python qualifier_fiches.py --qualifier --dry-run   # fiches à qualifier, rien d'appelé
+python qualifier_fiches.py --qualifier             # modèle local qwen3:8b (défaut depuis le 2026-11-29), zéro euro
+python qualifier_fiches.py --qualifier --moteur api --dry-run    # devis par l'API (Haiku), sur sa demande seulement
+python qualifier_fiches.py --qualifier --moteur api --plafond <cumul + devis>   # après accord écrit, sauvegarde avant écriture
 python qualifier_fiches.py --bilan                 # comptes par destinataire, type, hors champ
 ```
 
@@ -289,9 +291,12 @@ d'une nouvelle entrée.
 
 ## Devis et plafond des commandes payantes (règle du 2026-10-23)
 
-Les commandes qui appellent le modèle (`extraction_locale.py --moteur api`, `champ.py --moteur api`,
-`verification.py --verifier`, `qualifier_fiches.py --qualifier`) ont un `--plafond` : la dépense CUMULÉE du modèle au-delà
-de laquelle elles s'arrêtent, avant l'appel qui le dépasserait. Pour qu'une commande ne dépasse jamais son devis :
+Les commandes qui appellent l'API payante (`--moteur api` de `extraction_locale.py`, `champ.py`, `verification.py
+--verifier` et `qualifier_fiches.py --qualifier` ; ces quatre outils ont le modèle local par défaut depuis le
+2026-11-29, constat 8 de la note) ont un `--plafond` : la dépense CUMULÉE du modèle au-delà de laquelle elles
+s'arrêtent, avant l'appel qui le dépasserait. Sans `--plafond`, `extraction_locale.py`, `verification.py` et
+`qualifier_fiches.py` prennent le cumul déjà dépensé, donc s'arrêtent avant tout appel (`champ.py` garde 5 euros).
+Pour qu'une commande ne dépasse jamais son devis :
 
 1. lancer d'abord l'essai à blanc (`--dry-run`) : il affiche le devis et le cumul déjà dépensé ;
 2. montrer le devis à Monsieur DUCOUT et attendre son accord ;
@@ -678,8 +683,9 @@ aux fiches déjà en base (essai à blanc par défaut, sauvegarde puis écriture
 (hors champ et fiches tranchées écartées : 6 sur 486 le 2026-10-15).
 
 ```bash
-python verification.py --verifier --dry-run        # fiches à vérifier (champ santé, médico-social ou incertain, encore ouvertes), coût estimé
-python verification.py --verifier                  # après accord : écriture dans scrape_metadata.verification, sauvegarde, plafond cumulé
+python verification.py --verifier --dry-run        # fiches à vérifier (champ santé, médico-social ou incertain, encore ouvertes)
+python verification.py --verifier                  # modèle local qwen3:8b (défaut depuis le 2026-11-29), zéro euro, sauvegarde
+python verification.py --verifier --moteur api --plafond <cumul + devis>   # API payante, après accord écrit seulement
 python verification.py --rapport                   # VERIFICATION.md : verdicts par champ, part douteuse par source, fiches douteuses
 ```
 
