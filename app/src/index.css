@@ -6,6 +6,13 @@
   body {
     @apply font-sans text-gray-900 bg-gray-50;
   }
+
+  /* Textes indicatifs des champs en gris 500 (4,83:1 sur blanc) : le preflight de Tailwind les écrit en gris 400
+     (2,54:1), teinte réservée aux icônes décoratives (relecture du 2026-11-29) */
+  input::placeholder,
+  textarea::placeholder {
+    color: theme('colors.gray.500');
+  }
 }
 
 @layer components {

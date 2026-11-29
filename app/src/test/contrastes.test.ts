@@ -25,6 +25,10 @@ import ts from 'typescript';
 import couleursTailwind from 'tailwindcss/colors';
 import configuration from '../../tailwind.config.js?raw';
 import bouton from '../components/ui/Button.tsx?raw';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const SOURCES = import.meta.glob(['../**/*.tsx', '!../**/*.test.tsx'], {
   query: '?raw',
@@ -317,6 +321,22 @@ describe('contrastes des textes', () => {
     expect(fautesDeFondHerite('essai.tsx', calcule)).toEqual([expect.stringContaining('text-white sur #f59e0b')]);
     const fautes = Object.entries(SOURCES).flatMap(([chemin, source]) => fautesDeFondHerite(chemin, source));
     expect(fautes).toEqual([]);
+  });
+
+  it('les textes indicatifs (placeholder) sont lisibles sur blanc', () => {
+    // Relecture du 2026-11-29 : le preflight de Tailwind les écrit en gris 400 (2,54:1), teinte refusée pour du texte ;
+    // la dernière règle ::placeholder lue l'emporte (celle de index.css vient après le preflight dans la couche base)
+    // Lecture par le disque : importé avec ?raw, le preflight n'a livré aucune règle sous Vitest (essai du 2026-11-29)
+    const preflight = readFileSync(createRequire(import.meta.url).resolve('tailwindcss/src/css/preflight.css'), 'utf8');
+    const styles = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'index.css'), 'utf8');
+    const regles = [preflight, styles].flatMap((css) => [...css.matchAll(/::placeholder[^{]*\{([^}]*)\}/g)]);
+    const teintes = regles.flatMap((regle) => {
+      const m = regle[1].match(/color:\s*theme\('colors\.(\w+)\.(\d+)'/);
+      return m ? [`${m[1]}-${m[2]}`] : [];
+    });
+    expect(teintes.length).toBeGreaterThan(0);
+    const teinte = teintes[teintes.length - 1];
+    expect(contraste(couleur(teinte)!, BLANC)).toBeGreaterThanOrEqual(SEUIL);
   });
 
   it('chaque variante du bouton a un texte lisible sur son fond, au repos et au survol', () => {
