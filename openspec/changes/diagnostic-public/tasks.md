@@ -78,6 +78,8 @@ Brief `docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md`. Aucun code avant l'accord de
   sujet » NON atteint : causes (appels d'un autre département, fiches qui ne sont pas des financements, appels de
   recherche « ouverts à toute structure », type « autre », qualification erronée) et pistes à décider par Monsieur
   DUCOUT dans le document.)
+  (2026-11-29 au soir : décompte de la première version ci-dessus remplacé après les pistes 3, 4 et 7 du choix D19,
+  `3ca1786` : 9 pertinentes, 10 discutables, 11 hors sujet ; critère toujours non atteint.)
 - [x] 7.2 Lint, types, mise en forme, tests de l'application, tests de règles, tests Python, ruff et mypy verts ;
   relecture adverse.
   (2026-11-27 : contrôles verts ; relecture faite, 10 constats confirmés non corrigés, listés dans `REPRISE.md`
