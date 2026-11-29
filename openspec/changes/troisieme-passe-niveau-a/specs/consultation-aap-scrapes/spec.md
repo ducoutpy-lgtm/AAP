@@ -12,7 +12,7 @@ connecté : un visiteur sans compte est renvoyé vers la connexion, puis ramené
 - **WHEN** Monsieur DUCOUT, connecté, ouvre /aap/search après un import
 - **THEN** la liste affiche des AAP dont le financeur est « ARS Île-de-France », « Fondation de France », « CNSA » ou « ARS Normandie »
 
-#### Scenario: Visiteur sans compte
+#### Scenario: Recherche ouverte sans compte
 
 - **WHEN** un visiteur non connecté ouvre /aap/search
 - **THEN** la page de connexion s'affiche, et après connexion il revient sur la recherche
