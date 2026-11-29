@@ -4,7 +4,8 @@ Pourquoi : la liste des appels doit rester vraie dans le temps. Le rejeu relit l
 confirmée (adresse de decouverte/<source>/liens.json), compare les liens lus aux liens connus, tient sur chaque lien
 apparu_le, vu_le et absences (rejeux consécutifs sans le voir), journalise, collecte le texte des liens nouveaux, marque
 les fiches et écrit le rapport VEILLE.md. Zéro euro : aucun appel au modèle ici ; l'extraction des textes nouveaux passe
-par extraction_locale.py --extraire --moteur api, avec son devis et l'accord de Monsieur DUCOUT.
+par veille_payante.py --reel (lancé par veille.cmd) : modèle local qwen3:8b, zéro euro, au plus 20 textes par lundi ;
+l'API (--moteur api, devis et --plafond) seulement sur demande de Monsieur DUCOUT.
 
 Usage (depuis scraping/, environnement ../.venv) :
   python rejeu.py --relire [--ids a,b] [--limite N]     # relit les pages, met à jour liens.json et rejeux.json
