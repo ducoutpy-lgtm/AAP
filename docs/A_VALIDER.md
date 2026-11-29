@@ -18,6 +18,11 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
 - D5. Veille automatique du lundi 30/11 à 8 h : laissée telle quelle (import, tri, chiffres, purge du compteur).
 - D6. Les 39 fiches restantes : même règle que le 29/11 (import « à valider », tri, non qualifiées gardées en file).
 - D7. Une vérification lourde en échec lundi : aucune mise en ligne, compte rendu.
+- D9. Vague 2 : points laissés en l'état, notés (défauts antérieurs ou choix de présentation) : étiquettes du
+  calendrier en texte blanc sur des couleurs moyennes (contraste 2,2 à 3,8:1, couleur calculée par une fonction) ;
+  fonctions serveur non déployées : environ 5 messages en anglais, et `onApplicationCreated` contrôle un champ `team`
+  jamais écrit ; valeur `deadline_reminder` gardée pour un futur rappel d'échéance ; `echantillon.py` réexporte tous
+  ses anciens noms par prudence.
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 

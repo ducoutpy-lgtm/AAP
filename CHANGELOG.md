@@ -5,6 +5,19 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Modifié (2026-11-29, vague 2 de la troisième passe, tests ciblés seulement : batterie)
+- Code : règle `react-hooks/exhaustive-deps` rétablie partout ; types partagés uniques (`AapAvecId`, Notification,
+  Application) ; page de contrôle des appels découpée (`pages/admin/aaps/`) ; `scraping/echantillon.py` en cinq
+  modules ; messages du journal en français ; fonctions serveur lintées.
+- Contraste : toutes les couleurs de texte contrôlées contre leur fond par un test ; erreurs, bandeaux, verts et
+  jaunes foncés d'une teinte.
+- Tests : cinq pages rendues (formulaire de candidature, candidatures d'un appel, tableau de bord et statistiques de
+  l'administrateur, statistiques du financeur), conditions des requêtes du financeur vérifiées.
+- Corrigé : mois des statistiques du financeur (le 31, et le dernier jour du mois) ; formulaire de candidature
+  (« Appel introuvable » au lieu d'une erreur de lecture) ; statut « Complément demandé » sans libellé ; budget
+  détaillé des données d'émulateur ; intégration continue (navigateur des tests Python). Relecture adverse : aucun
+  constat important. Suites complètes et parcours sur les émulateurs le 2026-11-30.
+
 ### Ajouté (2026-11-29, changement `encart-repete`, décisions « Oui, l'ajouter » et « Oui, archiver les 17 »)
 - Un même titre et une même date sur au moins trois pages d'un même site sont reconnus comme un encart recopié par le
   modèle : l'import ne les écrit pas, le nettoyage de la base les archive ; seule la page dont l'adresse reprend le

@@ -39,7 +39,11 @@ son accord direct.
 
 ## 3. Interface
 
-- [ ] 3.1 (11) Contraste des textes d'erreur et des textes gris.
+- [x] 3.1 (11) Contraste des textes d'erreur et des textes gris.
+  (2026-11-29 : `328d4a3`, puis après relecture adverse `0b3f23d` (toutes les familles de couleur contrôlées : verts et
+  jaunes 700, textes clairs des bandeaux en blanc, coches décoratives masquées) et `b19ff50` (texte contrôlé contre
+  le fond de sa chaîne de classes : 17 bandeaux d'erreur en rouge 700) ; test en échec avant chaque fois. Restent :
+  étiquettes du calendrier (couleur calculée par une fonction, non vue par le test). Suites complètes et parcours sur les émulateurs à rejouer le 2026-11-30 (batterie, tests ciblés seulement le 29/11).)
 - [x] 3.2 (12) Fenêtres natives `confirm()` et `prompt()` remplacées par une fenêtre de l'application.
   (`552c299` : 12 appels (10 confirm, 2 prompt) ; fenêtre accessible ; tests d'annulation renforcés après relecture,
   prouvés par une page volontairement fautive (1 échec). Recherches sauvegardées et suppression du compte sans test de
@@ -48,18 +52,32 @@ son accord direct.
 
 ## 4. Code
 
-- [ ] 4.1 (14) Types redéfinis dans les pages.
-- [ ] 4.2 (15) Fichiers trop longs (`ManageAAPsPage.tsx`, `echantillon.py`).
-- [ ] 4.3 (16) Règle `react-hooks/exhaustive-deps` rétablie ; `functions/` linté.
-- [ ] 4.4 (17) Messages de journal en français.
+- [x] 4.1 (14) Types redéfinis dans les pages.
+  (2026-11-29 : `52af518`, `07f0c3d`, `07f71ca` : un seul type `AapAvecId`, types partagés Notification et
+  Application corrigés d'après les données réellement écrites ; type `AAP` inchangé. Suites complètes et parcours sur les émulateurs à rejouer le 2026-11-30 (batterie, tests ciblés seulement le 29/11).)
+- [x] 4.2 (15) Fichiers trop longs (`ManageAAPsPage.tsx`, `echantillon.py`).
+  (2026-11-29 : `6a700db` (echantillon.py en cinq modules, 1 058 -> 633 lignes, noms réexportés, 115 tests ciblés
+  verts avant et après) ; `812b2d7`, `1eaeb4f` (ManageAAPsPage découpée dans `pages/admin/aaps/`, fonctions pures
+  testées ; fenêtre « Qualifier », filtres et actions en masse sans test d'affichage). Suites complètes et parcours sur les émulateurs à rejouer le 2026-11-30 (batterie, tests ciblés seulement le 29/11).)
+- [x] 4.3 (16) Règle `react-hooks/exhaustive-deps` rétablie ; `functions/` linté.
+  (2026-11-29 : `1bebca4` (lint des fonctions serveur), `d588ec0`, `4b78c81`, `ba8388e`, `f6d8cd8`, `fcad5a2` (règle
+  rétablie partout, chargements mémorisés, listes dérivées par useMemo). Lectures Firestore à compter lundi. Suites complètes et parcours sur les émulateurs à rejouer le 2026-11-30 (batterie, tests ciblés seulement le 29/11).)
+- [x] 4.4 (17) Messages de journal en français.
+  (2026-11-29 : `fcee3dc`, test en échec avant (40 messages anglais dans app/src). Restent les fonctions serveur
+  (non déployées) : environ 5 messages anglais, à traduire quand elles seront déployées.)
 
 ## 5. Outillage et tests
 
 - [x] 5.1 (18) Intégration continue et mesure de couverture.
   (`27e75c8` : `.github/workflows/ci.yml`, jamais lancé sur GitHub (rien n'est poussé) ; `npm run test:couverture`.)
 - [x] 5.2 (19) mypy sur les scripts lancés par la veille. (`6bd3983` : 11 fichiers, « no issues found ».)
-- [ ] 5.3 (20) Pages rendues en test, avertissements `act()`, test du relais sans les vrais fichiers.
+- [x] 5.3 (20) Pages rendues en test, avertissements `act()`, test du relais sans les vrais fichiers.
   (2026-11-27 : test du relais fait, `d373e57`, prouvé par mutant ; pages et `act()` restent pour la vague 2.)
+  (2026-11-29 : `64044dc`, `26132f3`, `a2bd9fc`, `e0ea757`, `4c15d99` : formulaire de candidature, candidatures d'un
+  appel, tableau de bord et statistiques de l'administrateur, statistiques du financeur. Trois défauts trouvés,
+  corrigés ensuite avec leur test réactivé : `2babaf6` (mois des statistiques le 31, candidature du dernier jour),
+  `2261007` (lecture en échec affichée « Appel introuvable »). Relecture adverse : conditions des requêtes vérifiées
+  (`d08e433`, prouvé par mutant), statut « Complément demandé » nommé (`9d1c061`). Suites complètes et parcours sur les émulateurs à rejouer le 2026-11-30 (batterie, tests ciblés seulement le 29/11).)
 
 ## 6. Scripts de jonction
 

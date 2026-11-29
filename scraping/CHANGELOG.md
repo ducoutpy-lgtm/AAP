@@ -2,6 +2,14 @@
 
 Ce fichier liste les changements notables apportés au POC AAP Santé.
 
+## 2026-11-29
+
+- `echantillon.py` découpé en cinq modules (`consignes_extraction.py`, `controle_echantillon.py`, `couts.py`,
+  `fichiers_resultats.py`, `textes_collectes.py`), sans changement de comportement ; `echantillon.py` reste le point
+  d'entrée et réexporte les anciens noms (vague 2 de la troisième passe, point 15).
+- `filtres_pages.encarts_repetes` : un même titre et une même date sur au moins trois pages d'un site sont un encart
+  recopié par le modèle ; l'import ne les écrit pas (changement `encart-repete`).
+
 ## [Non publié]
 
 ### Modifié (2026-11-27, décision 5a de Monsieur DUCOUT, « Passer à 20 textes »)

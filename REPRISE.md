@@ -431,6 +431,16 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   qualification des 39 fiches (borne, contrôle des processus à l'arrêt) ; « Compte suspendu » à tort : pas de code
   (D4) ; BOUTON GROUPÉ VERS 20 H si tout est vert : import et tri, vitrine, poussée, mise en ligne du site ; sinon
   rien ; clôture avant 21 h 30.
+- 2026-11-29, après-midi : VAGUE 2 FAITE (tâches 3.1, 4.1 à 4.4, 5.3 de `troisieme-passe-niveau-a` cochées, tests
+  ciblés seulement), relecture adverse (2 relecteurs, aucun constat important, 3 mineurs traités : contraste élargi,
+  conditions des requêtes vérifiées, défauts mis en it.skip corrigés), puis défauts signalés corrigés (statut
+  « Complément demandé », bandeaux d'erreur, budget semé). Commits `1bebca4` à `ff4a74b`.
+  À AJOUTER À LA LISTE DE LUNDI : 9. parcours sur les émulateurs de `/admin/aaps` découpée (compteurs, filtres dont
+  `?validation=proposee`, recherche, financeur, cocher, valider, rejeter, publier, fenêtre « Qualifier ») ; 10. pages
+  touchées par la règle des effets : recherche (première arrivée, journal écrit une seule fois), fiche d'un appel (une
+  lecture, un journal), calendrier, notifications, candidatures reçues, comptes ; compter les lectures dans l'onglet
+  réseau ; 11. `python echantillon.py --rapport` puis `git diff scraping/ECHANTILLON.md` vide ; 12. intégration
+  continue après la poussée (les trois tâches vertes).
 
 ## 2026-11-13 : relance du projet (à lire en premier)
 
