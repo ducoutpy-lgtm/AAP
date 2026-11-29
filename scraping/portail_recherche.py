@@ -9,8 +9,9 @@ Usage :
   python portail_recherche.py            # écrit results/appelsprojetsrecherche.json
   python portail_recherche.py --fichier export.csv   # depuis un export déjà téléchargé (essai sans réseau)
 
-Le classement du champ (champ.py, Haiku, après devis), le contrôle, la qualification et l'import suivent la chaîne
-habituelle : ce script ne fait aucun appel payant.
+Le classement du champ (champ.py), le contrôle, la qualification et l'import suivent la chaîne habituelle : ce script
+ne fait aucun appel au modèle. Leurs résultats sont repris du fichier précédent pour les fiches dont le texte n'a pas
+changé (conserver_enrichissements, 2026-11-29).
 """
 from __future__ import annotations
 
@@ -23,6 +24,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import httpx
+from fichiers_resultats import _charger_liste
 from schema import AapNormalized
 from utils import DEFAULT_HTTP_HEADERS, ensure_utf8_stdout
 
@@ -33,6 +35,12 @@ SOURCE_ID = "appelsprojetsrecherche-fr"  # identifiant de la source au registre 
 COLONNES = {"partenaire": "Partenaire", "titre": "Titre", "description": "Description", "publication": "Date de publication",
             "ouverture": "Date d'ouverture", "cloture": "Date de clôture", "lien": "Lien de l'appel à projets",
             "maj": "Date de mise à jour sur le portail"}
+# Résultats du modèle (champ.py, verification.py, qualifier_fiches.py), repris d'une lecture à l'autre (point 4 de la
+# note du 2026-11-29, choix D11) : sans eux, chaque lundi remettait les fiches à classer, contrôler et qualifier
+ENRICHISSEMENTS = ("champ", "champ_raison", "champ_modele", "champ_le", "champ_source", "verification", "qualification")
+# Texte que ces trois outils lisent pour une fiche du portail (champ.texte_pour_classement, origine « fiche ») ; les
+# listes d'éligibilité et d'établissements y entrent aussi, toujours vides ici
+TEXTE_LU = ("titre", "financeur", "description")
 
 
 def date_iso(texte: str | None) -> str | None:
@@ -89,6 +97,21 @@ def resume(fiches: list[dict], aujourdhui: date) -> dict:
     return {"fiches": len(fiches), "ouvertes": len(ouvertes), "par_partenaire": dict(sorted(par_partenaire.items(), key=lambda x: -x[1]))}
 
 
+def conserver_enrichissements(nouvelles: list[dict], anciennes: list[dict]) -> list[dict]:
+    """Reprend le champ, le contrôle et la qualification des fiches du fichier précédent, par adresse de l'appel, comme
+    funding_tenders.py : le connecteur réécrit son fichier à chaque veille (fonction pure). Une fiche dont le texte lu
+    par le modèle a changé n'en reprend aucun et repasse par la chaîne : le portail réutilise parfois une adresse pour
+    un autre appel (1-anr-2010, novembre 2026) ou remplace une pré-annonce par le texte de l'appel."""
+    par_adresse = {a.get("url_source"): a for a in anciennes}
+    for f in nouvelles:
+        ancienne = par_adresse.get(f["url_source"])
+        if not ancienne or any(ancienne.get(k) != f.get(k) for k in TEXTE_LU):
+            continue
+        meta = ancienne.get("scrape_metadata") or {}
+        f["scrape_metadata"].update({k: meta[k] for k in ENRICHISSEMENTS if k in meta})
+    return nouvelles
+
+
 def telecharger() -> str:
     with httpx.Client(follow_redirects=True, timeout=60, headers=DEFAULT_HTTP_HEADERS) as client:
         reponse = client.get(EXPORT)
@@ -111,11 +134,13 @@ def main() -> int:
     maintenant = datetime.now(timezone.utc).isoformat()
     lignes = lignes_du_csv(texte)
     fiches = [f for f in (fiche_depuis_ligne(l, maintenant) for l in lignes) if f]
+    fiches = conserver_enrichissements(fiches, _charger_liste(SORTIE))
     r = resume(fiches, date.today())
     SORTIE.parent.mkdir(exist_ok=True)
     SORTIE.write_text(json.dumps(fiches, ensure_ascii=False, indent=2), encoding="utf-8")
+    reprises = sum(1 for f in fiches if f["scrape_metadata"].get("champ"))
     print(f"{len(lignes)} lignes lues, {r['fiches']} fiches écrites ({len(lignes) - r['fiches']} ignorées), "
-          f"{r['ouvertes']} encore ouvertes -> {SORTIE.relative_to(ICI)}")
+          f"{r['ouvertes']} encore ouvertes, {reprises} avec leur champ repris -> {SORTIE.relative_to(ICI)}")
     print("Par partenaire : " + ", ".join(f"{k} {v}" for k, v in list(r["par_partenaire"].items())[:12]))
     return 0
 
