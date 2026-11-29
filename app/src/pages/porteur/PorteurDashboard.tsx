@@ -18,6 +18,7 @@ import { libelleTerritoire } from '../../utils/territoires';
 import { LIBELLES_STATUT, statutAppel } from '../../utils/recherche';
 import type { ApplicationStatus } from '../../types';
 import { MessageErreur } from '../../components/ui/MessageErreur';
+import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 
 interface CandidatureCourte {
   id: string;
@@ -34,43 +35,49 @@ export default function PorteurDashboard() {
   const [candidatures, setCandidatures] = useState<CandidatureCourte[]>([]);
   const [recherches, setRecherches] = useState(0);
   const [erreurChargement, setErreurChargement] = useState(false);
+  // Chargement et relance (note du 2026-11-29, constat 6) : les chiffres montraient 0 pendant l'attente, et une lecture
+  // du profil ou des recherches sauvegardées en échec passait pour un profil vide ou zéro recherche
+  const [chargement, setChargement] = useState(true);
+  const [essai, setEssai] = useState(0);
 
   useEffect(() => {
     if (!currentUser) return;
     const uid = currentUser.uid;
-    getDoc(doc(db, 'porteurProfiles', uid))
-      .then((s) => setProfil(s.exists() ? (s.data() as PorteurProfile) : null))
-      .catch(() => undefined);
-    // Copie partagée par les pages du candidat pendant la session (point 2 de la note du 2026-11-29, choix D10)
-    lireAppelsPublies()
-      .then(setAaps)
-      .catch((err) => {
-        console.error('Appels non chargés :', err);
-        setErreurChargement(true);
-      });
-    getDocs(query(collection(db, 'applications'), where('porteurId', '==', uid)))
-      .then((s) =>
-        setCandidatures(
-          (s.docs.map((d) => ({ id: d.id, ...d.data() })) as CandidatureCourte[]).sort(
-            (a, b) => (b.submittedAt?.toMillis() ?? 0) - (a.submittedAt?.toMillis() ?? 0),
+    setChargement(true);
+    setErreurChargement(false);
+    const echec = (quoi: string) => (err: unknown) => {
+      console.error(`${quoi} non chargé(es) :`, err);
+      setErreurChargement(true);
+    };
+    Promise.allSettled([
+      getDoc(doc(db, 'porteurProfiles', uid))
+        .then((s) => setProfil(s.exists() ? (s.data() as PorteurProfile) : null))
+        .catch(echec('Profil')),
+      // Copie partagée par les pages du candidat pendant la session (point 2 de la note du 2026-11-29, choix D10)
+      lireAppelsPublies().then(setAaps).catch(echec('Appels')),
+      getDocs(query(collection(db, 'applications'), where('porteurId', '==', uid)))
+        .then((s) =>
+          setCandidatures(
+            (s.docs.map((d) => ({ id: d.id, ...d.data() })) as CandidatureCourte[]).sort(
+              (a, b) => (b.submittedAt?.toMillis() ?? 0) - (a.submittedAt?.toMillis() ?? 0),
+            ),
           ),
-        ),
-      )
-      .catch((err) => {
-        console.error('Candidatures non chargées :', err);
-        setErreurChargement(true);
-      });
-    getDocs(query(collection(db, 'savedSearches'), where('userId', '==', uid)))
-      .then((s) => setRecherches(s.size))
-      .catch(() => undefined);
-  }, [currentUser]);
+        )
+        .catch(echec('Candidatures')),
+      getDocs(query(collection(db, 'savedSearches'), where('userId', '==', uid)))
+        .then((s) => setRecherches(s.size))
+        .catch(echec('Recherches sauvegardées')),
+    ]).then(() => setChargement(false));
+  }, [currentUser, essai]);
 
   const region = profil?.address?.region ?? '';
   const pourMoi = appelsPourProfil(aaps, region);
   const proches = echeancesProches(pourMoi);
   const lienRecherche = region ? `/aap/search?territory=${encodeURIComponent(region)}` : '/aap/search';
-  // Lecture en échec : message et « Réessayer » au lieu d'une page vide (plan niveau A, lot 3.1)
-  if (erreurChargement) return <MessageErreur />;
+  if (chargement) return <LoadingSpinner fullScreen />;
+  // Lecture en échec : message et « Réessayer » au lieu d'une page vide (plan niveau A, lot 3.1), qui relance les
+  // quatre lectures
+  if (erreurChargement) return <MessageErreur onReessayer={() => setEssai((n) => n + 1)} />;
 
   return (
     <div className="min-h-screen bg-gray-50">
