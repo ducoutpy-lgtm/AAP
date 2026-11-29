@@ -31,6 +31,7 @@ import { libelleObjet, libelleTypeAppel } from '../../utils/qualification';
 import { formatDateFr } from '../../utils/relecture';
 import { libelleTerritoire } from '../../utils/territoires';
 import { enDate } from '../../utils/dates';
+import { refusDesRegles } from '../../utils/erreurs';
 import {
   Calendar,
   Building,
@@ -137,7 +138,11 @@ export default function AapDetailPage() {
       }
     } catch (err) {
       console.error('Appel non chargé :', err);
-      setErreurChargement(true);
+      // Refus des règles (fiche archivée, rejetée, « Proposée », brouillon ou supprimée, ouverte par un autre compte que
+      // son auteur ou l'administrateur) : « AAP non trouvé », pas le message de panne (relecture du 2026-11-29, constats
+      // 1 et 3 : « Réessayer » recevait le même refus à chaque clic)
+      if (refusDesRegles(err)) setAap(null);
+      else setErreurChargement(true);
     } finally {
       setLoading(false);
     }

@@ -25,6 +25,13 @@ const TRADUCTIONS: Record<string, string> = {
   'storage/unauthorized': 'Dépôt du fichier refusé par le stockage.',
 };
 
+// Lecture refusée par les règles Firestore (relecture du 2026-11-29, constats 1, 3 et 4). Les règles ne prévoient pas de
+// document absent : lire le document d'un autre compte, une fiche non publiée ou un document supprimé rend le même refus.
+// Pour la page, c'est un document introuvable, pas une panne de connexion : « Réessayer » recevrait le même refus.
+export function refusDesRegles(err: unknown): boolean {
+  return (err as { code?: unknown } | null)?.code === 'permission-denied';
+}
+
 export function messageErreur(err: unknown, defaut: string): string {
   const code = (err as { code?: unknown } | null)?.code;
   if (typeof code === 'string') return TRADUCTIONS[code] ?? defaut;

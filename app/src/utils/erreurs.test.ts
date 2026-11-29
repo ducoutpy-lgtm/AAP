@@ -1,7 +1,7 @@
 // Messages d'erreur compréhensibles (plan niveau A, lot 3.1, 2026-11-24) : les écrans montraient tel quel le texte
 // anglais de Firebase (« Firebase: Error (auth/invalid-credential). »).
 import { describe, expect, it } from 'vitest';
-import { messageErreur } from './erreurs';
+import { messageErreur, refusDesRegles } from './erreurs';
 
 const firebase = (code: string) => Object.assign(new Error(`Firebase: Error (${code}).`), { code });
 
@@ -26,5 +26,18 @@ describe('messageErreur', () => {
     expect(messageErreur(new Error('Firebase: Error (internal).'), 'Échec')).toBe('Échec');
     expect(messageErreur('texte', 'Échec')).toBe('Échec');
     expect(messageErreur(new Error(''), 'Échec')).toBe('Échec');
+  });
+});
+
+// Relecture du 2026-11-29, constats 1, 3 et 4 : une lecture refusée par les règles (document d'un autre compte, non
+// publié ou supprimé) n'est pas une panne de connexion
+describe('refusDesRegles', () => {
+  it('vrai pour le seul code permission-denied', () => {
+    expect(refusDesRegles(firebase('permission-denied'))).toBe(true);
+    expect(refusDesRegles(firebase('unavailable'))).toBe(false);
+    expect(refusDesRegles(firebase('resource-exhausted'))).toBe(false);
+    expect(refusDesRegles(new Error('permission-denied'))).toBe(false);
+    expect(refusDesRegles(null)).toBe(false);
+    expect(refusDesRegles(undefined)).toBe(false);
   });
 });

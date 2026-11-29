@@ -15,6 +15,9 @@ const etat = vi.hoisted(() => ({
   fiche: {} as Record<string, unknown>,
   // Lecture de la fiche en échec (réseau coupé, quota épuisé), point 7 de la note du 2026-11-29
   ficheEnPanne: false,
+  // Lecture refusée par les règles (fiche archivée, rejetée, « Proposée », brouillon ou supprimée, ouverte par un
+  // candidat ou un visiteur) : Firestore rejette avec le code permission-denied, il ne rend aucun document
+  ficheRefusee: false,
   incrementViews: (() => Promise.resolve()) as (id: string, uid: string) => Promise<void>,
 }));
 vi.mock('../../config/firebase', () => ({ db: {}, storage: {} }));
@@ -52,9 +55,11 @@ vi.mock('firebase/firestore', () => ({
     return { empty: suivi.existants.length === 0, docs: suivi.existants };
   },
   getDoc: vi.fn(() =>
-    etat.ficheEnPanne
-      ? Promise.reject(Object.assign(new Error('Lecture impossible'), { code: 'unavailable' }))
-      : Promise.resolve({ exists: () => true, data: () => etat.fiche }),
+    etat.ficheRefusee
+      ? Promise.reject(Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' }))
+      : etat.ficheEnPanne
+        ? Promise.reject(Object.assign(new Error('Lecture impossible'), { code: 'unavailable' }))
+        : Promise.resolve({ exists: () => true, data: () => etat.fiche }),
   ),
   Timestamp: class {
     static now() {
@@ -305,6 +310,32 @@ describe('fiche illisible', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     expect(await screen.findByRole('heading', { name: 'Appel test' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
+    erreur.mockRestore();
+  });
+});
+
+// Refus des règles (relecture du 2026-11-29, constats 1 et 3) : une fiche archivée, rejetée, « Proposée », en brouillon
+// ou supprimée est refusée par les règles à un candidat ou à un visiteur. Ce refus s'affichait comme une panne de
+// connexion, avec un « Réessayer » qui échouait à chaque clic, au lieu de « AAP non trouvé ».
+describe('fiche refusée par les règles', () => {
+  beforeEach(() => {
+    etat.compte = { ...etat.compte, currentUser: { uid: 'p1' }, userProfile: { userType: 'porteur' } };
+    vi.mocked(journaliser).mockClear();
+  });
+  afterEach(() => {
+    cleanup();
+    etat.ficheRefusee = false;
+  });
+
+  it('lecture refusée : « AAP non trouvé » et « Retour à la recherche », sans message de panne', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    etat.ficheRefusee = true;
+    ouvrir();
+    expect(await screen.findByText('AAP non trouvé')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retour à la recherche' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
+    expect(journaliser).not.toHaveBeenCalled();
     erreur.mockRestore();
   });
 });
