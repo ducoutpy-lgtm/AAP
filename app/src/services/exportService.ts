@@ -2,7 +2,7 @@
 // dans le navigateur avec les droits du compte : les fonctions serveur ne sont pas déployées. Une partie illisible est
 // notée « nonLue » avec son motif, sans arrêter l'export.
 import type { User } from 'firebase/auth';
-import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
+import { collection, collectionGroup, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { EDITEUR } from '../pages/legal/editeur';
 import type { UserType } from '../types';
@@ -38,6 +38,17 @@ const conversationsDe = (uid: string) =>
     ),
   );
 
+// Marques de vue du compte (aap/{id}/vues/{uid}, question 52) : requête de groupe sur `vues` filtrée sur son
+// identifiant, la seule lecture que les règles lui permettent (même requête que suppressionService) ; l'appel ouvert
+// est le document parent de la marque (point 12 de la note du 2026-11-29, choix D13)
+const marquesDeVueDe = (uid: string) =>
+  lire(async () =>
+    (await getDocs(query(collectionGroup(db, 'vues'), where('uid', '==', uid)))).docs.map((d) => ({
+      aapId: d.ref.parent.parent?.id ?? null,
+      ...d.data(),
+    })),
+  );
+
 export async function exporterMesDonnees(utilisateur: User, role: UserType) {
   const uid = utilisateur.uid;
   // Lectures indépendantes lancées ensemble ; chacune note son échec sans arrêter les autres (lire)
@@ -53,6 +64,8 @@ export async function exporterMesDonnees(utilisateur: User, role: UserType) {
     conversations,
     paiements,
     appelsPublies,
+    marquesDeVue,
+    traceDeLEssai,
   ] = await Promise.all([
     documentDe('users', uid),
     role === 'admin' ? null : documentDe(role === 'porteur' ? 'porteurProfiles' : 'financeurProfiles', uid),
@@ -65,6 +78,9 @@ export async function exporterMesDonnees(utilisateur: User, role: UserType) {
     conversationsDe(uid),
     listeDe('payments', 'userId', uid),
     role === 'financeur' ? listeDe('aap', 'financeurId', uid) : [],
+    marquesDeVueDe(uid),
+    // Trace de l'essai (essais/{uid}, correction C2 du 2026-11-27) : date de début seule, lue par son titulaire
+    documentDe('essais', uid),
   ]);
   const donnees = {
     exporteLe: new Date(),
@@ -88,6 +104,8 @@ export async function exporterMesDonnees(utilisateur: User, role: UserType) {
     conversations,
     paiements,
     appelsPublies,
+    marquesDeVue,
+    traceDeLEssai,
     surDemandeAuDpo: SUR_DEMANDE_AU_DPO,
   };
   return pourExport(donnees);
