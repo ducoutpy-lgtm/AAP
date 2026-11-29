@@ -86,7 +86,7 @@ def semer_financeur(db, financeur_uid: str, porteur_uid: str, maintenant: dateti
             "aapId": c["aap"], "aapTitle": titres[c["aap"]], "porteurId": porteur_uid, "porteurName": "EHPAD Les Lilas (test)",
             "financeurId": financeur_uid, "projectTitle": c["projectTitle"],
             "projectDescription": "Candidature de test semée pour la démonstration.", "objectives": "", "methodology": "",
-            "timeline": "", "expectedImpact": "", "budget": {"total": c["total"], "breakdown": []}, "documents": [],
+            "timeline": "", "expectedImpact": "", "budget": {"total": c["total"], "breakdown": ""}, "documents": [],
             "status": c["status"], "submittedAt": quand, "createdAt": quand, "updatedAt": quand,
         })
     print(f"financeur de test : {len(APPELS_TEST)} appels, {len(CANDIDATURES_TEST)} candidatures semés")
