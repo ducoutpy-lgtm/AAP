@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useLocation, useParams, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useParams, useNavigate } from 'react-router-dom';
 import { lienSur } from '../../utils/liens';
-import { addDoc, collection, doc, getDoc, Timestamp } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, setDoc, Timestamp, where } from 'firebase/firestore';
 import { ref, getDownloadURL } from 'firebase/storage';
 import { db, storage } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -30,6 +30,7 @@ import {
 import { libelleObjet, libelleTypeAppel } from '../../utils/qualification';
 import { formatDateFr } from '../../utils/relecture';
 import { libelleTerritoire } from '../../utils/territoires';
+import { enDate } from '../../utils/dates';
 import {
   Calendar,
   Building,
@@ -81,6 +82,9 @@ export default function AapDetailPage() {
   // Favori (plan niveau A, lot 3.7) : le cœur ne faisait rien
   const { favoris, basculer } = useFavoris();
   const estFavori = !!aapId && favoris.has(aapId);
+  // Suivi d'une candidature déposée sur le site officiel (point 10 de la note du 2026-11-29) : écriture en cours, accès
+  // fermé (essai fini, compte suspendu) ou écriture en échec
+  const [suivi, setSuivi] = useState<'' | 'en-cours' | 'acces-ferme' | 'echec'>('');
 
   useEffect(() => {
     const fichiers = aap?.scrapeMetadata?.fichiersJoints ?? [];
@@ -158,6 +162,52 @@ export default function AapDetailPage() {
   // la fiche affichait la veille outre-mer) ; la publication, un instant réel, reste lue en heure locale
   const formatJour = (date: Date | Timestamp): string =>
     formatDateCloture(date, { year: 'numeric', month: 'long', day: 'numeric' });
+
+  // Suivi tenu par le candidat (suivi-candidature-externe, 2026-11-13). Point 10 de la note du 2026-11-29 :
+  // - l'accès est vérifié avant d'écrire, comme la règle de création (hasActiveSubscription : abonnement actif, ou essai
+  //   dont la fin n'est pas passée) ; son refus restait muet ;
+  // - un suivi déjà noté n'est pas recréé : lecture préalable des candidatures du compte pour cet appel (anciens suivis
+  //   à identifiant aléatoire compris), puis écriture à l'identifiant compte_appel, que la règle de création accepte
+  //   (elle ne contraint pas l'identifiant) ; une seconde écriture au même identifiant serait la mise à jour d'une
+  //   candidature envoyée, que la règle refuse ;
+  // - le bouton est désactivé pendant l'écriture, et un échec est dit à l'écran.
+  const suivreCandidature = async () => {
+    if (!currentUser || !userProfile || !aapId || !aap) return;
+    const finEssai = enDate(userProfile.trialEndsAt);
+    const accesOuvert =
+      userProfile.subscriptionStatus === 'active' ||
+      (userProfile.subscriptionStatus === 'trial' && (finEssai === null || finEssai.getTime() > Date.now()));
+    if (!accesOuvert) {
+      setSuivi('acces-ferme');
+      return;
+    }
+    setSuivi('en-cours');
+    try {
+      const dejaNotes = await getDocs(
+        query(collection(db, 'applications'), where('porteurId', '==', currentUser.uid), where('aapId', '==', aapId)),
+      );
+      if (dejaNotes.empty) {
+        await setDoc(doc(db, 'applications', `${currentUser.uid}_${aapId}`), {
+          ...suiviCandidatureExterne({ id: aapId, title: aap.title, financeurId: aap.financeurId }, currentUser.uid),
+          submittedAt: Timestamp.now(),
+          createdAt: Timestamp.now(),
+          updatedAt: Timestamp.now(),
+        });
+      }
+      navigate('/mes-candidatures', {
+        state: {
+          envoyee: {
+            aapTitle: aap.title,
+            financeurName: aap.financeurName || 'le financeur',
+            externe: true,
+          },
+        },
+      });
+    } catch (err) {
+      console.error('Suivi de candidature non noté :', err);
+      setSuivi('echec');
+    }
+  };
 
   if (loading) {
     return (
@@ -314,32 +364,30 @@ export default function AapDetailPage() {
               </p>
               {/* Suivi tenu par le candidat (suivi-candidature-externe, 2026-11-13) */}
               {currentUser && userProfile?.userType === 'porteur' && aapId && (
-                <Button
-                  variant="secondary"
-                  className="w-full mt-3"
-                  onClick={async () => {
-                    await addDoc(collection(db, 'applications'), {
-                      ...suiviCandidatureExterne(
-                        { id: aapId, title: aap.title, financeurId: aap.financeurId },
-                        currentUser.uid,
-                      ),
-                      submittedAt: Timestamp.now(),
-                      createdAt: Timestamp.now(),
-                      updatedAt: Timestamp.now(),
-                    });
-                    navigate('/mes-candidatures', {
-                      state: {
-                        envoyee: {
-                          aapTitle: aap.title,
-                          financeurName: aap.financeurName || 'le financeur',
-                          externe: true,
-                        },
-                      },
-                    });
-                  }}
-                >
-                  J'ai déposé ma candidature : la suivre ici
-                </Button>
+                <>
+                  <Button
+                    variant="secondary"
+                    className="w-full mt-3"
+                    onClick={suivreCandidature}
+                    disabled={suivi === 'en-cours'}
+                  >
+                    J'ai déposé ma candidature : la suivre ici
+                  </Button>
+                  {suivi === 'acces-ferme' && (
+                    <p role="alert" className="mt-2 text-center text-sm text-error-700">
+                      Votre période d'essai est terminée ou votre abonnement n'est plus actif : la candidature ne peut
+                      pas être notée ici.{' '}
+                      <Link to="/abonnement/choisir" className="underline font-medium">
+                        Voir les offres
+                      </Link>
+                    </p>
+                  )}
+                  {suivi === 'echec' && (
+                    <p role="alert" className="mt-2 text-center text-sm text-error-700">
+                      La candidature n'a pas pu être notée. Vérifiez votre connexion et réessayez.
+                    </p>
+                  )}
+                </>
               )}
             </div>
           )}

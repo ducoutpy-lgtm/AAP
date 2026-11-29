@@ -32,17 +32,37 @@ vi.mock('../../services/favorisService', () => ({
   basculerFavori: (uid: string, id: string, actif: boolean) => favoris.basculer(uid, id, actif),
 }));
 vi.mock('firebase/storage', () => ({ ref: vi.fn(), getDownloadURL: vi.fn() }));
+// Suivi d'une candidature déposée sur le site officiel (point 10 de la note du 2026-11-29) : suivis déjà notés par le
+// compte pour l'appel, et écritures de la page
+const suivi = vi.hoisted(() => ({
+  existants: [] as { id: string }[],
+  lecture: null as Promise<void> | null,
+  setDoc: vi.fn<(chemin: string, donnees: Record<string, unknown>) => Promise<void>>(() => Promise.resolve()),
+  addDoc: vi.fn(() => Promise.resolve()),
+}));
 vi.mock('firebase/firestore', () => ({
-  doc: vi.fn(),
-  collection: vi.fn(),
-  addDoc: vi.fn(),
+  doc: vi.fn((_db: unknown, ...chemin: string[]) => chemin.join('/')),
+  collection: vi.fn((_db: unknown, nom: string) => nom),
+  query: vi.fn((source: string, ...filtres: unknown[]) => ({ source, filtres })),
+  where: vi.fn((...a: unknown[]) => a),
+  addDoc: suivi.addDoc,
+  setDoc: (chemin: string, donnees: Record<string, unknown>) => suivi.setDoc(chemin, donnees),
+  getDocs: async () => {
+    if (suivi.lecture) await suivi.lecture;
+    return { empty: suivi.existants.length === 0, docs: suivi.existants };
+  },
   getDoc: vi.fn(() =>
     etat.ficheEnPanne
       ? Promise.reject(Object.assign(new Error('Lecture impossible'), { code: 'unavailable' }))
       : Promise.resolve({ exists: () => true, data: () => etat.fiche }),
   ),
-  Timestamp: class {},
+  Timestamp: class {
+    static now() {
+      return 'maintenant';
+    }
+  },
 }));
+import { query, where } from 'firebase/firestore';
 
 import AapDetailPage from './AapDetailPage';
 import { journaliser } from '../../services/journalService';
@@ -285,6 +305,119 @@ describe('fiche illisible', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     expect(await screen.findByRole('heading', { name: 'Appel test' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
+    erreur.mockRestore();
+  });
+});
+
+// Point 10 de la note du 2026-11-29 : « J'ai déposé ma candidature : la suivre ici » écrivait sans vérifier l'essai
+// (la règle refusait, l'échec restait muet) et chaque clic créait un document de plus. L'essai est vérifié avant
+// d'écrire, l'échec est dit, un suivi déjà noté n'est pas recréé et le document porte l'identifiant compte_appel.
+describe('suivi d’une candidature déposée sur le site officiel', () => {
+  const DEMAIN = new Date(Date.now() + 24 * 3600 * 1000);
+  const HIER = new Date(Date.now() - 24 * 3600 * 1000);
+  const ouvrirAvecSuivi = () =>
+    render(
+      <MemoryRouter initialEntries={['/aap/a1']}>
+        <Routes>
+          <Route path="/aap/:aapId" element={<AapDetailPage />} />
+          <Route path="/mes-candidatures" element={<p>Page Mes candidatures</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+  const cliquerSuivi = async () =>
+    fireEvent.click(await screen.findByRole('button', { name: "J'ai déposé ma candidature : la suivre ici" }));
+  beforeEach(() => {
+    etat.incrementViews = () => Promise.resolve();
+    etat.fiche = {
+      title: 'Appel importé',
+      status: 'published',
+      source: 'scraped',
+      financeurId: 'scraped',
+      financeurName: 'ARS Normandie',
+      externalUrl: 'https://www.ars.sante.fr/appel',
+      deadline: null,
+      territoriesEligible: [],
+    };
+    etat.compte = {
+      ...etat.compte,
+      currentUser: { uid: 'p1' },
+      userProfile: { userType: 'porteur', subscriptionStatus: 'trial', trialEndsAt: DEMAIN } as never,
+    };
+    suivi.existants = [];
+    suivi.lecture = null;
+    suivi.setDoc.mockReset();
+    suivi.setDoc.mockResolvedValue(undefined);
+    suivi.addDoc.mockClear();
+    vi.mocked(query).mockClear();
+    vi.mocked(where).mockClear();
+  });
+  afterEach(cleanup);
+
+  it('premier suivi : un document à l’identifiant compte_appel, puis Mes candidatures', async () => {
+    ouvrirAvecSuivi();
+    await cliquerSuivi();
+    expect(await screen.findByText('Page Mes candidatures')).toBeInTheDocument();
+    expect(suivi.setDoc).toHaveBeenCalledTimes(1);
+    expect(suivi.setDoc).toHaveBeenCalledWith(
+      'applications/p1_a1',
+      expect.objectContaining({ aapId: 'a1', porteurId: 'p1', status: 'submitted', externe: true }),
+    );
+    expect(suivi.addDoc).not.toHaveBeenCalled();
+    // Lecture préalable bornée au compte et à l'appel (la règle de lecture exige le filtre sur porteurId)
+    expect(where).toHaveBeenCalledWith('porteurId', '==', 'p1');
+    expect(where).toHaveBeenCalledWith('aapId', '==', 'a1');
+  });
+
+  it('suivi déjà noté pour cet appel : aucun second document, renvoi vers Mes candidatures', async () => {
+    suivi.existants = [{ id: 'ancien-aleatoire' }];
+    ouvrirAvecSuivi();
+    await cliquerSuivi();
+    expect(await screen.findByText('Page Mes candidatures')).toBeInTheDocument();
+    expect(suivi.setDoc).not.toHaveBeenCalled();
+    expect(suivi.addDoc).not.toHaveBeenCalled();
+  });
+
+  it('double clic pendant l’écriture : un seul document', async () => {
+    let lire = () => {};
+    suivi.lecture = new Promise<void>((r) => (lire = r));
+    ouvrirAvecSuivi();
+    await cliquerSuivi();
+    await cliquerSuivi();
+    lire();
+    expect(await screen.findByText('Page Mes candidatures')).toBeInTheDocument();
+    expect(suivi.setDoc).toHaveBeenCalledTimes(1);
+  });
+
+  it('essai terminé : rien n’est écrit, un message le dit, la page reste', async () => {
+    etat.compte = {
+      ...etat.compte,
+      userProfile: { userType: 'porteur', subscriptionStatus: 'trial', trialEndsAt: HIER } as never,
+    };
+    ouvrirAvecSuivi();
+    await cliquerSuivi();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/période d'essai est terminée/);
+    expect(screen.getByRole('link', { name: 'Voir les offres' })).toHaveAttribute('href', '/abonnement/choisir');
+    expect(suivi.setDoc).not.toHaveBeenCalled();
+    expect(suivi.addDoc).not.toHaveBeenCalled();
+    expect(screen.queryByText('Page Mes candidatures')).toBeNull();
+  });
+
+  it('compte suspendu (abonnement résilié) : rien n’est écrit, un message le dit', async () => {
+    etat.compte = { ...etat.compte, userProfile: { userType: 'porteur', subscriptionStatus: 'cancelled' } as never };
+    ouvrirAvecSuivi();
+    await cliquerSuivi();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(suivi.setDoc).not.toHaveBeenCalled();
+    expect(suivi.addDoc).not.toHaveBeenCalled();
+  });
+
+  it('écriture refusée : un message d’échec, pas de renvoi vers Mes candidatures', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    suivi.setDoc.mockRejectedValue(Object.assign(new Error('refus'), { code: 'permission-denied' }));
+    ouvrirAvecSuivi();
+    await cliquerSuivi();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/n'a pas pu être notée/);
+    expect(screen.queryByText('Page Mes candidatures')).toBeNull();
     erreur.mockRestore();
   });
 });
