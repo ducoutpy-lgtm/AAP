@@ -9,6 +9,7 @@ import { Badge } from '../../components/ui/Badge';
 import { BarChart3, TrendingUp, Users, FileText, Eye, Target, Award } from 'lucide-react';
 import { MessageErreur } from '../../components/ui/MessageErreur';
 import { STATUTS_ENVOYES } from '../../utils/candidat';
+import { etatPourLAuteur } from '../../utils/financeur';
 
 interface Stats {
   totalAAP: number;
@@ -55,7 +56,9 @@ export default function StatisticsPage() {
 
       // Calculate stats
       const totalAAP = aaps.length;
-      const publishedAAP = aaps.filter((a) => a.status === 'published').length;
+      // « Publiés » : publiés et validés, seuls visibles dans la recherche des candidats (choix D20, même règle que le
+      // tableau de bord et Mes appels)
+      const publishedAAP = aaps.filter((a) => etatPourLAuteur(a) === 'publie').length;
       const draftAAP = aaps.filter((a) => a.status === 'draft').length;
       const closedAAP = aaps.filter((a) => a.status === 'closed').length;
 

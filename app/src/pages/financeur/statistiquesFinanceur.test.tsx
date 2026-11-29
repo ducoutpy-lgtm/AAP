@@ -43,7 +43,8 @@ beforeEach(() => {
   etat.enPanne = false;
   etat.donnees = {
     aap: [
-      { status: 'published', views: 40, sectorsTargeted: ['ehpad', 'handicap'] },
+      // Publié et validé : compté « publié » (choix D20)
+      { status: 'published', validation: { statut: 'validee' }, views: 40, sectorsTargeted: ['ehpad', 'handicap'] },
       { status: 'draft', views: 10, sectorsTargeted: ['ehpad'] },
       { status: 'closed', views: 0 },
     ],
@@ -80,6 +81,21 @@ describe('statistiques du financeur', () => {
     expect(screen.getByText("Taux d'acceptation").nextElementSibling).toHaveTextContent('25.0%');
     expect(screen.getByText('Taux de rejet').nextElementSibling).toHaveTextContent('25.0%');
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  // Relecture adverse du 2026-11-29 : le choix D20 (« Publié » seulement pour un appel publié et validé, seuls appels de
+  // la recherche des candidats) valait pour le tableau de bord et Mes appels, pas pour cette page, qui comptait encore
+  // « publiés » des appels en attente de contrôle
+  it('« publiés » : seulement les appels publiés et validés, comme le tableau de bord et Mes appels', async () => {
+    etat.donnees.aap = [
+      { status: 'published', validation: { statut: 'validee' } },
+      { status: 'published', validation: { statut: 'proposee' } },
+      { status: 'published', validation: { statut: 'a_corriger' } },
+      { status: 'published' },
+    ];
+    render(<StatisticsPage />);
+    expect(await screen.findByRole('heading', { name: 'Statistiques' })).toBeInTheDocument();
+    expect(screen.getByText('1 publiés')).toBeInTheDocument();
   });
 
   it('lecture en échec : un message d’erreur, ni « Aucune donnée disponible » ni chargement sans fin ; « Réessayer » relit', async () => {
