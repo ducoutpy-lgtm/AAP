@@ -2,7 +2,7 @@
 // formulaire de candidature. Rendu nominal (l'appel lu s'affiche, première étape ouverte) et lecture de l'appel en
 // échec. Firestore, le stockage, les fonctions serveur, le compte et le journal sont remplacés par des doublures.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 const etat = vi.hoisted(() => ({
@@ -67,16 +67,24 @@ describe('formulaire de candidature : lecture de l’appel', () => {
     expect(getDoc).toHaveBeenCalledWith('aap/a1');
   });
 
-  // Défaut constaté le 2026-11-29 (tâche 5.3), laissé en attente : la page n'utilise pas MessageErreur. Quand la
-  // lecture de l'appel échoue (réseau coupé, quota Firestore épuisé), l'erreur part seulement dans la console
-  // (« Appel non chargé : ») et la page affiche « Appel introuvable », comme si l'appel n'existait pas ; le candidat
-  // n'est pas invité à réessayer. Attendu : un message d'erreur de lecture (role="alert") avec « Réessayer ».
-  it('lecture de l’appel en échec : un message d’erreur, pas « Appel introuvable »', async () => {
+  // Défaut constaté le 2026-11-29 (tâche 5.3), corrigé par 2261007 : quand la lecture de l'appel échouait (réseau
+  // coupé, quota Firestore épuisé), la page affichait « Appel introuvable », comme si l'appel n'existait pas. Attendu :
+  // un message d'erreur de lecture (role="alert") dont « Réessayer » relit l'appel (relecture adverse du 2026-11-29 :
+  // le clic n'était pas vérifié, l'effet aurait pu ne plus se relancer sans qu'aucun test échoue).
+  it('lecture de l’appel en échec : un message d’erreur, pas « Appel introuvable », et « Réessayer » relit', async () => {
     const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
     etat.appelEnPanne = true;
     ouvrir();
     expect(await screen.findByRole('alert')).toHaveTextContent(/pas pu être chargées/);
     expect(screen.queryByText('Appel introuvable')).toBeNull();
+    const avant = vi.mocked(getDoc).mock.calls.filter(([chemin]) => String(chemin) === 'aap/a1').length;
+    etat.appelEnPanne = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(await screen.findByRole('heading', { name: 'Candidater : Prévention des chutes' })).toBeInTheDocument();
+    expect(vi.mocked(getDoc).mock.calls.filter(([chemin]) => String(chemin) === 'aap/a1').length).toBeGreaterThan(
+      avant,
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
     erreur.mockRestore();
   });
 });
