@@ -57,6 +57,9 @@ DUREE_REFUS_S, DUREE_FICHE_S = 22, 69
 # Liens dont le texte n'a pas pu être collecté, par source (decouverte/<source>/), lus par rejeu.py pour VEILLE.md (note
 # du 2026-11-29, point 5 : ces échecs n'étaient écrits qu'à l'écran)
 ECHECS_COLLECTE = "echecs_collecte.json"
+# Un lien en échec ECHECS_AVANT_PAUSE jours d'essai est mis en pause PAUSE_JOURS jours, puis réessayé (note du 2026-11-29,
+# constat 5) : chaque lundi relisait des PDF scannés et des textes trop courts qui échouaient toujours
+ECHECS_AVANT_PAUSE, PAUSE_JOURS = 3, 28
 
 
 # ---------------------------------------------------------------- fonctions pures (testées)
@@ -120,11 +123,30 @@ def liens_web(liens: list[dict], vus: set[str], pdf: bool = False) -> list[dict]
     return retenus
 
 
+def en_pause(echec: dict | None, jour: str) -> bool:
+    """Vrai si le lien a échoué au moins ECHECS_AVANT_PAUSE jours d'essai et que son dernier échec date de moins de
+    PAUSE_JOURS jours : il n'est pas réessayé à ce passage (fonction pure). Une date illisible ne met pas en pause."""
+    if not echec or int(echec.get("echecs") or 0) < ECHECS_AVANT_PAUSE:
+        return False
+    try:
+        dernier = date.fromisoformat(str(echec.get("dernier_echec_le") or ""))
+    except ValueError:
+        return False
+    return (date.fromisoformat(jour) - dernier).days < PAUSE_JOURS
+
+
+def liens_a_collecter(liens: list[dict], echecs: dict[str, dict], jour: str) -> list[dict]:
+    """Liens d'une source à lire à ce passage (fonction pure) : ni disparus de la page au dernier rejeu (absences >= 1,
+    spec rejeu-collecte-veille : « liens nouveaux seulement »), ni en pause après des échecs répétés (en_pause)."""
+    return [l for l in liens if int(l.get("absences") or 0) == 0 and not en_pause(echecs.get(l["href"]), jour)]
+
+
 def suivre_echecs_collecte(precedent: dict[str, dict], echecs: dict[str, str], jour: str) -> dict[str, dict]:
     """Liens d'une source dont le texte n'a pas pu être collecté à ce passage (adresse -> motif), avec le motif, le nombre
     de jours d'essai en échec et les dates du premier et du dernier (fonction pure). Un lien collecté, ou qui n'a pas
-    été essayé, en sort ; une relance le même jour ne compte pas un essai de plus."""
-    etat = {}
+    été essayé, en sort, sauf un lien en pause (en_pause), gardé tel quel jusqu'à son prochain essai ; une relance le même
+    jour ne compte pas un essai de plus."""
+    etat = {href: e for href, e in precedent.items() if href not in echecs and en_pause(e, jour)}
     for href, motif in echecs.items():
         avant = precedent.get(href) or {}
         etat[href] = {"motif": motif,
@@ -220,7 +242,10 @@ async def collecter(sources: list[dict], pdf: bool = False) -> None:
                 page = await contexte.new_page()
                 presentes = lues = 0
                 echecs: dict[str, str] = {}  # adresse -> motif, mémorisés en fin de source (memoriser_echecs_collecte)
-                for lien in liens:
+                # Ni liens disparus de la page, ni liens en pause après des échecs répétés (constat 5 de la note)
+                a_lire = liens_a_collecter(liens, echantillon._charger_ou_signaler(DOSSIER / s["id"] / ECHECS_COLLECTE) or {},
+                                           jour)
+                for lien in a_lire:
                     chemin = dossier_fiches / nom_fiche(lien["href"])
                     if chemin.exists():
                         presentes += 1
@@ -261,14 +286,16 @@ async def collecter(sources: list[dict], pdf: bool = False) -> None:
                 memoriser_echecs_collecte(DOSSIER / s["id"], echecs, jour)
                 total_lues += lues
                 total_echecs += len(echecs)
-                print(f"{s['categorie']:16} {s['nom'][:45]:45} {presentes} déjà présentes, {lues} lues sur {len(liens)}")
+                print(f"{s['categorie']:16} {s['nom'][:45]:45} {presentes} déjà présentes, {lues} lues sur {len(liens)}"
+                      + (f", {len(liens) - len(a_lire)} disparues ou en pause" if len(a_lire) < len(liens) else ""))
         finally:
             await browser.close()
             if client is not None:
                 client.close()
     print(f"\n{total_lues} pages lues à ce passage." + (f" PDF : {pdf_lus} lus, {pdf_vides} sans texte ou introuvables." if pdf else "")
           + (f" {total_echecs} liens non collectés, mémorisés dans decouverte/<source>/{ECHECS_COLLECTE} et repris à la "
-             "veille suivante." if total_echecs else ""))
+             f"veille suivante (après {ECHECS_AVANT_PAUSE} jours d'essai en échec, pause de {PAUSE_JOURS} jours)."
+             if total_echecs else ""))
 
 
 # ---------------------------------------------------------------- entrée

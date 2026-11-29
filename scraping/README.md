@@ -926,6 +926,10 @@ Mesures POC (20 avril 2026, Sonnet 4.6 + prompt caching activé) :
   l'extraction s'arrête avec le code 1, et la veille avec elle. L'extraction, le contrôle et la qualification rendent le
   code 3 quand des appels au modèle ont échoué ; `veille_payante.py` lance quand même les étapes suivantes et rend 3 à la
   fin. VEILLE.md liste ces textes (section « Textes en échec à l'extraction »), les textes écartés en premier.
+- Échecs de collecte (note du 2026-11-29, constat 5) : un lien dont le texte n'a pas pu être lu est noté dans
+  `decouverte/<source>/echecs_collecte.json` (motif, jours d'essai en échec, dates). La collecte saute les liens
+  disparus de la page au dernier rejeu (`absences` >= 1) et, après trois jours d'essai en échec, met un lien en pause
+  28 jours avant de le réessayer (`extraction_locale.liens_a_collecter`) : aucun lien n'est abandonné pour toujours.
 - `liens.json` et `rejeux.json` de la veille s'écrivent par fichier temporaire ; un fichier coupé (même au milieu d'un
   caractère accentué) est sauté avec la ligne « illisible ... à réparer ou à recréer » et un bilan d'erreur au
   journal de la source ; les autres sources continuent. Une liste de résultats coupée arrête l'étape avec le même mot.

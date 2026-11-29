@@ -230,3 +230,21 @@ def test_le_bilan_de_l_extraction_nomme_les_textes_ecartes_pour_toujours(tmp_pat
     assert _veille_locale_simulee(tmp_path, monkeypatch, en_panne={"a"}) == CODE_TEXTES_EN_ECHEC
     sortie = capsys.readouterr().out
     assert "AVERTISSEMENT" in sortie and "dont 1 écarté pour toujours" in sortie
+
+
+def test_liens_a_collecter_sans_les_disparus_ni_les_echecs_repetes_du_mois():
+    """Note du 2026-11-29, constat 5 : chaque lundi, la collecte relisait les liens disparus de la page (contre la spec
+    rejeu-collecte-veille, « liens nouveaux seulement ») et les liens en échec toutes les semaines (PDF scannés, textes
+    trop courts). Un lien en échec trois jours d'essai est mis en pause 28 jours puis réessayé : aucun appel n'est perdu
+    pour toujours."""
+    liens = [{"href": "https://x/nouveau"}, {"href": "https://x/disparu", "absences": 1},
+             {"href": "https://x/pause", "absences": 0}, {"href": "https://x/mois"}, {"href": "https://x/deux"}]
+    echecs = {"https://x/pause": {"motif": "texte trop court", "echecs": 3, "dernier_echec_le": "2026-11-23"},
+              "https://x/mois": {"motif": "texte trop court", "echecs": 5, "dernier_echec_le": "2026-11-02"},
+              "https://x/deux": {"motif": "texte trop court", "echecs": 2, "dernier_echec_le": "2026-11-23"}}
+    assert [l["href"] for l in extraction_locale.liens_a_collecter(liens, echecs, "2026-11-30")] == [
+        "https://x/nouveau", "https://x/mois", "https://x/deux"]
+    # Un lien en pause n'est pas essayé : son échec reste mémorisé tel quel, sinon il serait relu le lundi suivant
+    etat = extraction_locale.suivre_echecs_collecte(echecs, {"https://x/deux": "texte trop court"}, "2026-11-30")
+    assert etat["https://x/pause"] == echecs["https://x/pause"]
+    assert "https://x/mois" not in etat and etat["https://x/deux"]["echecs"] == 3
