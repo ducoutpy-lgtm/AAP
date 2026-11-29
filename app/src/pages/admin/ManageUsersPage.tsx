@@ -289,6 +289,7 @@ export default function ManageUsersPage() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <input
                   type="text"
+                  aria-label="Rechercher un compte par adresse électronique"
                   placeholder="Rechercher par email..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -301,6 +302,7 @@ export default function ManageUsersPage() {
             <div className="flex items-center gap-2">
               <Filter className="h-5 w-5 text-gray-400" />
               <select
+                aria-label="Type de compte"
                 value={userTypeFilter}
                 onChange={(e) => setUserTypeFilter(e.target.value as typeof userTypeFilter)}
                 className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -313,6 +315,7 @@ export default function ManageUsersPage() {
 
             {/* Status Filter */}
             <select
+              aria-label="Statut d'abonnement"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
               className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"

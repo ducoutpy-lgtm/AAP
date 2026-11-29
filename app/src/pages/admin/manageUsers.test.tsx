@@ -187,3 +187,18 @@ describe('Gestion des utilisateurs : registre des suspensions', () => {
     expect(lireAnnonces().map((a) => a.type)).toContain('succes');
   });
 });
+
+// Filtres nommés (note du 2026-11-29, application, constat 8) : le champ de recherche n'avait que son texte indicatif,
+// les deux listes ni étiquette ni nom
+describe('Gestion des utilisateurs : filtres nommés', () => {
+  afterEach(() => cleanup());
+
+  it('le champ de recherche et les deux listes se trouvent par leur nom', async () => {
+    afficher();
+    expect(await screen.findByLabelText('Rechercher un compte par adresse électronique')).toBeInstanceOf(
+      HTMLInputElement,
+    );
+    expect(screen.getByLabelText('Type de compte')).toBeInstanceOf(HTMLSelectElement);
+    expect(screen.getByLabelText("Statut d'abonnement")).toBeInstanceOf(HTMLSelectElement);
+  });
+});
