@@ -44,6 +44,11 @@ def motifs_de_doute(f: dict, maintenant: datetime) -> list[str]:
     ver = sm.get("verification")
     # Appel saisi par un financeur : toujours validé par l'administrateur (plan niveau A, lot 1.2, 2026-11-24)
     motifs = ["saisi par un financeur"] if saisi_par_un_financeur(f) else []
+    # Fiche collectée jamais qualifiée (note du 2026-11-29, constat 3 ; règle D6, appliquée jusqu'ici à la main par
+    # --douter) : publiée, elle serait validée et ses étiquettes protégées contre le hors champ d'une qualification
+    # suivante. Bloc qualification écrit par l'import (appliquer_qualification) ou par l'application
+    if not motifs and not f.get("qualification") and not sm.get("qualification"):
+        motifs.append("jamais qualifiée")
     if not ver:
         motifs.append("jamais contrôlée")
     else:

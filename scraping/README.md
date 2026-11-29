@@ -745,7 +745,8 @@ python ../scripts/trier_file.py [--reel] [--douter id,id]                       
   mesuré le 2026-11-20 : environ 12 PDF par heure.
 - Tri de la file (`scripts/trier_file.py`, lancé aussi par `veille_payante.py` après l'import) : doublons rejetés
   après sauvegarde, fiches contrôlées sans doute publiées, fiches douteuses laissées à Monsieur DUCOUT avec leur motif
-  (visible dans `/admin/aaps`). Un appel saisi par un financeur (financeurId présent et différent de `scraped`, ou
+  (visible dans `/admin/aaps`). Une fiche collectée jamais qualifiée reste dans la file avec le motif « jamais
+  qualifiée » (note du 2026-11-29, constat 3 : la règle D6, appliquée jusqu'ici à la main par `--douter`). Un appel saisi par un financeur (financeurId présent et différent de `scraped`, ou
   source `manual`) n'est jamais publié ni rejeté comme doublon par le tri : il attend la validation de
   l'administrateur ; la clôture y est comptée en jours du calendrier, comme dans l'application (relecture du
   2026-11-25). Lire l'essai à blanc avant `--reel` ; `--douter` garde dans la file ce qui ne semble

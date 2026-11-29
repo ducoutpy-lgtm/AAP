@@ -10,10 +10,11 @@ MAINTENANT = datetime(2026, 11, 18, tzinfo=timezone.utc)
 
 
 def fiche(**kw):
-    # Fiche collectée : financeurId et source posés par l'import (to_app_aap)
+    # Fiche collectée : financeurId et source posés par l'import (to_app_aap), qualification par appliquer_qualification
     base = {"financeurId": "scraped", "source": "scraped", "status": "draft",
             "validation": {"statut": "proposee", "par": "claude-haiku-5-5"},
             "deadline": MAINTENANT + timedelta(days=30),
+            "qualification": {"typeAppel": "appel-a-projets", "par": "qwen3:8b", "le": "2026-11-16"},
             "scrapeMetadata": {"champ": "sante", "verification": {"estUnAppel": True, "douteux": ["description"]}}}
     base.update(kw)
     return base
@@ -156,3 +157,17 @@ def test_hors_champ_de_la_qualification_apres_un_premier_import_n_est_jamais_pub
     assert en_base["scrapeMetadata"]["champ"] == "sante" and "hors-champ" in en_base["tags"]
     assert "hors champ (qualification)" in t.motifs_de_doute(en_base, MAINTENANT)
     assert t.decisions([("x", en_base)], [], lambda g: ("", ""), MAINTENANT)["x"][0] == "laisser"
+
+
+def test_une_fiche_collectee_jamais_qualifiee_reste_dans_la_file():
+    """Note du 2026-11-29, constat 3 : qualification en échec le jour même, contrôle sans doute : le tri publiait la
+    fiche, et une fois validée ses étiquettes étaient protégées contre le hors champ de la qualification suivante. Une
+    fiche collectée sans qualification reste « Proposée » (règle D6, appliquée jusqu'ici à la main par --douter)."""
+    sans_qualification = fiche(scrapeMetadata={"champ": "sante", "verification": {"estUnAppel": True, "douteux": []}})
+    sans_qualification.pop("qualification", None)
+    assert t.motifs_de_doute(sans_qualification, MAINTENANT) == ["jamais qualifiée"]
+    assert t.decisions([("x", sans_qualification)], [], lambda g: ("", ""), MAINTENANT)["x"][0] == "laisser"
+    # Le bloc écrit par l'import (appliquer_qualification) suffit ; un appel saisi par un financeur n'en a pas besoin
+    assert t.motifs_de_doute(fiche(qualification={"typeAppel": "appel-a-projets", "par": "qwen3:8b"}), MAINTENANT) == []
+    saisi = {**sans_qualification, "financeurId": "uid-financeur", "source": "manual"}
+    assert t.motifs_de_doute(saisi, MAINTENANT) == ["saisi par un financeur"]
