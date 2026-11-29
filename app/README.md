@@ -20,15 +20,19 @@ Plateforme web centralisée pour la recherche et la gestion des appels à projet
 - React 18 + TypeScript
 - Vite
 - Tailwind CSS
-- React Router v6
+- React Router 7 (`react-router-dom` 7, version 6 avant le 2026-11-27)
 - Lucide React (icons)
-- Firebase SDK (Auth, Firestore, Storage)
-- Stripe (paiements)
+- Firebase SDK 12 (Auth, Firestore, Storage ; version 10 avant le 2026-11-27)
+- Stripe (paiements, non branché : écran « Paiement bientôt disponible »)
 
 **Backend:**
 - Firebase (Auth, Firestore, Storage, Functions, Hosting)
-- Cloud Functions (Node.js 20 + TypeScript)
-- Stripe API
+- Cloud Functions (Node.js 20 + TypeScript), écrites dans `functions/` et non déployées : le forfait Blaze a été accepté
+  le 2026-10-19, mais la facturation n'est pas ouverte (constat du 2026-10-21)
+- Stripe API (non branchée)
+- API Anthropic (`claude-haiku-5-5`) pour la seule fonction `preremplirCandidature` (lecture d'un dossier PDF), non
+  déployée ; l'application n'appelle aucun modèle par ailleurs, et les traitements en lot du scraping tournent sur le
+  modèle local (règle du 2026-11-19, `CLAUDE.md`)
 
 ## Prérequis
 
@@ -138,12 +142,21 @@ firebase functions:config:set stripe.webhook_secret="whsec_..."
 firebase functions:config:set app.url="http://localhost:3000"
 ```
 
+La fonction `preremplirCandidature` lit sa clé par un secret, et non par `functions:config` :
+
+```bash
+firebase functions:secrets:set ANTHROPIC_API_KEY
+```
+
+Le 2026-10-21, cette commande a répondu « Billing account ... is not open » : aucune fonction ne peut être déployée
+avant l'ouverture de la facturation Blaze par Monsieur DUCOUT.
+
 ### 4. Firestore Security Rules
 
 Les règles de sécurité Firestore sont dans `firestore.rules`. Depuis le lot 0 du rapport de critique (2026-10-14) :
 lecture publique des AAP publiés, lecture et actions (publier, clôturer, archiver, supprimer) réservées à
 l'administrateur sur `aap`, suspension et activation d'un utilisateur par l'administrateur sur `users`, écriture
-interdite dans les collections des modules gelés. Tests sur l'émulateur Firestore (`tests/rules/`) :
+interdite dans les collections des modules gelés (rouvertes au dégel du 2026-10-19, voir « Fonctionnalités »). Tests sur l'émulateur Firestore (`tests/rules/`) :
 
 ```bash
 npm run test:rules
@@ -220,15 +233,16 @@ linté.
 | `npm run emulateurs` puis `npm run dev:emulateurs` | émulateurs Firebase et serveur local sur le port 3001 |
 | `npm run lint` | ESLint, aucun avertissement toléré |
 | `npm run typecheck` | contrôle des types TypeScript |
+| `npm run typecheck:rules` | contrôle des types des tests de règles (`tsconfig.rules.json`, 2026-11-29) |
 | `npm run format` / `npm run format:check` | mise en forme Prettier (2026-11-25) / son contrôle |
-| `npm test` | tests Vitest de `src` (254 au 2026-11-25) |
-| `npm run test:rules` | règles Firestore et Storage sur l'émulateur (57 Firestore et 4 Storage, 61 en tout, au 2026-11-25) |
+| `npm test` | tests Vitest de `src` (390 au dernier passage complet, le 2026-11-28 ; tests ajoutés le 2026-11-29 par des passages ciblés, suite complète à rejouer le 2026-11-30) |
+| `npm run test:rules` | règles Firestore et Storage sur l'émulateur (100 au dernier passage complet, le 2026-11-27 au soir) |
 | `npm run build` | compilation de production dans `dist/` |
 
 ## Structure du projet
 
 ```
-AAP/
+app/
 ├── src/
 │   ├── components/
 │   │   ├── guards/          # Route guards (Protected, Role, Subscription)
@@ -286,12 +300,12 @@ porteur (`/dashboard/porteur`, `/aap/:id/candidater`, `/mes-candidatures`, `/rec
 `/recommandations`), financeur (`/dashboard/financeur`, `/mes-aap`, `/aap/nouveau`, `/aap/:id/candidatures`,
 `/aap/:id/candidature/:cid/evaluer`, `/statistiques`), communs (`/messages`, `/notifications`, `/calendrier`),
 `/admin/statistiques`. Pourquoi : voir toute l'application fonctionner avec les 289 appels publiés. Les fonctions
-serveur (notifications automatiques, alertes e-mail, paiement) restent non déployées tant que le forfait Blaze n'est pas
-confirmé. Les règles Firestore rouvrent les écritures des collections des modules (profils, candidatures, recherches,
+serveur (notifications automatiques, alertes e-mail, paiement) restent non déployées : le forfait Blaze a été accepté
+le 2026-10-19, mais la facturation n'est pas ouverte (constat du 2026-10-21) ; son ouverture revient à Monsieur DUCOUT. Les règles Firestore rouvrent les écritures des collections des modules (profils, candidatures, recherches,
 favoris, notifications, messages ; création d'un appel par un financeur abonné à son nom) et restent testées sur
-l'émulateur (`npm run test:rules`, 23 tests au dégel, 88 au 2026-11-27). Pages légales rédigées dans `src/pages/legal/` (mentions légales, CGU,
+l'émulateur (`npm run test:rules`, 23 tests au dégel, 100 au 2026-11-27 au soir). Pages légales rédigées dans `src/pages/legal/` (mentions légales, CGU,
 politique de confidentialité) avec les données d'entreprise à valider surlignées. Tests : `npm test` (Vitest,
-Testing Library, jsdom ; 309 tests au 2026-11-27) couvre les utilitaires, les services et le rendu de nombreuses pages,
+Testing Library, jsdom ; 390 tests au dernier passage complet, le 2026-11-28) couvre les utilitaires, les services et le rendu de nombreuses pages,
 Firebase remplacé par des doublures ; `npm run test:couverture` mesure la couverture (dossier `coverage/`, ignoré). La session ne crée aucun compte sur le vrai projet : les parcours connectés sont vérifiés par Monsieur
 DUCOUT avec des comptes de test.
 
@@ -313,7 +327,8 @@ affichées en UTC (le jour enregistré, outre-mer compris) et heure retirée du 
 le formulaire d'appel ; corbeille des notifications qui supprime en base ; l'administrateur qui publie un brouillon
 depuis `/aap/:id/edit` le valide ; vue comptée seulement sur une fiche lisible ; case du courriel juste après un
 aller-retour ; règles : vue et candidature sur un appel visible, favori lié au compte, suivi externe d'une fiche
-importée clôturée, `scrapeMetadata` refusé au financeur. Choix à confirmer : `docs/A_VALIDER.md`, questions 44 à 53.
+importée clôturée, `scrapeMetadata` refusé au financeur. Choix tranchés le 2026-11-26 : `docs/A_VALIDER.md`, questions
+44 à 53 (section « Tranchées »).
 
 **Espace d'administration et compte administrateur** (changement `acces-administration`, 2026-10-15) : `/admin`,
 `/admin/aaps` et `/admin/utilisateurs` sont réservés aux comptes dont `users/{uid}.userType` vaut `admin`. Aucun compte de
@@ -363,8 +378,8 @@ fonctionne pas encore.
 - Suivi des candidatures
 - Alertes personnalisées : courriel du lundi par `scraping/alertes.py`, recherches sauvegardées comprises ; les alertes
   quotidiennes de `functions/src/scheduled/sendDailyAlerts.ts` attendent le déploiement des fonctions serveur
-- Messagerie avec financeurs (à faire : aucun écran ne crée de conversation et les règles Firestore n'ont pas de bloc
-  `conversations`)
+- Messagerie avec les financeurs : une conversation par candidature envoyée, ouverte par « Écrire au financeur » depuis
+  le détail de la candidature (2026-11-27, changement `securite-vues-messagerie`)
 
 ### Pour les Financeurs
 
@@ -374,7 +389,7 @@ fonctionne pas encore.
 - Gestion des candidatures
 - Système de notation et scoring
 - Statistiques détaillées
-- Messagerie avec porteurs (à faire : voir la messagerie des porteurs)
+- Messagerie avec les porteurs : « Écrire au candidat » depuis l'évaluation d'une candidature (2026-11-27)
 
 ### Fonctionnalités Communes
 
@@ -383,7 +398,8 @@ fonctionne pas encore.
   notifications que seules les fonctions de `functions/src` créent)
 - Calendrier des deadlines
 - Profils personnalisés
-- Messagerie interne (à faire : voir la messagerie des porteurs)
+- Messagerie interne (`/messages`) : deux participants par conversation, le candidat et le financeur de la
+  candidature ; messages envoyés effacés avec le compte (question 54, 2026-11-27)
 
 
 ## Déploiement
@@ -445,4 +461,4 @@ Pour signaler un bug ou demander de l'aide, créer une issue dans le repository.
 ---
 
 **Version:** 1.0.0
-**Date:** 2026-11-27
+**Date:** 2026-11-29
