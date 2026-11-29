@@ -36,6 +36,7 @@ from pathlib import Path
 
 import echantillon
 from chaine_pdf_locale import rester_eveille
+from fichiers_resultats import CODE_TEXTES_EN_ECHEC
 
 ICI = Path(__file__).resolve().parent
 PYTHON = sys.executable
@@ -159,6 +160,17 @@ def importer_et_trier(moteur: str) -> int:
     return code
 
 
+def textes_en_echec(nom: str, code: int) -> bool:
+    """Vrai si l'étape a traité ses textes mais que des appels au modèle ont échoué (note du 2026-11-29, point 5) : les
+    étapes suivantes sont lancées quand même (contrôle et import traitent ce qui a été extrait), et ce code est rendu à
+    la fin pour que veille.cmd compte la veille en échec. Tout autre code non nul arrête la veille, comme avant."""
+    if code != CODE_TEXTES_EN_ECHEC:
+        return False
+    print(f"--- {nom} : textes en échec (code {code}), étapes suivantes lancées quand même ; code rendu à la fin",
+          flush=True)
+    return True
+
+
 def veille_locale(reel: bool) -> int:
     """Étapes par le modèle local, sans devis (zéro euro) ; reportées sur batterie, les textes restent en attente."""
     if not reel:
@@ -170,14 +182,18 @@ def veille_locale(reel: bool) -> int:
               flush=True)
         return 0
     rester_eveille(True)
+    partiel = 0  # CODE_TEXTES_EN_ECHEC si une étape a eu des textes en échec, rendu à la fin
     try:
         for nom, commande in ETAPES_LOCALES:
             print(f"--- {nom} : modèle local ({datetime.now():%Y-%m-%d %H:%M}, zéro euro)", flush=True)
             code, _ = lancer(commande)
+            if textes_en_echec(nom, code):
+                partiel = code
+                continue
             if code != 0:
                 print(f"--- {nom} : arrêt (code {code}), étapes suivantes non lancées", flush=True)
                 return code
-        return importer_et_trier("ollama")
+        return importer_et_trier("ollama") or partiel
     finally:
         rester_eveille(False)
 
@@ -191,6 +207,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.moteur != "api":
         return veille_locale(args.reel)
     journal = echantillon.JOURNAL_COUTS
+    partiel = 0  # même règle que veille_locale : textes en échec comptés sans arrêter les étapes suivantes
     for nom, commande in ETAPES_API:
         lignes = journal.read_text(encoding="utf-8").splitlines() if journal.exists() else []
         depense, cumul = depense_semaine(lignes, lundi_de(date.today())), echantillon.cout_cumule(MODELE)
@@ -206,16 +223,19 @@ def main(argv: list[str] | None = None) -> int:
         print(f"--- {nom} : estimation de l'outil {estime if estime is not None else '?'} euro, devis retenu "
               f"{devis if devis is not None else '?'} euro ; {motif}", flush=True)
         if not ok:
-            return 0
+            return partiel
         if not args.reel:
             print(f"--- {nom} : essai à blanc, étape non lancée (plafond prévu {plafond:.3f})", flush=True)
             continue
         code, _ = lancer([*commande, "--plafond", f"{plafond:.3f}"])
+        if textes_en_echec(nom, code):
+            partiel = code
+            continue
         if code != 0:
             print(f"--- {nom} : arrêt (code {code}), étapes suivantes non lancées", flush=True)
             return code
     if args.reel:
-        return importer_et_trier("api")
+        return importer_et_trier("api") or partiel
     return 0
 
 

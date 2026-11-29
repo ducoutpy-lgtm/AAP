@@ -107,6 +107,47 @@ def test_veille_locale_a_blanc_ne_lance_rien(monkeypatch):
     assert _veille(monkeypatch, 1, []) == []
 
 
+def _faux_lancer(appels, codes):
+    """lancer simulé : code donné par nom de script (0 sinon), devis lisible pour les essais à blanc du chemin API."""
+    def lancer(arguments):
+        appels.append(arguments)
+        if "--dry-run" in arguments:
+            return 0, "coût estimé 0.01 euros au plus"
+        return codes.get(Path(arguments[0]).name, 0), ""
+    return lancer
+
+
+def test_textes_en_echec_a_l_extraction_comptes_sans_arreter_la_veille_locale(monkeypatch, capsys):
+    """Note du 2026-11-29, point 5 : extraction_locale.py rend CODE_TEXTES_EN_ECHEC quand des appels au modèle ont échoué
+    (les autres textes sont traités). Le contrôle, la qualification, l'import et le tri doivent passer quand même, et la
+    veille rendre ce code à la fin pour que le bilan de veille.cmd la compte en échec."""
+    from fichiers_resultats import CODE_TEXTES_EN_ECHEC
+    appels = []
+    monkeypatch.setattr(vp, "etat_secteur", lambda: 1)
+    monkeypatch.setattr(vp, "rester_eveille", lambda actif: None)
+    monkeypatch.setattr(vp, "lancer", _faux_lancer(appels, {"extraction_locale.py": CODE_TEXTES_EN_ECHEC}))
+    assert vp.main(["--reel"]) == CODE_TEXTES_EN_ECHEC
+    assert [Path(a[0]).name for a in appels] == ["extraction_locale.py", "verification.py", "qualifier_fiches.py",
+                                                 "import_to_firestore.py", "trier_file.py"]
+    assert f"textes en échec (code {CODE_TEXTES_EN_ECHEC})" in capsys.readouterr().out
+    # Un arrêt sur erreur (code 1) arrête toujours les étapes suivantes
+    appels.clear()
+    monkeypatch.setattr(vp, "lancer", _faux_lancer(appels, {"extraction_locale.py": 1}))
+    assert vp.main(["--reel"]) == 1 and [Path(a[0]).name for a in appels] == ["extraction_locale.py"]
+
+
+def test_textes_en_echec_a_l_extraction_comptes_sans_arreter_le_chemin_api(monkeypatch, tmp_path):
+    from fichiers_resultats import CODE_TEXTES_EN_ECHEC
+    appels = []
+    monkeypatch.setattr(vp.echantillon, "JOURNAL_COUTS", tmp_path / "absent.jsonl")
+    monkeypatch.setattr(vp.echantillon, "cout_cumule", lambda modele: 0.0)
+    monkeypatch.setattr(vp, "lancer", _faux_lancer(appels, {"extraction_locale.py": CODE_TEXTES_EN_ECHEC}))
+    assert vp.main(["--reel", "--moteur", "api"]) == CODE_TEXTES_EN_ECHEC
+    reels = [Path(a[0]).name for a in appels if "--dry-run" not in a]
+    assert reels == ["extraction_locale.py", "verification.py", "qualifier_fiches.py", "import_to_firestore.py",
+                     "trier_file.py"]
+
+
 # corrections-chaine-du-lundi 1.5 (2026-11-22, décision « Ordre des étapes ») : la tâche Windows coupe la veille à 4 h ;
 # courriels et chiffres partent avant le modèle local. Décision 5a du 2026-11-27 (« Passer à 20 textes ») : 40 textes
 # prenaient plus de 4 heures le 26/11 (extraction 2 h 12, puis contrôle et qualification) ; 20 par lundi.

@@ -47,6 +47,10 @@ def _ecrire_json(chemin: Path, donnees, indent: int = 2) -> None:
 # Tentatives d'un texte en échec avant de l'écarter (plan niveau A, lot 2.2) : une panne passagère d'Ollama (délai
 # dépassé, serveur arrêté) écartait sinon le texte pour toujours
 TENTATIVES_MAX = 3
+# Code de sortie d'une extraction dont des appels au modèle ont échoué alors que les autres textes ont été traités (note
+# du 2026-11-29, point 5) : distinct de 1 (arrêt sur erreur), pour que veille_payante.py lance quand même les étapes
+# suivantes et rende ce code à la fin, compté par le bilan de veille.cmd
+CODE_TEXTES_EN_ECHEC = 3
 
 
 def noter_echec(echecs: list[dict], fichier: str, erreur: str) -> None:
