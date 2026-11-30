@@ -1,5 +1,6 @@
 // Barre des filtres de la page de contrôle des appels : recherche, statut, validation, financeur. Sortie de la page
-// (point 15, tâche 4.2, 2026-11-29) sans changement d'affichage ; l'état des filtres reste dans la page.
+// (point 15, tâche 4.2, 2026-11-29) sans changement d'affichage ; l'état des filtres reste dans la page. Noms
+// accessibles ajoutés le 2026-11-30 (parcours à l'écran) : la page n'affiche pas d'étiquette visible, d'où aria-label.
 import { Search, Filter } from 'lucide-react';
 import { Card } from '../../../components/ui/Card';
 import type { FiltreStatut, FiltreValidation } from './filtres';
@@ -37,6 +38,7 @@ export function BarreFiltres({
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
             <input
               type="text"
+              aria-label="Rechercher un appel par titre ou financeur"
               placeholder="Rechercher par titre ou financeur..."
               value={recherche}
               onChange={(e) => setRecherche(e.target.value)}
@@ -49,6 +51,7 @@ export function BarreFiltres({
         <div className="flex items-center gap-2">
           <Filter className="h-5 w-5 text-gray-400" />
           <select
+            aria-label="Filtrer par statut"
             value={statut}
             onChange={(e) => setStatut(e.target.value as FiltreStatut)}
             className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -60,6 +63,7 @@ export function BarreFiltres({
             <option value="archived">Archivés</option>
           </select>
           <select
+            aria-label="Filtrer par validation"
             value={validation}
             onChange={(e) => setValidation(e.target.value as FiltreValidation)}
             className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -72,6 +76,7 @@ export function BarreFiltres({
             <option value="aucun">Sans bloc validation (saisies à la main)</option>
           </select>
           <select
+            aria-label="Filtrer par financeur"
             value={financeur}
             onChange={(e) => setFinanceur(e.target.value)}
             className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent max-w-xs"
