@@ -294,6 +294,17 @@ def test_load_results_ignore_les_mesures_d_exactitude(tmp_path, monkeypatch):
     assert [s for s, _ in imp.load_results("exactitude_tirage")] == ["exactitude_tirage"]
 
 
+def test_load_results_ignore_les_listes_de_relecture(tmp_path, monkeypatch):
+    # 2026-11-30 (point 18 de la liste de lundi) : relecture_pdf_locale.json (liste des fiches relues le 20/11, champs
+    # url, titre, financeur, date_cloture, montant, fichier, champ) arretait l'import global a blanc sur « champ inconnu
+    # champ » ; une liste de relecture n'est pas une fiche a publier
+    (tmp_path / "ars_x.json").write_text('[{"titre": "a"}]', encoding="utf-8")
+    (tmp_path / "relecture_pdf_locale.json").write_text('[{"fichier": "x", "champ": "sante"}]', encoding="utf-8")
+    monkeypatch.setattr(imp, "RESULTS_DIR", tmp_path)
+    assert [(s, i["titre"]) for s, i in imp.load_results(None)] == [("ars_x", "a")]
+    assert [s for s, _ in imp.load_results("relecture_pdf_locale")] == ["relecture_pdf_locale"]
+
+
 # ---------------------------------------------------------------- nettoyage : source reelle, financeur canonique, territoire
 # (changement nettoyage-financeurs-territoires, 2026-10-14) : petit registre et petite table, pour ne pas dependre du vrai.
 

@@ -622,9 +622,10 @@ def load_results(source_filter: str | None) -> list[tuple[str, dict]]:
         # ce ne sont pas des fiches. Sans ce filtre, ils etaient comptes « incomplets » (audit du 2026-10-14, M4).
         # Idem pour les sorties de la comparaison des moteurs (comparaison_*.json, 2026-10-14) : des fiches de mesure,
         # pas des fiches a publier. Idem pour les mesures d'exactitude (exactitude_*.json, 2026-11-16), qui arretaient
-        # l'import global a blanc (passe de completude du 2026-11-29).
+        # l'import global a blanc (passe de completude du 2026-11-29), et pour les listes de relecture (relecture_*.json,
+        # 2026-11-20), qui l'arretaient aussi (point 18 de la liste de lundi, 2026-11-30).
         if source_filter is None and (source_name.startswith(("echantillon_", "controle_", "validation_", "comparaison_",
-                                                              "exactitude_"))
+                                                              "exactitude_", "relecture_"))
                                       or source_name.endswith("_non_aap")):
             continue
         if source_filter and source_name != source_filter:
