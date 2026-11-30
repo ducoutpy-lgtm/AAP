@@ -16,3 +16,24 @@ def test_meme_titre_meme_financeur_mais_deux_editions_datees():
     assert not d.meme_appel(ancienne, nouvelle)
     assert d.meme_appel(ancienne, {**ancienne})  # même date : toujours un doublon
     assert d.meme_appel(ancienne, {**ancienne, "deadline": None})  # une seule datée : comme avant
+
+
+def test_deux_appels_europeens_aux_references_differentes():
+    """Tri du 2026-11-30 : « organisation of conferences (DG SANTE) - OA-g-26-27 » rejeté comme doublon de « emerging AI
+    tools in primary care (DG SANTE) - HS-g-26-16 » : même clôture, mots génériques (proposals, to, dg, sante) et le
+    « 26 » des références en commun. Deux références d'appel différentes : deux appels."""
+    from datetime import datetime, timezone
+    cloture = datetime(2027, 2, 24, tzinfo=timezone.utc)
+    conferences = {"title": "Call for proposals to contribute to the organisation of conferences (DG SANTE) - OA-g-26-27",
+                   "financeurName": "Commission européenne – programme EU4Health", "deadline": cloture,
+                   "externalUrl": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/"
+                                  "topic-details/EU4H-2027-SANTE-01-PJ-11"}
+    ia = {"title": "Call for proposals to facilitate the use of emerging AI tools in primary care and the required health "
+                   "workforce skills (DG SANTE) - HS-g-26-16",
+          "financeurName": "EU4Health Programme", "deadline": cloture,
+          "externalUrl": "https://hadea.ec.europa.eu/calls-proposals/call-proposals-facilitate-use-emerging-ai-tools-"
+                         "primary-care-and-required-health-workforce-skills-dg_en"}
+    assert not d.meme_appel(conferences, ia)
+    # La même référence reste un doublon (même appel relayé par HaDEA et par le portail)
+    assert d.meme_appel(ia, {**ia, "financeurName": "HaDEA – EU4Health",
+                             "externalUrl": "https://ec.europa.eu/info/funding-tenders/x"})

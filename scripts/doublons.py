@@ -36,6 +36,9 @@ RAPPORT = Path(__file__).resolve().parent.parent / "docs" / "DOUBLONS.md"
 CODE = re.compile(r"\b((?:HORIZON|EU4H|I3|DIGITAL)-[A-Z0-9]+(?:-[A-Za-z0-9]+)+)")
 # Numero d'axe, de lot ou de volet dans un titre (changement doublons-numero-axe) : « Axe 3 », « Lot n° 2 », « volet 1 »
 AXE = re.compile(r"\b(?:axe|lot|volet)\s*(?:n\s*°|no\.?|n\.)?\s*(\d+)\b", re.IGNORECASE)
+# Référence d'un appel de la DG SANTE dans un titre (« OA-g-26-27 », « HS-g-26-16 ») : tri du 2026-11-30, deux appels
+# EU4Health de même clôture aux références différentes étaient pris pour un doublon
+REFERENCE = re.compile(r"\b([A-Z]{2,4}-g-\d{2}-\d{1,3})\b", re.IGNORECASE)
 # Territoires qui ne situent pas un appel (changement doublons-appels-distincts)
 TERRITOIRES_VAGUES = frozenset({"france", "non-precise", ""})
 # Mots qui ne distinguent pas deux appels (et mots vides) : retires avant de comparer deux titres
@@ -115,6 +118,9 @@ def meme_appel(a: dict, b: dict) -> bool:
         return _cloture(a) is None or _cloture(b) is None or _cloture(a) == _cloture(b)
     na, nb = numero_axe(a.get("title")), numero_axe(b.get("title"))
     if na and nb and na != nb:
+        return False
+    ra, rb = REFERENCE.search(a.get("title") or ""), REFERENCE.search(b.get("title") or "")
+    if ra and rb and ra.group(1).upper() != rb.group(1).upper():
         return False
     ca, cb = code_programme(a), code_programme(b)
     if ca and cb:
