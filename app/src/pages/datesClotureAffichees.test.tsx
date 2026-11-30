@@ -89,7 +89,7 @@ const afficher = (page: JSX.Element) => render(<MemoryRouter>{page}</MemoryRoute
 describe('en Martinique, un appel qui clôt le 1er décembre s’affiche le 1er décembre', () => {
   it('Mes appels', async () => {
     afficher(<MyAapPage />);
-    expect((await screen.findByText(/^Deadline:/)).textContent).toBe('Deadline: 01/12/2026');
+    expect((await screen.findByText(/^Date de clôture :/)).textContent).toBe('Date de clôture : 01/12/2026');
   });
 
   it('tableau de bord du financeur : liste des appels et prochaine échéance', async () => {

@@ -172,6 +172,29 @@ describe('Mes appels : état affiché à l’auteur', () => {
     expect(within(carte('Appel validé')).getByText('Publié')).toBeInTheDocument();
     expect(screen.queryByText('archived')).toBeNull();
   });
+
+  // Parcours à l'écran du 2026-11-30 (docs/PARCOURS_2026-11-30.md) : la carte disait « Deadline: » en anglais
+  it('la date de clôture est annoncée en français', async () => {
+    service.getFinanceurAaps.mockResolvedValue([
+      {
+        id: 'd1',
+        title: 'Appel sans date',
+        description: 'Description',
+        status: 'draft',
+        deadline: null,
+        views: 0,
+        territoriesEligible: [],
+        sectorsTargeted: [],
+      },
+    ]);
+    render(
+      <MemoryRouter>
+        <MyAapPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Date de clôture : Non précisée')).toBeInTheDocument();
+    expect(screen.queryByText(/Deadline/)).toBeNull();
+  });
 });
 
 // Relecture du 2026-11-29 (choix par défaut D20, à revoir) : la recherche des candidats ne montre que les appels publiés
