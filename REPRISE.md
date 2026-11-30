@@ -549,6 +549,10 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   clôture 24/02/2027) rejeté à tort comme doublon de `scraped-7a79f52302ed5a54` (IA en soins primaires, HS-g-26-16) ;
   règle corrigée en local (`c3ddecf`) ; la fiche reste archivée en base jusqu'à sa restauration (état d'avant le tri :
   brouillon, « proposee », étiquettes funding_tenders, Europe, a-verifier), soumise à son accord avec la poussée.
+  « Oui, restaurer et pousser » (accord direct) : fiche restaurée et relue (brouillon, « proposee », a-verifier ;
+  sauvegarde `restauration_scraped-136f68b6ad28d71b_2026-11-30_1411.json`), poussée `cae324f..a2aebe3`. Restent pour
+  la suite : 6 qualifications en délai dépassé (reprises à la veille suivante), la file de 51 fiches « à relire » dans
+  /admin/aaps, choix D19 (14e fiche), D22 et D23 à revoir (`docs/A_VALIDER.md`), point 17 (vue recomptée) accepté.
   Soir, D19 appliqué en local (`135deb9` à `d99e36b`, tests ciblés seulement) : pistes 3, 4 et 7 en code, dix
   diagnostics recalculés (9 pertinentes, 10 discutables, 11 hors sujet ; lecture large de la piste 4 à lui dire : MSP
   21 -> 5 appels, structure « autre » 19 -> 3). PISTE 1 POUR LE BOUTON GROUPÉ DU 30/11 (après l'import et le tri,
