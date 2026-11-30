@@ -5,6 +5,11 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Corrigé (2026-11-30, remarques du parcours à l'écran, `docs/PARCOURS_2026-11-30.md`)
+- « Mes appels » du financeur : « Date de clôture » au lieu de « Deadline: » (`c7f2204`).
+- `/admin/aaps` : la recherche et les filtres de statut, de validation et de financeur ont un nom accessible
+  (`1f5eb8b`). Chacun avec un test en échec avant.
+
 ### Sécurité (2026-11-30, règles Firestore, choix D22 à revoir)
 - Brouillon de candidature : l'appel et la nature (suivi externe) sont figés, et son envoi est revérifié comme une
   création (appel ouvert, essai en cours, compte non suspendu) ; il changeait d'appel et s'envoyait après la clôture,
