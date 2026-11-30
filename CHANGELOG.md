@@ -14,6 +14,9 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
   bloquait le suivi (point 19 de la liste de lundi).
 - Sept tests de règles, en échec avant la correction ; 103 tests Firestore verts ; neuf mutants des clauses ajoutées,
   tous détectés. Mise en ligne des règles au bouton du soir.
+- Règles du stockage (choix D23, stockage inactif) : fin de l'essai prise en compte comme dans la base ; pièces de
+  candidature réservées à un compte actif, 20 Mo au plus, formats du formulaire ; logos et avatars : images de 2 Mo au
+  plus. Trois tests en échec avant, 7 tests Storage verts, six mutants détectés (point 16 de la liste de lundi).
 
 ### Modifié (2026-11-29 soir, suites de la relecture adverse, choix par défaut D19, à revoir)
 - Règle de sélection partagée : « autre » parmi les types cités n'est ignoré que si la fiche ne nomme qu'un seul type

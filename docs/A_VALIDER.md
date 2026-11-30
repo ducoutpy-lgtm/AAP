@@ -98,8 +98,13 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
   modifie ni ne supprime plus ses appels. Un financeur dont l'essai est fini, sans suspension, garde l'évaluation et
   ses appels (il traite les dossiers déjà reçus) ; seul l'envoi d'un brouillon exige un essai en cours, comme la
   création d'une candidature. Restent ouverts : favoris, recherches, notifications et profil d'un compte suspendu
-  (écritures sur ses seules données), règles Storage (stockage inactif) et vue recomptée par effacement puis
-  recréation du document users (points 16 et 17 de la liste de lundi). À revoir.
+  (écritures sur ses seules données) et vue recomptée par effacement puis recréation du document users (point 17 de
+  la liste de lundi : une vue de plus par manipulation délibérée, limite acceptée par défaut). À revoir.
+- D23. Règles du stockage (point 16 de la liste de lundi, stockage encore inactif : rien n'est mis en ligne tant que
+  la facturation n'est pas ouverte) : même fin d'essai que la base ; pièces de candidature déposées par un compte actif,
+  20 Mo au plus, formats du formulaire (pdf, doc, docx, xls, xlsx, odt, ods) lus sur l'extension du nom, car le
+  navigateur annonce parfois un type vide ; logos et avatars, lisibles de tous : images de 2 Mo au plus. Le formulaire
+  du financeur n'avertit pas d'un logo trop lourd avant l'envoi. À revoir.
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 
