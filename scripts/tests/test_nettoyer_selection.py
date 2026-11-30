@@ -113,5 +113,5 @@ def test_plan_de_la_base_rejette_les_fiches_qui_ne_sont_pas_des_financements():
 def test_liste_des_fiches_qui_ne_sont_pas_des_financements():
     import json
     liste = json.loads(ns.NON_FINANCEMENT.read_text(encoding="utf-8"))
-    assert len(liste) == 13
+    assert len(liste) == 14
     assert all(i.startswith("scraped-") and e["raison"] and e["titre"] for i, e in liste.items())

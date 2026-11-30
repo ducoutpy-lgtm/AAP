@@ -74,6 +74,10 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
   mixtes qui comptent la recherche (MSP de Rennes : 21 appels au lieu de 5, ReSP-Ir compris) ; la recherche seule reste
   écartée du filtre (D1 : mode diagnostic sans objets) ; pour ce compte, le filtre montre plus d'appels que le nombre
   annoncé par le diagnostic de l'accueil (constat C4).
+  30/11 : 14e fiche ajoutée à la liste de la piste 1 (`scraping/sources/fiches_non_financement.json`), publiée le matin
+  par le tri de la veille : appel à candidatures de représentants d'associations à la commission de sélection des
+  appels à projet du Département des Deux-Sèvres (même nature que les 13). Essai à blanc du nettoyage : 11 fiches à
+  modifier avant cet ajout, 8 relues par vous laissées. À revoir.
 - D20. État des appels côté financeur (relecture du 29/11) : « Publié » seulement pour un appel publié ET validé
   (seuls appels listés dans la recherche des candidats) ; sinon « En attente de contrôle » (badge d'alerte, « Visible
   des candidats après le contrôle de l'administrateur. »), ou « À corriger » (validation `a_corriger`) avec le
