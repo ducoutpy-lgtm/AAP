@@ -529,6 +529,15 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   ÉTAPE 1 LANCÉE à 12 h 25 : qualification locale de 61 fiches (essai à blanc : appelsprojetsrecherche 24, PDF 19,
   veille 3, funding_tenders 15 ; 39 hier, les portails ont été relus ce matin), journal
   scraping/logs/qualification_2026-11-30.log, processus python 43060 et 36120, arrêt automatique si batterie.
+  Qualification finie à 13 h 58 (code 3) : 55 fiches qualifiées, 6 en dépassement de délai (textes longs, reprises à la
+  prochaine veille), secteur gardé de bout en bout. Vérifications complètes vertes à 12 h 40 (lint, format, types,
+  801 tests, build, 431 Python, ruff, mypy). Relecture adverse des règles du jour : aucun constat important ; type
+  annoncé borné au stockage (`5f6e9e1`), effets de D22 et D23 notés ; 14e fiche « pas un financement » (`5918b17`).
+  ESSAIS À BLANC (14 h) : imports « à valider » veille 85, appelsprojetsrecherche 57, funding_tenders 39, PDF 23
+  (aucune lecture de la base) ; tri : 18 laissées, 0 à publier avant les imports ; nettoyage `--base` : 1 192 lues, 11 à
+  modifier avant l'ajout de la 14e, 8 relues laissées. BOUTON PRÉPARÉ (script de séance `bouton_2026-11-30.sh`) :
+  sauvegarde complète de `aap`, 4 imports, tri `--reel`, nettoyage à blanc puis `--reel`, vitrine, compilation et
+  `firebase deploy --only hosting,firestore:rules` (stockage inactif : règles non mises en ligne), poussée.
   Soir, D19 appliqué en local (`135deb9` à `d99e36b`, tests ciblés seulement) : pistes 3, 4 et 7 en code, dix
   diagnostics recalculés (9 pertinentes, 10 discutables, 11 hors sujet ; lecture large de la piste 4 à lui dire : MSP
   21 -> 5 appels, structure « autre » 19 -> 3). PISTE 1 POUR LE BOUTON GROUPÉ DU 30/11 (après l'import et le tri,
