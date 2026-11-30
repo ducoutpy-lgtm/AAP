@@ -104,7 +104,9 @@ describe('fin de l’essai, taille et type des fichiers déposés', () => {
       uploadBytes(ref(stockage('porteur1'), 'uploads/applications/porteur1/gros.pdf'), new Uint8Array(VINGT_MO + 1)),
     );
     await assertFails(uploadBytes(ref(stockage('porteur1'), 'uploads/applications/porteur1/page.html'), contenu));
-    await assertSucceeds(uploadBytes(ref(stockage('porteur1'), 'uploads/applications/porteur1/1_Budget.XLSX'), contenu));
+    await assertSucceeds(
+      uploadBytes(ref(stockage('porteur1'), 'uploads/applications/porteur1/1_Budget.XLSX'), contenu),
+    );
   });
 
   it('logos et avatars publics : images de 2 Mo au plus', async () => {
@@ -113,10 +115,16 @@ describe('fin de l’essai, taille et type des fichiers déposés', () => {
       uploadBytes(ref(stockage('f1'), 'uploads/logos/financeurs/f1/logo.html'), contenu, { contentType: 'text/html' }),
     );
     await assertFails(
-      uploadBytes(ref(stockage('f1'), 'uploads/logos/financeurs/f1/logo.png'), new Uint8Array(2 * 1024 * 1024 + 1), image),
+      uploadBytes(
+        ref(stockage('f1'), 'uploads/logos/financeurs/f1/logo.png'),
+        new Uint8Array(2 * 1024 * 1024 + 1),
+        image,
+      ),
     );
     await assertFails(
-      uploadBytes(ref(stockage('p1'), 'uploads/profiles/avatars/p1/a.svg'), contenu, { contentType: 'application/pdf' }),
+      uploadBytes(ref(stockage('p1'), 'uploads/profiles/avatars/p1/a.svg'), contenu, {
+        contentType: 'application/pdf',
+      }),
     );
     await assertSucceeds(uploadBytes(ref(stockage('f1'), 'uploads/logos/financeurs/f1/logo.png'), contenu, image));
     await assertSucceeds(uploadBytes(ref(stockage('p1'), 'uploads/profiles/avatars/p1/a.png'), contenu, image));
