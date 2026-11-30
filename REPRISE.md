@@ -498,6 +498,16 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   appels visibles (`bdb07f1`). Arrêt pour la nuit, quota environ 52 %. 29 commits locaux à pousser dans le bouton de
   lundi 20 h, après l'intégration continue. Un agent a lancé par erreur toute la suite Vitest (2 fichiers sur 105 en
   échec, très probablement les tests de règles sans émulateur : à confirmer lundi).
+- 2026-11-30, 10 h 40 (plan de finalisation de la séance de pilotage, « Oui, relance » de Monsieur DUCOUT ; plafond
+  environ 9 points de quota, global 59 % au départ, 61 % à 10 h 40 ; au-delà de 94 % seulement bouton et clôture) :
+  ordre : 1. qualification des 39 fiches (modèle local, sur secteur contrôlé par root\wmi BatteryStatus : PowerOnline
+  vrai, DischargeRate 0 à 10 h 40) ; 2. parcours sur émulateurs ; 3. import et tri ; 4. règles d'accès autant que
+  possible ; 5. vers 20 h un seul bouton (poussée et mise en ligne si tout est vert). Choix par défaut sans question.
+  ÉTAT À 10 h 40 : la VEILLE AUTOMATIQUE DU LUNDI TOURNE depuis 9 h 45 (PC éteint à 8 h ; tâche « AAP Sante - veille
+  hebdomadaire », résultat 267009 = en cours ; étape rejeu.py, processus python 24712 et 20516) : elle utilisera le
+  modèle local et extraction_veille_locale.json, et fera elle-même import « à valider », tri, chiffres, purge. NE PAS
+  lancer la qualification des 39 fiches avant sa fin (même fichier, même carte graphique) ; relire son journal
+  scraping/logs/veille.log. Émulateurs démarrés à 10 h 40 pour l'étape 2 (à ressemer).
   Soir, D19 appliqué en local (`135deb9` à `d99e36b`, tests ciblés seulement) : pistes 3, 4 et 7 en code, dix
   diagnostics recalculés (9 pertinentes, 10 discutables, 11 hors sujet ; lecture large de la piste 4 à lui dire : MSP
   21 -> 5 appels, structure « autre » 19 -> 3). PISTE 1 POUR LE BOUTON GROUPÉ DU 30/11 (après l'import et le tri,
