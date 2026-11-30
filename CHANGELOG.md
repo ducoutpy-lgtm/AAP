@@ -9,6 +9,8 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 - « Mes appels » du financeur : « Date de clôture » au lieu de « Deadline: » (`c7f2204`).
 - `/admin/aaps` : la recherche et les filtres de statut, de validation et de financeur ont un nom accessible
   (`1f5eb8b`). Chacun avec un test en échec avant.
+- Import global : les listes de relecture (`relecture_*.json`) sont ignorées comme les mesures d'exactitude ; l'essai à
+  blanc va jusqu'au bout (3 025 fiches lues, 855 à importer, 335 publiées ; point 18 de la liste de lundi, `c33587d`).
 
 ### Sécurité (2026-11-30, règles Firestore, choix D22 à revoir)
 - Brouillon de candidature : l'appel et la nature (suivi externe) sont figés, et son envoi est revérifié comme une
