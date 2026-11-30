@@ -517,6 +517,18 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   `9823c69` et `8d2451c` règles du stockage (fin d'essai, 20 Mo et formats des pièces, images de 2 Mo ; 7 tests Storage,
   6 mutants, D23 ; stockage inactif, rien à mettre en ligne). Point 17 (vue recomptée) laissé, limite acceptée (D22).
   Émulateurs ressemés et vitrine du 29/11 recopiée. À 10 h 56, la veille était toujours à l'étape rejeu (relais).
+  En plus, commités : « Date de clôture » dans Mes appels (`c7f2204`), noms accessibles des filtres de /admin/aaps
+  (`1f5eb8b`), import global à blanc mené jusqu'au bout (`c33587d`, listes `relecture_*.json` ignorées : 3 025 lues,
+  855 à importer, 335 publiées).
+  VEILLE TERMINÉE à 12 h 18 (journal scraping/logs/veille.log), une étape en échec, code 3 : 3 qualifications en
+  dépassement de délai. Elle a publié la vitrine à 11 h 13 (296 appels, AVANT son import), extrait 20 textes (13
+  fiches nouvelles), qualifié 19 fiches, importé en « à valider » (11 créées, 74 mises à jour) et trié (29 écrites :
+  10 publiées, 18 laissées ; sauvegarde `scripts/sauvegardes/tri_file_2026-11-30_1118.json`). Parmi les 10 publiées :
+  « représentants à la commission d'information » et « Prévention des violences dès le plus jeune âge » (encart),
+  à revoir par le nettoyage `--base` du bouton.
+  ÉTAPE 1 LANCÉE à 12 h 25 : qualification locale de 61 fiches (essai à blanc : appelsprojetsrecherche 24, PDF 19,
+  veille 3, funding_tenders 15 ; 39 hier, les portails ont été relus ce matin), journal
+  scraping/logs/qualification_2026-11-30.log, processus python 43060 et 36120, arrêt automatique si batterie.
   Soir, D19 appliqué en local (`135deb9` à `d99e36b`, tests ciblés seulement) : pistes 3, 4 et 7 en code, dix
   diagnostics recalculés (9 pertinentes, 10 discutables, 11 hors sujet ; lecture large de la piste 4 à lui dire : MSP
   21 -> 5 appels, structure « autre » 19 -> 3). PISTE 1 POUR LE BOUTON GROUPÉ DU 30/11 (après l'import et le tri,
