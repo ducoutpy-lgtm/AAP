@@ -20,15 +20,19 @@ service firebase.storage {
     }
 
     // Bornes des dépôts (même point, choix D23) : 20 Mo et formats du formulaire de candidature pour les pièces, lus
-    // sur l'extension du nom (le type annoncé par le navigateur est parfois vide pour .odt ou .ods) ; images de 2 Mo au
-    // plus pour les logos et avatars, lisibles de tous
+    // sur l'extension du nom, avec un type annoncé « application/... » (un type vide côté navigateur, fréquent pour
+    // .odt ou .ods, part en application/octet-stream) ; images matricielles de 2 Mo au plus pour les logos et avatars,
+    // lisibles de tous (relecture adverse du 2026-11-30 : une page HTML nommée « .pdf » et le SVG, contenu actif,
+    // passaient)
     function pieceAdmise(filename) {
       return request.resource.size <= 20 * 1024 * 1024
-        && filename.lower().matches('.*[.](pdf|doc|docx|xls|xlsx|odt|ods)$');
+        && filename.lower().matches('.*[.](pdf|doc|docx|xls|xlsx|odt|ods)$')
+        && request.resource.contentType.matches('application/.*');
     }
 
     function imageAdmise() {
-      return request.resource.size <= 2 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+      return request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|gif|webp)');
     }
 
     // Documents des appels : lecture par un compte avec abonnement ou essai. Écriture et suppression refusées depuis

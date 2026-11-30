@@ -24,6 +24,9 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 - Règles du stockage (choix D23, stockage inactif) : fin de l'essai prise en compte comme dans la base ; pièces de
   candidature réservées à un compte actif, 20 Mo au plus, formats du formulaire ; logos et avatars : images de 2 Mo au
   plus. Trois tests en échec avant, 7 tests Storage verts, six mutants détectés (point 16 de la liste de lundi).
+- Relecture adverse des règles du 30/11 (aucun constat important) : type annoncé borné en plus de l'extension
+  (bureautique « application/... » pour les pièces, PNG, JPEG, GIF ou WebP pour les logos et avatars, SVG refusé) ;
+  test en échec avant, 8 tests Storage verts ; effets de D22 et D23 notés dans `docs/A_VALIDER.md`.
 
 ### Modifié (2026-11-29 soir, suites de la relecture adverse, choix par défaut D19, à revoir)
 - Règle de sélection partagée : « autre » parmi les types cités n'est ignoré que si la fiche ne nomme qu'un seul type

@@ -172,8 +172,8 @@ export default function AapDetailPage() {
   // - l'accès est vérifié avant d'écrire, comme la règle de création (hasActiveSubscription : abonnement actif, ou essai
   //   dont la fin n'est pas passée) ; son refus restait muet ;
   // - un suivi déjà noté n'est pas recréé : lecture préalable des candidatures du compte pour cet appel (anciens suivis
-  //   à identifiant aléatoire compris), puis écriture à l'identifiant compte_appel, que la règle de création accepte
-  //   (elle ne contraint pas l'identifiant) ; une seconde écriture au même identifiant serait la mise à jour d'une
+  //   à identifiant aléatoire compris), puis écriture à l'identifiant compte_appel, que la règle de création réserve
+  //   à ce compte depuis le 2026-11-30 ; une seconde écriture au même identifiant serait la mise à jour d'une
   //   candidature envoyée, que la règle refuse ;
   // - le bouton est désactivé pendant l'écriture, et un échec est dit à l'écran.
   const suivreCandidature = async () => {

@@ -129,4 +129,24 @@ describe('fin de l’essai, taille et type des fichiers déposés', () => {
     await assertSucceeds(uploadBytes(ref(stockage('f1'), 'uploads/logos/financeurs/f1/logo.png'), contenu, image));
     await assertSucceeds(uploadBytes(ref(stockage('p1'), 'uploads/profiles/avatars/p1/a.png'), contenu, image));
   });
+
+  // Relecture adverse du 2026-11-30 : l'extension seule laissait déposer une page HTML nommée « .pdf », et le motif
+  // image/.* acceptait le SVG (contenu actif) sur un logo lisible de tous
+  it('type annoncé borné : bureautique pour les pièces, images matricielles pour les logos', async () => {
+    const piece = (nom: string) => ref(stockage('porteur1'), `uploads/applications/porteur1/${nom}`);
+    await assertFails(uploadBytes(piece('1_page.pdf'), contenu, { contentType: 'text/html' }));
+    await assertFails(
+      uploadBytes(ref(stockage('f1'), 'uploads/logos/financeurs/f1/logo.svg'), contenu, {
+        contentType: 'image/svg+xml',
+      }),
+    );
+    // Type vide côté navigateur : le kit envoie application/octet-stream, accepté
+    await assertSucceeds(uploadBytes(piece('2_notes.odt'), contenu));
+    await assertSucceeds(
+      uploadBytes(piece('3_notes.odt'), contenu, { contentType: 'application/vnd.oasis.opendocument.text' }),
+    );
+    await assertSucceeds(
+      uploadBytes(ref(stockage('f1'), 'uploads/logos/financeurs/f1/logo.jpg'), contenu, { contentType: 'image/jpeg' }),
+    );
+  });
 });

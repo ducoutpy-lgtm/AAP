@@ -99,12 +99,20 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
   ses appels (il traite les dossiers déjà reçus) ; seul l'envoi d'un brouillon exige un essai en cours, comme la
   création d'une candidature. Restent ouverts : favoris, recherches, notifications et profil d'un compte suspendu
   (écritures sur ses seules données) et vue recomptée par effacement puis recréation du document users (point 17 de
-  la liste de lundi : une vue de plus par manipulation délibérée, limite acceptée par défaut). À revoir.
+  la liste de lundi : une vue de plus par manipulation délibérée, limite acceptée par défaut). Relecture adverse du
+  30/11 : les appels publiés d'un financeur suspendu restent ouverts aux candidatures, et lui ne peut plus les
+  clôturer ; la suspension ne les clôt pas (seul l'administrateur le peut, à la main). Aucune règle ne lit la date de
+  clôture : un appel publié dont la date est passée accepte encore une candidature écrite par le kit Firebase
+  (l'écran la bloque ; défaut antérieur au 30/11). À revoir.
 - D23. Règles du stockage (point 16 de la liste de lundi, stockage encore inactif : rien n'est mis en ligne tant que
   la facturation n'est pas ouverte) : même fin d'essai que la base ; pièces de candidature déposées par un compte actif,
-  20 Mo au plus, formats du formulaire (pdf, doc, docx, xls, xlsx, odt, ods) lus sur l'extension du nom, car le
-  navigateur annonce parfois un type vide ; logos et avatars, lisibles de tous : images de 2 Mo au plus. Le formulaire
-  du financeur n'avertit pas d'un logo trop lourd avant l'envoi. À revoir.
+  20 Mo au plus, formats du formulaire (pdf, doc, docx, xls, xlsx, odt, ods) lus sur l'extension du nom, avec un
+  type annoncé « application/... » (un type vide part en application/octet-stream) ; logos et avatars, lisibles de
+  tous : images PNG, JPEG, GIF ou WebP de 2 Mo au plus (le SVG, contenu actif, est refusé ; relecture adverse du
+  30/11). Le formulaire du financeur refuse déjà un logo de plus de 2 Mo. À l'ouverture du stockage : le formulaire
+  de candidature ne vérifie pas la taille d'une pièce avant l'envoi, et une pièce refusée est dite « dépôt de
+  fichiers pas encore ouvert » dans Mes candidatures (raison fausse à corriger alors). Nombre de fichiers non borné.
+  À revoir.
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 
