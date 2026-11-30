@@ -93,6 +93,13 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
   Une simple retouche du texte sur le portail suffit à refaire le contrôle et la qualification ; un changement de dates
   ou de montants seul ne fait rien repasser (données structurées, dont le contrôle ne tient pas compte). Mesure sur le
   fichier du 26/11 : 24 qualifications sur 24 gardées à export inchangé (aucun contrôle dans ce fichier). À revoir.
+- D22. Règles d'accès du 30/11 (points restants 3 et 11 de la note du 29/11, point 19 de la liste de lundi) : un
+  compte suspendu (fiche du registre des suspensions) n'envoie plus de brouillon, n'évalue plus une candidature, ne
+  modifie ni ne supprime plus ses appels. Un financeur dont l'essai est fini, sans suspension, garde l'évaluation et
+  ses appels (il traite les dossiers déjà reçus) ; seul l'envoi d'un brouillon exige un essai en cours, comme la
+  création d'une candidature. Restent ouverts : favoris, recherches, notifications et profil d'un compte suspendu
+  (écritures sur ses seules données), règles Storage (stockage inactif) et vue recomptée par effacement puis
+  recréation du document users (points 16 et 17 de la liste de lundi). À revoir.
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 

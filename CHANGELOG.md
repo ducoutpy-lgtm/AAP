@@ -5,6 +5,16 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Sécurité (2026-11-30, règles Firestore, choix D22 à revoir)
+- Brouillon de candidature : l'appel et la nature (suivi externe) sont figés, et son envoi est revérifié comme une
+  création (appel ouvert, essai en cours, compte non suspendu) ; il changeait d'appel et s'envoyait après la clôture,
+  après l'essai ou pendant une suspension (point 3 de la note du 29/11).
+- Financeur suspendu : il n'évalue plus, ne modifie ni ne supprime plus ses appels (point 11).
+- Suivi externe : l'identifiant « compte_appel » est réservé à son compte ; un autre compte l'occupait d'avance et
+  bloquait le suivi (point 19 de la liste de lundi).
+- Sept tests de règles, en échec avant la correction ; 103 tests Firestore verts ; neuf mutants des clauses ajoutées,
+  tous détectés. Mise en ligne des règles au bouton du soir.
+
 ### Modifié (2026-11-29 soir, suites de la relecture adverse, choix par défaut D19, à revoir)
 - Règle de sélection partagée : « autre » parmi les types cités n'est ignoré que si la fiche ne nomme qu'un seul type
   connu (piste 3 en lecture stricte, `1c2bbf0` : label Culture et Santé et référentiel NF environnement rendus aux

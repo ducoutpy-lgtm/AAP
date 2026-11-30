@@ -303,11 +303,13 @@ service cloud.firestore {
       // le réécrire sans nouveau contrôle) ; seule la clôture d'un appel publié se fait telle quelle.
       // L'auteur ne touche pas non plus au bloc scrapeMetadata, réservé à l'import (relecture du 2026-11-25, constat 6),
       // ni au compteur de vues, qui ne monte qu'avec une marque de vue (question 52, relecture du 2026-11-26).
+      // Point restant 11 de la note du 2026-11-29 : l'auteur suspendu ne modifie ni ne supprime plus ses appels (choix D22)
       allow update: if isAdmin() || ajouteUneVue(aapId) || (isAuthenticated() && resource.data.financeurId == request.auth.uid
+        && !estSuspendu()
         && figes(['financeurId', 'source', 'scrapeMetadata', 'views']) && statutAuteurPermis()
         && (aValiderSansRelecteur() || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
                                         && request.resource.data.status == 'closed')));
-      allow delete: if isAdmin() || (isAuthenticated() && resource.data.financeurId == request.auth.uid);
+      allow delete: if isAdmin() || (isAuthenticated() && resource.data.financeurId == request.auth.uid && !estSuspendu());
 
       // Marque de vue (question 52) : créée une seule fois par le compte lui-même, avec la date du serveur pour seul
       // champ, et seulement si la même écriture ajoute une vue à l'appel (sinon une marque isolée, ou posée sur un
@@ -350,17 +352,29 @@ service cloud.firestore {
         && request.resource.data.get('status', '') in ['draft', 'submitted']
         && !request.resource.data.keys().hasAny(champsEvaluation())
         && ouvertALaCandidature(get(/databases/$(database)/documents/aap/$(request.resource.data.aapId)).data)
-        && request.resource.data.financeurId == get(/databases/$(database)/documents/aap/$(request.resource.data.aapId)).data.financeurId;
+        && request.resource.data.financeurId == get(/databases/$(database)/documents/aap/$(request.resource.data.aapId)).data.financeurId
+        // Identifiant « compte_appel » du suivi externe (AapDetailPage), réservé à son compte (point 19 de la liste du
+        // 2026-11-29) : un autre compte occupait d'avance le document et bloquait le suivi. Les identifiants tirés au
+        // hasard par addDoc n'ont pas de tiret bas
+        && (!applicationId.matches('.*_.*') || applicationId == request.auth.uid + '_' + request.resource.data.aapId);
 
       // Mise à jour : le porteur propriétaire tant que la candidature est en brouillon (sans se donner de décision), ou le
       // financeur, limité à l'évaluation : il ne réécrit plus le dossier du candidat (corrections-relecture 2.4)
       allow update: if isAuthenticated() && (
-        (resource.data.porteurId == request.auth.uid && resource.data.status == 'draft' && figes(['porteurId', 'financeurId'])
+        // Point restant 3 de la note du 2026-11-29 : le brouillon ne change ni d'appel ni de nature, et son envoi est
+        // revérifié comme une création (appel ouvert, essai en cours, compte non suspendu). Il changeait d'appel et
+        // s'envoyait après la clôture, après l'essai ou pendant une suspension
+        (resource.data.porteurId == request.auth.uid && resource.data.status == 'draft'
+          && figes(['porteurId', 'financeurId', 'aapId', 'externe'])
           && request.resource.data.status in ['draft', 'submitted']
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(champsEvaluation())) ||
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(champsEvaluation())
+          && (request.resource.data.status == 'draft'
+              || (hasActiveSubscription() && !estSuspendu()
+                  && ouvertALaCandidature(get(/databases/$(database)/documents/aap/$(resource.data.aapId)).data)))) ||
         // Troisième passe (2026-11-27, point 6) : jamais sur un brouillon, et un statut changé ne peut être que l'une des
         // décisions d'évaluation (il pouvait remettre « brouillon » et rouvrir la modification par le candidat)
-        (resource.data.financeurId == request.auth.uid && resource.data.status != 'draft'
+        // Point restant 11 de la note du 2026-11-29 : un financeur suspendu n'évalue plus (choix D22)
+        (resource.data.financeurId == request.auth.uid && resource.data.status != 'draft' && !estSuspendu()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(champsEvaluation().concat(['status', 'updatedAt']))
           && (!('status' in request.resource.data.diff(resource.data).affectedKeys())
               || request.resource.data.status in ['under_review', 'pending_info', 'shortlisted', 'accepted', 'rejected'])) ||

@@ -74,7 +74,13 @@ beforeEach(async () => {
       title: 'Appel ouvert du financeur',
       validation: { statut: 'validee', par: 'Monsieur DUCOUT' },
     });
-    await setDoc(doc(db, 'applications/c1'), { porteurId: 'porteur1', financeurId: 'f1', status: 'draft' });
+    // Brouillon rattaché à un appel ouvert de f1 : son envoi relit l'appel (points restants 3 et 11 de la note du 29/11)
+    await setDoc(doc(db, 'applications/c1'), {
+      porteurId: 'porteur1',
+      financeurId: 'f1',
+      aapId: 'ouvert-f1',
+      status: 'draft',
+    });
     await setDoc(doc(db, 'applications/c2'), { porteurId: 'porteur1', financeurId: 'f1', status: 'submitted' });
     await setDoc(doc(db, 'savedSearches/s1'), { userId: 'porteur1', name: 'ma recherche' });
     await setDoc(doc(db, 'notifications/n1'), { userId: 'porteur1', read: false });
@@ -1594,5 +1600,99 @@ describe('diagnostics : compteur anonyme (diagnostic-public, D7)', () => {
     // Même l'administrateur ne réécrit ni n'efface un compteur
     await assertFails(updateDoc(doc(admin(), 'diagnostics/d1'), { trouves: 0 }));
     await assertFails(deleteDoc(doc(admin(), 'diagnostics/d1')));
+  });
+});
+
+// Points restants de la note du 2026-11-29 (troisième passe), joués le 2026-11-30 : brouillon de candidature envoyé
+// sans revérification (point 3), suspension qui laisse écrire le financeur (point 11), identifiant du suivi externe
+// occupable par un autre compte (point 19 de la liste de lundi)
+describe('candidatures et suspension : points restants de la note du 2026-11-29', () => {
+  const ADRESSE = 'porteur1@exemple.fr';
+  const brouillon = (champs: Record<string, unknown>) =>
+    env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'aap/clos-f1'), {
+        status: 'closed',
+        financeurId: 'f1',
+        title: 'Clôturé par son financeur',
+        validation: { statut: 'validee', par: 'Monsieur DUCOUT' },
+      });
+      await setDoc(doc(db, 'applications/b1'), {
+        porteurId: 'porteur1',
+        financeurId: 'f1',
+        aapId: 'ouvert-f1',
+        status: 'draft',
+        ...champs,
+      });
+    });
+
+  it('un brouillon ne change ni d’appel ni de nature (aapId et externe figés)', async () => {
+    await brouillon({});
+    await assertFails(updateDoc(doc(porteur(), 'applications/b1'), { aapId: 'du-financeur' }));
+    await assertFails(updateDoc(doc(porteur(), 'applications/b1'), { aapId: 'archive-f1', status: 'submitted' }));
+    await assertFails(updateDoc(doc(porteur(), 'applications/b1'), { externe: true }));
+    await assertSucceeds(updateDoc(doc(porteur(), 'applications/b1'), { projectTitle: 'Titre' }));
+  });
+
+  it('un brouillon sur un appel clôturé depuis ne s’envoie plus', async () => {
+    await brouillon({ aapId: 'clos-f1' });
+    await assertFails(updateDoc(doc(porteur(), 'applications/b1'), { status: 'submitted' }));
+  });
+
+  it('un brouillon ne s’envoie plus après la fin de l’essai', async () => {
+    await brouillon({ porteurId: 'expire' });
+    await assertFails(updateDoc(doc(expire(), 'applications/b1'), { status: 'submitted' }));
+  });
+
+  it('un compte suspendu n’envoie plus son brouillon', async () => {
+    await brouillon({});
+    await env.withSecurityRulesDisabled(async (ctx) =>
+      setDoc(doc(ctx.firestore(), 'suspensions/porteur1'), { uid: 'porteur1', email: ADRESSE, par: 'admin1' }),
+    );
+    await assertFails(updateDoc(doc(porteur(), 'applications/b1'), { status: 'submitted' }));
+  });
+
+  it('témoin : un brouillon sur un appel ouvert s’envoie pendant l’essai', async () => {
+    await brouillon({});
+    await assertSucceeds(updateDoc(doc(porteur(), 'applications/b1'), { status: 'submitted' }));
+  });
+
+  it('un financeur suspendu n’évalue plus, ne modifie ni ne supprime plus ses appels', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'users/f1'), { userType: 'financeur', subscriptionStatus: 'cancelled' });
+      await setDoc(doc(db, 'suspensions/f1'), { uid: 'f1', email: '', par: 'admin1' });
+    });
+    await assertFails(updateDoc(doc(financeur(), 'applications/c2'), { status: 'accepted' }));
+    await assertFails(updateDoc(doc(financeur(), 'aap/ouvert-f1'), { status: 'closed', updatedAt: new Date() }));
+    // Écritures acceptées pour un auteur non suspendu (blocs « dégel » et « validation par l'administrateur »)
+    await assertFails(updateDoc(doc(financeur(), 'aap/du-financeur'), { title: 'Modifié', validation: A_VALIDER }));
+    await assertFails(deleteDoc(doc(financeur(), 'aap/du-financeur')));
+  });
+
+  it('l’identifiant « compte_appel » d’un suivi n’est pas occupable par un autre compte', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) =>
+      setDoc(doc(ctx.firestore(), 'aap/importe-ouvert'), {
+        status: 'published',
+        financeurId: 'scraped',
+        title: 'Fiche importée ouverte',
+        validation: { statut: 'validee', par: 'claude-haiku-5-5' },
+      }),
+    );
+    const suivi = (porteurId: string) => ({
+      porteurId,
+      financeurId: 'scraped',
+      aapId: 'importe-ouvert',
+      status: 'submitted',
+      externe: true,
+    });
+    // Ni en suivi, ni en dossier ordinaire, sous l'identifiant de porteur1
+    await assertFails(setDoc(doc(porteur2(), 'applications/porteur1_importe-ouvert'), suivi('porteur2')));
+    await assertFails(
+      setDoc(doc(porteur2(), 'applications/porteur1_importe-ouvert'), { ...suivi('porteur2'), externe: false }),
+    );
+    // Identifiant écrit par AapDetailPage : le sien, sur cet appel
+    await assertFails(setDoc(doc(porteur(), 'applications/porteur1_autre-appel'), suivi('porteur1')));
+    await assertSucceeds(setDoc(doc(porteur(), 'applications/porteur1_importe-ouvert'), suivi('porteur1')));
   });
 });
