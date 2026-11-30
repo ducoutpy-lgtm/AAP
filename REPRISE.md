@@ -508,6 +508,15 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   modèle local et extraction_veille_locale.json, et fera elle-même import « à valider », tri, chiffres, purge. NE PAS
   lancer la qualification des 39 fiches avant sa fin (même fichier, même carte graphique) ; relire son journal
   scraping/logs/veille.log. Émulateurs démarrés à 10 h 40 pour l'étape 2 (à ressemer).
+  ÉTAPE 2 FAITE (`f2c7e80`, `docs/PARCOURS_2026-11-30.md`) : huit contrôles à l'écran, tous OK (connexion, recherche
+  et copie de session, fiche refusée « AAP non trouvé », /admin/aaps, financeur « En attente de contrôle », trois
+  diagnostics identiques au document, accessibilité, teintes du calendrier) ; remarques hors critères notées (étiquettes
+  des filtres de /admin/aaps, « Deadline: » en anglais dans Mes appels du financeur).
+  ÉTAPE 4 FAITE EN LOCAL (règles, à mettre en ligne au bouton) : `f2df55f` brouillon envoyé revérifié, financeur suspendu
+  sans écriture, identifiant du suivi réservé (7 tests en échec avant, 103 Firestore verts, 9 mutants détectés, D22) ;
+  `9823c69` et `8d2451c` règles du stockage (fin d'essai, 20 Mo et formats des pièces, images de 2 Mo ; 7 tests Storage,
+  6 mutants, D23 ; stockage inactif, rien à mettre en ligne). Point 17 (vue recomptée) laissé, limite acceptée (D22).
+  Émulateurs ressemés et vitrine du 29/11 recopiée. À 10 h 56, la veille était toujours à l'étape rejeu (relais).
   Soir, D19 appliqué en local (`135deb9` à `d99e36b`, tests ciblés seulement) : pistes 3, 4 et 7 en code, dix
   diagnostics recalculés (9 pertinentes, 10 discutables, 11 hors sujet ; lecture large de la piste 4 à lui dire : MSP
   21 -> 5 appels, structure « autre » 19 -> 3). PISTE 1 POUR LE BOUTON GROUPÉ DU 30/11 (après l'import et le tri,
