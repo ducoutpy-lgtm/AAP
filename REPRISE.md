@@ -538,6 +538,17 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   modifier avant l'ajout de la 14e, 8 relues laissées. BOUTON PRÉPARÉ (script de séance `bouton_2026-11-30.sh`) :
   sauvegarde complète de `aap`, 4 imports, tri `--reel`, nettoyage à blanc puis `--reel`, vitrine, compilation et
   `firebase deploy --only hosting,firestore:rules` (stockage inactif : règles non mises en ligne), poussée.
+  BOUTON FAIT (« Oui, tout lancer », accord direct ; 14 h 02 à 14 h 04, code 0) : sauvegarde
+  `scripts/sauvegardes/aap_complete_2026-11-30_1402.json` (1 192) ; imports veille 85 mis à jour, appelsprojetsrecherche
+  16 + 41, funding_tenders 15 + 24, PDF 20 + 3 ; tri 66 écrites (13 doublons rejetés, 2 publiées : SNITEM et ARS
+  Mayotte, 51 laissées ; sauvegarde `tri_file_2026-11-30_1303.json`) ; nettoyage 12 fiches (14e comprise, 8 relues
+  laissées ; `selection_base_2026-11-30_1403.json`) ; vitrine 296 appels ; site `index-CdQzSHqH.js` et règles
+  Firestore en ligne ; poussée `668e150..cae324f`, intégration continue verte (46424658744). Contrôles sans compte :
+  vitrine 200 ; essais, diagnostics, users, applications, suspensions 403 ; /aap/search 200.
+  DÉFAUT DU TRI TROUVÉ APRÈS : `scraped-136f68b6ad28d71b` (EU4Health « organisation of conferences », OA-g-26-27,
+  clôture 24/02/2027) rejeté à tort comme doublon de `scraped-7a79f52302ed5a54` (IA en soins primaires, HS-g-26-16) ;
+  règle corrigée en local (`c3ddecf`) ; la fiche reste archivée en base jusqu'à sa restauration (état d'avant le tri :
+  brouillon, « proposee », étiquettes funding_tenders, Europe, a-verifier), soumise à son accord avec la poussée.
   Soir, D19 appliqué en local (`135deb9` à `d99e36b`, tests ciblés seulement) : pistes 3, 4 et 7 en code, dix
   diagnostics recalculés (9 pertinentes, 10 discutables, 11 hors sujet ; lecture large de la piste 4 à lui dire : MSP
   21 -> 5 appels, structure « autre » 19 -> 3). PISTE 1 POUR LE BOUTON GROUPÉ DU 30/11 (après l'import et le tri,

@@ -5,6 +5,17 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Corrigé (2026-11-30 après le bouton)
+- Doublons : deux références d'appel DG SANTE différentes (« OA-g-26-27 », « HS-g-26-16 ») ne sont jamais un doublon ;
+  le tri du bouton avait rejeté à tort l'appel EU4Health « organisation of conferences » (`c3ddecf`, test en échec
+  avant). Fiche à restaurer en « à valider » (écriture soumise à accord).
+
+### Mis en ligne (2026-11-30, 14 h 02 à 14 h 04, bouton unique, accord direct de Monsieur DUCOUT)
+- Sauvegarde complète de la collection `aap` (1 192 documents) ; import « à valider » de 204 fiches qualifiées (51
+  créées, 153 mises à jour) ; tri (13 doublons rejetés, 2 publiées, 51 laissées) ; nettoyage de 12 fiches « pas un
+  financement » (8 relues laissées) ; vitrine republiée (296 appels, 125 financeurs) ; site (`index-CdQzSHqH.js`) et
+  règles Firestore en ligne ; 45 commits poussés (`668e150..cae324f`), intégration continue verte (46424658744).
+
 ### Corrigé (2026-11-30, remarques du parcours à l'écran, `docs/PARCOURS_2026-11-30.md`)
 - « Mes appels » du financeur : « Date de clôture » au lieu de « Deadline: » (`c7f2204`).
 - `/admin/aaps` : la recherche et les filtres de statut, de validation et de financeur ont un nom accessible
