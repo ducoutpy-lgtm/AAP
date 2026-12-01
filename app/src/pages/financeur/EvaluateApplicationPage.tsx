@@ -183,6 +183,12 @@ export default function EvaluateApplicationPage() {
     );
   }
 
+  // Points d'attention : champ de la fonction serveur, mais écrit aussi par le kit Firebase du candidat ; une valeur qui
+  // n'est pas une liste de textes faisait tomber la page (relecture du lot « règles et dates » du 2026-12-01, problème 2)
+  const pointsAttention = Array.isArray(application.conformityFlags)
+    ? application.conformityFlags.filter((flag): flag is string => typeof flag === 'string')
+    : [];
+
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -251,11 +257,11 @@ export default function EvaluateApplicationPage() {
           )}
 
           {/* Flags and suggestions */}
-          {application.conformityFlags && application.conformityFlags.length > 0 && (
+          {pointsAttention.length > 0 && (
             <div className="mt-4 p-4 bg-warning-50 border border-warning-200 rounded-lg">
               <p className="text-sm font-medium text-warning-900 mb-2">Points d'attention:</p>
               <ul className="list-disc list-inside text-sm text-warning-800 space-y-1">
-                {application.conformityFlags.map((flag, index) => (
+                {pointsAttention.map((flag, index) => (
                   <li key={index}>{flag}</li>
                 ))}
               </ul>

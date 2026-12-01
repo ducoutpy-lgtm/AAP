@@ -150,6 +150,24 @@ describe('évaluation : pièces déposées sous émulateur', () => {
   });
 });
 
+// Relecture du lot « règles et dates » du 2026-12-01, problème 2 : conformityFlags est écrit par le kit Firebase du
+// candidat ; une valeur qui n'est pas une liste (« x ») faisait tomber la page d'évaluation dans la limite d'erreur
+describe('évaluation : points d’attention illisibles', () => {
+  afterEach(cleanup);
+
+  it('conformityFlags et suggestions qui ne sont pas des listes : page affichée, sans encadré', async () => {
+    ouvrir({ conformityFlags: 'x', suggestions: 'y' });
+    expect(await screen.findByText('Ateliers équilibre')).toBeInTheDocument();
+    expect(screen.queryByText(/Points d'attention/)).toBeNull();
+  });
+
+  it('une liste de textes reste affichée ; les éléments qui ne sont pas des textes sont écartés', async () => {
+    ouvrir({ conformityFlags: ['Budget incomplet', { piege: 1 }] });
+    expect(await screen.findByText('Budget incomplet')).toBeInTheDocument();
+    expect(screen.getByText(/Points d'attention/)).toBeInTheDocument();
+  });
+});
+
 // Lecture en échec n'est pas « introuvable » (point 7 de la note du 2026-11-29) : une panne de lecture s'affichait
 // « Candidature non trouvée », comme si la candidature n'existait pas, sans proposer de réessayer
 describe('évaluation : candidature illisible', () => {
