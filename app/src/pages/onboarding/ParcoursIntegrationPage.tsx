@@ -3,7 +3,7 @@
 // profil ; le formulaire long reste disponible sur /profil pour compléter le reste plus tard.
 // Après un diagnostic de l'accueil (changement diagnostic-public, décisions D4 à D6, 2026-11-27) : un seul écran pour
 // un candidat, ses trois réponses étant déjà connues ; pas d'écran d'offres (l'essai démarre à la création du compte).
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { doc, serverTimestamp, setDoc, Timestamp } from 'firebase/firestore';
 import { Target } from 'lucide-react';
@@ -77,6 +77,10 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
   const [f, setF] = useState<FormulaireParcours>(PARCOURS_VIDE);
   const [enregistrement, setEnregistrement] = useState(false);
   const [erreur, setErreur] = useState('');
+  // Écritures déjà faites par un essai précédent de cette page (second tour, relecture du lot « règles et dates »,
+  // problème 4) : les règles n'acceptent qu'une fois la création du document users et l'acceptation des CGU. Après une
+  // relecture du profil en échec, le nouvel essai les réécrivait, était refusé, et la personne restait bloquée
+  const dejaEcrit = useRef({ document: false, cgu: false });
 
   const champ = <K extends keyof FormulaireParcours>(cle: K, valeur: FormulaireParcours[K]) =>
     setF((prev) => ({ ...prev, [cle]: valeur }));
@@ -96,7 +100,10 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
     setErreur('');
     setEnregistrement(true);
     try {
-      if (!roleInitial) await creerDocumentUtilisateur(role);
+      if (!roleInitial && !dejaEcrit.current.document) {
+        await creerDocumentUtilisateur(role);
+        dejaEcrit.current.document = true;
+      }
       const email = currentUser.email ?? '';
       let arrivee = destination;
       if (role === 'porteur') {
@@ -121,12 +128,15 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
           updatedAt: Timestamp.now(),
         });
       }
-      await setDoc(
-        doc(db, 'users', currentUser.uid),
-        // Date d'acceptation des CGU du serveur, seule valeur que la règle accepte (relecture du 2026-12-01, constat 9)
-        { profileComplete: true, cguAccepteLe: serverTimestamp() },
-        { merge: true },
-      );
+      if (!dejaEcrit.current.cgu) {
+        await setDoc(
+          doc(db, 'users', currentUser.uid),
+          // Date d'acceptation des CGU du serveur, seule valeur que la règle accepte (relecture du 2026-12-01, constat 9)
+          { profileComplete: true, cguAccepteLe: serverTimestamp() },
+          { merge: true },
+        );
+        dejaEcrit.current.cgu = true;
+      }
       // Réponses du diagnostic effacées une fois le profil enregistré (décision D4) ; gardées si l'écriture échoue
       effacerReponsesDiagnostic();
       // Marque lue par CompleteProfile, monté de nouveau après la navigation (tâche 6.2)

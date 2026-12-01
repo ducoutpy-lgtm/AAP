@@ -158,6 +158,37 @@ describe('intégration après un diagnostic', () => {
     expect(screen.queryByTestId('arrivee')).toBeNull();
     expect(JSON.parse(sessionStorage.getItem('diagnostic') ?? 'null')).toEqual(REPONSES);
   });
+
+  // Second tour (relecture du lot « règles et dates », problème 4) : la règle n'accepte l'acceptation des CGU qu'une fois
+  // (et la création du document users qu'une fois) ; après une écriture réussie suivie d'une relecture du profil en
+  // échec, le second clic les réécrivait, la règle refusait, et la personne restait bloquée sur une erreur
+  it.each([
+    ['compte par courriel', 'porteur' as const],
+    ['connexion Google', undefined],
+  ])('%s : relecture du profil en échec puis nouvel essai, rien n’est réécrit deux fois', async (_cas, roleInitial) => {
+    sessionStorage.setItem('diagnostic', JSON.stringify(REPONSES));
+    const refus = () =>
+      Promise.reject(Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' }));
+    compte.refreshUserProfile.mockRejectedValueOnce(
+      Object.assign(new Error('Firebase: unavailable'), { code: 'unavailable' }),
+    );
+    afficher(roleInitial);
+    fireEvent.change(screen.getByLabelText(/Nom de la structure/), { target: { value: 'EHPAD Les Tilleuls' } });
+    fireEvent.click(screen.getByRole('checkbox'));
+    const enregistrer = screen.getByRole('button', { name: 'Voir mes appels' });
+    fireEvent.click(enregistrer);
+    expect(await screen.findByText(/Connexion au service impossible/)).toBeInTheDocument();
+    await waitFor(() => expect(enregistrer).toBeEnabled());
+    // Comme les règles : une seconde acceptation des CGU, ou une seconde création du document, est refusée
+    appels.setDoc.mockImplementation((ref: string, donnees: Record<string, unknown>) =>
+      ref === 'users/u1' && 'cguAccepteLe' in donnees ? refus() : Promise.resolve(),
+    );
+    compte.creerDocumentUtilisateur.mockImplementation(refus);
+    fireEvent.click(enregistrer);
+    expect(await screen.findByTestId('arrivee')).toHaveTextContent('/aap/search?pourMaStructure=1');
+    expect(appels.setDoc.mock.calls.filter(([ref]) => ref === 'users/u1')).toHaveLength(1);
+    expect(compte.creerDocumentUtilisateur).toHaveBeenCalledTimes(roleInitial ? 0 : 1);
+  });
 });
 
 describe('intégration sans diagnostic : parcours à trois écrans inchangé', () => {
