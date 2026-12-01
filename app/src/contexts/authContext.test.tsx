@@ -34,6 +34,7 @@ vi.mock('firebase/firestore', () => ({
   getDoc: vi.fn(),
   setDoc: vi.fn(),
   Timestamp: { now: vi.fn(), fromDate: vi.fn() },
+  serverTimestamp: vi.fn(() => 'date-du-serveur'),
 }));
 vi.mock('../services/journalService', () => ({ journaliser: vi.fn() }));
 // Fin de l'essai lue de la trace essais/{uid} (correction C2, 2026-11-27) : jouée contre les règles dans
@@ -291,6 +292,8 @@ describe('inscription et compte suspendu (question 51)', () => {
     // Correction C2 : la fin de l'essai est celle de la trace du compte, pas l'horloge du poste
     expect(finDeLEssai).toHaveBeenCalledWith(simu.db, 'u9');
     expect(setDoc).toHaveBeenCalledWith('users/u9', expect.objectContaining({ trialEndsAt: 'fin-de-la-trace' }));
+    // Relecture du 2026-12-01 (constat 1) : date de création du serveur, seule valeur que la règle accepte
+    expect(setDoc).toHaveBeenCalledWith('users/u9', expect.objectContaining({ createdAt: 'date-du-serveur' }));
     expect(setDoc).toHaveBeenCalledWith('porteurProfiles/u9', expect.objectContaining({ userId: 'u9' }));
   });
 

@@ -150,7 +150,10 @@ service cloud.firestore {
         && request.resource.data.get('subscriptionStatus', 'trial') == 'trial'
         && request.resource.data.get('email', null) == request.auth.token.get('email', null) && !estSuspendu()
         && exists(/databases/$(database)/documents/essais/$(userId))
-        && request.resource.data.get('trialEndsAt', null) == finDeLEssai(userId);
+        && request.resource.data.get('trialEndsAt', null) == finDeLEssai(userId)
+        // Date de création du serveur (relecture du 2026-12-01, constat 1) : un texte, ou une valeur absente, faisait
+        // échouer la page des utilisateurs et le tableau de bord de l'administrateur
+        && request.resource.data.get('createdAt', null) == request.time;
       // Mise à jour : l'administrateur ; le propriétaire seulement sur ses champs de parcours (plan niveau A, lot 1 : il
       // réécrivait son adresse, lue par le courriel du lundi, et pouvait se donner un abonnement ou prolonger son essai),
       // sans toucher au rôle, sauf passage entre porteur et financeur (parcours d'intégration)
@@ -197,9 +200,12 @@ service cloud.firestore {
 
     // Journal des actions des testeurs (suivi-testeurs, 2026-10-21) : un compte connecté écrit ses propres lignes,
     // seul l'administrateur lit ; rien ne se modifie ni ne se supprime depuis l'application. Déploiement après accord.
+    // Date du serveur seulement (relecture du 2026-12-01, constat 1) : un texte faisait échouer la page Testeurs, et la
+    // ligne ne s'efface pas depuis l'application
     match /journal/{ligneId} {
       allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid
-        && request.resource.data.keys().hasOnly(['userId', 'role', 'action', 'cible', 'libelle', 'le']);
+        && request.resource.data.keys().hasOnly(['userId', 'role', 'action', 'cible', 'libelle', 'le'])
+        && request.resource.data.le == request.time;
       allow read: if isAdmin();
       allow update, delete: if false;
     }
@@ -210,7 +216,9 @@ service cloud.firestore {
       allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid
         && request.resource.data.keys().hasOnly(['userId', 'role', 'email', 'type', 'page', 'message', 'le'])
         && request.resource.data.message is string && request.resource.data.message.size() >= 10
-        && request.resource.data.message.size() <= 4000;
+        && request.resource.data.message.size() <= 4000
+        // Date du serveur seulement (relecture du 2026-12-01, constat 1), comme le journal
+        && request.resource.data.le == request.time;
       allow read: if isAdmin();
       allow update, delete: if false;
     }
@@ -265,6 +273,15 @@ service cloud.firestore {
       allow write: if isOwner(userId);
     }
 
+    // Dates d'un appel écrit par son financeur (relecture du 2026-12-01, constat 1) : clôture nulle ou de type date,
+    // date de création de type date si présente. Un texte (« 2026-12-31 ») faisait échouer la page de contrôle des appels
+    // de l'administrateur. Typage seulement pour createdAt : aapService l'écrit avec l'horloge du poste
+    function datesAppelValides() {
+      let d = request.resource.data;
+      return (d.get('deadline', null) == null || d.deadline is timestamp)
+        && (d.get('createdAt', null) == null || d.createdAt is timestamp);
+    }
+
     // AAP (appels à projets)
     match /aap/{aapId} {
       // Lecture : un AAP publié ou clôturé et visible est public (lisible sans compte) ; tout autre appel (brouillon,
@@ -293,7 +310,8 @@ service cloud.firestore {
       // Question 52, relecture du 2026-11-26 : l'appel naît sans vue (le financeur fixait lui-même son compteur)
       allow create: if isFinanceur() && hasActiveSubscription() && request.resource.data.financeurId == request.auth.uid
         && request.resource.data.get('source', '') == 'manual' && aValiderSansRelecteur()
-        && !request.resource.data.keys().hasAny(['scrapeMetadata']) && request.resource.data.get('views', 0) == 0;
+        && !request.resource.data.keys().hasAny(['scrapeMetadata']) && request.resource.data.get('views', 0) == 0
+        && datesAppelValides();
 
       // Mise à jour et suppression : l'administrateur (publier, clôturer, archiver, supprimer, y compris les fiches
       // importées), ou le financeur auteur de l'appel. L'auteur ne touche ni au verdict de relecture ni à la source, et
@@ -305,8 +323,8 @@ service cloud.firestore {
       // ni au compteur de vues, qui ne monte qu'avec une marque de vue (question 52, relecture du 2026-11-26).
       // Point restant 11 de la note du 2026-11-29 : l'auteur suspendu ne modifie ni ne supprime plus ses appels (choix D22)
       allow update: if isAdmin() || ajouteUneVue(aapId) || (isAuthenticated() && resource.data.financeurId == request.auth.uid
-        && !estSuspendu()
-        && figes(['financeurId', 'source', 'scrapeMetadata', 'views']) && statutAuteurPermis()
+        && !estSuspendu() && datesAppelValides()
+        && figes(['financeurId', 'source', 'scrapeMetadata', 'views', 'createdAt']) && statutAuteurPermis()
         && (aValiderSansRelecteur() || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
                                         && request.resource.data.status == 'closed')));
       allow delete: if isAdmin() || (isAuthenticated() && resource.data.financeurId == request.auth.uid && !estSuspendu());

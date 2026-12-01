@@ -15,6 +15,8 @@ const firestore = vi.hoisted(() => ({
   // Lignes du journal en base (comptage) et documents rendus par chaque lecture du journal
   journalTotal: 0,
   lecturesJournal: [] as number[],
+  // Première ligne du journal écrite avec le: "x" (relecture du 2026-12-01, constat 1)
+  leIllisible: false,
 }));
 vi.mock('../../config/firebase', () => ({ db: {} }));
 
@@ -27,7 +29,12 @@ function lignesJournal(r: Requete) {
   firestore.lecturesJournal.push(n);
   return Array.from({ length: n }, (_, i) => ({
     id: `j${i}`,
-    data: () => ({ userId: 'p1', role: 'porteur', action: 'connexion', le: new Date(Date.now() - i * 60_000) }),
+    data: () => ({
+      userId: 'p1',
+      role: 'porteur',
+      action: 'connexion',
+      le: firestore.leIllisible && i === 0 ? 'x' : new Date(Date.now() - i * 60_000),
+    }),
   }));
 }
 vi.mock('firebase/firestore', () => ({
@@ -85,6 +92,7 @@ beforeEach(() => {
   firestore.requetesComptees = [];
   firestore.journalTotal = 0;
   firestore.lecturesJournal = [];
+  firestore.leIllisible = false;
 });
 afterEach(() => {
   cleanup();
@@ -140,5 +148,17 @@ describe('TesteursPage : journal lu sur une fenêtre bornée', () => {
     afficher();
     expect(await screen.findByText(/3 actions journalisées/)).toBeInTheDocument();
     expect(screen.queryByText(/Détail calculé sur les/)).not.toBeInTheDocument();
+  });
+});
+
+// Relecture critique finale du 2026-12-01 (sécurité, constat 1) : une ligne écrite avec le: "x" par le kit Firebase
+// faisait échouer la page à chaque ouverture, et la ligne ne s'efface pas depuis l'application
+describe('TesteursPage : date de ligne illisible', () => {
+  it('la page s’affiche malgré une ligne du journal à la date illisible', async () => {
+    firestore.journalTotal = 3;
+    firestore.leIllisible = true;
+    afficher();
+    expect(await screen.findByText(/3 actions journalisées/)).toBeInTheDocument();
+    expect(screen.getByText('p1@exemple.fr')).toBeInTheDocument();
   });
 });

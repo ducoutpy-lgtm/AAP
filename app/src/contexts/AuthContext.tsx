@@ -14,7 +14,7 @@ import {
   browserLocalPersistence,
   browserSessionPersistence,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, Timestamp } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, setDoc, Timestamp } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
 import { User, UserType } from '../types';
 import { journaliser } from '../services/journalService';
@@ -84,7 +84,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     await setDoc(doc(db, 'users', user.uid), {
       email: user.email,
       userType,
-      createdAt: Timestamp.now(),
+      // Date du serveur, seule valeur que la règle accepte (relecture du 2026-12-01, constat 1)
+      createdAt: serverTimestamp(),
       subscriptionStatus: 'trial',
       subscriptionPlan: null,
       trialEndsAt,

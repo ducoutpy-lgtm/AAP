@@ -74,3 +74,18 @@ describe('estUnDoublon', () => {
     expect(estUnDoublon('u|fiche|a|', 7000, memoire)).toBe(false);
   });
 });
+
+// Relecture critique finale du 2026-12-01 (sécurité, constat 1) : une ligne écrite avec le: "x" par le kit Firebase
+// faisait échouer la page Testeurs à chaque ouverture ; la ligne illisible compte comme la plus ancienne
+describe('date de ligne illisible', () => {
+  it('chiffresDepuis et resumerParCompte ne s’arrêtent pas sur un texte', () => {
+    const lignes = [
+      { userId: 'a', role: 'porteur', action: 'connexion', cible: '', libelle: '', le: 'x' },
+      { userId: 'a', role: 'porteur', action: 'fiche', cible: '', libelle: '', le: new Date() },
+    ] as unknown as LigneJournal[];
+    expect(chiffresDepuis(lignes, new Date(Date.now() - 86_400_000)).fiches).toBe(1);
+    const compte: CompteSuivi = { uid: 'a', email: '', role: 'porteur', structure: '', inscritLe: null };
+    const [resume] = resumerParCompte([compte], lignes);
+    expect(resume.dernieres.map((l) => l.action)).toEqual(['fiche', 'connexion']);
+  });
+});

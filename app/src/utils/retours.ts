@@ -2,6 +2,7 @@
 // par Vitest ; la page et l'administration s'appuient dessus.
 import type { Timestamp } from 'firebase/firestore';
 import type { UserType } from '../types';
+import { enDate } from './dates';
 
 export type TypeRetour = 'anomalie' | 'idee' | 'incomprehension' | 'autre';
 
@@ -46,7 +47,8 @@ export function pageDepuis(referent: string | undefined, origine: string): strin
   return chemin.startsWith('/retour') ? '' : chemin;
 }
 
-export const dateRetour = (r: Retour): Date => (r.le instanceof Date ? r.le : r.le.toDate());
+// Date illisible (relecture du 2026-12-01, constat 1) : le retour compte comme le plus ancien, sans erreur au tri
+export const dateRetour = (r: Retour): Date => enDate(r.le) ?? new Date(0);
 
 export function lesPlusRecents(retours: Retour[], n = 50): Retour[] {
   return [...retours].sort((a, b) => dateRetour(b).getTime() - dateRetour(a).getTime()).slice(0, n);

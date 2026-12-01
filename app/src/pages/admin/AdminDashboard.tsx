@@ -20,6 +20,7 @@ import { STATUT_LIBELLES } from './aaps/libelles';
 import { LIBELLES_STATUT_CANDIDATURE } from '../../utils/candidat';
 import { ABONNEMENTS } from '../../utils/abonnements';
 import type { AapStatus, ApplicationStatus, SubscriptionStatus } from '../../types';
+import { enDate } from '../../utils/dates';
 
 interface DashboardStats {
   totalUsers: number;
@@ -126,7 +127,8 @@ export default function AdminDashboard() {
       // Load recent activity (last 10 activities)
       const activities: RecentActivity[] = [];
 
-      // Recent users
+      // Recent users (dates lues avec enDate : un texte écrit par le kit Firebase faisait échouer tout le tableau de bord,
+      // relecture du 2026-12-01, constat 1)
       const recentUsersQuery = query(collection(db, 'users'), orderBy('createdAt', 'desc'), limit(3));
       const recentUsersSnapshot = await getDocs(recentUsersQuery);
       recentUsersSnapshot.docs.forEach((doc) => {
@@ -135,7 +137,7 @@ export default function AdminDashboard() {
           id: doc.id,
           type: 'user',
           description: `Nouvel utilisateur: ${data.email} (${data.userType})`,
-          timestamp: data.createdAt?.toDate() || new Date(),
+          timestamp: enDate(data.createdAt) ?? new Date(),
           status: data.subscriptionStatus,
         });
       });
@@ -149,7 +151,7 @@ export default function AdminDashboard() {
           id: doc.id,
           type: 'aap',
           description: `Nouvel AAP: ${data.title}`,
-          timestamp: data.createdAt?.toDate() || new Date(),
+          timestamp: enDate(data.createdAt) ?? new Date(),
           status: data.status,
         });
       });
@@ -163,7 +165,7 @@ export default function AdminDashboard() {
           id: doc.id,
           type: 'application',
           description: `Nouvelle candidature: ${data.projectTitle}`,
-          timestamp: data.submittedAt?.toDate() || new Date(),
+          timestamp: enDate(data.submittedAt) ?? new Date(),
           status: data.status,
         });
       });

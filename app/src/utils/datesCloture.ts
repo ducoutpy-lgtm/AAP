@@ -4,11 +4,14 @@
 // 1er décembre, alors que le décompte (getDaysUntilDeadline) le donnait ouvert jusqu'au 1er au soir. Le jour est donc lu
 // en UTC, partout où une clôture s'affiche.
 import type { Timestamp } from 'firebase/firestore';
+import { enDate } from './dates';
 
 // Date de clôture en français, lue en UTC. Les options sont celles de toLocaleDateString ; le fuseau est toujours UTC.
+// Valeur illisible (texte écrit par le kit Firebase, relecture du 2026-12-01, constat 1) : « Non précisée », comme une
+// clôture absente, au lieu d'une erreur qui faisait tomber la page de contrôle des appels
 export const formatDateCloture = (date: Date | Timestamp, options: Intl.DateTimeFormatOptions = {}): string => {
-  const d = date instanceof Date ? date : date.toDate();
-  return d.toLocaleDateString('fr-FR', { ...options, timeZone: 'UTC' });
+  const d = enDate(date);
+  return d ? d.toLocaleDateString('fr-FR', { ...options, timeZone: 'UTC' }) : 'Non précisée';
 };
 
 // Calendrier : la case d'un jour (jour local du visiteur) porte les clôtures de ce jour du calendrier (jour UTC)

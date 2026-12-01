@@ -15,6 +15,8 @@ const firestore = vi.hoisted(() => ({
 // Statut d'abonnement d'avant la suspension, gardé dans les fiches (point 11 de la note du 2026-11-29, choix D12) ;
 // absent d'une fiche écrite avant cette correction
 const statutsAvant = vi.hoisted(() => ({}) as Record<string, string | undefined>);
+// Date de création du compte u1 (relecture du 2026-12-01, constat 1 : un texte écrit par le kit Firebase)
+const creeLe = vi.hoisted(() => ({ u1: null as unknown }));
 // Registre des suspensions : fiches de u2 (document users encore là) et de u3 (document supprimé par le compte)
 const FICHES = vi.hoisted(() => {
   const fiche = (id: string, uid: string, email: string, le: Date) => ({
@@ -50,7 +52,7 @@ vi.mock('firebase/firestore', () => ({
                   email: 'Candidat@Exemple.fr',
                   userType: 'porteur',
                   subscriptionStatus: 'trial',
-                  createdAt: new Date(2026, 10, 1),
+                  createdAt: creeLe.u1 ?? new Date(2026, 10, 1),
                 }),
               },
               {
@@ -200,5 +202,21 @@ describe('Gestion des utilisateurs : filtres nommés', () => {
     );
     expect(screen.getByLabelText('Type de compte')).toBeInstanceOf(HTMLSelectElement);
     expect(screen.getByLabelText("Statut d'abonnement")).toBeInstanceOf(HTMLSelectElement);
+  });
+});
+
+// Relecture critique finale du 2026-12-01 (sécurité, constat 1) : un compte qui recréait son document users avec
+// createdAt: "x" faisait échouer l'affichage de toute la page, et plus aucune suspension n'était possible
+describe('Gestion des utilisateurs : date de création illisible', () => {
+  afterEach(() => {
+    cleanup();
+    creeLe.u1 = null;
+  });
+
+  it('la page liste encore les comptes, et la suspension reste possible', async () => {
+    creeLe.u1 = 'x';
+    afficher();
+    expect(await screen.findByText('Candidat@Exemple.fr')).toBeInTheDocument();
+    expect((await screen.findAllByRole('button', { name: /^Suspendre le compte / })).length).toBeGreaterThan(0);
   });
 });

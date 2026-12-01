@@ -2,7 +2,7 @@
 // connecté dit ce qui ne va pas ou ce qui manque ; l'administrateur le lit dans /admin/testeurs.
 import { useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
-import { addDoc, collection, Timestamp } from 'firebase/firestore';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { MessageCircle } from 'lucide-react';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -43,7 +43,8 @@ export default function RetourPage() {
         type,
         page: page.trim().slice(0, 200),
         message: message.replace(/\s+/g, ' ').trim(),
-        le: Timestamp.now(),
+        // Date du serveur, seule valeur que la règle accepte (relecture du 2026-12-01, constat 1)
+        le: serverTimestamp(),
       });
       setEnvoye(true);
     } catch (err) {

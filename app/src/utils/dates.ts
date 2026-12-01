@@ -3,7 +3,11 @@
 // valeur était un Timestamp ou une Date.
 import { Timestamp } from 'firebase/firestore';
 
+// Lecture tolérante (relecture critique finale du 2026-12-01, sécurité, constat 1) : une valeur sans toDate (texte ou
+// nombre écrit par le kit Firebase avant que les règles ne typent les dates) est illisible et vaut null, comme une valeur
+// absente ; toDate() sur un texte faisait échouer l'affichage de la page entière.
 export function enDate(valeur: Timestamp | Date | null | undefined): Date | null {
-  if (!valeur) return null;
-  return valeur instanceof Date ? valeur : valeur.toDate();
+  if (valeur instanceof Date) return valeur;
+  const lisible = typeof (valeur as { toDate?: unknown } | null | undefined)?.toDate === 'function';
+  return lisible ? (valeur as Timestamp).toDate() : null;
 }

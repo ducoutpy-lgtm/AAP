@@ -97,7 +97,7 @@ const expire = () => env.authenticatedContext('expire').firestore();
 const financeur = () => env.authenticatedContext('f1').firestore();
 
 // Création d'un document users comme AuthContext depuis la correction C2 (2026-11-27) : fin de l'essai lue de la trace
-// essais/{uid}, datée par le serveur
+// essais/{uid}, datée par le serveur ; date de création du serveur (relecture du 2026-12-01, constat 1)
 type Base = ReturnType<typeof porteur>;
 // Contrôle des types de ce fichier (point 14 de la note du 2026-11-29) : finDeLEssai de l'application attend le type
 // Firestore de l'API modulaire, alors que ctx.firestore() est déclaré avec le type de l'API « compat ». À l'exécution,
@@ -105,7 +105,7 @@ type Base = ReturnType<typeof porteur>;
 // la déclaration de type est convertie, et c'est toujours la fonction de l'application qui est appelée.
 const finDeLEssai = (db: Base, uid: string) => finDeLEssaiApplication(db as unknown as Firestore, uid);
 const creerCompte = async (db: Base, uid: string, champs: Record<string, unknown>) =>
-  setDoc(doc(db, `users/${uid}`), { ...champs, trialEndsAt: await finDeLEssai(db, uid) });
+  setDoc(doc(db, `users/${uid}`), { ...champs, trialEndsAt: await finDeLEssai(db, uid), createdAt: serverTimestamp() });
 
 describe('aap : consultation publique et actions de l’administrateur', () => {
   // Changement securite-vues-messagerie (question 49, 2026-11-26) : la liste des appels publiés porte aussi la contrainte
@@ -174,7 +174,12 @@ describe('users : propriétaire et administrateur', () => {
     await assertSucceeds(creerCompte(nouveau, 'nouveau', { userType: 'porteur', subscriptionStatus: 'trial' }));
     const fin = await finDeLEssai(nouveau, 'nouveau');
     await assertFails(
-      setDoc(doc(nouveau, 'users/autre'), { userType: 'porteur', subscriptionStatus: 'trial', trialEndsAt: fin }),
+      setDoc(doc(nouveau, 'users/autre'), {
+        userType: 'porteur',
+        subscriptionStatus: 'trial',
+        trialEndsAt: fin,
+        createdAt: serverTimestamp(),
+      }),
     );
   });
 
@@ -188,7 +193,12 @@ describe('users : propriétaire et administrateur', () => {
     const nouveau = env.authenticatedContext('pirate').firestore();
     const fin = await finDeLEssai(nouveau, 'pirate');
     await assertFails(
-      setDoc(doc(nouveau, 'users/pirate'), { userType: 'admin', subscriptionStatus: 'trial', trialEndsAt: fin }),
+      setDoc(doc(nouveau, 'users/pirate'), {
+        userType: 'admin',
+        subscriptionStatus: 'trial',
+        trialEndsAt: fin,
+        createdAt: serverTimestamp(),
+      }),
     );
   });
 
@@ -524,7 +534,7 @@ describe('journal des actions (suivi-testeurs, 2026-10-21)', () => {
     action: 'fiche',
     cible: 'publie',
     libelle: 'Publié',
-    le: new Date(),
+    le: serverTimestamp(),
   });
 
   it('un candidat crée sa propre ligne, pas celle d’un autre, et ne lit pas le journal', async () => {
@@ -562,7 +572,7 @@ describe('retours des testeurs (mise-en-ligne-testeurs, 2026-10-21)', () => {
     type: 'anomalie',
     page: '/aap/x',
     message,
-    le: new Date(),
+    le: serverTimestamp(),
   });
 
   it('un compte crée son propre retour, pas celui d’un autre, pas trop court, pas avec un champ en plus', async () => {
@@ -708,7 +718,12 @@ describe('users : le propriétaire ne modifie que ses champs de parcours', () =>
     const neuf = env.authenticatedContext('neuf').firestore();
     const fin = await finDeLEssai(neuf, 'neuf');
     await assertFails(
-      setDoc(doc(neuf, 'users/neuf'), { userType: 'porteur', subscriptionStatus: 'active', trialEndsAt: fin }),
+      setDoc(doc(neuf, 'users/neuf'), {
+        userType: 'porteur',
+        subscriptionStatus: 'active',
+        trialEndsAt: fin,
+        createdAt: serverTimestamp(),
+      }),
     );
     await assertSucceeds(creerCompte(neuf, 'neuf', { userType: 'porteur', subscriptionStatus: 'trial' }));
   });
@@ -841,7 +856,7 @@ describe('essai de 14 jours', () => {
 // ne bornait pas la fin de l'essai (date choisie par le compte, ou absente : essai sans fin) et effacer puis recréer son
 // document redonnait 14 jours. La fin vaut désormais la date de la trace essais/{uid}, posée par le serveur, plus 14 jours.
 describe('essai de 14 jours : fin bornée à la création (correction C2)', () => {
-  const essai = { userType: 'porteur', subscriptionStatus: 'trial' };
+  const essai = { userType: 'porteur', subscriptionStatus: 'trial', createdAt: serverTimestamp() };
   const jours = (n: number) => Timestamp.fromMillis(Date.now() + n * 86_400_000);
 
   it('sans date de fin, ou avec une date choisie par le compte : création refusée', async () => {
@@ -1436,6 +1451,7 @@ describe('comptes suspendus : registre des suspensions (question 51)', () => {
         subscriptionStatus: 'trial',
         email: ADRESSE,
         trialEndsAt: fin,
+        createdAt: serverTimestamp(),
       }),
     );
   });
@@ -1449,6 +1465,7 @@ describe('comptes suspendus : registre des suspensions (question 51)', () => {
         userType: 'porteur',
         subscriptionStatus: 'trial',
         trialEndsAt: fin,
+        createdAt: serverTimestamp(),
       }),
     );
   });
@@ -1464,6 +1481,7 @@ describe('comptes suspendus : registre des suspensions (question 51)', () => {
         subscriptionStatus: 'trial',
         email: ADRESSE,
         trialEndsAt: finMeme,
+        createdAt: serverTimestamp(),
       }),
     );
     const majuscules = env.authenticatedContext('autre-id', { email: 'Porteur1@Exemple.FR' }).firestore();
@@ -1474,6 +1492,7 @@ describe('comptes suspendus : registre des suspensions (question 51)', () => {
         subscriptionStatus: 'trial',
         email: 'Porteur1@Exemple.FR',
         trialEndsAt: finMajuscules,
+        createdAt: serverTimestamp(),
       }),
     );
   });
@@ -1483,7 +1502,12 @@ describe('comptes suspendus : registre des suspensions (question 51)', () => {
   // recréait un compte en essai (et le vrai titulaire de l'adresse leurre se trouvait bloqué)
   it('le champ email du document est l’adresse de connexion : adresse leurre ou absente refusée', async () => {
     const malin = env.authenticatedContext('malin', { email: 'malin@exemple.fr' }).firestore();
-    const essai = { userType: 'porteur', subscriptionStatus: 'trial', trialEndsAt: await finDeLEssai(malin, 'malin') };
+    const essai = {
+      userType: 'porteur',
+      subscriptionStatus: 'trial',
+      trialEndsAt: await finDeLEssai(malin, 'malin'),
+      createdAt: serverTimestamp(),
+    };
     await assertFails(setDoc(doc(malin, 'users/malin'), { ...essai, email: 'leurre@exemple.fr' }));
     await assertFails(setDoc(doc(malin, 'users/malin'), essai));
     await assertSucceeds(setDoc(doc(malin, 'users/malin'), { ...essai, email: 'malin@exemple.fr' }));
@@ -1694,5 +1718,70 @@ describe('candidatures et suspension : points restants de la note du 2026-11-29'
     // Identifiant écrit par AapDetailPage : le sien, sur cet appel
     await assertFails(setDoc(doc(porteur(), 'applications/porteur1_autre-appel'), suivi('porteur1')));
     await assertSucceeds(setDoc(doc(porteur(), 'applications/porteur1_importe-ouvert'), suivi('porteur1')));
+  });
+});
+
+// Relecture critique finale du 2026-12-01 (sécurité, constat 1) : les champs de date n'étaient pas typés. Un compte
+// écrivait createdAt: "x" dans son document users, un financeur deadline: "2026-12-31" dans son appel, tout compte
+// connecté le: "x" dans le journal ou un retour ; les pages d'administration (utilisateurs, tableau de bord, contrôle
+// des appels, testeurs) échouaient alors à l'affichage. Dates du serveur pour createdAt, le journal et les retours ;
+// date de clôture nulle ou de type date.
+describe('dates typées : createdAt, deadline, journal et retours (relecture du 2026-12-01, constat 1)', () => {
+  const essai = { userType: 'porteur', subscriptionStatus: 'trial' };
+  const appel = { status: 'draft', financeurId: 'f1', title: 'x', source: 'manual', validation: A_VALIDER };
+
+  it('users : createdAt vaut la date du serveur, ni texte, ni date du poste, ni absent', async () => {
+    const neuf = env.authenticatedContext('dates-neuf').firestore();
+    const fin = await finDeLEssai(neuf, 'dates-neuf');
+    await assertFails(setDoc(doc(neuf, 'users/dates-neuf'), { ...essai, trialEndsAt: fin, createdAt: 'x' }));
+    await assertFails(
+      setDoc(doc(neuf, 'users/dates-neuf'), { ...essai, trialEndsAt: fin, createdAt: new Date(2020, 0, 1) }),
+    );
+    await assertFails(setDoc(doc(neuf, 'users/dates-neuf'), { ...essai, trialEndsAt: fin }));
+    await assertSucceeds(
+      setDoc(doc(neuf, 'users/dates-neuf'), { ...essai, trialEndsAt: fin, createdAt: serverTimestamp() }),
+    );
+    // le propriétaire ne la réécrit pas ensuite
+    await assertFails(updateDoc(doc(neuf, 'users/dates-neuf'), { createdAt: 'x' }));
+  });
+
+  it('aap : clôture nulle ou de type date, createdAt de type date, à la création et en modification', async () => {
+    await assertFails(setDoc(doc(financeur(), 'aap/date-texte'), { ...appel, deadline: '2026-12-31' }));
+    await assertFails(setDoc(doc(financeur(), 'aap/creation-texte'), { ...appel, createdAt: 'x' }));
+    await assertSucceeds(
+      setDoc(doc(financeur(), 'aap/date-ok'), { ...appel, deadline: new Date(2026, 11, 31), createdAt: new Date() }),
+    );
+    await assertSucceeds(setDoc(doc(financeur(), 'aap/sans-date'), { ...appel, deadline: null }));
+    await assertFails(
+      updateDoc(doc(financeur(), 'aap/du-financeur'), { deadline: '2026-12-31', validation: A_VALIDER }),
+    );
+    await assertFails(updateDoc(doc(financeur(), 'aap/du-financeur'), { createdAt: 'x', validation: A_VALIDER }));
+    await assertSucceeds(
+      updateDoc(doc(financeur(), 'aap/du-financeur'), { deadline: new Date(2027, 0, 15), validation: A_VALIDER }),
+    );
+    await assertSucceeds(updateDoc(doc(financeur(), 'aap/du-financeur'), { deadline: null, validation: A_VALIDER }));
+  });
+
+  it('journal : la date de la ligne est celle du serveur', async () => {
+    const ligne = { userId: 'porteur1', role: 'porteur', action: 'fiche', cible: 'publie', libelle: 'Publié' };
+    await assertFails(setDoc(doc(porteur(), 'journal/texte'), { ...ligne, le: 'x' }));
+    await assertFails(setDoc(doc(porteur(), 'journal/poste'), { ...ligne, le: new Date(2020, 0, 1) }));
+    await assertFails(setDoc(doc(porteur(), 'journal/sans'), ligne));
+    await assertSucceeds(setDoc(doc(porteur(), 'journal/serveur'), { ...ligne, le: serverTimestamp() }));
+  });
+
+  it('retours : la date du retour est celle du serveur', async () => {
+    const retour = {
+      userId: 'porteur1',
+      role: 'porteur',
+      email: 'p@test.local',
+      type: 'anomalie',
+      page: '/aap/x',
+      message: 'La date de clôture manque sur cette fiche',
+    };
+    await assertFails(setDoc(doc(porteur(), 'retours/texte'), { ...retour, le: 'x' }));
+    await assertFails(setDoc(doc(porteur(), 'retours/poste'), { ...retour, le: new Date(2020, 0, 1) }));
+    await assertFails(setDoc(doc(porteur(), 'retours/sans'), retour));
+    await assertSucceeds(setDoc(doc(porteur(), 'retours/serveur'), { ...retour, le: serverTimestamp() }));
   });
 });

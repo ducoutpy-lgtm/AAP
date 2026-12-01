@@ -2,6 +2,7 @@
 // résumé par compte, chiffres de la semaine. Pourquoi un fichier à part : testable par Vitest sans React ni Firebase.
 import type { Timestamp } from 'firebase/firestore';
 import type { UserType } from '../types';
+import { enDate } from './dates';
 
 export type ActionJournal = 'connexion' | 'recherche' | 'fiche' | 'recherche-sauvegardee' | 'candidature' | 'appel';
 
@@ -43,11 +44,7 @@ export interface ResumeCompte extends CompteSuivi {
   dernieres: LigneJournal[];
 }
 
-const enDate = (v: Timestamp | Date | null | undefined): Date | null => {
-  if (!v) return null;
-  return v instanceof Date ? v : v.toDate();
-};
-
+// Date illisible (relecture du 2026-12-01, constat 1) : la ligne compte comme la plus ancienne (lecture tolérante)
 export const dateLigne = (l: LigneJournal): Date => enDate(l.le) ?? new Date(0);
 
 // Un résumé par compte : compteurs par action, dernière connexion, vingt dernières actions (la plus récente d'abord) ;

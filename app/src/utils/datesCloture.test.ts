@@ -63,3 +63,12 @@ describe('calendrier : case du jour et mois chargé', () => {
     expect(dansLeMois(new Date(Date.UTC(2026, 10, 30)))).toBe(false);
   });
 });
+
+// Relecture critique finale du 2026-12-01 (sécurité, constat 1) : une clôture écrite en texte par le kit Firebase
+// (« 2026-12-31 ») faisait échouer toute la page de contrôle des appels de l'administrateur
+describe('formatDateCloture : valeur illisible', () => {
+  it('un texte ou un objet sans toDate donne « Non précisée », sans erreur', () => {
+    expect(formatDateCloture('2026-12-31' as unknown as Date)).toBe('Non précisée');
+    expect(formatDateCloture({} as unknown as Date)).toBe('Non précisée');
+  });
+});

@@ -12,14 +12,15 @@ import { telechargerCsv, versCsv } from '../../utils/csv';
 import { MessageErreur } from '../../components/ui/MessageErreur';
 import { useFenetreConfirmation } from '../../hooks/useFenetreConfirmation';
 import { annoncer } from '../../utils/annonces';
+import { enDate } from '../../utils/dates';
 
 interface UserWithId extends User {
   uid: string;
 }
 
-// Date de création d'un compte (Timestamp Firestore ou Date) au format français
-const dateCreation = (valeur: Timestamp | Date): string =>
-  (valeur instanceof Date ? valeur : valeur.toDate()).toLocaleDateString('fr-FR');
+// Date de création d'un compte (Timestamp Firestore ou Date) au format français ; vide si illisible (texte écrit par le
+// kit Firebase, relecture du 2026-12-01, constat 1 : l'affichage de toute la page échouait)
+const dateCreation = (valeur: Timestamp | Date): string => enDate(valeur)?.toLocaleDateString('fr-FR') ?? '';
 
 // Fiches du registre des suspensions (question 51, 2026-11-26) : par identifiant et par adresse en minuscules, chemins
 // lus par la règle de création de users (firestore.rules, estSuspendu). L'adresse est le champ email du document, que la

@@ -196,4 +196,17 @@ describe('tableau de bord de l’administrateur', () => {
     expect(etat.lectures).toBeGreaterThan(avant);
     erreur.mockRestore();
   });
+
+  // Relecture critique finale du 2026-12-01 (sécurité, constat 1) : un compte ou un appel écrit par le kit Firebase avec
+  // createdAt: "x" faisait passer tout le tableau de bord en « erreur de chargement » (toDate sur un texte)
+  it('date de création illisible : le tableau de bord se charge quand même', async () => {
+    // Seuls documents de leur collection : Firestore classe un texte avant les dates dans un tri décroissant, la doublure
+    // après ; ainsi isolés, ils sont lus par les deux
+    etat.donnees.users = [{ ...etat.donnees.users[0], createdAt: 'x' }];
+    etat.donnees.aap = [{ ...etat.donnees.aap[0], createdAt: 'x' }];
+    ouvrir();
+    expect(await screen.findByText('Nouvel AAP: Appel publié')).toBeInTheDocument();
+    expect(screen.getByText('Nouvel utilisateur: candidat@exemple.fr (porteur)')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });
