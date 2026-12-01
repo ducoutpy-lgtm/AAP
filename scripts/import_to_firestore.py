@@ -449,10 +449,17 @@ def rejet_du_nettoyage_leve(existant: dict | None, doc: dict) -> bool:
 
 def fusionner(mapped: list[tuple[str, dict]]) -> dict[str, dict]:
     """Un document par identifiant ; si un connecteur (API Claude) et le modele local ont produit la meme adresse,
-    la version du connecteur l'emporte (fonction pure)."""
+    la version du connecteur l'emporte (fonction pure). Deux jours de collecte connus et différents : la version
+    collectée le plus récemment l'emporte, sinon une version ancienne et close écartait la version ouverte de la veille
+    (relecture adverse du 2026-12-01, problème 4)."""
     uniques: dict[str, dict] = {}
+    jour = lambda d: str(d["scrapeMetadata"].get("collecteLe") or "")[:10]  # noqa: E731
     for sig, doc in mapped:
         actuel = uniques.get(sig)
+        if actuel is not None and jour(doc) and jour(actuel) and jour(doc) != jour(actuel):
+            if jour(doc) > jour(actuel):
+                uniques[sig] = doc
+            continue
         local_remplace_connecteur = (actuel is not None and doc["scrapeMetadata"]["moteur"] == "ollama"
                                      and actuel["scrapeMetadata"]["moteur"] != "ollama")
         if not local_remplace_connecteur:

@@ -956,3 +956,21 @@ def test_un_verdict_du_fichier_change_le_meme_jour_est_applique_et_un_verdict_ec
                                                  "par": imp.RELECTEUR}}})
     imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
     assert "écarté" not in capsys.readouterr().out
+
+
+def test_la_fusion_garde_la_version_collectee_le_plus_recemment():
+    """Relecture adverse du 2026-12-01 (lot import-python, problème 4) : « Appel à projets 2027 de la Commission des
+    financeurs… » lu par l'API (collecté le 2026-10-28, clos au 2026-01-09) et par la veille locale (collecté le 2026-11-26,
+    clos au 2027-01-08). La fusion gardait la version de l'API, ancienne et close : un import global n'écrivait plus la
+    fiche. La version collectée le plus récemment l'emporte ; à date égale, la version du connecteur ou de l'API."""
+    api = {"title": "A", "scrapeMetadata": {"moteur": "api", "collecteLe": "2026-10-28T09:12:00"}}
+    veille = {"title": "A", "scrapeMetadata": {"moteur": "ollama", "collecteLe": "2026-11-26T08:03:00"}}
+    assert imp.fusionner([("id1", api), ("id1", veille)])["id1"] is veille
+    assert imp.fusionner([("id1", veille), ("id1", api)])["id1"] is veille
+    # Même jour de collecte (même texte lu par Haiku et par qwen) : la version de l'API l'emporte, dans les deux ordres
+    meme_jour = {"title": "A -", "scrapeMetadata": {"moteur": "ollama", "collecteLe": "2026-10-28T17:40:00"}}
+    assert imp.fusionner([("id1", api), ("id1", meme_jour)])["id1"] is api
+    assert imp.fusionner([("id1", meme_jour), ("id1", api)])["id1"] is api
+    # Date de collecte inconnue d'un côté : règle d'avant (connecteur ou API plutôt que modèle local)
+    sans_date = {"title": "A -", "scrapeMetadata": {"moteur": "ollama", "collecteLe": ""}}
+    assert imp.fusionner([("id1", sans_date), ("id1", api)])["id1"] is api
