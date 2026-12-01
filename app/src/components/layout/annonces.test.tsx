@@ -23,7 +23,25 @@ describe('annonces', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Fermer le message' })[0]);
     expect(screen.queryByText('Appel publié')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Fermer le message' }));
-    expect(screen.queryByRole('alert')).toBeNull();
+    // Zone d'alerte toujours présente (relecture finale du 2026-12-01, interface 8), vide une fois l'erreur fermée
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
+  });
+
+  // Relecture finale du 2026-12-01 (interface 8) : chaque message était inséré dans un nouvel élément role="status",
+  // monté avec son texte, ce que plusieurs lecteurs d'écran n'annoncent pas. Deux zones (status, alert) existent dès
+  // l'affichage, vides ; chaque message s'y ajoute.
+  it('zones d’annonce présentes avant tout message, puis le message s’y ajoute', () => {
+    render(<Annonces />);
+    const statut = screen.getByRole('status');
+    const alerte = screen.getByRole('alert');
+    expect(statut).toBeEmptyDOMElement();
+    expect(alerte).toBeEmptyDOMElement();
+    act(() => annoncer('Appel publié'));
+    act(() => annoncer('Erreur lors de la suppression', 'erreur'));
+    expect(screen.getByRole('status')).toBe(statut);
+    expect(statut).toHaveTextContent('Appel publié');
+    expect(screen.getByRole('alert')).toBe(alerte);
+    expect(alerte).toHaveTextContent('Erreur lors de la suppression');
   });
 
   it('le bandeau disparaît seul après huit secondes', () => {
@@ -61,10 +79,11 @@ describe('annonces', () => {
     act(() => annoncer('Le message dépasse 5 000 caractères : raccourcissez-le.', 'erreur'));
     act(() => annoncer('Le message dépasse 5 000 caractères : raccourcissez-le.', 'erreur'));
     act(() => annoncer('Le message dépasse 5 000 caractères : raccourcissez-le.', 'erreur'));
-    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    // Une carte (et sa croix) par annonce affichée, dans la zone d'alerte
+    expect(screen.getAllByRole('button', { name: 'Fermer le message' })).toHaveLength(1);
     expect(lireAnnonces()).toHaveLength(1);
     act(() => annoncer("Le message n'a pas pu être envoyé.", 'erreur'));
-    expect(screen.getAllByRole('alert')).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Fermer le message' })).toHaveLength(2);
     act(() => annoncer('Le message dépasse 5 000 caractères : raccourcissez-le.', 'info'));
     expect(lireAnnonces()).toHaveLength(3);
   });
@@ -77,7 +96,7 @@ describe('annonces', () => {
       vi.advanceTimersByTime(5000);
     });
     act(() => annoncer('Évaluation sauvegardée'));
-    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getAllByText('Évaluation sauvegardée')).toHaveLength(1);
     act(() => {
       vi.advanceTimersByTime(5000);
     });
