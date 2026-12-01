@@ -227,7 +227,8 @@ export default function MyAapPage() {
                     </LienBouton>
                   )}
 
-                  {aap.status === 'published' && (
+                  {/* Appel clôturé : ses candidatures restent à instruire (relecture finale du 2026-12-01, interface 7) */}
+                  {(aap.status === 'published' || aap.status === 'closed') && (
                     <LienBouton to={`/aap/${aap.id}/candidatures`} size="sm">
                       <Users className="mr-2 h-4 w-4" />
                       Candidatures

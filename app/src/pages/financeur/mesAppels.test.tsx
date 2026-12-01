@@ -138,6 +138,35 @@ describe('Mes appels : liens à l’apparence d’un bouton', () => {
   });
 });
 
+// Relecture finale du 2026-12-01 (interface 7) : une fois l'appel clôturé, la carte n'offrait plus que « Voir » ; le
+// financeur devait passer par « Candidatures reçues », qui mélange tous ses appels, pour instruire les dossiers reçus
+describe('Mes appels : appel clôturé', () => {
+  afterEach(cleanup);
+
+  it('le lien « Candidatures » reste offert, sans « Clôturer » ni « Modifier »', async () => {
+    service.getFinanceurAaps.mockResolvedValue([
+      {
+        id: 'a2',
+        title: 'Appel clôturé',
+        description: 'Description',
+        status: 'closed',
+        deadline: null,
+        views: 0,
+        territoriesEligible: [],
+        sectorsTargeted: [],
+      },
+    ]);
+    render(
+      <MemoryRouter>
+        <MyAapPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('link', { name: 'Candidatures' })).toHaveAttribute('href', '/aap/a2/candidatures');
+    expect(screen.queryByRole('button', { name: 'Clôturer' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Modifier' })).toBeNull();
+  });
+});
+
 // Note du 2026-11-29, application, constat 13 : le badge se fondait sur le seul statut de publication ; un appel publié
 // en attente de validation s'affichait « Publié », un appel rejeté « archived »
 describe('Mes appels : état affiché à l’auteur', () => {
