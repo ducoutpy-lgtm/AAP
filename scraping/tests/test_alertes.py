@@ -481,3 +481,14 @@ def test_courriel_vide_envoye_lors_du_passage_hebdomadaire(monkeypatch):
     envoyes.clear()
     lignes = a.envoyer_aux_candidats(candidats, fiches, DEPUIS, "u", False, envoyer_vides=False)
     assert envoyes == ["normandie@x.fr"] and any("bretagne@x.fr" in ligne and "pas de courriel vide" in ligne for ligne in lignes)
+
+
+def test_le_bilan_annonce_le_nombre_de_textes_de_la_veille():
+    """Relecture critique du 2026-12-01 (securite 13) : le bilan du lundi annonçait « 40 au plus par veille » alors que la
+    veille traite 20 textes depuis la décision 5a du 2026-11-27. Le nombre vient de veille_payante.TEXTES_PAR_VEILLE."""
+    import veille_payante
+
+    _, texte = a.courriel_admin({"date": "2026-11-30", "sources": 1, "erreurs": 0, "vus": 1, "nouveaux": 1, "disparus": 0},
+                                {"nouvelles": 1, "nouvelles_validees": 0, "a_controler": 1, "publiees": 1}, "https://x")
+    assert f"({veille_payante.TEXTES_PAR_VEILLE} au plus par veille)" in texte
+    assert "40 au plus" not in texte

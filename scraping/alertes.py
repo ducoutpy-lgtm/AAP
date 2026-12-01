@@ -57,6 +57,10 @@ def resume_veille(texte: str) -> dict:
 
 def courriel_admin(veille: dict, base: dict, url: str) -> tuple[str, str]:
     """(sujet, texte) du bilan hebdomadaire de l'administrateur."""
+    # Nombre de textes lu dans la veille elle-même : écrit en dur, il annonçait encore 40 textes après le passage à 20
+    # (décision 5a du 2026-11-27 ; relecture critique du 2026-12-01, securite 13). Import ici : seul le bilan en a besoin
+    from veille_payante import TEXTES_PAR_VEILLE
+
     sujet = f"AAP Santé : veille du {veille.get('date') or datetime.now().strftime('%Y-%m-%d')}, {base['a_controler']} fiches à contrôler"
     lignes = [
         "Bonjour Monsieur DUCOUT,", "",
@@ -67,7 +71,8 @@ def courriel_admin(veille: dict, base: dict, url: str) -> tuple[str, str]:
         f"- Fiches à contrôler (proposées ou à corriger) : {base['a_controler']}",
         f"- Fiches publiées et visibles des candidats : {base['publiees']}", "",
         f"Contrôler les fiches : {url}/admin/aaps?validation=proposee", "",
-        "Les textes nouveaux sont extraits par le modèle local (40 au plus par veille) ; leurs fiches arrivent « à valider ».", "",
+        f"Les textes nouveaux sont extraits par le modèle local ({TEXTES_PAR_VEILLE} au plus par veille) ; leurs fiches "
+        "arrivent « à valider ».", "",
         "AAP Santé, veille automatique.",
     ]
     return sujet, "\n".join(lignes)
