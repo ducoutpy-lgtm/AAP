@@ -121,7 +121,7 @@ describe('tableau de bord de l’administrateur', () => {
     expect(screen.getByText('1 candidats (établissements) • 1 financeurs')).toBeInTheDocument();
     expect(screen.getByText('Appels publiés').nextElementSibling).toHaveTextContent('1');
     expect(screen.getByText('4 fiches en tout • 1 candidatures reçues')).toBeInTheDocument();
-    // La fiche archivée ne compte pas parmi les fiches à contrôler
+    // La fiche archivée « à corriger » ne compte pas parmi les fiches à contrôler (seules les « Proposée »)
     expect(screen.getByText('Fiches à contrôler').nextElementSibling).toHaveTextContent('1');
     expect(screen.getByRole('button', { name: 'Contrôler les fiches' })).toBeEnabled();
     expect(screen.getByText('Abonnements actifs').nextElementSibling).toHaveTextContent('1');
@@ -159,7 +159,7 @@ describe('tableau de bord de l’administrateur', () => {
   // faut la somme (Stripe non branché, collection vide aujourd'hui).
   it('compteurs par agrégat : aucune collection lue en entier, sauf les paiements réussis', async () => {
     etat.donnees.aap.push(
-      // Fiche « à corriger » non archivée et fiche validée : seule la première est à contrôler
+      // Fiche « à corriger » non archivée et fiche validée : aucune n'est dans la liste « Proposée » de la carte
       {
         title: 'Appel à corriger',
         status: 'published',
@@ -174,11 +174,39 @@ describe('tableau de bord de l’administrateur', () => {
     expect(screen.getByText('1 candidats (établissements) • 1 financeurs')).toBeInTheDocument();
     expect(screen.getByText('Appels publiés').nextElementSibling).toHaveTextContent('3');
     expect(screen.getByText('6 fiches en tout • 1 candidatures reçues')).toBeInTheDocument();
-    expect(screen.getByText('Fiches à contrôler').nextElementSibling).toHaveTextContent('2');
+    expect(screen.getByText('Fiches à contrôler').nextElementSibling).toHaveTextContent('1');
     expect(screen.getByText('Abonnements actifs').nextElementSibling).toHaveTextContent('1');
     expect(screen.getByText("1 en période d'essai")).toBeInTheDocument();
     expect(etat.sansLimite).toEqual(['payments']);
     expect(etat.comptages).toBeGreaterThan(0);
+  });
+
+  // Relecture finale du 2026-12-01 (interface 6) : la carte additionnait les fiches « Proposée » et « À corriger » non
+  // archivées, mais son bouton ouvre /admin/aaps?validation=proposee, qui ne liste que les « Proposée » (archivées
+  // comprises) ; avec 0 proposée et des fiches à corriger, la carte annonçait un nombre et ouvrait une liste vide
+  it('le nombre de la carte est celui de la liste ouverte par son bouton', async () => {
+    etat.donnees.aap = [
+      { title: 'À corriger 1', status: 'published', validation: { statut: 'a_corriger' }, createdAt: le('2026-11-10') },
+      { title: 'À corriger 2', status: 'draft', validation: { statut: 'a_corriger' }, createdAt: le('2026-11-11') },
+    ];
+    ouvrir();
+    await screen.findByRole('heading', { name: 'Tableau de bord Administrateur' });
+    expect(screen.getByText('Fiches à contrôler').nextElementSibling).toHaveTextContent('0');
+    expect(screen.getByRole('button', { name: 'Contrôler les fiches' })).toBeDisabled();
+    cleanup();
+    etat.donnees.aap.push(
+      { title: 'Proposée', status: 'draft', validation: { statut: 'proposee' }, createdAt: le('2026-11-12') },
+      {
+        title: 'Proposée archivée',
+        status: 'archived',
+        validation: { statut: 'proposee' },
+        createdAt: le('2026-11-13'),
+      },
+    );
+    ouvrir();
+    await screen.findByRole('heading', { name: 'Tableau de bord Administrateur' });
+    // Même ensemble que filtrerAaps avec { validation: 'proposee' } : les deux fiches « Proposée »
+    expect(screen.getByText('Fiches à contrôler').nextElementSibling).toHaveTextContent('2');
   });
 
   it('lecture en échec : un message d’erreur, ni compteurs à zéro ni chargement sans fin ; « Réessayer » relit', async () => {

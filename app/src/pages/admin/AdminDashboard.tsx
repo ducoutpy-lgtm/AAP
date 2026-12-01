@@ -77,8 +77,9 @@ export default function AdminDashboard() {
       // comptes, toutes les fiches (un millier) et toutes les candidatures pour les compter. Un comptage est facturé une
       // lecture par tranche de 1 000 documents. Filtres d'égalité seulement (« == », « in ») : Firestore les sert en
       // fusionnant ses index simples, comme la requête des recommandations (statut et validation) ; aucun index composé
-      // ajouté. Fiches à contrôler : proposées ou à corriger, moins les archivées.
-      const aControlerStatuts = ['proposee', 'a_corriger'];
+      // ajouté. Fiches à contrôler : les « Proposée », archivées comprises, soit exactement la liste ouverte par le bouton
+      // de la carte (/admin/aaps?validation=proposee) ; relecture finale du 2026-12-01 (interface 6) : la carte comptait
+      // aussi les « À corriger », que cette liste ne montre pas.
       const [
         totalUsers,
         totalPorteurs,
@@ -87,8 +88,7 @@ export default function AdminDashboard() {
         trialUsers,
         totalAap,
         aapPublies,
-        proposeesOuACorriger,
-        dontArchivees,
+        aControler,
         totalApplications,
       ] = await Promise.all([
         compter('users'),
@@ -98,11 +98,9 @@ export default function AdminDashboard() {
         compter('users', where('subscriptionStatus', '==', 'trial')),
         compter('aap'),
         compter('aap', where('status', '==', 'published')),
-        compter('aap', where('validation.statut', 'in', aControlerStatuts)),
-        compter('aap', where('status', '==', 'archived'), where('validation.statut', 'in', aControlerStatuts)),
+        compter('aap', where('validation.statut', '==', 'proposee')),
         compter('applications'),
       ]);
-      const aControler = proposeesOuACorriger - dontArchivees;
 
       // Load payments for revenue calculation
       const paymentsSnapshot = await getDocs(query(collection(db, 'payments'), where('status', '==', 'succeeded')));
@@ -315,8 +313,8 @@ export default function AdminDashboard() {
               <p className="text-sm text-gray-600 mb-1">Fiches à contrôler</p>
               <p className="text-3xl font-bold text-gray-900">{stats.aControler}</p>
               <p className="text-xs text-gray-500 mt-1">
-                Proposées par la veille ou à corriger ; elles ne sont pas visibles des candidats tant qu'elles ne sont
-                pas validées
+                Fiches « Proposée », non relues ; elles ne sont pas visibles des candidats tant qu'elles ne sont pas
+                validées. Les fiches à corriger se trouvent par le filtre « À corriger » de la liste.
               </p>
             </div>
             <Button onClick={() => navigate('/admin/aaps?validation=proposee')} disabled={stats.aControler === 0}>
