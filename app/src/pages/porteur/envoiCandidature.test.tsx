@@ -135,6 +135,17 @@ describe('envoi d’une candidature', () => {
     });
   });
 
+  // Relecture finale du 2026-12-01 (interface 10) : champ de fichier en « hidden » (display: none), hors de l'ordre
+  // de tabulation : aucune pièce ne pouvait être jointe au clavier
+  it('« Cliquez pour joindre vos fichiers » : champ de fichier atteignable au clavier, masqué à la vue seulement', async () => {
+    ouvrir();
+    await allerAuxPieces();
+    const champ = screen.getByLabelText('Cliquez pour joindre vos fichiers (PDF, Word, Excel)');
+    expect(champ).toHaveAttribute('type', 'file');
+    expect(champ).not.toHaveClass('hidden');
+    expect(champ).toHaveClass('sr-only');
+  });
+
   it('pièce jointe : déposée dans le dossier du compte, son adresse écrite dans la candidature', async () => {
     ouvrir();
     fireEvent.click(await allerAuxPieces([dossier()]));

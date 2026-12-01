@@ -293,15 +293,17 @@ export default function ApplicationFormPage() {
                   Votre dossier de candidature au format PDF (20 Mo au plus) est lu par l'application ; vous relisez et
                   corrigez ensuite. Il sera joint à l'étape Pièces.
                 </p>
+                {/* Relecture finale du 2026-12-01 (interface 10) : champ masqué à la vue seulement (sr-only), pas
+                    « hidden » (display: none, hors de l'ordre de tabulation) ; le focus se voit sur l'étiquette */}
                 <label
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer ${lecture ? 'bg-gray-200 text-gray-600' : 'bg-primary-600 hover:bg-primary-700 text-white'}`}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 ${lecture ? 'bg-gray-200 text-gray-600' : 'bg-primary-600 hover:bg-primary-700 text-white'}`}
                 >
                   <Upload className="h-4 w-4" />
                   {lecture ? 'Lecture du dossier en cours...' : 'Déposer mon dossier PDF pour pré-remplir'}
                   <input
                     type="file"
                     accept=".pdf,application/pdf"
-                    className="hidden"
+                    className="sr-only"
                     onChange={preremplir}
                     disabled={lecture}
                   />
@@ -409,13 +411,14 @@ export default function ApplicationFormPage() {
                   </ul>
                 </div>
               )}
-              <label className="block border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:border-primary-400">
+              {/* Champ masqué à la vue seulement, atteignable au clavier (relecture finale du 2026-12-01, interface 10) */}
+              <label className="block border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:border-primary-400 focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500">
                 <Upload className="h-10 w-10 text-gray-400 mx-auto mb-2" />
                 <span className="text-sm text-gray-700">Cliquez pour joindre vos fichiers (PDF, Word, Excel)</span>
                 <input
                   type="file"
                   multiple
-                  className="hidden"
+                  className="sr-only"
                   onChange={ajouterFichiers}
                   accept=".pdf,.doc,.docx,.xls,.xlsx,.odt,.ods"
                 />

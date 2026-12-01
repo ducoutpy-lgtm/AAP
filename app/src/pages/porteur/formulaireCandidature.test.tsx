@@ -100,6 +100,17 @@ describe('formulaire de candidature : champs nommés', () => {
     expect(screen.getByLabelText(/Titre du projet/).tagName).toBe('INPUT');
     expect(screen.getByLabelText(/Résumé du projet/).tagName).toBe('TEXTAREA');
   });
+
+  // Relecture finale du 2026-12-01 (interface 10) : le champ de fichier portait « hidden » (display: none), hors de
+  // l'ordre de tabulation ; son étiquette n'est pas focalisable : dépôt impossible au clavier
+  it('« Déposer mon dossier PDF pour pré-remplir » : champ de fichier atteignable au clavier, masqué à la vue seulement', async () => {
+    ouvrir();
+    await screen.findByRole('heading', { name: 'Candidater : Prévention des chutes' });
+    const champ = screen.getByLabelText('Déposer mon dossier PDF pour pré-remplir');
+    expect(champ).toHaveAttribute('type', 'file');
+    expect(champ).not.toHaveClass('hidden');
+    expect(champ).toHaveClass('sr-only');
+  });
 });
 
 // Bandeau d'erreur annoncé (point 13 de la note du 2026-11-29) : le refus d'une étape incomplète s'affichait sans
