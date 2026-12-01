@@ -276,11 +276,16 @@ def cloture_changee_a_la_source(doc: dict, existant: dict | None) -> bool:
     """Fiche publiée et validée par un modèle (ni par Monsieur DUCOUT, ni corrigée dans l'application depuis le dernier
     import), dont la clôture lue à la source et celle en base sont connues et diffèrent d'un jour au moins : une fiche
     validée gardait une date fausse, ses champs métier étant gelés (relecture critique du 2026-12-01, donnees-rgpd 2 a ;
-    fonction pure)."""
+    fonction pure). Le texte lu doit avoir été collecté après celui de la base (jour de collecte postérieur ; base sans
+    date de collecte comptée plus ancienne) : une autre lecture du même texte n'est pas un changement à la source
+    (relecture adverse du 2026-12-01, problème 5)."""
     e = existant or {}
     v = e.get("validation") or {}
     if (e.get("status") != "published" or v.get("statut") != "validee" or v.get("par") == RELECTEUR
             or (doc.get("validation") or {}).get("par") == RELECTEUR or modifiee_dans_l_application(e)):
+        return False
+    collecte = lambda d: str((d.get("scrapeMetadata") or {}).get("collecteLe") or "")[:10]  # noqa: E731
+    if collecte(doc) <= collecte(e):
         return False
     avant, apres = e.get("deadline"), doc.get("deadline")
     return isinstance(avant, datetime) and isinstance(apres, datetime) and avant.date() != apres.date()

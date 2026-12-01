@@ -902,9 +902,13 @@ def test_une_cloture_changee_a_la_source_renvoie_une_fiche_validee_par_un_modele
     valeurs en base ne sont pas réécrites, car une correction faite à la main avant ce jour n'a pas laissé de trace."""
     cloture_base = datetime(2027, 6, 30, tzinfo=timezone.utc)
     modele = {"statut": "validee", "par": "claude-haiku-5-5", "date": "2026-11-20", "commentaire": ""}
-    ident, doc = document(titre="THCS – Appel transnational conjoint 2027", date_cloture="2027-01-21")
+    # Texte collecté de nouveau le 2026-11-30, la fiche en base venant de la collecte du 2026-10-21
+    ident, doc = document(titre="THCS – Appel transnational conjoint 2027", date_cloture="2027-01-21",
+                          scrape_metadata={"moteur": "connecteur", "modele": "claude-sonnet-4-6",
+                                           "collecte_le": "2026-11-30T06:00:00"})
     col = FauxCollection({ident: {"status": "published", "title": "Pré-annonce : THCS – Appel transnational conjoint 2027",
-                                  "deadline": cloture_base, "validation": dict(modele)}})
+                                  "deadline": cloture_base, "validation": dict(modele),
+                                  "scrapeMetadata": {"collecteLe": "2026-10-21T06:00:00"}}})
     imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
     stocke = col.magasin[ident]
     assert stocke["validation"]["statut"] == "a_corriger" and stocke["validation"]["par"] != imp.RELECTEUR
@@ -974,3 +978,26 @@ def test_la_fusion_garde_la_version_collectee_le_plus_recemment():
     # Date de collecte inconnue d'un côté : règle d'avant (connecteur ou API plutôt que modèle local)
     sans_date = {"title": "A -", "scrapeMetadata": {"moteur": "ollama", "collecteLe": ""}}
     assert imp.fusionner([("id1", sans_date), ("id1", api)])["id1"] is api
+
+
+def test_une_autre_lecture_du_meme_texte_ne_renvoie_pas_une_fiche_validee_a_corriger():
+    """Relecture adverse du 2026-12-01 (lot import-python, problème 5) : scraped-c67f13f47d37af8b, validée par Haiku avec
+    une clôture au 2026-10-16, et lue par qwen dans le même texte (collecté le 2026-10-13) avec le 2026-12-31. Le renvoi
+    « à corriger » partait sans changement à la source, sur la foi du modèle le moins juste. Il n'a lieu que si le texte lu
+    a été collecté après celui de la fiche en base."""
+    modele = {"statut": "validee", "par": "claude-haiku-5-5", "date": "2026-10-16", "commentaire": ""}
+    base = {"status": "published", "title": "Contrat d'Allocation d'Études - Campagne 2026",
+            "deadline": datetime(2026, 10, 16, tzinfo=timezone.utc), "validation": dict(modele),
+            "scrapeMetadata": {"collecteLe": "2026-10-13T07:30:00"}}
+    meta = {"moteur": "ollama", "modele": "qwen3:8b", "collecte_le": "2026-10-13T07:30:00"}
+    ident, doc = document(titre="Contrat d'Allocation d'Études - Campagne 2026", date_cloture="2026-12-31",
+                          scrape_metadata=meta)
+    col = FauxCollection({ident: dict(base)})
+    imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
+    assert col.magasin[ident]["validation"]["statut"] == "validee"
+    # Texte collecté de nouveau, après celui de la base : la clôture a changé à la source, renvoi « à corriger »
+    ident, doc = document(titre="Contrat d'Allocation d'Études - Campagne 2026", date_cloture="2026-12-31",
+                          scrape_metadata={**meta, "collecte_le": "2026-11-30T07:30:00"})
+    col = FauxCollection({ident: dict(base)})
+    imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
+    assert col.magasin[ident]["validation"]["statut"] == "a_corriger"
