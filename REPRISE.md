@@ -498,6 +498,14 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   appels visibles (`bdb07f1`). Arrêt pour la nuit, quota environ 52 %. 29 commits locaux à pousser dans le bouton de
   lundi 20 h, après l'intégration continue. Un agent a lancé par erreur toute la suite Vitest (2 fichiers sur 105 en
   échec, très probablement les tests de règles sans émulateur : à confirmer lundi).
+- 2026-12-01, 11 h 45 (plan de la séance de pilotage, « Oui, sans Cowork » de Monsieur DUCOUT : 35 % de quota avant
+  16 h pour cinq séances, part d'AAP environ 7 points ; aucune question avant 15 h, une seule demande d'accord entre
+  15 h et 15 h 30 si tout est vert (poussée, `dbfabc4` compris, et mise en ligne), clôture de 15 h 30 à 15 h 55).
+  ÉTAT À 11 h 45 : global 66 %, sur secteur (PowerOnline vrai, DischargeRate 0), émulateurs arrêtés.
+  Lancés : 1. les 6 qualifications en délai dépassé, modèle local (journal scraping/logs/qualification_2026-12-01.log,
+  processus 18284 et 40280, arrêt automatique sur batterie) ; 2. relecture critique finale par workflow
+  (`wf_e4ccaae8-770`) : trois domaines (sécurité et règles, données et RGPD, interface), deux angles chacun puis un
+  vérificateur adverse, trois agents au plus en même temps, lecture seule. Ensuite : corrections test d'abord.
 - 2026-11-30, 10 h 40 (plan de finalisation de la séance de pilotage, « Oui, relance » de Monsieur DUCOUT ; plafond
   environ 9 points de quota, global 59 % au départ, 61 % à 10 h 40 ; au-delà de 94 % seulement bouton et clôture) :
   ordre : 1. qualification des 39 fiches (modèle local, sur secteur contrôlé par root\wmi BatteryStatus : PowerOnline
