@@ -2,7 +2,8 @@
 
 Le journal (collection `journal`) n'est lisible que par l'administrateur : un compte qui se supprime ne peut pas y
 retirer lui-même son identifiant. Ce script remplace par « compte-supprime » le `userId` des lignes dont le compte
-n'existe plus dans `users`. Essai à blanc par défaut ; --reel écrit après sauvegarde.
+n'existe plus dans `users`. Essai à blanc par défaut ; --reel écrit après sauvegarde des identifiants des lignes
+touchées, sans l'identifiant d'origine du compte.
 
     python scripts/anonymiser_journal.py
     python scripts/anonymiser_journal.py --reel
@@ -46,8 +47,9 @@ def main() -> int:
         return 0
     sauvegarde = ICI / "sauvegardes" / f"journal_anonymise_{datetime.now():%Y-%m-%d_%H%M}.json"
     sauvegarde.parent.mkdir(exist_ok=True)
-    par_id = dict(lignes)
-    sauvegarde.write_text(json.dumps({i: par_id[i].get("userId") for i in a_faire}, ensure_ascii=False), encoding="utf-8")
+    # Identifiants des lignes seulement : la table « ligne -> userId d'origine » rendait l'anonymisation réversible
+    # (relecture critique du 2026-12-01, donnees-rgpd 10)
+    sauvegarde.write_text(json.dumps(a_faire, ensure_ascii=False), encoding="utf-8")
     for n in range(0, len(a_faire), 400):
         lot = db.batch()
         for i in a_faire[n:n + 400]:
