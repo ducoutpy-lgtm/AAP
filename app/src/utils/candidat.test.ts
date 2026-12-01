@@ -1,6 +1,12 @@
 // Tests du parcours candidat (changement parcours-candidat-jour-1, tâche 1.1).
 import { describe, expect, it } from 'vitest';
-import { candidatureSurSiteOfficiel, suiviCandidatureExterne, candidatureOuverte, ficheConsultable } from './candidat';
+import {
+  candidatureSurSiteOfficiel,
+  suiviCandidatureExterne,
+  candidatureOuverte,
+  ficheConsultable,
+  retourVisibleDuCandidat,
+} from './candidat';
 
 describe('suiviCandidatureExterne (suivi-candidature-externe)', () => {
   it('note une candidature déposée sur le site officiel, sans prétendre la transmettre', () => {
@@ -138,6 +144,18 @@ describe('colonnes des candidatures', () => {
     expect(r.envoyee).toHaveLength(2);
     expect(r.acceptee).toHaveLength(1);
     expect(r.refusee).toHaveLength(0);
+  });
+});
+
+// Relecture du lot « application » du 2026-12-01, problème 1 : le retour du financeur était montré au candidat dès
+// « Mettre en examen » ou « Pré-sélectionner », quand le financeur prend encore des notes ; seulement après une décision
+describe('retourVisibleDuCandidat', () => {
+  it('décision du financeur (acceptée, refusée, complément demandé) : retour montré ; sinon non', () => {
+    expect(retourVisibleDuCandidat('accepted')).toBe(true);
+    expect(retourVisibleDuCandidat('rejected')).toBe(true);
+    expect(retourVisibleDuCandidat('pending_info')).toBe(true);
+    for (const statut of ['draft', 'submitted', 'under_review', 'shortlisted', 'inconnu', undefined])
+      expect(retourVisibleDuCandidat(statut)).toBe(false);
   });
 });
 

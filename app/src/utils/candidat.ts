@@ -141,6 +141,13 @@ export const LIBELLES_STATUT_CANDIDATURE: Record<ApplicationStatus, string> = {
   rejected: 'Refusée',
 };
 
+// Retour du financeur montré au candidat (relecture du lot « application » du 2026-12-01, problème 1) : seulement après
+// une décision (acceptée, refusée, complément demandé). « En cours d'examen » et « Présélectionnée » sont des étapes
+// où le financeur prend encore des notes. Ce n'est qu'un affichage : le candidat lit tout le document (règles, export).
+export function retourVisibleDuCandidat(status: string | undefined): boolean {
+  return status === 'accepted' || status === 'rejected' || status === 'pending_info';
+}
+
 export function colonneDe(status: string): ColonneCandidature {
   switch (status) {
     case 'submitted':

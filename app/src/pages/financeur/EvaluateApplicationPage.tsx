@@ -394,10 +394,11 @@ export default function EvaluateApplicationPage() {
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 placeholder="Votre évaluation détaillée de la candidature..."
               />
-              {/* Relecture finale du 2026-12-01 (interface 1) : le candidat lit ce texte sous « Retour du financeur » */}
+              {/* Relecture finale du 2026-12-01 (interface 1, second tour) : les règles donnent au candidat la
+                  candidature entière, ce champ compris, quel que soit le statut (export de ses données, kit Firebase) ;
+                  aucune promesse de brouillon interne */}
               <p id="commentaires-evaluation-aide" className="mt-1 text-sm text-gray-600">
-                Visible du candidat dès que vous changez le statut de la candidature (bloc « Décision ») ; tant
-                qu'aucune décision n'est prise, le brouillon reste interne.
+                Le candidat peut lire ce texte, notamment par l'export de ses données : n'y écrivez rien d'interne.
               </p>
             </div>
 

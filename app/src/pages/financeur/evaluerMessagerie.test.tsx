@@ -160,12 +160,14 @@ describe('évaluation : champs nommés', () => {
     expect(screen.getByRole('textbox', { name: 'Commentaires et feedback' }).tagName).toBe('TEXTAREA');
   });
 
-  // Relecture finale du 2026-12-01 (interface 1) : rien n'avertissait le financeur que ce champ est lu par le candidat
-  it('les commentaires disent qu’ils sont visibles du candidat après la décision', async () => {
+  // Relecture finale du 2026-12-01 (interface 1, second tour) : l'aide promettait « le brouillon reste interne », alors
+  // que le candidat lit la candidature entière (règles), notamment par l'export de ses données
+  it('les commentaires disent que le candidat peut les lire, sans promettre un brouillon interne', async () => {
     ouvrir({});
     await screen.findByText('Ateliers équilibre');
-    expect(screen.getByRole('textbox', { name: 'Commentaires et feedback' })).toHaveAccessibleDescription(
-      /Visible du candidat/,
+    const champ = screen.getByRole('textbox', { name: 'Commentaires et feedback' });
+    expect(champ).toHaveAccessibleDescription(
+      "Le candidat peut lire ce texte, notamment par l'export de ses données : n'y écrivez rien d'interne.",
     );
   });
 });
