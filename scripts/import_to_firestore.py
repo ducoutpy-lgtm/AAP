@@ -248,6 +248,25 @@ def verifier_fiche(item: dict, origine: str) -> None:
         raise ChampInconnu(f"champ inconnu « {inconnus[0]} » dans une fiche de {origine} : hors du schema AapNormalized")
 
 
+# Marque posée par l'import dans scrapeMetadata sur une fiche modifiée dans l'application depuis son dernier import : la
+# fusion (merge=True) la garde aux imports suivants, alors que chaque import remet updatedAt et importedAt à la même heure
+# (relecture critique du 2026-12-01, securite 5 et donnees-rgpd 2)
+MARQUE_MODIFIEE = "modifieeDansLApplicationLe"
+
+
+def modifiee_dans_l_application(existant: dict | None) -> bool:
+    """La fiche a-t-elle été corrigée dans l'application depuis son dernier import ? Le formulaire « Modifier »
+    (aapService.updateAap) n'écrit que les champs du formulaire et updatedAt, sans toucher validation ; l'import écrit
+    updatedAt et scrapeMetadata.importedAt à la même heure ; la modération de /admin/aaps n'écrit pas updatedAt
+    (fonction pure)."""
+    e = existant or {}
+    meta = e.get("scrapeMetadata") or {}
+    if meta.get(MARQUE_MODIFIEE):
+        return True
+    modifie, importe = e.get("updatedAt"), meta.get("importedAt")
+    return isinstance(modifie, datetime) and isinstance(importe, datetime) and modifie > importe
+
+
 def document_a_envoyer(doc: dict, existe: bool, existant: dict | None = None) -> dict:
     """Ce que l'import ecrit : tout a la creation ; sur un document existant, jamais les champs humains,
     ni les champs metier si la fiche est validee (fonction pure).
@@ -267,7 +286,10 @@ def document_a_envoyer(doc: dict, existe: bool, existant: dict | None = None) ->
     # Fiche validée dans ce calcul, ou déjà validée en base : avec --a-valider le statut recalculé est « proposee », et
     # lire ce seul statut laissait réécrire les corrections faites dans l'application (corrections-chaine-du-lundi 1.2)
     valide_en_base = ((existant or {}).get("validation") or {}).get("statut") == "validee"
-    if doc.get("validation", {}).get("statut") == "validee" or valide_en_base:
+    # Fiche corrigée à la main sans être validée (« Proposée », « à corriger ») : ses champs métier étaient réécrits par
+    # la valeur du modèle à l'import suivant (relecture critique du 2026-12-01, securite 5 et donnees-rgpd 2)
+    modifiee = modifiee_dans_l_application(existant)
+    if doc.get("validation", {}).get("statut") == "validee" or valide_en_base or modifiee:
         proteges |= set(CHAMPS_METIER)
         # La qualification (jour 2 du plan MVP) complete une fiche validee sans la contredire : elle passe toujours,
         # sauf quand une qualification a ete ecrite a la main dans l'application (par = Monsieur DUCOUT)
@@ -280,7 +302,12 @@ def document_a_envoyer(doc: dict, existe: bool, existant: dict | None = None) ->
     if (((existant or {}).get("validation") or {}).get("par") == RELECTEUR
             and str(doc.get("financeurName") or "").startswith(financeurs.FINANCEUR_A_PRECISER)):
         proteges |= {"financeurName"}
-    return {k: v for k, v in doc.items() if k not in proteges}
+    envoye = {k: v for k, v in doc.items() if k not in proteges}
+    if modifiee and "scrapeMetadata" in envoye:
+        meta = ((existant or {}).get("scrapeMetadata") or {})
+        envoye["scrapeMetadata"] = {**envoye["scrapeMetadata"],
+                                    MARQUE_MODIFIEE: meta.get(MARQUE_MODIFIEE) or (existant or {}).get("updatedAt")}
+    return envoye
 
 
 def sans_date_en_attente(doc: dict, today: date) -> dict:
@@ -476,14 +503,23 @@ def retirer_champs_internes(doc: dict) -> None:
         entree.pop("_storagePath", None)
 
 
-def ecrire_documents(col, nouveau_batch, mapped: list[tuple[str, dict]], now: datetime, bucket=None) -> dict:
+def ecrire_documents(col, nouveau_batch, mapped: list[tuple[str, dict]], now: datetime, bucket=None,
+                     sauvegarde: Path | None = None) -> dict:
     """Ecrit les documents par lots de 400 (limite Firestore : 500 operations). Retourne les compteurs.
 
     col : la collection Firestore (ou son faux en memoire dans les tests) ; nouveau_batch : fabrique de lots
     (db.batch). Regles : creation complete ; sur un document existant, jamais les champs humains (status,
-    publishedAt, validation) ni, si la fiche est validee, les champs metier.
+    publishedAt, validation) ni, si la fiche est validee ou modifiee dans l'application, les champs metier.
+    sauvegarde : fichier ou les documents existants sont ecrits avant toute ecriture.
     """
     compteurs = {"crees": 0, "mis_a_jour": 0, "envoyes": 0, "presents": 0}
+    # Documents existants lus d'abord (une lecture chacun, comme avant) et sauvegardés avant toute écriture, comme le fait
+    # trier_file.py (relecture critique du 2026-12-01, securite 5 : une fiche réécrite par l'import l'était sans trace)
+    instantanes = {sig: col.document(sig).get() for sig, _ in mapped}
+    if sauvegarde is not None:
+        sauvegarde.parent.mkdir(parents=True, exist_ok=True)
+        sauvegarde.write_text(json.dumps({sig: s.to_dict() for sig, s in instantanes.items() if s.exists},
+                                         ensure_ascii=False, default=str), encoding="utf-8")
     batch, pending = nouveau_batch(), 0
     for sig, doc in mapped:
         if bucket is not None:
@@ -493,7 +529,7 @@ def ecrire_documents(col, nouveau_batch, mapped: list[tuple[str, dict]], now: da
         else:
             retirer_champs_internes(doc)
         ref = col.document(sig)  # sig = identifiant stable derive de l'adresse
-        snap = ref.get()
+        snap = instantanes[sig]
         if snap.exists:
             compteurs["mis_a_jour"] += 1
             existant = snap.to_dict()
@@ -791,9 +827,11 @@ def main() -> int:
             print("Rien n'a ete ecrit. Rattacher un compte de facturation au projet, ou relancer sans --vers-storage.", file=sys.stderr)
             return 1
 
-    c = ecrire_documents(col, db.batch, mapped, now, bucket)
+    sauvegarde = ROOT / "scripts" / "sauvegardes" / f"import_{now:%Y-%m-%d_%H%M%S}.json"
+    c = ecrire_documents(col, db.batch, mapped, now, bucket, sauvegarde=sauvegarde)
     print(f"Termine : {c['crees']} crees, {c['mis_a_jour']} mis a jour, collection 'aap'. "
-          f"Pieces jointes : {c['envoyes']} envoyees dans Storage, {c['presents']} deja presentes.")
+          f"Pieces jointes : {c['envoyes']} envoyees dans Storage, {c['presents']} deja presentes. "
+          f"Documents existants sauvegardes avant l'ecriture : {sauvegarde}")
     return 0
 
 

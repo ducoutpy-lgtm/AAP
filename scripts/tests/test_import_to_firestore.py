@@ -833,3 +833,48 @@ def test_appel_clos_selon_l_api_jamais_publie_depuis_la_version_locale_sans_date
     assert imp.main() == 0
     sortie = capsys.readouterr().out
     assert "a importer : 0 " in sortie and "'expire': 1" in sortie
+
+
+def test_une_correction_de_l_administrateur_survit_aux_imports_suivants():
+    """Relecture critique du 2026-12-01 (securite 5, donnees-rgpd 2 b) : Monsieur DUCOUT corrige avec « Modifier » une
+    fiche encore « Proposée » ; le formulaire (aapService.updateAap) ne réécrit que les champs du formulaire et updatedAt,
+    sans toucher validation. L'import suivant réécrivait titre, clôture et territoires avec la valeur du modèle. Une fiche
+    modifiée depuis son dernier import (updatedAt postérieur à scrapeMetadata.importedAt) garde ses champs métier, à cet
+    import et aux suivants."""
+    importe_le = datetime(2026, 11, 23, 8, 0, tzinfo=timezone.utc)
+    corrige_le = datetime(2026, 11, 24, 15, 0, tzinfo=timezone.utc)
+    ident, doc = document()
+    col = FauxCollection({ident: {"status": "draft", "title": "Titre corrigé", "deadline": "D-corrigée",
+                                  "territoriesEligible": ["bretagne"], "updatedAt": corrige_le,
+                                  "validation": {"statut": "proposee", "par": "qwen3:8b"},
+                                  "scrapeMetadata": {"source": "ars-test", "importedAt": importe_le}}})
+    imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT.replace(month=12, day=1))
+    stocke = col.magasin[ident]
+    assert stocke["title"] == "Titre corrigé" and stocke["deadline"] == "D-corrigée"
+    assert stocke["territoriesEligible"] == ["bretagne"]
+    # Import suivant : updatedAt et importedAt ont été remis à la même heure par l'import, la correction tient toujours
+    ident, doc = document()
+    imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT.replace(month=12, day=8))
+    assert col.magasin[ident]["title"] == "Titre corrigé"
+    # Fiche jamais modifiée dans l'application : la proposition du modèle est rafraîchie, comme avant
+    ident2, doc2 = document(url_source="https://ars.fr/autre-appel")
+    col.magasin[ident2] = {"status": "draft", "title": "Ancien titre", "updatedAt": importe_le,
+                           "validation": {"statut": "proposee", "par": "qwen3:8b"},
+                           "scrapeMetadata": {"source": "ars-test", "importedAt": importe_le}}
+    imp.ecrire_documents(col, FauxBatch, [(ident2, doc2)], MAINTENANT.replace(month=12, day=8))
+    assert col.magasin[ident2]["title"] == "Appel test"
+
+
+def test_l_import_sauvegarde_les_documents_existants_avant_d_ecrire(tmp_path):
+    """Relecture critique du 2026-12-01 (securite 5) : l'import réécrivait des documents sans sauvegarde préalable,
+    contrairement à trier_file.py. Les documents existants sont écrits dans un fichier avant toute écriture."""
+    import json
+
+    ident, doc = document()
+    col = FauxCollection({ident: {"status": "draft", "title": "Ancien titre", "validation": {"statut": "proposee"},
+                                  "deadline": datetime(2027, 6, 30, tzinfo=timezone.utc)}})
+    sauvegarde = tmp_path / "import.json"
+    imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT, sauvegarde=sauvegarde)
+    sauve = json.loads(sauvegarde.read_text(encoding="utf-8"))
+    assert sauve[ident]["title"] == "Ancien titre" and sauve[ident]["deadline"].startswith("2027-06-30")
+    assert col.magasin[ident]["title"] == "Appel test"
