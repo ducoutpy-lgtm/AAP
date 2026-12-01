@@ -40,7 +40,7 @@ export default function ProfilPage() {
   // Export RGPD (export-donnees-personnelles, 2026-11-16) : fichier JSON construit dans le navigateur
   const [exportEtat, setExportEtat] = useState<'' | 'en-cours' | 'echec'>('');
   // Suppression du compte (suppression-compte, question 25, 2026-11-19)
-  const [suppression, setSuppression] = useState<'' | 'en-cours' | 'reconnexion' | 'echec'>('');
+  const [suppression, setSuppression] = useState<'' | 'en-cours' | 'reconnexion' | 'suspendu' | 'echec'>('');
   // Confirmation dans la fenêtre de l'application (troisième passe du plan niveau A, point 12)
   const { confirmer, fenetre } = useFenetreConfirmation();
   const supprimerCompte = async () => {
@@ -81,8 +81,16 @@ export default function ProfilPage() {
     } catch (err) {
       console.error('Compte non supprimé :', err);
       // Connexion devenue trop ancienne pendant la confirmation : le service l'a revérifiée avant toute écriture
-      // (point 9 de la note du 2026-11-29), rien n'est effacé ; il suffit de se reconnecter
-      setSuppression((err as { code?: string })?.code === 'auth/requires-recent-login' ? 'reconnexion' : 'echec');
+      // (point 9 de la note du 2026-11-29), rien n'est effacé ; il suffit de se reconnecter. Financeur suspendu (second
+      // tour, relecture du lot « application », problème 5) : les règles refusent d'écrire sur ses appels
+      const code = (err as { code?: string })?.code;
+      setSuppression(
+        code === 'auth/requires-recent-login'
+          ? 'reconnexion'
+          : code === 'suppression-compte-suspendu'
+            ? 'suspendu'
+            : 'echec',
+      );
     }
   };
   const telechargerMesDonnees = async () => {
@@ -188,6 +196,12 @@ export default function ProfilPage() {
                 <p role="alert" className="text-amber-700 mt-2">
                   Par sécurité, la suppression demande une connexion récente : déconnectez-vous, reconnectez-vous, puis
                   recommencez dans les quatre minutes.
+                </p>
+              )}
+              {suppression === 'suspendu' && (
+                <p role="alert" className="text-error-600 mt-2">
+                  Compte suspendu : la suppression ne peut pas se faire depuis cette page. Écrivez au délégué à la
+                  protection des données ({EDITEUR.contact}) pour demander l'effacement de vos données.
                 </p>
               )}
               {suppression === 'echec' && (

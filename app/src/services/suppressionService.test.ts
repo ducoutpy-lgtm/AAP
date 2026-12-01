@@ -13,7 +13,17 @@ type Filtre = { champ: string; op: string; valeur: unknown };
 type Requete = { source: string; filtres: Filtre[] };
 type Fiche = { ref: string; donnees: Record<string, unknown> };
 
-const etat = vi.hoisted(() => ({ journal: [] as string[], requetes: [] as unknown[], lots: [] as string[][] }));
+const etat = vi.hoisted(() => ({
+  journal: [] as string[],
+  requetes: [] as unknown[],
+  lots: [] as string[][],
+  // Financeur suspendu : les règles refusent toute écriture sur ses appels (choix D22)
+  refusAppels: false,
+}));
+const refusDesRegles = (ref: string) =>
+  etat.refusAppels && ref.startsWith('aap/') && !ref.includes('/vues/')
+    ? Promise.reject(Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' }))
+    : null;
 const journal = etat.journal;
 
 // Documents en base, par collection (ou groupe de collections), avec les champs sur lesquels portent les filtres
@@ -83,10 +93,9 @@ vi.mock('firebase/firestore', () => ({
       docs: fiches.map((f) => ({ id: f.ref.split('/').pop(), ref: f.ref, data: () => f.donnees })),
     });
   },
-  deleteDoc: (ref: string) => (etat.journal.push(`effacé ${ref}`), Promise.resolve()),
-  updateDoc: (ref: string, donnees: Record<string, unknown>) => (
-    etat.journal.push(`modifié ${ref} ${JSON.stringify(donnees)}`), Promise.resolve()
-  ),
+  deleteDoc: (ref: string) => refusDesRegles(ref) ?? (etat.journal.push(`effacé ${ref}`), Promise.resolve()),
+  updateDoc: (ref: string, donnees: Record<string, unknown>) =>
+    refusDesRegles(ref) ?? (etat.journal.push(`modifié ${ref} ${JSON.stringify(donnees)}`), Promise.resolve()),
   Timestamp: { now: () => 'maintenant' },
   serverTimestamp: () => 'serveur',
   // Écriture groupée : ses lignes entrent au journal ensemble, à la validation, et sont notées comme un seul lot
@@ -228,6 +237,21 @@ describe('suppression du compte', () => {
         { champ: 'status', op: 'in', valeur: STATUTS_ENVOYES },
       ],
     });
+  });
+
+  // Second tour, relecture du lot « application » (problème 5) : les règles refusent à un financeur suspendu toute
+  // écriture sur ses appels ; la suppression échouait sur le message générique, sans dire pourquoi. Le refus est
+  // reconnu (code propre, que Mon profil traduit) et rien d'autre n'est effacé
+  it('financeur suspendu : refus des règles sur ses appels reconnu, rien d’autre effacé', async () => {
+    etat.refusAppels = true;
+    try {
+      await expect(supprimerMonCompte(compte(60) as never, 'financeur')).rejects.toMatchObject({
+        code: 'suppression-compte-suspendu',
+      });
+      expect(journal).toEqual([]);
+    } finally {
+      etat.refusAppels = false;
+    }
   });
 
   it('candidat : aucun appel lu ni touché', async () => {

@@ -156,6 +156,28 @@ describe('Mon profil : suppression du compte d’un financeur', () => {
     }
   });
 
+  // Second tour, relecture du lot « application » (problème 5) : un financeur suspendu ne peut plus clôturer ni supprimer
+  // ses appels ; la page affichait l'échec générique (« Reconnectez-vous et recommencez »), sans issue
+  it('financeur suspendu : la page dit la suspension et renvoie au délégué à la protection des données', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const roleInitial = etat.compte.userProfile.userType;
+    etat.compte.userProfile.userType = 'financeur';
+    vi.mocked(supprimerMonCompte).mockRejectedValueOnce(
+      Object.assign(new Error('Compte suspendu'), { code: 'suppression-compte-suspendu' }),
+    );
+    try {
+      ouvrir();
+      fireEvent.click(await screen.findByRole('button', { name: 'Supprimer mon compte' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Confirmer' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent(/Compte suspendu/);
+      expect(screen.getByRole('alert')).toHaveTextContent(/délégué à la protection des données/);
+      expect(screen.queryByText(/La suppression n'a pas abouti/)).toBeNull();
+    } finally {
+      etat.compte.userProfile.userType = roleInitial;
+      erreur.mockRestore();
+    }
+  });
+
   it('candidat : la confirmation ne parle pas d’appels', async () => {
     ouvrir();
     fireEvent.click(await screen.findByRole('button', { name: 'Supprimer mon compte' }));

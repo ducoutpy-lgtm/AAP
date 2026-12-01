@@ -55,8 +55,10 @@ export async function supprimerMonCompte(utilisateur: User, role: UserType): Pro
       code: 'auth/requires-recent-login',
     });
   }
-  // Appels du financeur traités avant tout effacement : un refus (compte suspendu, réseau) arrête la suppression sans
-  // avoir rien effacé. Clôture : seuls status et updatedAt changent, transition que les règles permettent à l'auteur
+  // Appels du financeur traités avant ses autres données : un refus arrête la suppression avant tout autre effacement.
+  // Écritures en parallèle : sur une panne de réseau, certains appels peuvent déjà être clôturés ou supprimés (second
+  // tour, relecture du lot « application », problème 5). Clôture : seuls status et updatedAt changent, transition que
+  // les règles permettent à l'auteur
   if (role === 'financeur') {
     const appels = await getDocs(query(collection(db, 'aap'), where('financeurId', '==', uid)));
     const sort = planDesAppels(
@@ -69,7 +71,12 @@ export async function supprimerMonCompte(utilisateur: User, role: UserType): Pro
     await Promise.all([
       ...sort.cloturer.map((id) => updateDoc(doc(db, 'aap', id), { status: 'closed', updatedAt: Timestamp.now() })),
       ...sort.supprimer.map((id) => deleteDoc(doc(db, 'aap', id))),
-    ]);
+    ]).catch((err: unknown) => {
+      // Refus des règles sur ses propres appels : seul un auteur suspendu le reçoit (choix D22), et alors aucune
+      // écriture sur ses appels n'est acceptée. Code propre, que Mon profil traduit (suppression par le délégué)
+      if ((err as { code?: unknown } | null)?.code !== 'permission-denied') throw err;
+      throw Object.assign(new Error('Compte suspendu : suppression refusée'), { code: 'suppression-compte-suspendu' });
+    });
     // Candidatures reçues (second tour, relecture du lot « application », problème 4) : elles gardaient son
     // identifiant, et le candidat écrivait encore à ce compte inexistant. « compte-supprime » le remplace, seul
     // changement que les règles lui permettent ; la page du candidat l'annonce. Candidatures envoyées seulement : le
