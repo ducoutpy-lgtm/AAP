@@ -381,6 +381,15 @@ def fusionner(mapped: list[tuple[str, dict]]) -> dict[str, dict]:
     return uniques
 
 
+def sans_appels_clos(uniques: dict[str, dict], today: date) -> tuple[dict[str, dict], int]:
+    """Documents moins les appels clos, une fois la version de chaque adresse choisie par fusionner ; rend aussi leur
+    nombre. Jours du calendrier : appel gardé tout son dernier jour (règle commune avec l'application et le courriel,
+    décision 38 du 2026-11-24). Une version close ne laisse plus passer une autre version sans date de la même adresse
+    (relecture critique du 2026-12-01, donnees-rgpd 3 ; fonction pure)."""
+    ouverts = {i: d for i, d in uniques.items() if not d.get("deadline") or d["deadline"].date() >= today}
+    return ouverts, len(uniques) - len(ouverts)
+
+
 def parse_date(value: str | None) -> datetime | None:
     if not value:
         return None
@@ -669,7 +678,7 @@ def main() -> int:
     mapped: list[tuple[str, dict]] = []
     skipped = {"incomplet": 0, "expire": 0, "marche-public": 0, "page-bloquee": 0, "encart-repete": 0}
     bloquees: set[str] = set()  # adresses dont une version au moins décrit une page bloquée
-    en_attente, hors_champ = 0, 0
+    en_attente = 0
 
     try:
         for source_name, item in raw:
@@ -692,11 +701,8 @@ def main() -> int:
                 # entre en brouillon avec deadline nulle, en attente de la validation de Monsieur DUCOUT.
                 doc = sans_date_en_attente(doc, today)
                 en_attente += 1
-            # Jours du calendrier : appel gardé tout son dernier jour (règle commune avec l'application et le courriel,
-            # décision 38 du 2026-11-24)
-            elif not args.include_expired and doc["deadline"].date() < today:
-                skipped["expire"] += 1
-                continue
+            # Appel clos : écarté après la fusion des versions (sans_appels_clos), pas ici (relecture critique du
+            # 2026-12-01 : la version close de l'API était écartée seule, la version locale sans date partait en base)
             doc = appliquer_verdict(doc, verdicts.get(doc["externalUrl"]))
             doc = champ_en_attente(doc, today)
             doc = appliquer_decision_du_modele(doc, decision)
@@ -704,7 +710,6 @@ def main() -> int:
             doc = publication_selon_controle(doc)
             if args.a_valider:
                 doc = en_attente_de_validation(doc)
-            hors_champ += "hors-champ" in doc["tags"]
             verifier_champs(doc, f"{doc['externalUrl']} ({source_name}.json)")
             mapped.append((identifiant(doc["externalUrl"]), doc))
     except ChampInconnu as err:
@@ -723,7 +728,10 @@ def main() -> int:
     # nombre reel de documents ecrits (le dernier lu l'emporte).
     uniques = fusionner(mapped)
     doublons = len(mapped) - len(uniques)
+    if not args.include_expired:
+        uniques, skipped["expire"] = sans_appels_clos(uniques, today)
     mapped = list(uniques.items())
+    hors_champ = sum("hors-champ" in d["tags"] for _, d in mapped)
 
     print(f"AAP lus : {len(raw)} | a importer : {len(mapped)} (dont {doublons} doublons fusionnes, {en_attente} sans date publiees, {hors_champ} hors champ ecartes)"
           f"| ignores : {skipped} | verdicts lus : {len(verdicts)}")

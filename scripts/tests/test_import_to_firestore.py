@@ -808,3 +808,28 @@ def test_un_reimport_ne_remet_pas_les_compteurs_a_zero_ni_l_adresse_corrigee():
     assert "views" not in envoye and "applicationsCount" not in envoye
     assert "externalUrl" not in envoye and "sectorsTargeted" not in envoye
     assert imp.document_a_envoyer(recalcule, existe=False)["views"] == 0  # création : compteurs posés à zéro
+
+
+def test_appel_clos_selon_l_api_jamais_publie_depuis_la_version_locale_sans_date(tmp_path, monkeypatch, capsys):
+    """Relecture critique du 2026-12-01 (donnees-rgpd 3) : la même adresse lue par l'API (clôture passée) et par le modèle
+    local (sans date). Le filtre « appel clos » passait avant la fusion : la version de l'API était écartée, la version
+    locale sans date restait seule et partait en base « Date de clôture non précisée ». La version retenue par la fusion
+    (l'API) est close : rien n'est importé."""
+    import json
+
+    resultats = tmp_path / "results"
+    resultats.mkdir()
+    url = "https://www.chu-test.fr/appel-simulation"
+    api = fiche(titre="Recherche en simulation", url_source=url, date_cloture="2026-03-30",
+                scrape_metadata={"moteur": "api", "modele": "claude-haiku-5-5"})
+    locale = fiche(titre="Recherche en simulation", url_source=url, date_cloture=None,
+                   scrape_metadata={"moteur": "ollama", "modele": "qwen3:8b"})
+    (resultats / "extraction_api.json").write_text(json.dumps([api], ensure_ascii=False), encoding="utf-8")
+    (resultats / "extraction_locale.json").write_text(json.dumps([locale], ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(imp, "RESULTS_DIR", resultats)
+    monkeypatch.setattr(imp, "VERDICTS", tmp_path / "absent.json")
+    monkeypatch.setattr(imp, "CORRECTIONS", tmp_path / "absent2.json")
+    monkeypatch.setattr(sys, "argv", ["import_to_firestore.py", "--dry-run"])
+    assert imp.main() == 0
+    sortie = capsys.readouterr().out
+    assert "a importer : 0 " in sortie and "'expire': 1" in sortie
