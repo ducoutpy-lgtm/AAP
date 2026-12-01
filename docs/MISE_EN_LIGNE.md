@@ -30,8 +30,15 @@ cd "C:\Users\pierr\Documents\Projets Claude Code\AAP\app" && npm run lint && npm
 ## 2. Déployer
 
 ```bash
-cd "C:\Users\pierr\Documents\Projets Claude Code\AAP\app" && firebase deploy --only hosting,firestore:rules,storage --project aapi-11bc3
+cd "C:\Users\pierr\Documents\Projets Claude Code\AAP\app" && firebase deploy --only hosting --project aapi-11bc3
+cd "C:\Users\pierr\Documents\Projets Claude Code\AAP\app" && firebase deploy --only firestore:rules --project aapi-11bc3
 ```
+
+Ordre à respecter (relecture du 2026-12-01) : le site d'abord, les règles ensuite. Les règles exigent désormais la
+date du serveur pour plusieurs écritures (inscription, envoi d'une candidature, retour, journal, acceptation des CGU) :
+un onglet resté sur l'ancienne version du site, qui écrit l'heure du poste, serait refusé ; la nouvelle version du site
+fonctionne avec les anciennes règles. Demander aux testeurs de recharger la page après la mise en ligne. Le stockage
+(`storage`) n'est mis en ligne qu'une fois la facturation ouverte.
 
 La commande affiche l'adresse publique (`https://aapi-11bc3.web.app`). Les fonctions serveur ne sont pas dans cette
 commande : elles attendent l'ouverture de la facturation Blaze (jour 5).

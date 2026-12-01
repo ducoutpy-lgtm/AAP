@@ -117,6 +117,22 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
   de candidature ne vérifie pas la taille d'une pièce avant l'envoi, et une pièce refusée est dite « dépôt de
   fichiers pas encore ouvert » dans Mes candidatures (raison fausse à corriger alors). Nombre de fichiers non borné.
   À revoir.
+- D24. Corrections de la relecture critique du 1/12 (premier tour, `openspec/changes/troisieme-passe-niveau-a/relecture_finale_2026-12-01.json`),
+  choix par défaut, tous à revoir :
+  - Dates : les règles imposent la date du serveur à l'inscription, à l'envoi d'une candidature, au journal, aux
+    retours et aux CGU ; la date de création d'un appel est seulement typée (un financeur peut encore l'antidater) ;
+    une date illisible s'affiche « Non précisée » ou vide au lieu de casser la page. Les CGU s'écrivent une seule fois.
+  - Suppression du compte d'un financeur : ses appels publiés sont clôturés, ses brouillons et appels « Proposée »
+    supprimés ; les coordonnées des appels clôturés restent publiques (retrait sur demande au DPO) ; les candidatures
+    reçues gardent leur dernier statut. Un financeur suspendu ne peut plus supprimer son compte lui-même.
+  - Fiche importée « supprimée » dans /admin/aaps : rejetée et archivée (motif « supprimée depuis l'administration »),
+    pour que l'import ne la recrée pas ; le bouton garde le libellé « Supprimer ».
+  - Import : une fiche modifiée dans l'application garde ses champs (marque `modifieeDansLApplicationLe`), sans levée
+    automatique ; une fiche validée par un modèle dont la clôture change à la source repasse « à corriger » (pas la
+    nouvelle valeur) ; un verdict du fichier de verdicts n'est appliqué que s'il est plus récent que la décision en
+    base ; sauvegarde des documents existants avant chaque import ; `--douter` durable, avec `--raison`.
+  - Page Confidentialité : trois points marqués [À VALIDER — Monsieur DUCOUT, DPO] dans le code (article 82,
+    base légale des appels saisis par un financeur, transfert vers Anthropic).
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 
