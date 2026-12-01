@@ -90,6 +90,14 @@ describe('page Messages', () => {
     finir();
   });
 
+  // Relecture finale du 2026-12-01 (interface 8) : un message reçu en temps réel n'était pas annoncé aux lecteurs
+  // d'écran ; le fil est un journal (role="log", annonce polie des ajouts)
+  it('le fil des messages est un journal nommé, qui contient les messages', async () => {
+    ouvrir();
+    const fil = await screen.findByRole('log', { name: 'Messages de la conversation' });
+    expect(fil).toHaveTextContent('Message de c2');
+  });
+
   it('changer de conversation efface les messages de la précédente', async () => {
     etat.conversations = [CONVERSATION, { ...CONVERSATION, id: 'c3', titre: 'Autre projet', nonLuPar: null }];
     ouvrir();

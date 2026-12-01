@@ -249,8 +249,13 @@ export default function MessagesPage() {
                   </div>
                 </div>
 
-                {/* Messages */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+                {/* Messages : journal (role="log"), un message reçu en temps réel est annoncé aux lecteurs d'écran
+                    (relecture finale du 2026-12-01, interface 8) */}
+                <div
+                  role="log"
+                  aria-label="Messages de la conversation"
+                  className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50"
+                >
                   {messages.length === 0 ? (
                     <div className="text-center py-8">
                       <MessageSquare className="h-12 w-12 text-gray-400 mx-auto mb-4" />
