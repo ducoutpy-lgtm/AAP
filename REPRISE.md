@@ -512,6 +512,15 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   extraction, contrôle et qualification en échec partiel (code 3), import et tri faits par elle (56 fiches écrites,
   sauvegarde `tri_file_2026-12-01_0128.json`) ; extraction_pdf_locale.json passe de 64 à 101 fiches. Pour le bouton :
   ré-import « à valider » des fichiers dont des qualifications sont nouvelles (PDF, appelsprojetsrecherche, veille).
+  12 h 13 : RELECTURE CRITIQUE FINIE (9 agents, 31 min) : 33 constats confirmés sur 47 (sécurité 13, données et RGPD
+  10, interface 10), 7 réfutés ; détail `openspec/changes/troisieme-passe-niveau-a/relecture_finale_2026-12-01.json`.
+  Importants : dates non typées par les règles (pages d'administration cassables), scores et date d'envoi fixés par
+  le candidat, appels d'un financeur supprimé restés ouverts, fiche importée supprimée recréée par l'import,
+  corrections de l'administrateur écrasées par l'import, filtre « clos » avant la fusion des versions, faux doublon
+  sur les mots du financeur, commentaire brouillon de l'évaluation visible du candidat, brouillon de financeur dans la
+  file « à contrôler ». Global 71 % à 12 h 13. CORRECTIONS LANCÉES (workflow `wf_b77b9c84-1ff`) : trois lots aux
+  fichiers disjoints (règles et dates, seul sur l'émulateur ; application ; import Python), test d'abord, un commit par
+  constat, arrêt à 14 h, puis relecture adverse de chaque lot.
 - 2026-11-30, 10 h 40 (plan de finalisation de la séance de pilotage, « Oui, relance » de Monsieur DUCOUT ; plafond
   environ 9 points de quota, global 59 % au départ, 61 % à 10 h 40 ; au-delà de 94 % seulement bouton et clôture) :
   ordre : 1. qualification des 39 fiches (modèle local, sur secteur contrôlé par root\wmi BatteryStatus : PowerOnline
