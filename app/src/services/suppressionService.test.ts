@@ -193,6 +193,14 @@ describe('suppression du compte', () => {
     expect(journal.filter((ligne) => ligne.includes('aap/') && !ligne.includes('/vues/'))).toEqual([]);
   });
 
+  // Relecture finale du 2026-12-01 (donnees-rgpd 9) : l'historique local des fiches consultées survivait à la
+  // suppression du compte ; sur un poste partagé, l'utilisateur suivant le voyait dans l'onglet « Consultées »
+  it('vide l’historique local des fiches consultées de ce navigateur', async () => {
+    localStorage.setItem('aap-fiches-consultees', JSON.stringify(['a1', 'a2']));
+    await supprimerMonCompte(compte(60) as never, 'porteur');
+    expect(localStorage.getItem('aap-fiches-consultees')).toBeNull();
+  });
+
   it('revérifie la connexion récente juste avant d’effacer, sur un jeton renouvelé (heure du serveur)', async () => {
     const utilisateur = compte(60);
     await supprimerMonCompte(utilisateur as never, 'porteur');

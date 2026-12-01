@@ -14,6 +14,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import type { UserType } from '../types';
+import { CLE_FICHES_CONSULTEES } from '../utils/recherche';
 import {
   ANONYME,
   connexionRecenteSelonServeur,
@@ -99,4 +100,11 @@ export async function supprimerMonCompte(utilisateur: User, role: UserType): Pro
     ...conversations.docs.map((d) => updateDoc(d.ref, { lastMessage: '' })),
   ]);
   await deleteUser(utilisateur);
+  // Historique des fiches consultées, gardé par ce navigateur (relecture finale du 2026-12-01, donnees-rgpd 9) : sur un
+  // poste partagé, l'utilisateur suivant le voyait. Stockage indisponible : rien à effacer
+  try {
+    localStorage.removeItem(CLE_FICHES_CONSULTEES);
+  } catch {
+    // mémoire du navigateur bloquée (navigation privée)
+  }
 }

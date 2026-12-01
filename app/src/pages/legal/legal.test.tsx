@@ -151,6 +151,27 @@ describe('pages légales', () => {
     );
   });
 
+  // Relecture finale du 2026-12-01 (donnees-rgpd 9) : historique local des fiches consultées non déclaré, téléphone du
+  // contact absent de l'inventaire, coordonnées d'un appel saisi par un financeur dites réservées aux porteurs alors
+  // qu'elles sont publiques, destinataire Anthropic (extraction par l'API) non cité
+  it('confidentialité : fiches consultées, téléphone, coordonnées publiques des appels, Anthropic', () => {
+    cleanup();
+    rendre(<ConfidentialitePage />);
+    expect(titre(/^Comptes et profils\./)).toHaveTextContent(/téléphone/);
+    expect(titre(/^Appels saisis par un financeur\./)).toHaveTextContent(
+      /adresse e-mail et téléphone de contact.*lisibles par tous, sans compte/,
+    );
+    expect(titre(/^Fiches d'appels à projets\./)).toHaveTextContent(/Anthropic.*États-Unis/);
+    const destinataires = screen.getByRole('heading', { name: 'Destinataires et sous-traitants' }).parentElement!;
+    expect(destinataires).not.toHaveTextContent(/aux porteurs pour les appels publiés/);
+    expect(destinataires).toHaveTextContent(/à tous, sans compte, pour les appels publiés/);
+    expect(destinataires).toHaveTextContent(/Anthropic/);
+    const temoins = screen.getByRole('heading', { name: 'Témoins de connexion' }).parentElement!;
+    expect(temoins).toHaveTextContent(
+      /mémoire locale du navigateur.*vingt dernières fiches consultées.*après la fermeture du navigateur et la déconnexion.*suppression du compte/,
+    );
+  });
+
   it('les conditions générales et les mentions légales ne laissent plus rien en suspens', () => {
     rendre(<CguPage />);
     expect(screen.queryAllByText(/À VALIDER/)).toHaveLength(0);

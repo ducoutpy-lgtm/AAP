@@ -19,9 +19,10 @@ export default function ConfidentialitePage() {
       <Section titre="Données traitées et finalités">
         <p>
           <strong>Comptes et profils.</strong> Adresse e-mail, mot de passe (jamais lisible par l'éditeur, géré par
-          Firebase Authentication), type de compte, nom de la structure, numéro SIRET, adresse, nom et fonction du
-          contact, domaines d'intérêt, territoire. Finalité : fournir le service, personnaliser les recommandations,
-          contacter l'utilisateur. Base légale : exécution du contrat (conditions générales d'utilisation).
+          Firebase Authentication), type de compte, nom de la structure, numéro SIRET, adresse, nom, fonction et
+          téléphone du contact, domaines d'intérêt, territoire. Finalité : fournir le service, personnaliser les
+          recommandations, contacter l'utilisateur. Base légale : exécution du contrat (conditions générales
+          d'utilisation).
         </p>
         <p>
           <strong>Candidatures.</strong> Contenu des dossiers déposés par un porteur, pièces jointes, échanges avec le
@@ -111,25 +112,45 @@ export default function ConfidentialitePage() {
           <strong>Fiches d'appels à projets.</strong> Les fiches sont extraites de pages publiques des financeurs. Elles
           peuvent contenir le nom et les coordonnées professionnelles d'un contact désigné par le financeur. Finalité :
           informer les porteurs de projets. Base légale : intérêt légitime (information professionnelle issue d'une
-          source publique). Toute personne citée peut demander le retrait de ses coordonnées.
+          source publique). Toute personne citée peut demander le retrait de ses coordonnées. Lorsque l'éditeur utilise
+          l'interface de programmation d'Anthropic pour extraire les fiches, le texte des pages collectées, contacts
+          compris, est transmis à Anthropic, aux États-Unis.
+        </p>
+        {/* Relecture finale du 2026-12-01 (donnees-rgpd 9) : coordonnées de contact d'un appel saisi par un financeur,
+            lisibles sans compte (firestore.rules, lecture publique d'un appel publié et validé ; CreateAapPage, e-mail
+            obligatoire et téléphone facultatif). [À VALIDER — Monsieur DUCOUT, DPO] : base légale retenue (exécution du
+            contrat) */}
+        <p>
+          <strong>Appels saisis par un financeur.</strong> Contenu de l'appel, nom de l'organisme, adresse e-mail et
+          téléphone de contact saisis par le financeur. Une fois l'appel validé par l'éditeur et publié, ces données,
+          adresse e-mail et téléphone de contact compris, sont lisibles par tous, sans compte. Finalité : faire
+          connaître l'appel et permettre aux porteurs de joindre le financeur. Base légale : exécution du contrat. Quand
+          le financeur supprime son compte, ses appels publiés sont clôturés et restent consultables ; les coordonnées
+          de contact sont retirées sur demande au délégué à la protection des données.
         </p>
       </Section>
 
       <Section titre="Destinataires et sous-traitants">
         <p>
           Les données sont accessibles au personnel habilité de l'éditeur, aux financeurs pour les candidatures qui leur
-          sont adressées, et aux porteurs pour les appels publiés. Sous-traitants : Google Cloud EMEA Limited (Firebase
-          : authentification, base de données, stockage des fichiers, fonctions serveur, hébergement du site), et,
-          lorsque le paiement sera ouvert, Stripe Payments Europe Ltd. Des transferts hors de l'Union européenne peuvent
-          avoir lieu vers les États-Unis (Google, Stripe) ; ils sont encadrés par les clauses contractuelles types de la
-          Commission européenne et, le cas échéant, le cadre de protection des données UE-États-Unis. La base de données
-          est stockée dans l'Union européenne (région Firebase eur3, Belgique et Pays-Bas). Les comptes de connexion
-          (adresse électronique, nom, identifiant Google le cas échéant) sont traités par Firebase Authentication aux
-          États-Unis ; les fichiers déposés dans le service (pièces de candidature, logos) sont stockés aux États-Unis
-          (région US-CENTRAL1). Le courriel du lundi est envoyé par la messagerie de l'éditeur, Zoho Mail (serveur
-          d'envoi européen), qui reçoit l'adresse du destinataire et le contenu du courriel. Aucune donnée n'est vendue
-          ni cédée à des tiers à des fins commerciales.
+          sont adressées, et à tous, sans compte, pour les appels publiés (contenu et coordonnées de contact).
+          Sous-traitants : Google Cloud EMEA Limited (Firebase : authentification, base de données, stockage des
+          fichiers, fonctions serveur, hébergement du site), et, lorsque le paiement sera ouvert, Stripe Payments Europe
+          Ltd. Des transferts hors de l'Union européenne peuvent avoir lieu vers les États-Unis (Google, Stripe) ; ils
+          sont encadrés par les clauses contractuelles types de la Commission européenne et, le cas échéant, le cadre de
+          protection des données UE-États-Unis. La base de données est stockée dans l'Union européenne (région Firebase
+          eur3, Belgique et Pays-Bas). Les comptes de connexion (adresse électronique, nom, identifiant Google le cas
+          échéant) sont traités par Firebase Authentication aux États-Unis ; les fichiers déposés dans le service
+          (pièces de candidature, logos) sont stockés aux États-Unis (région US-CENTRAL1). Le courriel du lundi est
+          envoyé par la messagerie de l'éditeur, Zoho Mail (serveur d'envoi européen), qui reçoit l'adresse du
+          destinataire et le contenu du courriel. Aucune donnée n'est vendue ni cédée à des tiers à des fins
+          commerciales. Lorsque l'éditeur s'en sert pour extraire les fiches d'appels à projets, Anthropic (interface de
+          programmation de ses modèles, États-Unis) reçoit le texte des pages publiques collectées, qui peut contenir
+          les coordonnées d'un contact.
         </p>
+        {/* Relecture finale du 2026-12-01 (donnees-rgpd 9) : extraction par l'API d'Anthropic (scraping/extractor.py,
+            V4 du 2026-10-19, extractions payantes sur accord). [À VALIDER — Monsieur DUCOUT, DPO] : entité contractante,
+            accord de traitement et encadrement du transfert vers les États-Unis */}
         {/* Point 12 de la note du 2026-11-29 : envoi par SMTP depuis scraping/courriel.py (smtp.zoho.eu par défaut,
             « boîte d'envoi celle d'ARCADIA (Zoho Mail) ») ; scraping/.env non lu par la session. [À VALIDER — Monsieur
             DUCOUT] : entité contractante de Zoho et accord de sous-traitance */}
@@ -211,6 +232,17 @@ export default function ConfidentialitePage() {
           le type d'établissement, le statut et la région, aucun identifiant, et ne quitte pas le navigateur. Ces
           données disparaissent à la fermeture de l'onglet ; les réponses sont effacées dès que le profil est
           enregistré.
+        </p>
+        {/* Relecture finale du 2026-12-01 (donnees-rgpd 9) : historique local des fiches consultées (utils/recherche.ts,
+            clé aap-fiches-consultees), vidé à la suppression du compte (services/suppressionService.ts), pas à la
+            déconnexion. [À VALIDER — Monsieur DUCOUT, DPO] : qualification au regard de l'article 82 de la loi
+            Informatique et Libertés (commodité demandée par l'utilisateur) et effacement à la déconnexion */}
+        <p>
+          La recherche garde aussi, dans la mémoire locale du navigateur, les identifiants des vingt dernières fiches
+          consultées, pour l'onglet « Consultées ». Cette liste ne quitte pas le navigateur ; elle reste après la
+          fermeture du navigateur et la déconnexion, et elle est effacée à la suppression du compte faite depuis ce
+          navigateur, ou quand l'utilisateur efface les données du site dans son navigateur. Sur un poste partagé,
+          l'utilisateur suivant peut la voir.
         </p>
       </Section>
 
