@@ -170,7 +170,10 @@ service cloud.firestore {
         && request.resource.data.get('trialEndsAt', null) == finDeLEssai(userId)
         // Date de création du serveur (relecture du 2026-12-01, constat 1) : un texte, ou une valeur absente, faisait
         // échouer la page des utilisateurs et le tableau de bord de l'administrateur
-        && request.resource.data.get('createdAt', null) == request.time;
+        && request.resource.data.get('createdAt', null) == request.time
+        // Pas d'acceptation des CGU à la création (second tour, relecture du lot « règles et dates », problème 1) :
+        // elle n'est écrite qu'à la fin du parcours d'intégration, par la mise à jour ci-dessous
+        && !('cguAccepteLe' in request.resource.data);
       // Mise à jour : l'administrateur ; le propriétaire seulement sur ses champs de parcours (plan niveau A, lot 1 : il
       // réécrivait son adresse, lue par le courriel du lundi, et pouvait se donner un abonnement ou prolonger son essai),
       // sans toucher au rôle, sauf passage entre porteur et financeur (parcours d'intégration)

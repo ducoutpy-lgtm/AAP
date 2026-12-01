@@ -1916,4 +1916,16 @@ describe('acceptation des CGU : une fois, à la date du serveur (relecture du 20
     // les autres champs de parcours restent modifiables
     await assertSucceeds(updateDoc(doc(porteur(), 'users/porteur1'), { demarrage: { recherche: true } }));
   });
+
+  // Second tour (relecture du lot « règles et dates », problème 1) : la création du document ne contrôlait pas le champ ;
+  // effacer puis recréer son document y remettait une date choisie. L'application ne l'écrit jamais à la création
+  // (AuthContext), seulement à la fin du parcours d'intégration
+  it('à la création du document users : aucune acceptation des CGU, ni date choisie, ni date du serveur', async () => {
+    const neuf = env.authenticatedContext('cgu-neuf').firestore();
+    const fin = await finDeLEssai(neuf, 'cgu-neuf');
+    const compte = { userType: 'porteur', subscriptionStatus: 'trial', trialEndsAt: fin, createdAt: serverTimestamp() };
+    for (const cguAccepteLe of [new Date(2020, 0, 1), 'x', null, serverTimestamp()])
+      await assertFails(setDoc(doc(neuf, 'users/cgu-neuf'), { ...compte, cguAccepteLe }));
+    await assertSucceeds(setDoc(doc(neuf, 'users/cgu-neuf'), compte));
+  });
 });
