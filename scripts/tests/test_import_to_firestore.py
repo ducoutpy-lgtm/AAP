@@ -878,3 +878,18 @@ def test_l_import_sauvegarde_les_documents_existants_avant_d_ecrire(tmp_path):
     sauve = json.loads(sauvegarde.read_text(encoding="utf-8"))
     assert sauve[ident]["title"] == "Ancien titre" and sauve[ident]["deadline"].startswith("2027-06-30")
     assert col.magasin[ident]["title"] == "Appel test"
+
+
+def test_un_verdict_ancien_du_fichier_n_ecrase_pas_une_decision_plus_recente_de_l_application():
+    """Relecture critique du 2026-12-01 (securite 11, donnees-rgpd 8) : « aap-juste » au 26/11 dans verdicts_fiches.json,
+    puis rejet de la fiche dans /admin/aaps le 28/11 (rejetee, archived, par Monsieur DUCOUT). L'import réappliquait le
+    verdict du fichier et republiait la fiche. Le verdict du fichier n'est appliqué que s'il est d'un jour postérieur."""
+    rejet = {"statut": "rejetee", "commentaire": "pas un appel", "date": "2026-11-28", "par": imp.RELECTEUR}
+    ident, doc = document({"verdict": "aap-juste", "commentaire": "", "date": "2026-11-26 11:31"})
+    col = FauxCollection({ident: {"status": "archived", "validation": dict(rejet), "title": "Appel test"}})
+    imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
+    assert col.magasin[ident]["status"] == "archived" and col.magasin[ident]["validation"] == rejet
+    # Un verdict du fichier postérieur à la décision en base l'emporte toujours (constat du 2026-10-19)
+    ident, doc = document({"verdict": "aap-juste", "commentaire": "", "date": "2026-11-30 09:00"})
+    imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
+    assert col.magasin[ident]["status"] == "published" and col.magasin[ident]["validation"]["statut"] == "validee"

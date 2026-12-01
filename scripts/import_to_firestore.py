@@ -267,6 +267,17 @@ def modifiee_dans_l_application(existant: dict | None) -> bool:
     return isinstance(modifie, datetime) and isinstance(importe, datetime) and modifie > importe
 
 
+def verdict_depasse(doc: dict, existant: dict | None) -> bool:
+    """Le verdict du fichier porté par doc.validation est-il du même jour ou antérieur à une décision de Monsieur DUCOUT
+    déjà en base (rejet ou validation dans /admin/aaps) ? Comparaison au jour : le fichier note l'heure, l'application
+    non ; le même jour, la décision en base est gardée (relecture critique du 2026-12-01, securite 11 et donnees-rgpd 8 ;
+    fonction pure)."""
+    base = (existant or {}).get("validation") or {}
+    if base.get("par") != RELECTEUR:
+        return False
+    return str((doc.get("validation") or {}).get("date") or "")[:10] <= str(base.get("date") or "")[:10]
+
+
 def document_a_envoyer(doc: dict, existe: bool, existant: dict | None = None) -> dict:
     """Ce que l'import ecrit : tout a la creation ; sur un document existant, jamais les champs humains,
     ni les champs metier si la fiche est validee (fonction pure).
@@ -294,7 +305,7 @@ def document_a_envoyer(doc: dict, existe: bool, existant: dict | None = None) ->
         # La qualification (jour 2 du plan MVP) complete une fiche validee sans la contredire : elle passe toujours,
         # sauf quand une qualification a ete ecrite a la main dans l'application (par = Monsieur DUCOUT)
         proteges -= {"qualification", "startDate"}
-    if (doc.get("validation") or {}).get("par") == RELECTEUR:
+    if (doc.get("validation") or {}).get("par") == RELECTEUR and not verdict_depasse(doc, existant):
         proteges -= {"validation", "status"}
     if ((existant or {}).get("qualification") or {}).get("par") == RELECTEUR:
         proteges |= {"qualification", "startDate"}
