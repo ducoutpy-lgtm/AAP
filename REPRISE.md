@@ -506,6 +506,12 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   processus 18284 et 40280, arrêt automatique sur batterie) ; 2. relecture critique finale par workflow
   (`wf_e4ccaae8-770`) : trois domaines (sécurité et règles, données et RGPD, interface), deux angles chacun puis un
   vérificateur adverse, trois agents au plus en même temps, lecture seule. Ensuite : corrections test d'abord.
+  12 h 05 : qualification finie (code 3) : 5 fiches qualifiées sur 7 à qualifier, 2 encore en délai dépassé (PDF
+  longs : bilan culture.gouv.fr 324786, AAP Cantal aap-21-fa2) ; secteur gardé. Constaté : la tâche planifiée « AAP
+  Sante - lecture locale des PDF » a tourné le 30/11 de 23 h à 2 h 28 (journal scraping/logs/chaine_pdf_locale.log) :
+  extraction, contrôle et qualification en échec partiel (code 3), import et tri faits par elle (56 fiches écrites,
+  sauvegarde `tri_file_2026-12-01_0128.json`) ; extraction_pdf_locale.json passe de 64 à 101 fiches. Pour le bouton :
+  ré-import « à valider » des fichiers dont des qualifications sont nouvelles (PDF, appelsprojetsrecherche, veille).
 - 2026-11-30, 10 h 40 (plan de finalisation de la séance de pilotage, « Oui, relance » de Monsieur DUCOUT ; plafond
   environ 9 points de quota, global 59 % au départ, 61 % à 10 h 40 ; au-delà de 94 % seulement bouton et clôture) :
   ordre : 1. qualification des 39 fiches (modèle local, sur secteur contrôlé par root\wmi BatteryStatus : PowerOnline
