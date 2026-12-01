@@ -152,6 +152,21 @@ describe('page Messages : candidat qui a supprimé son compte', () => {
     expect(screen.getByRole('button', { name: 'Envoyer' })).toBeDisabled();
     erreur.mockRestore();
   });
+
+  // Même refus quand c'est le financeur qui a supprimé son compte (service, second tour, application 4)
+  it('financeur qui a supprimé son compte : refus annoncé par son motif, saisie désactivée', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    etat.envoyer.mockReset().mockRejectedValue(new Error('le financeur a supprimé son compte'));
+    ouvrir();
+    const champ = await screen.findByPlaceholderText('Écrivez votre message...');
+    fireEvent.change(champ, { target: { value: 'Bonjour' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
+    const motif = "Le financeur a supprimé son compte : l'application ne permet plus d'envoi dans cette conversation.";
+    await vi.waitFor(() => expect(etat.annoncer).toHaveBeenCalledWith(motif, 'erreur'));
+    expect(champ).toBeDisabled();
+    expect(champ).toHaveAccessibleDescription(motif);
+    erreur.mockRestore();
+  });
 });
 
 // Lecture en échec n'est pas « aucune conversation » (point 7 de la note du 2026-11-29) : une panne de l'écoute des

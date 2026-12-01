@@ -23,12 +23,19 @@ import {
   type MessageConversation,
 } from '../../services/messagerieService';
 
-// Refus du service de messagerie quand le candidat de la conversation a supprimé son compte (relecture du lot
-// « application » du 2026-12-01, problème 6) : reconnu par son texte, le service ne rend pas d'erreur d'un type à part
-const MOTIF_COMPTE_SUPPRIME =
-  "Le candidat a supprimé son compte : l'application ne permet plus d'envoi dans cette conversation.";
-const refusCompteSupprime = (err: unknown): boolean =>
-  err instanceof Error && err.message === 'le candidat a supprimé son compte';
+// Refus du service de messagerie quand l'autre participant (candidat ou financeur) a supprimé son compte (relecture du
+// lot « application » du 2026-12-01, problème 6) : reconnu par son texte, le service ne rend pas d'erreur d'un type à
+// part. Motif annoncé et écrit sous la saisie.
+const MOTIFS_COMPTE_SUPPRIME: Record<string, string> = {
+  'le candidat a supprimé son compte':
+    "Le candidat a supprimé son compte : l'application ne permet plus d'envoi dans cette conversation.",
+  'le financeur a supprimé son compte':
+    "Le financeur a supprimé son compte : l'application ne permet plus d'envoi dans cette conversation.",
+};
+const motifCompteSupprime = (err: unknown): string | undefined =>
+  err instanceof Error && Object.prototype.hasOwnProperty.call(MOTIFS_COMPTE_SUPPRIME, err.message)
+    ? MOTIFS_COMPTE_SUPPRIME[err.message]
+    : undefined;
 
 export default function MessagesPage() {
   const { currentUser, userProfile } = useAuth();
@@ -46,12 +53,13 @@ export default function MessagesPage() {
   const [essai, setEssai] = useState(0);
   // Envoi en cours : un second clic ou la touche Entrée n'envoient pas deux fois (relecture du 2026-11-27)
   const [envoi, setEnvoi] = useState(false);
-  // Conversations dont le candidat a supprimé son compte : saisie désactivée, motif écrit sous la saisie
-  const [conversationsFermees, setConversationsFermees] = useState<string[]>([]);
+  // Conversations dont l'autre participant a supprimé son compte, avec le motif : saisie désactivée, motif écrit dessous
+  const [conversationsFermees, setConversationsFermees] = useState<Record<string, string>>({});
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const uid = currentUser?.uid;
   const selectedConversation = conversations.find((c) => c.id === selectedId) ?? null;
-  const conversationFermee = !!selectedConversation && conversationsFermees.includes(selectedConversation.id);
+  const motifFermeture = selectedConversation ? conversationsFermees[selectedConversation.id] : undefined;
+  const conversationFermee = !!motifFermeture;
 
   // Conversations du compte, à jour en temps réel (une réponse ou une conversation ouverte par l'autre apparaît)
   useEffect(() => {
@@ -105,10 +113,11 @@ export default function MessagesPage() {
       setNewMessage('');
     } catch (err) {
       console.error('Message non envoyé :', err);
-      if (refusCompteSupprime(err)) {
+      const motif = motifCompteSupprime(err);
+      if (motif) {
         const id = selectedConversation.id;
-        setConversationsFermees((ids) => (ids.includes(id) ? ids : [...ids, id]));
-        annoncer(MOTIF_COMPTE_SUPPRIME, 'erreur');
+        setConversationsFermees((fermees) => ({ ...fermees, [id]: motif }));
+        annoncer(motif, 'erreur');
       } else {
         annoncer("Le message n'a pas pu être envoyé : réessayez dans un instant.", 'erreur');
       }
@@ -302,7 +311,7 @@ export default function MessagesPage() {
                       }}
                       className="flex-1"
                       disabled={conversationFermee}
-                      helperText={conversationFermee ? MOTIF_COMPTE_SUPPRIME : undefined}
+                      helperText={motifFermeture}
                     />
                     <Button
                       onClick={handleSendMessage}
