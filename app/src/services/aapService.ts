@@ -49,11 +49,11 @@ export interface CreateAapData {
 
 // Bloc de validation d'un appel saisi ou modifié par un financeur (plan niveau A, lot 1.2, décision « Validation admin »
 // du 2026-11-24) : « Proposée », sans relecteur ; l'appel ne paraît qu'après validation par l'administrateur
-const aValider = () => ({
+const aValider = (commentaire = 'Appel saisi par un financeur : à valider avant publication') => ({
   statut: 'proposee' as const,
   par: '',
   date: new Date().toISOString().slice(0, 10),
-  commentaire: 'Appel saisi par un financeur : à valider avant publication',
+  commentaire,
 });
 
 export const aapService = {
@@ -73,7 +73,10 @@ export const aapService = {
       views: 0,
       applicationsCount: 0,
       source: 'manual',
-      validation: aValider(),
+      // Relecture finale du 2026-12-01 (interface 3) : un brouillon n'est pas soumis au contrôle ; « à valider avant
+      // publication » n'est écrit qu'à la publication par l'auteur (publishAap). Les règles exigent « Proposée » dès la
+      // création : seul le commentaire change
+      validation: aValider('Brouillon du financeur : pas encore soumis à la publication'),
     };
 
     // Champs facultatifs vides omis par le réglage ignoreUndefinedProperties (config/firebase.ts)

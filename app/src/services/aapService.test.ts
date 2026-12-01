@@ -53,6 +53,15 @@ describe('appels saisis par un financeur', () => {
     await aapService.updateAap('a1', { title: 'Corrigé par l’administrateur' }, false);
     expect(appels.updateDoc.mock.calls[2][1].validation).toBeUndefined();
   });
+
+  // Relecture finale du 2026-12-01 (interface 3) : le brouillon d'un financeur portait déjà « à valider avant
+  // publication » et se confondait, dans /admin/aaps, avec une fiche soumise au contrôle
+  it('un brouillon créé ne se dit pas « à valider avant publication » ; la publication par l’auteur, si', async () => {
+    await aapService.createAap('f1', 'Financeur', donnees);
+    expect(appels.addDoc.mock.calls[0][1].validation.commentaire).not.toMatch(/valider avant publication/);
+    await aapService.publishAap('nouvel-appel', true);
+    expect(appels.updateDoc.mock.calls[0][1].validation.commentaire).toMatch(/valider avant publication/);
+  });
 });
 
 // Relecture du 2026-11-29, constat 2 : un appel modifié par son auteur repasse « Proposée », donc hors des listes

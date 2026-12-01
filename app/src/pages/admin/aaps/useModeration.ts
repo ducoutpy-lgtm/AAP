@@ -7,9 +7,9 @@ import { useState } from 'react';
 import { doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '../../../config/firebase';
 import type { AapAvecId } from '../../../types';
-import { horsChamp, messageHorsChamp, selectionATraiter } from '../../../utils/relecture';
+import { horsChamp, messageHorsChamp } from '../../../utils/relecture';
 import { annoncer } from '../../../utils/annonces';
-import { ecritureRejetee, ecritureValidee, noteIgnorees, type AppliquerEcriture } from './moderation';
+import { ecritureRejetee, ecritureValidee, noteIgnorees, selectionModeree, type AppliquerEcriture } from './moderation';
 
 // Date du jour du verdict (AAAA-MM-JJ)
 const aujourdHui = () => new Date().toISOString().slice(0, 10);
@@ -32,7 +32,7 @@ export function useModeration({ aaps, selection, setSelection, appliquer, confir
   // le rejet groupé
   const traiterSelection = async (verdict: 'validee' | 'rejetee') => {
     if (selection.size === 0) return;
-    const { aTraiter, ignorees } = selectionATraiter(
+    const { aTraiter, ignorees } = selectionModeree(
       aaps.filter((a) => selection.has(a.id)),
       verdict,
     );

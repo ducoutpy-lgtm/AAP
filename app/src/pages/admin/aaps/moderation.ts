@@ -2,16 +2,40 @@
 // humain, note des fiches ignorées par un traitement groupé. Fonctions pures sorties de la page (point 15, tâche 4.2,
 // 2026-11-29) ; testées dans moderation.test.ts.
 import type { AAP, AapAvecId } from '../../../types';
-import { RELECTEUR_HUMAIN } from '../../../utils/relecture';
+import { RELECTEUR_HUMAIN, selectionATraiter } from '../../../utils/relecture';
 
 // Publication soumise au verdict humain (rapport du 2026-10-14, instruction 9) : une fiche « proposee » ou
 // « a_corriger » ne se publie pas depuis l'administration ; un AAP sans bloc validation (saisi à la main) garde le bouton.
 export const publiable = (aap: Pick<AapAvecId, 'validation'>): boolean =>
   !aap.validation || (aap.validation.statut !== 'proposee' && aap.validation.statut !== 'a_corriger');
 
-// « Valider et publier » : fiche contrôlée (bloc validation), pas encore validée, pas archivée
-export const peutValider = (aap: Pick<AapAvecId, 'validation' | 'status'>): boolean =>
-  Boolean(aap.validation) && aap.validation!.statut !== 'validee' && aap.status !== 'archived';
+// Brouillon saisi par un financeur (relecture finale du 2026-12-01, interface 3) : il n'a pas cliqué « Publier », le
+// brouillon n'est pas soumis au contrôle. Les fiches importées « à valider » sont aussi des brouillons, mais de source
+// « scraped »
+export const brouillonDeFinanceur = (aap: Pick<AapAvecId, 'status' | 'source'>): boolean =>
+  aap.source === 'manual' && aap.status === 'draft';
+
+// « Valider et publier » : fiche contrôlée (bloc validation), pas encore validée, pas archivée, pas un brouillon de
+// financeur
+export const peutValider = (aap: Pick<AapAvecId, 'validation' | 'status' | 'source'>): boolean =>
+  Boolean(aap.validation) &&
+  aap.validation!.statut !== 'validee' &&
+  aap.status !== 'archived' &&
+  !brouillonDeFinanceur(aap);
+
+// Fiches cochées traitées par le traitement groupé : celles de selectionATraiter, sans les brouillons de financeur pour
+// « valider » (comptés parmi les ignorées), comme le bouton unitaire
+export function selectionModeree(
+  fiches: (Pick<AapAvecId, 'status' | 'validation' | 'source'> & { id: string })[],
+  verdict: 'validee' | 'rejetee',
+): { aTraiter: string[]; ignorees: number } {
+  const exclues = verdict === 'validee' ? fiches.filter(brouillonDeFinanceur) : [];
+  const { aTraiter, ignorees } = selectionATraiter(
+    fiches.filter((f) => !exclues.includes(f)),
+    verdict,
+  );
+  return { aTraiter, ignorees: ignorees + exclues.length };
+}
 
 // « Rejeter » : fiche contrôlée, pas encore rejetée
 export const peutRejeter = (aap: Pick<AapAvecId, 'validation'>): boolean =>
@@ -41,7 +65,7 @@ export function noteIgnorees(ignorees: number, verdict: 'validee' | 'rejetee'): 
   if (!ignorees) return '';
   const raison =
     verdict === 'validee'
-      ? 'déjà validée, rejetée, archivée, clôturée ou sans contrôle'
+      ? 'déjà validée, rejetée, archivée, clôturée, sans contrôle ou brouillon d’un financeur'
       : 'déjà rejetée ou sans contrôle';
   return ` (${ignorees} ignorée${ignorees > 1 ? 's' : ''} : ${raison})`;
 }
