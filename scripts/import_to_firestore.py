@@ -290,11 +290,23 @@ def verdict_depasse(doc: dict, existant: dict | None) -> bool:
     """Le verdict du fichier porté par doc.validation est-il du même jour ou antérieur à une décision de Monsieur DUCOUT
     déjà en base (rejet ou validation dans /admin/aaps) ? Comparaison au jour : le fichier note l'heure, l'application
     non ; le même jour, la décision en base est gardée (relecture critique du 2026-12-01, securite 11 et donnees-rgpd 8 ;
-    fonction pure)."""
+    fonction pure). Les deux dates à l'heure (verdict du fichier déjà appliqué) : chaîne complète comparée, sinon un
+    verdict du fichier changé le même jour était ignoré (relecture adverse du 2026-12-01, problème 3)."""
     base = (existant or {}).get("validation") or {}
     if base.get("par") != RELECTEUR:
         return False
-    return str((doc.get("validation") or {}).get("date") or "")[:10] <= str(base.get("date") or "")[:10]
+    fichier, en_base = str((doc.get("validation") or {}).get("date") or ""), str(base.get("date") or "")
+    if len(fichier) > 10 and len(en_base) > 10:
+        return fichier <= en_base
+    return fichier[:10] <= en_base[:10]
+
+
+def verdict_ecarte(doc: dict, existant: dict | None) -> bool:
+    """Verdict du fichier non appliqué parce qu'une décision plus récente en base le contredit (statut différent) : à
+    annoncer, plutôt que de l'ignorer sans message (relecture adverse du 2026-12-01, problème 3 ; fonction pure)."""
+    v = doc.get("validation") or {}
+    return (v.get("par") == RELECTEUR and verdict_depasse(doc, existant)
+            and v.get("statut") != (((existant or {}).get("validation") or {}).get("statut")))
 
 
 def document_a_envoyer(doc: dict, existe: bool, existant: dict | None = None) -> dict:
@@ -561,6 +573,7 @@ def ecrire_documents(col, nouveau_batch, mapped: list[tuple[str, dict]], now: da
         sauvegarde.write_text(json.dumps({sig: s.to_dict() for sig, s in instantanes.items() if s.exists},
                                          ensure_ascii=False, default=str), encoding="utf-8")
     batch, pending = nouveau_batch(), 0
+    ecartes: list[str] = []
     for sig, doc in mapped:
         if bucket is not None:
             e, p = envoyer_fichiers(bucket, doc)
@@ -573,6 +586,9 @@ def ecrire_documents(col, nouveau_batch, mapped: list[tuple[str, dict]], now: da
         if snap.exists:
             compteurs["mis_a_jour"] += 1
             existant = snap.to_dict()
+            if verdict_ecarte(doc, existant):
+                ecartes.append(f"{sig} (fichier : {doc['validation'].get('date')}, "
+                               f"en base : {existant['validation'].get('date')})")
             envoye = document_a_envoyer(doc, True, existant)
             # La fusion (merge=True) garde les clés absentes de l'envoi, jusque dans scrapeMetadata : le contrôle d'une
             # version précédente survivait à une ré-extraction pas encore recontrôlée, et trier_file le lisait pour
@@ -591,6 +607,8 @@ def ecrire_documents(col, nouveau_batch, mapped: list[tuple[str, dict]], now: da
             batch, pending = nouveau_batch(), 0
     if pending:
         batch.commit()
+    if ecartes:
+        print(f"{len(ecartes)} verdict(s) du fichier écarté(s), décision plus récente en base : " + " ; ".join(ecartes))
     return compteurs
 
 

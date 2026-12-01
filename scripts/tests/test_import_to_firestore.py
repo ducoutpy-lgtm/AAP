@@ -930,3 +930,29 @@ def test_une_fiche_renvoyee_pour_sa_cloture_garde_ses_valeurs_jusqu_a_la_decisio
     imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
     assert col.magasin[ident]["deadline"] == cloture_base and col.magasin[ident]["title"] == "Pré-annonce : THCS"
     assert col.magasin[ident]["validation"]["statut"] == "a_corriger"
+
+
+def test_un_verdict_du_fichier_change_le_meme_jour_est_applique_et_un_verdict_ecarte_est_annonce(capsys):
+    """Relecture adverse du 2026-12-01 (lot import-python, problème 3) : la comparaison au jour ignorait sans message un
+    verdict du fichier changé le même jour qu'un verdict du fichier déjà appliqué (« rejetee » à 10 h, « aap-juste » à
+    15 h). Quand les deux dates portent une heure, la chaîne complète est comparée ; un verdict écarté est compté et
+    affiché."""
+    deja = {"statut": "rejetee", "commentaire": "", "date": "2026-12-01 10:00", "par": imp.RELECTEUR}
+    ident, doc = document({"verdict": "aap-juste", "commentaire": "", "date": "2026-12-01 15:00"})
+    col = FauxCollection({ident: {"status": "archived", "validation": dict(deja), "title": "Appel test"}})
+    imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
+    assert col.magasin[ident]["status"] == "published" and col.magasin[ident]["validation"]["statut"] == "validee"
+    assert "écarté" not in capsys.readouterr().out
+    # Décision de l'application (date sans heure) du même jour : elle est gardée, et l'écart est annoncé
+    rejet = {"statut": "rejetee", "commentaire": "pas un appel", "date": "2026-12-01", "par": imp.RELECTEUR}
+    col = FauxCollection({ident: {"status": "archived", "validation": dict(rejet), "title": "Appel test"}})
+    imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
+    assert col.magasin[ident]["validation"] == rejet
+    sortie = capsys.readouterr().out
+    assert "1 verdict(s) du fichier écarté(s)" in sortie and ident in sortie
+    # Le verdict déjà appliqué (même date, même statut) n'est pas un écart
+    col = FauxCollection({ident: {"status": "published", "title": "Appel test",
+                                  "validation": {"statut": "validee", "commentaire": "", "date": "2026-12-01 15:00",
+                                                 "par": imp.RELECTEUR}}})
+    imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
+    assert "écarté" not in capsys.readouterr().out
