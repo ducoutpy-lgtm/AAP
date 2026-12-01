@@ -95,13 +95,15 @@ export default function SignupPage() {
             </div>
           )}
 
-          {/* User Type Selection */}
-          <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Je suis un(e)</label>
+          {/* User Type Selection ; groupe nommé et bouton choisi annoncé enfoncé (relecture finale du 2026-12-01,
+              interface 9 : seule la couleur disait le rôle choisi) */}
+          <fieldset className="mb-6">
+            <legend className="block text-sm font-medium text-gray-700 mb-2">Je suis un(e)</legend>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setUserType('porteur')}
+                aria-pressed={userType === 'porteur'}
                 className={`p-4 border-2 rounded-lg text-center transition-all ${
                   userType === 'porteur'
                     ? 'border-primary-600 bg-primary-50 text-primary-700'
@@ -115,6 +117,7 @@ export default function SignupPage() {
               <button
                 type="button"
                 onClick={() => setUserType('financeur')}
+                aria-pressed={userType === 'financeur'}
                 className={`p-4 border-2 rounded-lg text-center transition-all ${
                   userType === 'financeur'
                     ? 'border-primary-600 bg-primary-50 text-primary-700'
@@ -125,7 +128,7 @@ export default function SignupPage() {
                 <div className="text-xs text-gray-600 mt-1">ARS, fondation, collectivité</div>
               </button>
             </div>
-          </div>
+          </fieldset>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input

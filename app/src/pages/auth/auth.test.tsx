@@ -3,7 +3,7 @@
 // la connexion ramène sur la page demandée avec ses filtres. Le compte (AuthContext) et Firestore sont remplacés par des
 // doublures : aucun appel à Firebase.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useSyncExternalStore } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
@@ -106,6 +106,20 @@ describe('inscription', () => {
     ouvrir('/signup');
     remplir('c@test.local', 'abcdefgh', 'abcdefgh');
     await waitFor(() => expect(compte.signup).toHaveBeenCalledWith('c@test.local', 'abcdefgh', 'porteur'));
+  });
+
+  // Relecture finale du 2026-12-01 (interface 9) : seul la couleur disait le rôle choisi ; un lecteur d'écran n'annonçait
+  // ni le choix ni le nom du groupe (étiquette sans champ associé)
+  it('choix du rôle : groupe nommé « Je suis un(e) », bouton choisi annoncé enfoncé', () => {
+    ouvrir('/signup');
+    const groupe = screen.getByRole('group', { name: 'Je suis un(e)' });
+    const candidat = within(groupe).getByRole('button', { name: /Candidat/ });
+    const financeur = within(groupe).getByRole('button', { name: /Financeur/ });
+    expect(candidat).toHaveAttribute('aria-pressed', 'true');
+    expect(financeur).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(financeur);
+    expect(financeur).toHaveAttribute('aria-pressed', 'true');
+    expect(candidat).toHaveAttribute('aria-pressed', 'false');
   });
 });
 
