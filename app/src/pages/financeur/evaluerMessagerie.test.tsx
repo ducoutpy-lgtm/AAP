@@ -30,6 +30,7 @@ vi.mock('../../services/messagerieService', async (original) => ({
   ouvrirConversation: (c: { id: string }) => etat.ouvrir(c),
 }));
 
+import { updateDoc } from 'firebase/firestore';
 import EvaluateApplicationPage from './EvaluateApplicationPage';
 
 // Compartiment de stockage du projet (variable d'environnement) et adresse de téléchargement Firebase d'une pièce déposée
@@ -165,6 +166,27 @@ describe('évaluation : points d’attention illisibles', () => {
     ouvrir({ conformityFlags: ['Budget incomplet', { piege: 1 }] });
     expect(await screen.findByText('Budget incomplet')).toBeInTheDocument();
     expect(screen.getByText(/Points d'attention/)).toBeInTheDocument();
+  });
+});
+
+// Relecture finale du 2026-12-01 (interface 5) : le candidat lisait qu'un « Complément demandé » pouvait venir, mais
+// aucune décision du financeur ne posait ce statut, que les règles autorisent
+describe('évaluation : demander un complément', () => {
+  afterEach(cleanup);
+
+  it('« Demander un complément » pose le statut pending_info, avec le commentaire', async () => {
+    vi.mocked(updateDoc).mockClear();
+    ouvrir({});
+    await screen.findByText('Ateliers équilibre');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Commentaires et feedback' }), {
+      target: { value: 'Merci de joindre le budget détaillé.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Demander un complément' }));
+    await vi.waitFor(() => expect(updateDoc).toHaveBeenCalled());
+    expect(vi.mocked(updateDoc).mock.calls[0][1]).toMatchObject({
+      status: 'pending_info',
+      financeurFeedback: 'Merci de joindre le budget détaillé.',
+    });
   });
 });
 

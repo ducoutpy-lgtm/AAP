@@ -7,7 +7,7 @@ import { Button, LienExterneBouton } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { MessageErreur } from '../../components/ui/MessageErreur';
-import { ArrowLeft, Download, CheckCircle, XCircle, Clock, TrendingUp, FileText } from 'lucide-react';
+import { ArrowLeft, Download, CheckCircle, XCircle, Clock, TrendingUp, FileText, HelpCircle } from 'lucide-react';
 import { messageErreur, refusDesRegles } from '../../utils/erreurs';
 import { annoncer } from '../../utils/annonces';
 import { ouvrirConversation, peutEcrire } from '../../services/messagerieService';
@@ -420,7 +420,7 @@ export default function EvaluateApplicationPage() {
         {/* Status change actions */}
         <Card className="p-6">
           <h2 className="text-xl font-bold text-gray-900 mb-4">Décision</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <Button
               variant="secondary"
               onClick={() => handleStatusChange('under_review')}
@@ -438,6 +438,17 @@ export default function EvaluateApplicationPage() {
             >
               <TrendingUp className="h-4 w-4" />
               Pré-sélectionner
+            </Button>
+            {/* Relecture finale du 2026-12-01 (interface 5) : « Complément demandé », promis au candidat et admis par
+                les règles, n'était posé par aucune décision ; le commentaire dit ce qui manque */}
+            <Button
+              variant="secondary"
+              onClick={() => handleStatusChange('pending_info')}
+              disabled={saving || application.status === 'pending_info'}
+              className="flex items-center justify-center gap-2"
+            >
+              <HelpCircle className="h-4 w-4" />
+              Demander un complément
             </Button>
             <Button
               variant="primary"
