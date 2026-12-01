@@ -205,3 +205,24 @@ def test_le_doute_de_la_seance_dure_au_dela_d_un_passage():
     marquee = fiche(validation={"statut": "proposee", "par": "claude-haiku-5-5", "douteSeance": "pas un appel ?"})
     assert t.motifs_de_doute(marquee, MAINTENANT) == ["doute de la séance : pas un appel ?"]
     assert t.decisions([("x", marquee)], [], lambda g: ("", ""), MAINTENANT)["x"][0] == "laisser"
+
+
+def test_le_doute_de_la_seance_est_pose_avant_de_juger_les_doublons():
+    """Relecture adverse du 2026-12-01 (lot import-python, problème 2) : --douter était appliqué après le calcul des
+    décisions ; la fiche gardée A, doutée par la séance, était encore jugée sûre et son doublon B archivé. Si Monsieur
+    DUCOUT rejetait ensuite A, l'appel disparaissait. Le doute est posé avant : les deux restent à relire."""
+    commun = {"title": "Appel à projets prévention des chutes", "financeurName": "ARS Normandie"}
+    a = ("officielle", fiche(**commun))
+    b = ("relais", fiche(**commun))
+    garder = lambda g: ("officielle", "source officielle")  # noqa: E731
+    dec, doutes = t.decisions_de_la_seance([a, b], [[a, b]], garder, MAINTENANT, ["officielle"], "pas un appel ?")
+    assert doutes == {"officielle": "pas un appel ?"}
+    assert dec["officielle"] == ("laisser", "À relire : doute de la séance : pas un appel ?")
+    assert dec["relais"][0] == "laisser" and "fiche gardée à relire" in dec["relais"][1]
+    # Le doublon doutée lui-même reste à relire, avec le doute de la séance dans son motif
+    dec, doutes = t.decisions_de_la_seance([a, b], [[a, b]], garder, MAINTENANT, ["officielle", "relais"], "pas un appel ?")
+    assert doutes == {"officielle": "pas un appel ?", "relais": "pas un appel ?"}
+    assert dec["relais"][0] == "laisser" and dec["relais"][1].endswith("doute de la séance : pas un appel ?")
+    # Sans --douter : décisions inchangées (le doublon d'une fiche sûre est rejeté)
+    dec, doutes = t.decisions_de_la_seance([a, b], [[a, b]], garder, MAINTENANT, [], "pas un appel ?")
+    assert doutes == {} and dec["relais"][0] == "rejeter" and dec["officielle"] == ("publier", "")

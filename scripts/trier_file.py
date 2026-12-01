@@ -135,6 +135,25 @@ def appliquer_doutes(dec: dict[str, tuple[str, str]], ids: list[str], raison: st
     return doutes
 
 
+def decisions_de_la_seance(file: list[tuple[str, dict]], groupes: list[list[tuple[str, dict]]], garder,
+                           maintenant: datetime, ids: list[str], raison: str
+                           ) -> tuple[dict[str, tuple[str, str]], dict[str, str]]:
+    """(décisions, doutes) du passage : le doute de la séance (--douter) est posé sur les fiches avant de juger les
+    doublons, sinon la fiche gardée doutée passait pour sûre et son doublon était archivé (relecture adverse du
+    2026-12-01, problème 2 ; fonction pure)."""
+    marquees = {i for i, d in file if i in ids and (d.get("validation") or {}).get("par") != RELECTEUR}
+
+    def marquer(f: tuple[str, dict]) -> tuple[str, dict]:
+        i, d = f
+        return (i, {**d, "validation": {**(d.get("validation") or {}), "douteSeance": raison}}) if i in marquees else f
+
+    dec = decisions([marquer(f) for f in file], [[marquer(f) for f in g] for g in groupes], garder, maintenant)
+    doutes = {i: raison for i in ids if i in marquees and dec[i][0] == "laisser"}
+    # Fiche doutée laissée comme doublon possible : le motif de doublon ne cite pas encore le doute de la séance
+    appliquer_doutes(dec, [i for i in doutes if "doute de la séance" not in dec[i][1]], raison)
+    return dec, doutes
+
+
 def selection(docs: list[tuple[str, dict]]) -> tuple[list[tuple[str, dict]], list[tuple[str, dict]]]:
     """(fiches comparées pour les doublons, file à trier) (fonction pure). La file : les fiches « Proposée » encore en
     brouillon ou publiées, jamais une fiche archivée ou clôturée à la main dans /admin/aaps, qui garde « Proposée » mais
@@ -164,8 +183,8 @@ def main() -> int:
     relais = {s["id"] for s in registre.charger() if s.get("relais")}
     fiches, file = selection([(doc.id, doc.to_dict()) for doc in col.stream()])
     maintenant = datetime.now(timezone.utc)
-    dec = decisions(file, doublons.groupes_file(fiches), lambda g: doublons.a_garder(g, relais), maintenant)
-    doutes = appliquer_doutes(dec, list(filter(None, args.douter.split(","))), args.raison)
+    dec, doutes = decisions_de_la_seance(file, doublons.groupes_file(fiches), lambda g: doublons.a_garder(g, relais),
+                                         maintenant, list(filter(None, args.douter.split(","))), args.raison)
     par_id = dict(file)
     for action in ("rejeter", "publier", "laisser"):
         ids = [i for i, (a, _) in dec.items() if a == action]
