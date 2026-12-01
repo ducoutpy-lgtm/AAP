@@ -173,7 +173,9 @@ service cloud.firestore {
         && request.resource.data.get('createdAt', null) == request.time
         // Pas d'acceptation des CGU à la création (second tour, relecture du lot « règles et dates », problème 1) :
         // elle n'est écrite qu'à la fin du parcours d'intégration, par la mise à jour ci-dessous
-        && !('cguAccepteLe' in request.resource.data);
+        && !('cguAccepteLe' in request.resource.data)
+        // Ni après la suppression du compte (second tour, sécurité, constat 6) : marque comptesSupprimes/{uid}
+        && !exists(/databases/$(database)/documents/comptesSupprimes/$(userId));
       // Mise à jour : l'administrateur ; le propriétaire seulement sur ses champs de parcours (plan niveau A, lot 1 : il
       // réécrivait son adresse, lue par le courriel du lundi, et pouvait se donner un abonnement ou prolonger son essai),
       // sans toucher au rôle, sauf passage entre porteur et financeur (parcours d'intégration)
@@ -186,7 +188,22 @@ service cloud.firestore {
             || (!('cguAccepteLe' in resource.data) && request.resource.data.cguAccepteLe == request.time))
         && (request.resource.data.get('userType', '') == resource.data.get('userType', '') ||
             (roleOuvert(request.resource.data.get('userType', '')) && roleOuvert(resource.data.get('userType', '')))));
-      allow delete: if isOwner(userId) || isAdmin();
+      // Effacement par le propriétaire avec la marque de suppression du compte, posée dans la même écriture (second
+      // tour, sécurité, constat 6) : il effaçait son document, ses messages envoyés, puis le recréait
+      allow delete: if (isOwner(userId) && existsAfter(/databases/$(database)/documents/comptesSupprimes/$(userId)))
+        || isAdmin();
+    }
+
+    // Marque de suppression du compte (second tour de la relecture critique finale du 2026-12-01, sécurité, constat 6) :
+    // posée par « Supprimer mon compte » (services/suppressionService.ts) dans la même écriture que l'effacement du
+    // document users, avec la date du serveur pour seul champ ; ni modifiée ni effacée depuis l'application. Exigée
+    // pour effacer le document users, les messages envoyés et les marques de vue ; le document users ne se recrée plus
+    // quand elle existe. Lue par son titulaire (message de l'écran) et l'administrateur
+    match /comptesSupprimes/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && request.resource.data.keys().hasOnly(['le'])
+        && request.resource.data.le == request.time
+        && !existsAfter(/databases/$(database)/documents/users/$(uid));
     }
 
     // Trace de l'essai (correction C2 de la relecture du diagnostic public, 2026-11-27, décision « Ce soir ») : la date
@@ -361,7 +378,8 @@ service cloud.firestore {
       // qu'il retrouve ses marques ; il ne les efface qu'une fois son document users effacé (« Supprimer mon compte »),
       // jamais avant : il pourrait sinon recompter sa vue.
       match /vues/{uid} {
-        allow delete: if isOwner(uid) && !exists(/databases/$(database)/documents/users/$(request.auth.uid));
+        allow delete: if isOwner(uid) && !exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && exists(/databases/$(database)/documents/comptesSupprimes/$(request.auth.uid));
         allow create: if isOwner(uid) && request.resource.data.keys().hasOnly(['vueLe', 'uid'])
           && request.resource.data.uid == uid && request.resource.data.vueLe == request.time
           && getAfter(/databases/$(database)/documents/aap/$(aapId)).data.get('views', 0)
@@ -530,9 +548,11 @@ service cloud.firestore {
       allow update: if isOwner(resource.data.receiverId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt']);
       // Question 54 (« Effacer » de Monsieur DUCOUT, 2026-11-27) : à la suppression du compte, ses messages envoyés
-      // disparaissent, l'autre participant garde les siens ; permis une fois le document users effacé seulement
+      // disparaissent, l'autre participant garde les siens ; permis une fois le document users effacé seulement, avec
+      // la marque de suppression du compte (second tour, sécurité, constat 6)
       allow delete: if isOwner(resource.data.senderId)
-        && !exists(/databases/$(database)/documents/users/$(request.auth.uid));
+        && !exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/comptesSupprimes/$(request.auth.uid));
     }
 
     // Paiements et statistiques agrégées : écrits par les fonctions serveur seulement

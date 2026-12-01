@@ -13,7 +13,7 @@ type Filtre = { champ: string; op: string; valeur: unknown };
 type Requete = { source: string; filtres: Filtre[] };
 type Fiche = { ref: string; donnees: Record<string, unknown> };
 
-const etat = vi.hoisted(() => ({ journal: [] as string[], requetes: [] as unknown[] }));
+const etat = vi.hoisted(() => ({ journal: [] as string[], requetes: [] as unknown[], lots: [] as string[][] }));
 const journal = etat.journal;
 
 // Documents en base, par collection (ou groupe de collections), avec les champs sur lesquels portent les filtres
@@ -84,6 +84,16 @@ vi.mock('firebase/firestore', () => ({
     etat.journal.push(`modifié ${ref} ${JSON.stringify(donnees)}`), Promise.resolve()
   ),
   Timestamp: { now: () => 'maintenant' },
+  serverTimestamp: () => 'serveur',
+  // Écriture groupée : ses lignes entrent au journal ensemble, à la validation, et sont notées comme un seul lot
+  writeBatch: () => {
+    const lignes: string[] = [];
+    return {
+      set: (ref: string, donnees: Record<string, unknown>) => lignes.push(`posé ${ref} ${JSON.stringify(donnees)}`),
+      delete: (ref: string) => lignes.push(`effacé ${ref}`),
+      commit: () => (etat.journal.push(...lignes), etat.lots.push(lignes), Promise.resolve()),
+    };
+  },
 }));
 
 import { supprimerMonCompte } from './suppressionService';
@@ -108,6 +118,17 @@ describe('suppression du compte', () => {
   beforeEach(() => {
     journal.length = 0;
     etat.requetes.length = 0;
+    etat.lots.length = 0;
+  });
+
+  // Second tour de la relecture critique finale du 2026-12-01 (sécurité, constat 6) : les règles exigent la marque
+  // comptesSupprimes/{uid}, posée dans la même écriture que l'effacement du document users, pour cet effacement puis pour
+  // celui des messages envoyés et des marques de vue ; sans elle, un compte effaçait ses messages et recréait son document
+  it('pose la marque de suppression dans la même écriture que l’effacement du document users', async () => {
+    await supprimerMonCompte(compte(60) as never, 'porteur');
+    expect(etat.lots).toContainEqual(['posé comptesSupprimes/p1 {"le":"serveur"}', 'effacé users/p1']);
+    expect(rang('effacé messages/m1')).toBeGreaterThan(rang('posé comptesSupprimes/p1 {"le":"serveur"}'));
+    expect(rang('effacé aap/a1/vues/p1')).toBeGreaterThan(rang('posé comptesSupprimes/p1 {"le":"serveur"}'));
   });
 
   it('efface les marques de vue après le document users et avant le compte de connexion', async () => {

@@ -905,7 +905,8 @@ describe('essai de 14 jours : fin bornée à la création (correction C2)', () =
     expect(ecart).toBe(14 * 86_400_000);
     // une fin d'une seconde plus tardive est refusée
     const fin = compte.get('trialEndsAt') as Timestamp;
-    await deleteDoc(doc(neuf, 'users/c2-ok'));
+    // Effacé par l'administrateur : le compte n'efface son document qu'avec la marque de suppression (constat 6)
+    await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), 'users/c2-ok')));
     await assertFails(
       setDoc(doc(neuf, 'users/c2-ok'), { ...essai, trialEndsAt: new Timestamp(fin.seconds + 1, fin.nanoseconds) }),
     );
@@ -915,7 +916,8 @@ describe('essai de 14 jours : fin bornée à la création (correction C2)', () =
     const malin = env.authenticatedContext('c2-boucle').firestore();
     await assertSucceeds(creerCompte(malin, 'c2-boucle', essai));
     const premiere = (await getDoc(doc(malin, 'users/c2-boucle'))).get('trialEndsAt') as Timestamp;
-    await assertSucceeds(deleteDoc(doc(malin, 'users/c2-boucle')));
+    // Effacé par l'administrateur : le compte n'efface son document qu'avec la marque de suppression (constat 6)
+    await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), 'users/c2-boucle')));
     // la trace ne s'efface ni ne se réécrit
     await assertFails(deleteDoc(doc(malin, 'essais/c2-boucle')));
     await assertFails(setDoc(doc(malin, 'essais/c2-boucle'), { debut: serverTimestamp() }));
@@ -1126,8 +1128,10 @@ describe('messagerie : une conversation par candidature (question 50)', () => {
       await updateDoc(doc(db, 'conversations/c2'), { lastMessage: 'Mon budget' });
     });
     await assertFails(deleteDoc(doc(porteur(), 'messages/envoye')));
+    // Suppression du compte : document users effacé et marque posée (second tour, sécurité, constat 6)
     await env.withSecurityRulesDisabled(async (ctx) => {
       await deleteDoc(doc(ctx.firestore(), 'users/porteur1'));
+      await setDoc(doc(ctx.firestore(), 'comptesSupprimes/porteur1'), { le: new Date() });
     });
     await assertFails(deleteDoc(doc(porteur(), 'messages/recu')));
     await assertSucceeds(deleteDoc(doc(porteur(), 'messages/envoye')));
@@ -1208,8 +1212,10 @@ describe('aap : compteur de vues', () => {
     await assertSucceeds(marquesDe(porteur(), 'porteur1'));
     await assertFails(marquesDe(porteur2(), 'porteur1'));
     await assertFails(deleteDoc(doc(porteur(), 'aap/publie/vues/porteur1')));
+    // Suppression du compte : document users effacé et marque posée (second tour, sécurité, constat 6)
     await env.withSecurityRulesDisabled(async (ctx) => {
       await deleteDoc(doc(ctx.firestore(), 'users/porteur1'));
+      await setDoc(doc(ctx.firestore(), 'comptesSupprimes/porteur1'), { le: new Date() });
     });
     await assertFails(deleteDoc(doc(porteur(), 'aap/publie/vues/porteur2')));
     await assertSucceeds(deleteDoc(doc(porteur(), 'aap/publie/vues/porteur1')));
@@ -1470,9 +1476,10 @@ describe('comptes suspendus : registre des suspensions (question 51)', () => {
     await assertFails(getDoc(doc(visiteur(), 'suspensions/porteur1')));
   });
 
-  it('le compte suspendu supprime son document users, mais ne le recrée pas en essai', async () => {
+  it('document users effacé : le compte suspendu ne le recrée pas en essai', async () => {
     await suspendre();
-    await assertSucceeds(deleteDoc(doc(suspendu(), 'users/porteur1')));
+    // Effacé par l'administrateur : le compte n'efface son document qu'avec la marque de suppression (constat 6)
+    await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), 'users/porteur1')));
     const fin = await finDeLEssai(suspendu(), 'porteur1');
     await assertFails(
       setDoc(doc(suspendu(), 'users/porteur1'), {
@@ -1548,13 +1555,15 @@ describe('comptes suspendus : registre des suspensions (question 51)', () => {
       setDoc(doc(sansAdresse, 'users/sans-adresse'), { ...essaiSansAdresse, email: 'leurre@exemple.fr' }),
     );
     await assertSucceeds(setDoc(doc(sansAdresse, 'users/sans-adresse'), { ...essaiSansAdresse, email: null }));
-    await deleteDoc(doc(sansAdresse, 'users/sans-adresse'));
+    // Effacé par l'administrateur : le compte n'efface son document qu'avec la marque de suppression (constat 6)
+    await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), 'users/sans-adresse')));
     await assertSucceeds(setDoc(doc(sansAdresse, 'users/sans-adresse'), essaiSansAdresse));
   });
 
   it('compte rétabli : fiches effacées par l’administrateur, le compte recrée son document', async () => {
     await suspendre();
-    await assertSucceeds(deleteDoc(doc(suspendu(), 'users/porteur1')));
+    // Effacé par l'administrateur : le compte n'efface son document qu'avec la marque de suppression (constat 6)
+    await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), 'users/porteur1')));
     await assertSucceeds(deleteDoc(doc(admin(), 'suspensions/porteur1')));
     await assertSucceeds(deleteDoc(doc(admin(), `suspensions/email:${ADRESSE}`)));
     await assertSucceeds(
@@ -1562,10 +1571,11 @@ describe('comptes suspendus : registre des suspensions (question 51)', () => {
     );
   });
 
-  it('un compte non suspendu supprime puis recrée son document ; une autre adresse n’est pas bloquée', async () => {
+  it('document d’un compte non suspendu effacé : recréé ; une autre adresse n’est pas bloquée', async () => {
     await suspendre();
     const libre = env.authenticatedContext('porteur2', { email: 'porteur2@exemple.fr' }).firestore();
-    await assertSucceeds(deleteDoc(doc(libre, 'users/porteur2')));
+    // Effacé par l'administrateur : le compte n'efface son document qu'avec la marque de suppression (constat 6)
+    await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), 'users/porteur2')));
     await assertSucceeds(
       creerCompte(libre, 'porteur2', {
         userType: 'porteur',
@@ -1927,5 +1937,64 @@ describe('acceptation des CGU : une fois, à la date du serveur (relecture du 20
     for (const cguAccepteLe of [new Date(2020, 0, 1), 'x', null, serverTimestamp()])
       await assertFails(setDoc(doc(neuf, 'users/cgu-neuf'), { ...compte, cguAccepteLe }));
     await assertSucceeds(setDoc(doc(neuf, 'users/cgu-neuf'), compte));
+  });
+});
+
+// Relecture critique finale du 2026-12-01 (sécurité, constat 6), second tour : un compte effaçait son document users,
+// puis ses messages envoyés (permis dès que ce document manquait), puis recréait son document ; il gardait son compte
+// après avoir retiré ses propos du fil de l'autre participant. « Supprimer mon compte » pose une marque
+// comptesSupprimes/{uid} dans la même écriture que l'effacement du document users ; elle est exigée pour effacer ce
+// document, ses messages envoyés et ses marques de vue, et le document users ne se recrée plus quand elle existe.
+describe('marque de suppression du compte (relecture du 2026-12-01, sécurité, constat 6)', () => {
+  const MARQUE = 'comptesSupprimes/porteur1';
+  const semer = () =>
+    env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'messages/envoye'), {
+        conversationId: 'c2',
+        senderId: 'porteur1',
+        receiverId: 'f1',
+        content: 'Mon budget',
+        read: false,
+      });
+      await setDoc(doc(db, 'aap/publie/vues/porteur1'), { vueLe: new Date(), uid: 'porteur1' });
+    });
+  // Écriture de suppressionService : la marque et l'effacement du document users, ensemble
+  const supprimerLeCompte = (db: Base, marque: Record<string, unknown> = { le: serverTimestamp() }) => {
+    const lot = writeBatch(db);
+    lot.set(doc(db, MARQUE), marque);
+    lot.delete(doc(db, 'users/porteur1'));
+    return lot.commit();
+  };
+
+  it('effacer son document users puis ses messages envoyés sans supprimer son compte : refusé', async () => {
+    await semer();
+    await assertFails(deleteDoc(doc(porteur(), 'users/porteur1')));
+    // Document effacé sans marque (par l'administrateur) : le compte n'efface ni ses messages ni ses marques de vue
+    await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), 'users/porteur1')));
+    await assertFails(deleteDoc(doc(porteur(), 'messages/envoye')));
+    await assertFails(deleteDoc(doc(porteur(), 'aap/publie/vues/porteur1')));
+  });
+
+  it('suppression du compte : marque et effacement ensemble, puis messages et vues ; plus de recréation', async () => {
+    await semer();
+    await assertSucceeds(supprimerLeCompte(porteur()));
+    await assertSucceeds(deleteDoc(doc(porteur(), 'messages/envoye')));
+    await assertSucceeds(deleteDoc(doc(porteur(), 'aap/publie/vues/porteur1')));
+    await assertFails(creerCompte(porteur(), 'porteur1', { userType: 'porteur', subscriptionStatus: 'trial' }));
+    // La marque se lit par son titulaire, ne se réécrit ni ne s'efface
+    await assertSucceeds(getDoc(doc(porteur(), MARQUE)));
+    await assertFails(getDoc(doc(porteur2(), MARQUE)));
+    await assertFails(updateDoc(doc(porteur(), MARQUE), { le: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(porteur(), MARQUE)));
+  });
+
+  it('la marque : à son nom, date du serveur seule, avec l’effacement de son document users seulement', async () => {
+    // seule, document users gardé
+    await assertFails(setDoc(doc(porteur(), MARQUE), { le: serverTimestamp() }));
+    await assertFails(supprimerLeCompte(porteur(), { le: new Date(2020, 0, 1) }));
+    await assertFails(supprimerLeCompte(porteur(), { le: serverTimestamp(), motif: 'x' }));
+    await assertFails(supprimerLeCompte(porteur2()));
+    await assertSucceeds(supprimerLeCompte(porteur()));
   });
 });

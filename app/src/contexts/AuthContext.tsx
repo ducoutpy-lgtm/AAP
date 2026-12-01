@@ -100,6 +100,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // Relecture en échec (null) : on ne sait pas, message générique
       const existant = await getDoc(doc(db, 'users', user.uid)).catch(() => null);
       if (existant?.exists() !== false) throw err;
+      // Compte supprimé (second tour de la relecture du 2026-12-01, sécurité, constat 6) : la marque comptesSupprimes/{uid}
+      // interdit de recréer le document ; une suppression interrompue après son effacement se disait « suspendue »
+      const supprime = await getDoc(doc(db, 'comptesSupprimes', user.uid)).catch(() => null);
+      if (supprime?.exists()) {
+        throw new Error(
+          "Ce compte a été supprimé et ne peut plus être utilisé. Si sa suppression ne s'est pas terminée, écrivez " +
+            'au délégué à la protection des données depuis la page Contact.',
+        );
+      }
       throw Object.assign(new Error('Compte suspendu'), { code: 'compte-suspendu' });
     });
 

@@ -8,9 +8,11 @@ import {
   doc,
   getDocs,
   query,
+  serverTimestamp,
   Timestamp,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import type { UserType } from '../types';
@@ -84,9 +86,16 @@ export async function supprimerMonCompte(utilisateur: User, role: UserType): Pro
     supprimerLesSiens('notifications', uid),
   ]);
   if (role !== 'admin') await deleteDoc(doc(db, role === 'porteur' ? 'porteurProfiles' : 'financeurProfiles', uid));
-  await deleteDoc(doc(db, 'users', uid));
+  // Marque de suppression du compte (second tour de la relecture critique finale du 2026-12-01, sécurité, constat 6) :
+  // posée dans la même écriture que l'effacement du document users, que les règles n'acceptent pas sans elle. Elles
+  // l'exigent aussi pour effacer les messages envoyés et les marques de vue, et refusent ensuite de recréer le document
+  // users : un compte effaçait son document et ses messages, puis le recréait et gardait son compte
+  const marqueEtEffacement = writeBatch(db);
+  marqueEtEffacement.set(doc(db, 'comptesSupprimes', uid), { le: serverTimestamp() });
+  marqueEtEffacement.delete(doc(db, 'users', uid));
+  await marqueEtEffacement.commit();
   // Marques de vue (aap/{id}/vues/{uid}) : effacées avec le compte (décision « Effacer avec le compte » du
-  // 2026-11-27, RGPD) ; les règles ne le permettent qu'une fois le document users effacé
+  // 2026-11-27, RGPD) ; les règles ne le permettent qu'une fois le document users effacé et la marque posée
   const marques = await getDocs(query(collectionGroup(db, 'vues'), where('uid', '==', uid)));
   await Promise.all(marques.docs.map((d) => deleteDoc(d.ref)));
   // Messagerie (question 54, « Effacer », 2026-11-27) : ses messages envoyés disparaissent, l'autre participant garde

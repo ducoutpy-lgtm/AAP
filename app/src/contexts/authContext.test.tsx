@@ -331,4 +331,25 @@ describe('inscription et compte suspendu (question 51)', () => {
     expect(messageErreur(erreur, "Échec de l'inscription")).not.toMatch(/suspendu/);
     vi.mocked(console.error).mockRestore();
   });
+
+  // Second tour de la relecture critique finale du 2026-12-01 (sécurité, constat 6) : la marque comptesSupprimes/{uid}
+  // interdit de recréer le document users ; un compte dont la suppression s'est interrompue après l'effacement de ce
+  // document (réseau) se reconnecte, et le refus lui disait « compte suspendu »
+  it('compte supprimé (marque posée) : le refus dit la suppression et le délégué, pas « compte suspendu »', async () => {
+    vi.mocked(getDoc).mockImplementation(((ref: string) =>
+      Promise.resolve({ exists: () => ref === 'comptesSupprimes/u9' })) as never);
+    monter();
+    await act(() => simu.rappel!({ uid: 'u9' }));
+    vi.mocked(setDoc).mockRejectedValueOnce(
+      Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' }),
+    );
+    let erreur: unknown;
+    await act(async () => {
+      erreur = await contexte.creerDocumentUtilisateur('porteur').catch((e: unknown) => e);
+    });
+    const message = messageErreur(erreur, "Échec de l'inscription");
+    expect(message).not.toMatch(/suspendu/);
+    expect(message).toMatch(/supprimé/);
+    expect(message).toMatch(/délégué à la protection des données/);
+  });
 });
