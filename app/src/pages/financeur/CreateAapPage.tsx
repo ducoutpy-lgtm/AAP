@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../../config/firebase';
@@ -63,6 +63,22 @@ export default function CreateAapPage({ aapExistant }: { aapExistant?: AAP } = {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [erreurs, setErreurs] = useState<ErreursFormulaire>({});
+  // Relecture finale du 2026-12-01 (interface 8) : au second clic sur « Suivant », la même erreur n'était pas relue et
+  // le changement d'étape n'était pas annoncé. Le focus va sur le premier champ en erreur (à chaque essai), sinon sur le
+  // bandeau d'erreur ; à chaque changement d'étape, sur le titre de l'étape.
+  const zoneEtape = useRef<HTMLDivElement>(null);
+  const [essaiSuivant, setEssaiSuivant] = useState(0);
+  const etapeAffichee = useRef(currentStep);
+  useEffect(() => {
+    if (essaiSuivant === 0) return;
+    const champ = zoneEtape.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    (champ ?? zoneEtape.current?.querySelector<HTMLElement>('[role="alert"]'))?.focus();
+  }, [essaiSuivant]);
+  useEffect(() => {
+    if (etapeAffichee.current === currentStep) return;
+    etapeAffichee.current = currentStep;
+    zoneEtape.current?.querySelector<HTMLElement>('h2')?.focus();
+  }, [currentStep]);
 
   const [formData, setFormData] = useState(aapExistant ? formulaireDepuisAap(aapExistant) : FORMULAIRE_VIDE);
 
@@ -94,6 +110,7 @@ export default function CreateAapPage({ aapExistant }: { aapExistant?: AAP } = {
       window.scrollTo(0, 0);
     } else {
       setError('Corrigez les champs signalés.');
+      setEssaiSuivant((n) => n + 1);
     }
   };
 
@@ -193,7 +210,9 @@ export default function CreateAapPage({ aapExistant }: { aapExistant?: AAP } = {
       case 0:
         return (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900">Informations principales</h2>
+            <h2 tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">
+              Informations principales
+            </h2>
 
             <Input
               label="Titre de l'appel à projets"
@@ -228,7 +247,9 @@ export default function CreateAapPage({ aapExistant }: { aapExistant?: AAP } = {
       case 1:
         return (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900">Critères d'éligibilité</h2>
+            <h2 tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">
+              Critères d'éligibilité
+            </h2>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -293,7 +314,9 @@ export default function CreateAapPage({ aapExistant }: { aapExistant?: AAP } = {
       case 2:
         return (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900">Budget et calendrier</h2>
+            <h2 tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">
+              Budget et calendrier
+            </h2>
 
             <div className="grid md:grid-cols-3 gap-4">
               <Input
@@ -343,7 +366,9 @@ export default function CreateAapPage({ aapExistant }: { aapExistant?: AAP } = {
       case 3:
         return (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900">Contact et informations complémentaires</h2>
+            <h2 tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">
+              Contact et informations complémentaires
+            </h2>
 
             <Input
               label="Email de contact"
@@ -375,7 +400,9 @@ export default function CreateAapPage({ aapExistant }: { aapExistant?: AAP } = {
       case 4:
         return (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900">Vérification</h2>
+            <h2 tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">
+              Vérification
+            </h2>
 
             <div className="bg-gray-50 rounded-lg p-6 space-y-4">
               <div>
@@ -464,9 +491,13 @@ export default function CreateAapPage({ aapExistant }: { aapExistant?: AAP } = {
         <Stepper steps={STEPS} currentStep={currentStep} />
 
         {/* Form */}
-        <div className="bg-white rounded-lg shadow-md p-8">
+        <div ref={zoneEtape} className="bg-white rounded-lg shadow-md p-8">
           {error && (
-            <div role="alert" className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-700">
+            <div
+              role="alert"
+              tabIndex={-1}
+              className="mb-6 p-4 bg-error-50 border border-error-200 rounded-lg text-error-700"
+            >
               {error}
             </div>
           )}

@@ -105,6 +105,28 @@ describe('formulaire d’appel', () => {
     expect(doublures.updateAap.mock.calls[0][3]).toBe(true);
   });
 
+  // Relecture finale du 2026-12-01 (interface 8) : au second clic sur « Suivant », la même erreur n'était pas relue
+  // (bandeau déjà affiché, focus sur le bouton) et le changement d'étape n'était pas annoncé
+  it('« Suivant » refusé : le focus va sur le premier champ en erreur, à chaque essai', () => {
+    ouvrir();
+    const titre = screen.getByLabelText(/Titre de l'appel à projets/);
+    fireEvent.change(titre, { target: { value: 'Court' } });
+    const bouton = screen.getByRole('button', { name: 'Suivant' });
+    bouton.focus();
+    fireEvent.click(bouton);
+    expect(titre).toHaveFocus();
+    expect(titre).toHaveAttribute('aria-invalid', 'true');
+    bouton.focus();
+    fireEvent.click(bouton);
+    expect(titre).toHaveFocus();
+  });
+
+  it('« Suivant » accepté : le focus va sur le titre de la nouvelle étape', () => {
+    ouvrir();
+    suivant();
+    expect(screen.getByRole('heading', { name: "Critères d'éligibilité" })).toHaveFocus();
+  });
+
   it('l’administrateur qui publie le brouillon d’un financeur le valide : la fiche paraît dans la recherche', async () => {
     doublures.compte = { currentUser: { uid: 'admin1' }, userProfile: { userType: 'admin', email: 'a@exemple.fr' } };
     ouvrir();
