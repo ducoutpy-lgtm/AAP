@@ -345,7 +345,13 @@ describe('candidatures : porteur en brouillon, financeur en évaluation', () => 
         validation: { statut: 'proposee', par: '' },
       }),
     );
-    const vers = (aapId: string) => ({ porteurId: 'porteur1', financeurId: 'f1', aapId, status: 'submitted' });
+    const vers = (aapId: string) => ({
+      porteurId: 'porteur1',
+      financeurId: 'f1',
+      aapId,
+      status: 'submitted',
+      submittedAt: serverTimestamp(),
+    });
     await assertFails(setDoc(doc(porteur(), 'applications/vers-brouillon'), vers('du-financeur')));
     await assertFails(setDoc(doc(porteur(), 'applications/vers-propose'), vers('propose-f1')));
     await assertFails(setDoc(doc(porteur(), 'applications/vers-archive'), vers('archive-f1')));
@@ -382,6 +388,7 @@ describe('candidatures : porteur en brouillon, financeur en évaluation', () => 
       financeurId,
       aapId,
       status: 'submitted',
+      submittedAt: serverTimestamp(),
     });
     const suivi = (aapId: string, financeurId = 'scraped') => ({ ...dossier(aapId, financeurId), externe: true });
     await assertSucceeds(setDoc(doc(porteur(), 'applications/suivi-close'), suivi('close-importee')));
@@ -393,8 +400,15 @@ describe('candidatures : porteur en brouillon, financeur en évaluation', () => 
     await assertFails(setDoc(doc(porteur(), 'applications/suivi-close-f1'), suivi('close-f1', 'f1')));
     await assertFails(setDoc(doc(porteur(), 'applications/suivi-archive'), suivi('archive-importee')));
     // Contre-vérification : un suivi en brouillon devenait ensuite, en retirant « externe », un dossier ordinaire
+    // (brouillon sans date d'envoi, comme l'exige la règle depuis le 2026-12-01 : seul le statut produit le refus)
     await assertFails(
-      setDoc(doc(porteur(), 'applications/suivi-brouillon'), { ...suivi('close-importee'), status: 'draft' }),
+      setDoc(doc(porteur(), 'applications/suivi-brouillon'), {
+        porteurId: 'porteur1',
+        financeurId: 'scraped',
+        aapId: 'close-importee',
+        status: 'draft',
+        externe: true,
+      }),
     );
   });
 });
@@ -616,18 +630,31 @@ describe('candidatures : champs et statuts bornés', () => {
     const base = { porteurId: 'porteur1', financeurId: 'f1', aapId: 'ouvert-f1' };
     await assertFails(setDoc(doc(porteur(), 'applications/acceptee'), { ...base, status: 'accepted' }));
     await assertFails(
-      setDoc(doc(porteur(), 'applications/notee'), { ...base, status: 'submitted', financeurScore: 100 }),
+      setDoc(doc(porteur(), 'applications/notee'), {
+        ...base,
+        status: 'submitted',
+        submittedAt: serverTimestamp(),
+        financeurScore: 100,
+      }),
     );
     await assertFails(
-      setDoc(doc(porteur(), 'applications/detournee'), { ...base, financeurId: 'autre', status: 'submitted' }),
+      setDoc(doc(porteur(), 'applications/detournee'), {
+        ...base,
+        financeurId: 'autre',
+        status: 'submitted',
+        submittedAt: serverTimestamp(),
+      }),
     );
-    await assertSucceeds(setDoc(doc(porteur(), 'applications/envoyee'), { ...base, status: 'submitted' }));
+    await assertSucceeds(
+      setDoc(doc(porteur(), 'applications/envoyee'), { ...base, status: 'submitted', submittedAt: serverTimestamp() }),
+    );
     await assertSucceeds(
       setDoc(doc(porteur(), 'applications/externe'), {
         porteurId: 'porteur1',
         financeurId: 'scraped',
         aapId: 'publie',
         status: 'submitted',
+        submittedAt: serverTimestamp(),
         externe: true,
       }),
     );
@@ -636,7 +663,9 @@ describe('candidatures : champs et statuts bornés', () => {
   it('en brouillon, le candidat ne se donne pas lui-même une décision', async () => {
     await assertFails(updateDoc(doc(porteur(), 'applications/c1'), { status: 'accepted' }));
     await assertFails(updateDoc(doc(porteur(), 'applications/c1'), { financeurFeedback: 'parfait' }));
-    await assertSucceeds(updateDoc(doc(porteur(), 'applications/c1'), { status: 'submitted' }));
+    await assertSucceeds(
+      updateDoc(doc(porteur(), 'applications/c1'), { status: 'submitted', submittedAt: serverTimestamp() }),
+    );
   });
 });
 
@@ -1653,19 +1682,29 @@ describe('candidatures et suspension : points restants de la note du 2026-11-29'
   it('un brouillon ne change ni d’appel ni de nature (aapId et externe figés)', async () => {
     await brouillon({});
     await assertFails(updateDoc(doc(porteur(), 'applications/b1'), { aapId: 'du-financeur' }));
-    await assertFails(updateDoc(doc(porteur(), 'applications/b1'), { aapId: 'archive-f1', status: 'submitted' }));
+    await assertFails(
+      updateDoc(doc(porteur(), 'applications/b1'), {
+        aapId: 'archive-f1',
+        status: 'submitted',
+        submittedAt: serverTimestamp(),
+      }),
+    );
     await assertFails(updateDoc(doc(porteur(), 'applications/b1'), { externe: true }));
     await assertSucceeds(updateDoc(doc(porteur(), 'applications/b1'), { projectTitle: 'Titre' }));
   });
 
   it('un brouillon sur un appel clôturé depuis ne s’envoie plus', async () => {
     await brouillon({ aapId: 'clos-f1' });
-    await assertFails(updateDoc(doc(porteur(), 'applications/b1'), { status: 'submitted' }));
+    await assertFails(
+      updateDoc(doc(porteur(), 'applications/b1'), { status: 'submitted', submittedAt: serverTimestamp() }),
+    );
   });
 
   it('un brouillon ne s’envoie plus après la fin de l’essai', async () => {
     await brouillon({ porteurId: 'expire' });
-    await assertFails(updateDoc(doc(expire(), 'applications/b1'), { status: 'submitted' }));
+    await assertFails(
+      updateDoc(doc(expire(), 'applications/b1'), { status: 'submitted', submittedAt: serverTimestamp() }),
+    );
   });
 
   it('un compte suspendu n’envoie plus son brouillon', async () => {
@@ -1673,12 +1712,16 @@ describe('candidatures et suspension : points restants de la note du 2026-11-29'
     await env.withSecurityRulesDisabled(async (ctx) =>
       setDoc(doc(ctx.firestore(), 'suspensions/porteur1'), { uid: 'porteur1', email: ADRESSE, par: 'admin1' }),
     );
-    await assertFails(updateDoc(doc(porteur(), 'applications/b1'), { status: 'submitted' }));
+    await assertFails(
+      updateDoc(doc(porteur(), 'applications/b1'), { status: 'submitted', submittedAt: serverTimestamp() }),
+    );
   });
 
   it('témoin : un brouillon sur un appel ouvert s’envoie pendant l’essai', async () => {
     await brouillon({});
-    await assertSucceeds(updateDoc(doc(porteur(), 'applications/b1'), { status: 'submitted' }));
+    await assertSucceeds(
+      updateDoc(doc(porteur(), 'applications/b1'), { status: 'submitted', submittedAt: serverTimestamp() }),
+    );
   });
 
   it('un financeur suspendu n’évalue plus, ne modifie ni ne supprime plus ses appels', async () => {
@@ -1708,6 +1751,7 @@ describe('candidatures et suspension : points restants de la note du 2026-11-29'
       financeurId: 'scraped',
       aapId: 'importe-ouvert',
       status: 'submitted',
+      submittedAt: serverTimestamp(),
       externe: true,
     });
     // Ni en suivi, ni en dossier ordinaire, sous l'identifiant de porteur1
@@ -1783,5 +1827,53 @@ describe('dates typées : createdAt, deadline, journal et retours (relecture du 
     await assertFails(setDoc(doc(porteur(), 'retours/poste'), { ...retour, le: new Date(2020, 0, 1) }));
     await assertFails(setDoc(doc(porteur(), 'retours/sans'), retour));
     await assertSucceeds(setDoc(doc(porteur(), 'retours/serveur'), { ...retour, le: serverTimestamp() }));
+  });
+});
+
+// Relecture critique finale du 2026-12-01 (sécurité, constat 2) : le candidat écrivait lui-même prequalificationScore,
+// completenessScore (réservés aux fonctions serveur, non déployées) et une date d'envoi de son choix ; le financeur
+// voyait « Score de préqualification 100/100 », et un texte en date d'envoi faisait échouer ses pages
+describe('candidatures : scores réservés au serveur et date d’envoi du serveur (relecture du 2026-12-01, constat 2)', () => {
+  const envoyee = { porteurId: 'porteur1', financeurId: 'f1', aapId: 'ouvert-f1', status: 'submitted' };
+
+  it('à la création : ni score de préqualification ni complétude, date d’envoi du serveur', async () => {
+    const maintenant = serverTimestamp();
+    await assertFails(
+      setDoc(doc(porteur(), 'applications/score'), { ...envoyee, submittedAt: maintenant, prequalificationScore: 100 }),
+    );
+    await assertFails(
+      setDoc(doc(porteur(), 'applications/complet'), { ...envoyee, submittedAt: maintenant, completenessScore: 100 }),
+    );
+    await assertFails(
+      setDoc(doc(porteur(), 'applications/antidatee'), { ...envoyee, submittedAt: new Date(2020, 0, 1) }),
+    );
+    await assertFails(setDoc(doc(porteur(), 'applications/texte'), { ...envoyee, submittedAt: 'x' }));
+    await assertFails(setDoc(doc(porteur(), 'applications/sans-date'), envoyee));
+    // Un brouillon n'a pas encore de date d'envoi
+    await assertFails(
+      setDoc(doc(porteur(), 'applications/brouillon-date'), { ...envoyee, status: 'draft', submittedAt: maintenant }),
+    );
+    await assertSucceeds(setDoc(doc(porteur(), 'applications/ok'), { ...envoyee, submittedAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(porteur(), 'applications/brouillon-ok'), { ...envoyee, status: 'draft' }));
+  });
+
+  it('à l’envoi d’un brouillon : ni score, date d’envoi du serveur ; en brouillon, pas de date d’envoi', async () => {
+    await assertFails(updateDoc(doc(porteur(), 'applications/c1'), { prequalificationScore: 100 }));
+    await assertFails(updateDoc(doc(porteur(), 'applications/c1'), { completenessScore: 100 }));
+    await assertFails(updateDoc(doc(porteur(), 'applications/c1'), { submittedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(porteur(), 'applications/c1'), { status: 'submitted' }));
+    await assertFails(
+      updateDoc(doc(porteur(), 'applications/c1'), { status: 'submitted', submittedAt: new Date(2020, 0, 1) }),
+    );
+    await assertFails(
+      updateDoc(doc(porteur(), 'applications/c1'), {
+        status: 'submitted',
+        submittedAt: serverTimestamp(),
+        prequalificationScore: 100,
+      }),
+    );
+    await assertSucceeds(
+      updateDoc(doc(porteur(), 'applications/c1'), { status: 'submitted', submittedAt: serverTimestamp() }),
+    );
   });
 });

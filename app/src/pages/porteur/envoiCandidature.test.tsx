@@ -31,6 +31,7 @@ vi.mock('firebase/firestore', () => ({
   collection: vi.fn((_db: unknown, nom: string) => nom),
   addDoc: vi.fn(() => Promise.resolve({ id: 'c1' })),
   Timestamp: { now: () => 'maintenant' },
+  serverTimestamp: () => 'date-du-serveur',
   getDoc: vi.fn((chemin: string) => {
     if (chemin.startsWith('porteurProfiles/')) return Promise.resolve({ exists: () => true, data: () => ({}) });
     return Promise.resolve({ exists: () => etat.appel !== null, data: () => etat.appel });
@@ -94,7 +95,8 @@ const DOCUMENT_ATTENDU = {
   budget: { total: 1500, breakdown: '' },
   documents: [],
   status: 'submitted',
-  submittedAt: 'maintenant',
+  // Date d'envoi du serveur, seule valeur que la règle accepte (relecture du 2026-12-01, constat 2)
+  submittedAt: 'date-du-serveur',
   createdAt: 'maintenant',
   updatedAt: 'maintenant',
 };

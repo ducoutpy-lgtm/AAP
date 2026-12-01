@@ -112,4 +112,17 @@ describe('candidatures reçues pour un appel', () => {
     expect(await screen.findByText('Ateliers mémoire')).toBeInTheDocument();
     expect(screen.getByText('Complément demandé')).toBeInTheDocument();
   });
+
+  // Relecture critique finale du 2026-12-01 (sécurité, constat 2) : une candidature écrite avec submittedAt: "x" faisait
+  // échouer le tri par date (choix par défaut) pendant l'affichage ; le financeur n'ouvrait plus les dossiers reçus
+  it('date d’envoi illisible : la liste s’affiche, la candidature illisible en dernier', async () => {
+    etat.candidatures = [
+      { ...candidature('c3', 'Dossier illisible', 'submitted', '2026-11-01T10:00:00'), submittedAt: 'x' },
+      ...etat.candidatures,
+    ];
+    ouvrir();
+    expect(await screen.findByText('3 candidatures reçues')).toBeInTheDocument();
+    const titres = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    await waitFor(() => expect(titres()).toEqual(['Marche nordique', 'Ateliers équilibre', 'Dossier illisible']));
+  });
 });

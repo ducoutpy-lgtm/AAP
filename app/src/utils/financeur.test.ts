@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   candidaturesParAppel,
   colonneDe,
+  dateDe,
   etatPourLAuteur,
   parColonne,
   presentationEtatAppel,
@@ -177,5 +178,15 @@ describe('présentation de l’état d’un appel à son auteur', () => {
       variant: 'error',
       aide: null,
     });
+  });
+});
+
+// Relecture critique finale du 2026-12-01 (sécurité, constat 2) : une date d'envoi écrite en texte par le candidat
+// faisait échouer « Candidatures reçues » et le tableau de bord du financeur pendant l'affichage
+describe('dateDe : valeur illisible', () => {
+  it('un texte ou un objet sans toDate donne null, sans erreur', () => {
+    expect(dateDe('x' as unknown as Date)).toBeNull();
+    expect(dateDe({} as unknown as Date)).toBeNull();
+    expect(dateDe(new Date(2026, 10, 1))?.getFullYear()).toBe(2026);
   });
 });

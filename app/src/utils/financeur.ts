@@ -3,6 +3,7 @@
 import type { Timestamp } from 'firebase/firestore';
 import type { AAP, Application, ApplicationStatus } from '../types';
 import { getDaysUntilDeadline, isClosed } from './deadline';
+import { enDate } from './dates';
 
 export const LIBELLES_STATUTS_CANDIDATURE: Record<ApplicationStatus, string> = {
   draft: 'Brouillon',
@@ -17,8 +18,9 @@ export const LIBELLES_STATUTS_CANDIDATURE: Record<ApplicationStatus, string> = {
 // Colonnes de la page « Candidatures reçues », dans l'ordre du parcours ; « complément demandé » rejoint « en examen »
 export const COLONNES: ApplicationStatus[] = ['submitted', 'under_review', 'shortlisted', 'accepted', 'rejected'];
 
-export const dateDe = (d: Timestamp | Date | undefined | null): Date | null =>
-  d ? (d instanceof Date ? d : d.toDate()) : null;
+// Lecture tolérante (relecture du 2026-12-01, constat 2) : une date d'envoi écrite en texte par le candidat vaut null au
+// lieu de faire échouer « Candidatures reçues » et le tableau de bord du financeur
+export const dateDe = (d: Timestamp | Date | undefined | null): Date | null => enDate(d);
 
 export function colonneDe(statut: ApplicationStatus): ApplicationStatus | null {
   if (statut === 'draft') return null;

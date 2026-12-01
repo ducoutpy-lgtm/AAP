@@ -66,6 +66,7 @@ vi.mock('firebase/firestore', () => ({
       return 'maintenant';
     }
   },
+  serverTimestamp: () => 'date-du-serveur',
 }));
 import { query, where } from 'firebase/firestore';
 
@@ -392,6 +393,11 @@ describe('suivi d’une candidature déposée sur le site officiel', () => {
     expect(suivi.setDoc).toHaveBeenCalledWith(
       'applications/p1_a1',
       expect.objectContaining({ aapId: 'a1', porteurId: 'p1', status: 'submitted', externe: true }),
+    );
+    // Date d'envoi du serveur, seule valeur que la règle accepte (relecture du 2026-12-01, constat 2)
+    expect(suivi.setDoc).toHaveBeenCalledWith(
+      'applications/p1_a1',
+      expect.objectContaining({ submittedAt: 'date-du-serveur' }),
     );
     expect(suivi.addDoc).not.toHaveBeenCalled();
     // Lecture préalable bornée au compte et à l'appel (la règle de lecture exige le filtre sur porteurId)

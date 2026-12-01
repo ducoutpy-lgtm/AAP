@@ -11,6 +11,7 @@ import { ArrowLeft, FileText, TrendingUp, Filter, Download } from 'lucide-react'
 import { telechargerCsv, versCsv } from '../../utils/csv';
 import { MessageErreur } from '../../components/ui/MessageErreur';
 import { STATUTS_ENVOYES } from '../../utils/candidat';
+import { enDate } from '../../utils/dates';
 
 export default function ViewApplicationsPage() {
   const { aapId } = useParams<{ aapId: string }>();
@@ -76,9 +77,11 @@ export default function ViewApplicationsPage() {
       result = result.filter((app) => app.status === statusFilter);
     }
 
-    // Sort
+    // Sort ; date d'envoi illisible (texte écrit par le kit Firebase, relecture du 2026-12-01, constat 2) : en dernier,
+    // au lieu d'une erreur qui empêchait d'ouvrir les dossiers reçus
     if (sortBy === 'date') {
-      result.sort((a, b) => b.submittedAt.toDate().getTime() - a.submittedAt.toDate().getTime());
+      const temps = (app: CandidatureRecue) => enDate(app.submittedAt)?.getTime() ?? 0;
+      result.sort((a, b) => temps(b) - temps(a));
     } else if (sortBy === 'score') {
       result.sort((a, b) => (b.prequalificationScore || 0) - (a.prequalificationScore || 0));
     }
@@ -118,12 +121,15 @@ export default function ViewApplicationsPage() {
     return 'text-red-600';
   };
 
+  // Date illisible : vide (relecture du 2026-12-01, constat 2)
   const formatDate = (timestamp: Timestamp): string => {
-    return timestamp.toDate().toLocaleDateString('fr-FR', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
+    return (
+      enDate(timestamp)?.toLocaleDateString('fr-FR', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      }) ?? ''
+    );
   };
 
   // Export CSV échappé (utils/csv.ts, plan niveau A, lot 3.4)

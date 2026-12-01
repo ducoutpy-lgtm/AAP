@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation, useParams, useNavigate } from 'react-router-dom';
 import { lienSur } from '../../utils/liens';
-import { collection, doc, getDoc, getDocs, query, setDoc, Timestamp, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, where } from 'firebase/firestore';
 import { ref, getDownloadURL } from 'firebase/storage';
 import { db, storage } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -194,7 +194,8 @@ export default function AapDetailPage() {
       if (dejaNotes.empty) {
         await setDoc(doc(db, 'applications', `${currentUser.uid}_${aapId}`), {
           ...suiviCandidatureExterne({ id: aapId, title: aap.title, financeurId: aap.financeurId }, currentUser.uid),
-          submittedAt: Timestamp.now(),
+          // Date du serveur, seule valeur que la règle accepte (relecture du 2026-12-01, constat 2)
+          submittedAt: serverTimestamp(),
           createdAt: Timestamp.now(),
           updatedAt: Timestamp.now(),
         });

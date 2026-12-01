@@ -23,6 +23,7 @@ vi.mock('firebase/firestore', () => ({
   collection: vi.fn(),
   addDoc: vi.fn(),
   Timestamp: { now: () => 'maintenant' },
+  serverTimestamp: () => 'date-du-serveur',
   getDoc: vi.fn((chemin: string) => {
     if (chemin.startsWith('porteurProfiles/')) return Promise.resolve({ exists: () => true, data: () => ({}) });
     if (etat.appelEnPanne) return Promise.reject(new Error('unavailable'));

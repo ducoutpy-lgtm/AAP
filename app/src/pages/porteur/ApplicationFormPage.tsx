@@ -12,7 +12,7 @@ import {
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { lienSur } from '../../utils/liens';
-import { doc, getDoc, addDoc, collection, Timestamp } from 'firebase/firestore';
+import { doc, getDoc, addDoc, collection, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { ArrowLeft, Upload, X, FileText, ExternalLink, Sparkles } from 'lucide-react';
 import { httpsCallable } from 'firebase/functions';
@@ -202,7 +202,9 @@ export default function ApplicationFormPage() {
         budget: { total: parseFloat(montant), breakdown: '' },
         documents: pieces,
         status: 'submitted',
-        submittedAt: Timestamp.now(),
+        // Date du serveur, seule valeur que la règle accepte (relecture du 2026-12-01, constat 2 : le candidat la
+        // choisissait, et le financeur la prenait pour une donnée de la plateforme)
+        submittedAt: serverTimestamp(),
         createdAt: Timestamp.now(),
         updatedAt: Timestamp.now(),
       });

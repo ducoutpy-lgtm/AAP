@@ -23,6 +23,20 @@ service cloud.firestore {
       return ['financeurScore', 'financeurFeedback', 'evaluatedAt'];
     }
 
+    // Champs d'une candidature réservés aux fonctions serveur (functions/src/applications/onApplicationCreated.ts) et
+    // date d'envoi du serveur (relecture critique finale du 2026-12-01, sécurité, constat 2) : le candidat se donnait
+    // « Score de préqualification 100/100 » et une date d'envoi de son choix, que le financeur prenait pour des données
+    // de la plateforme. Une candidature envoyée porte la date du serveur ; un brouillon n'en porte pas
+    function champsServeurCandidature() {
+      return ['prequalificationScore', 'completenessScore'];
+    }
+
+    function dateEnvoiDuServeur() {
+      let d = request.resource.data;
+      return (d.get('status', '') == 'submitted' && d.get('submittedAt', null) == request.time)
+        || (d.get('status', '') == 'draft' && !('submittedAt' in d));
+    }
+
     // Bloc de validation écrit par un financeur : « Proposée », sans relecteur (plan niveau A, lot 1.2)
     function aValiderSansRelecteur() {
       return request.resource.data.get('validation', {}).get('statut', '') == 'proposee'
@@ -368,7 +382,8 @@ service cloud.firestore {
       // clôturée et visible, le seul suivi externe (ouvertALaCandidature)
       allow create: if isPorteur() && hasActiveSubscription() && request.resource.data.porteurId == request.auth.uid
         && request.resource.data.get('status', '') in ['draft', 'submitted']
-        && !request.resource.data.keys().hasAny(champsEvaluation())
+        && !request.resource.data.keys().hasAny(champsEvaluation().concat(champsServeurCandidature()))
+        && dateEnvoiDuServeur()
         && ouvertALaCandidature(get(/databases/$(database)/documents/aap/$(request.resource.data.aapId)).data)
         && request.resource.data.financeurId == get(/databases/$(database)/documents/aap/$(request.resource.data.aapId)).data.financeurId
         // Identifiant « compte_appel » du suivi externe (AapDetailPage), réservé à son compte (point 19 de la liste du
@@ -385,7 +400,9 @@ service cloud.firestore {
         (resource.data.porteurId == request.auth.uid && resource.data.status == 'draft'
           && figes(['porteurId', 'financeurId', 'aapId', 'externe'])
           && request.resource.data.status in ['draft', 'submitted']
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(champsEvaluation())
+          && !request.resource.data.diff(resource.data).affectedKeys()
+               .hasAny(champsEvaluation().concat(champsServeurCandidature()))
+          && dateEnvoiDuServeur()
           && (request.resource.data.status == 'draft'
               || (hasActiveSubscription() && !estSuspendu()
                   && ouvertALaCandidature(get(/databases/$(database)/documents/aap/$(resource.data.aapId)).data)))) ||
