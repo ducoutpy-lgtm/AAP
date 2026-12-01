@@ -738,7 +738,7 @@ describe('users : le propriétaire ne modifie que ses champs de parcours', () =>
     await assertFails(updateDoc(doc(porteur(), 'users/porteur1'), { trialEndsAt: new Date(2030, 0, 1) }));
     await assertSucceeds(updateDoc(doc(porteur(), 'users/porteur1'), { demarrage: { recherche: true } }));
     await assertSucceeds(
-      updateDoc(doc(porteur(), 'users/porteur1'), { profileComplete: true, cguAccepteLe: new Date() }),
+      updateDoc(doc(porteur(), 'users/porteur1'), { profileComplete: true, cguAccepteLe: serverTimestamp() }),
     );
     await assertSucceeds(updateDoc(doc(porteur(), 'users/porteur1'), { notificationPreferences: { email: false } }));
   });
@@ -1875,5 +1875,23 @@ describe('candidatures : scores réservés au serveur et date d’envoi du serve
     await assertSucceeds(
       updateDoc(doc(porteur(), 'applications/c1'), { status: 'submitted', submittedAt: serverTimestamp() }),
     );
+  });
+});
+
+// Relecture critique finale du 2026-12-01 (sécurité, constat 9) : cguAccepteLe était un champ libre du propriétaire ; le
+// compte l'effaçait (null) ou y écrivait la date de son choix, et la valeur venait de l'horloge du poste. Seule trace
+// de l'acceptation des conditions générales, elle n'avait aucune valeur probante.
+describe('acceptation des CGU : une fois, à la date du serveur (relecture du 2026-12-01, constat 9)', () => {
+  it('ni date du poste, ni texte, ni null ; la date du serveur une fois, puis plus de réécriture', async () => {
+    await assertFails(updateDoc(doc(porteur(), 'users/porteur1'), { cguAccepteLe: new Date(2020, 0, 1) }));
+    await assertFails(updateDoc(doc(porteur(), 'users/porteur1'), { cguAccepteLe: 'x' }));
+    await assertFails(updateDoc(doc(porteur(), 'users/porteur1'), { cguAccepteLe: null }));
+    await assertSucceeds(
+      updateDoc(doc(porteur(), 'users/porteur1'), { profileComplete: true, cguAccepteLe: serverTimestamp() }),
+    );
+    await assertFails(updateDoc(doc(porteur(), 'users/porteur1'), { cguAccepteLe: null }));
+    await assertFails(updateDoc(doc(porteur(), 'users/porteur1'), { cguAccepteLe: serverTimestamp() }));
+    // les autres champs de parcours restent modifiables
+    await assertSucceeds(updateDoc(doc(porteur(), 'users/porteur1'), { demarrage: { recherche: true } }));
   });
 });

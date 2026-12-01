@@ -171,9 +171,13 @@ service cloud.firestore {
       // Mise à jour : l'administrateur ; le propriétaire seulement sur ses champs de parcours (plan niveau A, lot 1 : il
       // réécrivait son adresse, lue par le courriel du lundi, et pouvait se donner un abonnement ou prolonger son essai),
       // sans toucher au rôle, sauf passage entre porteur et financeur (parcours d'intégration)
+      // Acceptation des CGU (relecture du 2026-12-01, constat 9) : écrite une seule fois, à la date du serveur ; le compte
+      // l'effaçait ou y écrivait la date de son choix, et la seule trace de l'acceptation n'avait aucune valeur probante
       allow update: if isAdmin() || (isOwner(userId)
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['demarrage', 'profileComplete', 'cguAccepteLe', 'userType', 'notificationPreferences'])
+        && (!('cguAccepteLe' in request.resource.data.diff(resource.data).affectedKeys())
+            || (!('cguAccepteLe' in resource.data) && request.resource.data.cguAccepteLe == request.time))
         && (request.resource.data.get('userType', '') == resource.data.get('userType', '') ||
             (roleOuvert(request.resource.data.get('userType', '')) && roleOuvert(resource.data.get('userType', '')))));
       allow delete: if isOwner(userId) || isAdmin();

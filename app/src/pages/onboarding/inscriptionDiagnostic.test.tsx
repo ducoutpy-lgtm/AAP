@@ -97,7 +97,8 @@ describe('intégration après un diagnostic', () => {
     });
     expect(appels.setDoc).toHaveBeenCalledWith(
       'users/u1',
-      { profileComplete: true, cguAccepteLe: 'MAINTENANT' },
+      // Date d'acceptation des CGU du serveur, seule valeur que la règle accepte (relecture du 2026-12-01, constat 9)
+      { profileComplete: true, cguAccepteLe: 'DATE_DU_SERVEUR' },
       { merge: true },
     );
     // Compte créé par courriel : le document utilisateur existe déjà, il n'est pas recréé

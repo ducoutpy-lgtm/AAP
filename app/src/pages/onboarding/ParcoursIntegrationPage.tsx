@@ -123,7 +123,8 @@ export default function ParcoursIntegrationPage({ roleInitial }: { roleInitial?:
       }
       await setDoc(
         doc(db, 'users', currentUser.uid),
-        { profileComplete: true, cguAccepteLe: Timestamp.now() },
+        // Date d'acceptation des CGU du serveur, seule valeur que la règle accepte (relecture du 2026-12-01, constat 9)
+        { profileComplete: true, cguAccepteLe: serverTimestamp() },
         { merge: true },
       );
       // Réponses du diagnostic effacées une fois le profil enregistré (décision D4) ; gardées si l'écriture échoue
