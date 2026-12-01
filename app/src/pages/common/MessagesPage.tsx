@@ -23,6 +23,13 @@ import {
   type MessageConversation,
 } from '../../services/messagerieService';
 
+// Refus du service de messagerie quand le candidat de la conversation a supprimé son compte (relecture du lot
+// « application » du 2026-12-01, problème 6) : reconnu par son texte, le service ne rend pas d'erreur d'un type à part
+const MOTIF_COMPTE_SUPPRIME =
+  "Le candidat a supprimé son compte : l'application ne permet plus d'envoi dans cette conversation.";
+const refusCompteSupprime = (err: unknown): boolean =>
+  err instanceof Error && err.message === 'le candidat a supprimé son compte';
+
 export default function MessagesPage() {
   const { currentUser, userProfile } = useAuth();
   const [parametres] = useSearchParams();
@@ -39,9 +46,12 @@ export default function MessagesPage() {
   const [essai, setEssai] = useState(0);
   // Envoi en cours : un second clic ou la touche Entrée n'envoient pas deux fois (relecture du 2026-11-27)
   const [envoi, setEnvoi] = useState(false);
+  // Conversations dont le candidat a supprimé son compte : saisie désactivée, motif écrit sous la saisie
+  const [conversationsFermees, setConversationsFermees] = useState<string[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const uid = currentUser?.uid;
   const selectedConversation = conversations.find((c) => c.id === selectedId) ?? null;
+  const conversationFermee = !!selectedConversation && conversationsFermees.includes(selectedConversation.id);
 
   // Conversations du compte, à jour en temps réel (une réponse ou une conversation ouverte par l'autre apparaît)
   useEffect(() => {
@@ -84,7 +94,7 @@ export default function MessagesPage() {
   }, [messages]);
 
   const handleSendMessage = async () => {
-    if (envoi || !newMessage.trim() || !selectedConversation || !uid) return;
+    if (envoi || !newMessage.trim() || !selectedConversation || !uid || conversationFermee) return;
     if (!contenuValide(newMessage)) {
       annoncer('Le message dépasse 5 000 caractères : raccourcissez-le.', 'erreur');
       return;
@@ -95,7 +105,13 @@ export default function MessagesPage() {
       setNewMessage('');
     } catch (err) {
       console.error('Message non envoyé :', err);
-      annoncer("Le message n'a pas pu être envoyé : réessayez dans un instant.", 'erreur');
+      if (refusCompteSupprime(err)) {
+        const id = selectedConversation.id;
+        setConversationsFermees((ids) => (ids.includes(id) ? ids : [...ids, id]));
+        annoncer(MOTIF_COMPTE_SUPPRIME, 'erreur');
+      } else {
+        annoncer("Le message n'a pas pu être envoyé : réessayez dans un instant.", 'erreur');
+      }
     } finally {
       setEnvoi(false);
     }
@@ -280,8 +296,14 @@ export default function MessagesPage() {
                         }
                       }}
                       className="flex-1"
+                      disabled={conversationFermee}
+                      helperText={conversationFermee ? MOTIF_COMPTE_SUPPRIME : undefined}
                     />
-                    <Button onClick={handleSendMessage} disabled={envoi || !newMessage.trim()} aria-label="Envoyer">
+                    <Button
+                      onClick={handleSendMessage}
+                      disabled={envoi || conversationFermee || !newMessage.trim()}
+                      aria-label="Envoyer"
+                    >
                       <Send className="h-4 w-4" />
                     </Button>
                   </div>

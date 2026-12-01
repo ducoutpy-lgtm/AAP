@@ -117,6 +117,35 @@ describe('page Messages', () => {
   });
 });
 
+// Relecture du lot « application » du 2026-12-01, problème 6 : le refus du service (« le candidat a supprimé son
+// compte ») s'affichait « réessayez dans un instant », et le financeur réessayait sans fin, saisie toujours active
+describe('page Messages : candidat qui a supprimé son compte', () => {
+  beforeEach(() => {
+    etat.conversations = [CONVERSATION];
+    etat.envoyer.mockReset().mockRejectedValue(new Error('le candidat a supprimé son compte'));
+    etat.annoncer.mockClear();
+  });
+  afterEach(cleanup);
+
+  it('refus annoncé par son motif, saisie et envoi désactivés, motif écrit sous la saisie', async () => {
+    const erreur = vi.spyOn(console, 'error').mockImplementation(() => {});
+    ouvrir();
+    const champ = await screen.findByPlaceholderText('Écrivez votre message...');
+    fireEvent.change(champ, { target: { value: 'Où en êtes-vous ?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
+    const motif = "Le candidat a supprimé son compte : l'application ne permet plus d'envoi dans cette conversation.";
+    await vi.waitFor(() => expect(etat.annoncer).toHaveBeenCalledWith(motif, 'erreur'));
+    expect(etat.annoncer).not.toHaveBeenCalledWith(
+      "Le message n'a pas pu être envoyé : réessayez dans un instant.",
+      'erreur',
+    );
+    expect(champ).toBeDisabled();
+    expect(champ).toHaveAccessibleDescription(motif);
+    expect(screen.getByRole('button', { name: 'Envoyer' })).toBeDisabled();
+    erreur.mockRestore();
+  });
+});
+
 // Lecture en échec n'est pas « aucune conversation » (point 7 de la note du 2026-11-29) : une panne de l'écoute des
 // conversations s'affichait « Aucune conversation », comme si le compte n'en avait pas, sans proposer de réessayer
 describe('page Messages : conversations illisibles', () => {
