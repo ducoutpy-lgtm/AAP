@@ -44,6 +44,14 @@ const BASE: Record<string, Fiche[]> = vi.hoisted(() => ({
     { ref: 'messages/m1', donnees: { senderId: 'p1' } },
     { ref: 'messages/m2', donnees: { senderId: 'p2' } },
   ],
+  // Appels d'un financeur (relecture finale du 2026-12-01, securite 3) : l'identifiant p1 sert ici au compte financeur
+  aap: [
+    { ref: 'aap/pub', donnees: { financeurId: 'p1', status: 'published', validation: { statut: 'validee' } } },
+    { ref: 'aap/brouillon', donnees: { financeurId: 'p1', status: 'draft', validation: { statut: 'proposee' } } },
+    { ref: 'aap/prop', donnees: { financeurId: 'p1', status: 'published', validation: { statut: 'proposee' } } },
+    { ref: 'aap/clos', donnees: { financeurId: 'p1', status: 'closed', validation: { statut: 'validee' } } },
+    { ref: 'aap/ailleurs', donnees: { financeurId: 'p2', status: 'published', validation: { statut: 'validee' } } },
+  ],
   conversations: [
     { ref: 'conversations/c2', donnees: { participants: ['p1', 'p2'] } },
     { ref: 'conversations/c3', donnees: { participants: ['p2', 'p3'] } },
@@ -75,6 +83,7 @@ vi.mock('firebase/firestore', () => ({
   updateDoc: (ref: string, donnees: Record<string, unknown>) => (
     etat.journal.push(`modifié ${ref} ${JSON.stringify(donnees)}`), Promise.resolve()
   ),
+  Timestamp: { now: () => 'maintenant' },
 }));
 
 import { supprimerMonCompte } from './suppressionService';
@@ -161,6 +170,27 @@ describe('suppression du compte', () => {
     await supprimerMonCompte(compte(60) as never, 'financeur');
     expect(rang('compte de connexion')).toBeGreaterThan(rang('effacé financeurProfiles/p1'));
     expect(journal.some((ligne) => ligne.includes('porteurProfiles'))).toBe(false);
+  });
+
+  // Relecture finale du 2026-12-01 (securite 3, donnees-rgpd 1, interface 2) : les appels d'un financeur restaient publiés
+  // et ouverts aux candidatures, adressées à un compte qui n'existait plus. Ses appels publiés sont clôturés (seuls status
+  // et updatedAt changent, transition permise à l'auteur), ses brouillons et appels « Proposée » supprimés, avant
+  // l'effacement de son document users ; un appel déjà clôturé et ceux d'un autre financeur ne sont pas touchés
+  it('financeur : clôture ses appels publiés, supprime ses brouillons et appels « Proposée », avant users', async () => {
+    await supprimerMonCompte(compte(60) as never, 'financeur');
+    expect(rang('modifié aap/pub {"status":"closed","updatedAt":"maintenant"}')).toBeLessThan(rang('effacé users/p1'));
+    expect(rang('effacé aap/brouillon')).toBeLessThan(rang('effacé users/p1'));
+    expect(rang('effacé aap/prop')).toBeLessThan(rang('effacé users/p1'));
+    expect(journal.filter((ligne) => /aap\/(clos|ailleurs)/.test(ligne))).toEqual([]);
+    expect(etat.requetes).toContainEqual({
+      source: 'aap',
+      filtres: [{ champ: 'financeurId', op: '==', valeur: 'p1' }],
+    });
+  });
+
+  it('candidat : aucun appel lu ni touché', async () => {
+    await supprimerMonCompte(compte(60) as never, 'porteur');
+    expect(journal.filter((ligne) => ligne.includes('aap/') && !ligne.includes('/vues/'))).toEqual([]);
   });
 
   it('revérifie la connexion récente juste avant d’effacer, sur un jeton renouvelé (heure du serveur)', async () => {

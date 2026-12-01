@@ -58,15 +58,21 @@ export default function ProfilPage() {
       setSuppression('reconnexion');
       return;
     }
-    if (
-      !(await confirmer(
-        'Supprimer définitivement votre compte ? Votre profil, vos recherches, vos favoris, vos notifications, vos ' +
+    // Financeur (relecture finale du 2026-12-01, interface 2) : la confirmation dit ce que deviennent ses appels et les
+    // candidatures qu'il a reçues (services/suppressionService.ts, planDesAppels)
+    const message =
+      userProfile.userType === 'financeur'
+        ? 'Supprimer définitivement votre compte ? Votre profil, vos recherches, vos favoris, vos notifications et vos ' +
+          'messages envoyés seront effacés. Vos appels publiés seront clôturés : ils ne recevront plus de candidatures ' +
+          'et resteront consultables, avec leurs coordonnées de contact, retirées sur demande au délégué à la ' +
+          'protection des données. Vos brouillons et vos appels en attente de validation seront supprimés. Les ' +
+          'candidatures déjà reçues resteront visibles de leurs candidats, avec leur dernier statut, sans plus être ' +
+          'instruites. Cette action est irréversible.'
+        : 'Supprimer définitivement votre compte ? Votre profil, vos recherches, vos favoris, vos notifications, vos ' +
           'messages envoyés et ' +
           'vos candidatures aux appels importés seront effacés ; les candidatures déjà reçues par un financeur resteront chez ' +
-          'lui, sans votre identifiant. Cette action est irréversible.',
-      ))
-    )
-      return;
+          'lui, sans votre identifiant. Cette action est irréversible.';
+    if (!(await confirmer(message))) return;
     setSuppression('en-cours');
     try {
       await supprimerMonCompte(currentUser, userProfile.userType);

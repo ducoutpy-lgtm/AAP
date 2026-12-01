@@ -6,8 +6,9 @@ import { EDITEUR } from './editeur';
 
 export default function ConfidentialitePage() {
   return (
-    // Date propre à cette page : modifiée seule les 16, 19, 27 et 29 novembre 2026, sans que la date commune ait suivi
-    <LegalLayout titre="Politique de confidentialité" miseAJour="29 novembre 2026">
+    // Date propre à cette page : modifiée seule les 16, 19, 27 et 29 novembre et le 1er décembre 2026, sans que la date
+    // commune ait suivi
+    <LegalLayout titre="Politique de confidentialité" miseAJour="1er décembre 2026">
       <Section titre="Responsable du traitement">
         <p>
           {EDITEUR.raisonSociale}, {EDITEUR.siege}, représentée par son président, est responsable des traitements
@@ -170,9 +171,12 @@ export default function ConfidentialitePage() {
           Pour l'accès et la portabilité, un compte dont le profil est complété peut aussi télécharger lui-même ses
           données dans un fichier JSON, depuis Mon profil, bouton « Télécharger mes données » ; il peut aussi supprimer
           son compte depuis Mon profil (les candidatures déjà reçues par un financeur restent chez lui, sans identifiant
-          du candidat) ; à défaut, écrivez au délégué à la protection des données. Le fichier contient aussi les marques
-          de vue et la trace de début d'essai du compte ; le journal d'usage, les retours de test et les messages du
-          formulaire de contact, que le compte ne lit pas lui-même, sont communiqués sur demande au délégué.
+          du candidat ; quand un financeur supprime son compte, ses appels publiés sont clôturés et restent
+          consultables, ses brouillons et ses appels en attente de validation sont supprimés, et les candidatures qu'il
+          a reçues restent visibles de leurs candidats) ; à défaut, écrivez au délégué à la protection des données. Le
+          fichier contient aussi les marques de vue et la trace de début d'essai du compte ; le journal d'usage, les
+          retours de test et les messages du formulaire de contact, que le compte ne lit pas lui-même, sont communiqués
+          sur demande au délégué.
         </p>
       </Section>
 

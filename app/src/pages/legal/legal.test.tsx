@@ -84,7 +84,7 @@ describe('pages légales', () => {
     // automatique chaque lundi, plus de geste à la main
     expect(durees).toHaveTextContent(/Compteur des diagnostics : un an.*supprimées automatiquement chaque lundi/);
     expect(durees).not.toHaveTextContent(/à la main/);
-    expect(screen.getByText(/Dernière mise à jour/)).toHaveTextContent('Dernière mise à jour : 29 novembre 2026.');
+    expect(screen.getByText(/Dernière mise à jour/)).toHaveTextContent('Dernière mise à jour : 1er décembre 2026.');
     // Les deux autres pages gardent leur date
     cleanup();
     rendre(<CguPage />);
@@ -136,6 +136,17 @@ describe('pages légales', () => {
     expect(durees).toHaveTextContent(/Trace de début d'essai : conservée après la suppression du compte/);
     expect(durees).toHaveTextContent(/Registre des suspensions : jusqu'à la levée de la suspension/);
     expect(durees).toHaveTextContent(/Retours de test et messages du formulaire de contact : .*sur demande/);
+  });
+
+  // Relecture finale du 2026-12-01 (securite 3, donnees-rgpd 1) : la page ne disait pas ce que deviennent les appels
+  // d'un financeur qui supprime son compte
+  it('confidentialité : sort des appels d’un financeur qui supprime son compte', () => {
+    cleanup();
+    rendre(<ConfidentialitePage />);
+    const droits = screen.getByRole('heading', { name: 'Vos droits' }).parentElement!;
+    expect(droits).toHaveTextContent(
+      /financeur.*appels publiés sont clôturés.*brouillons et ses appels en attente de validation sont supprimés/,
+    );
   });
 
   it('les conditions générales et les mentions légales ne laissent plus rien en suspens', () => {

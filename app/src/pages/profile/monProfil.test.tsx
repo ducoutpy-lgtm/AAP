@@ -134,3 +134,32 @@ describe('Mon profil : suppression du compte', () => {
     }
   });
 });
+
+// Relecture finale du 2026-12-01 (interface 2) : la confirmation, écrite pour le candidat, ne disait pas au financeur ce
+// que deviennent ses appels ni les candidatures qu'il a reçues
+describe('Mon profil : suppression du compte d’un financeur', () => {
+  afterEach(cleanup);
+
+  it('la confirmation dit ce que deviennent ses appels et les candidatures reçues', async () => {
+    const roleInitial = etat.compte.userProfile.userType;
+    etat.compte.userProfile.userType = 'financeur';
+    try {
+      ouvrir();
+      fireEvent.click(await screen.findByRole('button', { name: 'Supprimer mon compte' }));
+      expect(await screen.findByText(/appels publiés seront clôturés/)).toBeInTheDocument();
+      expect(
+        screen.getByText(/brouillons et vos appels en attente de validation seront supprimés/),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/candidatures déjà reçues/)).toBeInTheDocument();
+    } finally {
+      etat.compte.userProfile.userType = roleInitial;
+    }
+  });
+
+  it('candidat : la confirmation ne parle pas d’appels', async () => {
+    ouvrir();
+    fireEvent.click(await screen.findByRole('button', { name: 'Supprimer mon compte' }));
+    expect(await screen.findByRole('button', { name: 'Confirmer' })).toBeInTheDocument();
+    expect(screen.queryByText(/appels publiés seront clôturés/)).toBeNull();
+  });
+});

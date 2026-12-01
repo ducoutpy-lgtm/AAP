@@ -1,7 +1,17 @@
 // Suppression du compte (changement suppression-compte, question 25, 2026-11-19). Tout se fait dans le navigateur avec
 // les droits du compte : les fonctions serveur ne sont pas déployées. Le compte de connexion est effacé en dernier.
 import { deleteUser, type User } from 'firebase/auth';
-import { collection, collectionGroup, deleteDoc, doc, getDocs, query, updateDoc, where } from 'firebase/firestore';
+import {
+  collection,
+  collectionGroup,
+  deleteDoc,
+  doc,
+  getDocs,
+  query,
+  Timestamp,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
 import { db } from '../config/firebase';
 import type { UserType } from '../types';
 import {
@@ -16,6 +26,19 @@ async function supprimerLesSiens(chemin: string, uid: string) {
   await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
 }
 
+// Appels d'un financeur qui supprime son compte (relecture finale du 2026-12-01, securite 3, donnees-rgpd 1, interface
+// 2) : ils restaient publiés et ouverts aux candidatures, adressées à un compte qui n'existait plus. Brouillons et appels
+// « Proposée » (jamais visibles du public) : supprimés ; appels publiés : clôturés, plus aucune candidature possible ;
+// appels déjà clôturés ou archivés : laissés tels quels
+export function planDesAppels(appels: { id: string; status: string; validation: string }[]): {
+  cloturer: string[];
+  supprimer: string[];
+} {
+  const supprimer = appels.filter((a) => a.status === 'draft' || a.validation === 'proposee').map((a) => a.id);
+  const cloturer = appels.filter((a) => a.status === 'published' && !supprimer.includes(a.id)).map((a) => a.id);
+  return { cloturer, supprimer };
+}
+
 export async function supprimerMonCompte(utilisateur: User, role: UserType): Promise<void> {
   const uid = utilisateur.uid;
   // Point 9 de la note du 2026-11-29 : connexion récente revérifiée ici, après la fenêtre de confirmation et avant la
@@ -27,6 +50,22 @@ export async function supprimerMonCompte(utilisateur: User, role: UserType): Pro
     throw Object.assign(new Error('Connexion trop ancienne pour supprimer le compte'), {
       code: 'auth/requires-recent-login',
     });
+  }
+  // Appels du financeur traités avant tout effacement : un refus (compte suspendu, réseau) arrête la suppression sans
+  // avoir rien effacé. Clôture : seuls status et updatedAt changent, transition que les règles permettent à l'auteur
+  if (role === 'financeur') {
+    const appels = await getDocs(query(collection(db, 'aap'), where('financeurId', '==', uid)));
+    const sort = planDesAppels(
+      appels.docs.map((d) => ({
+        id: d.id,
+        status: String(d.data().status ?? ''),
+        validation: String(d.data().validation?.statut ?? ''),
+      })),
+    );
+    await Promise.all([
+      ...sort.cloturer.map((id) => updateDoc(doc(db, 'aap', id), { status: 'closed', updatedAt: Timestamp.now() })),
+      ...sort.supprimer.map((id) => deleteDoc(doc(db, 'aap', id))),
+    ]);
   }
   const candidatures = await getDocs(query(collection(db, 'applications'), where('porteurId', '==', uid)));
   const plan = planDeSuppression(
