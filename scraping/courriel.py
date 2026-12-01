@@ -43,10 +43,19 @@ def charger_config() -> dict | None:
             "expediteur": os.getenv("COURRIEL_EXPEDITEUR", utilisateur).strip(), "admin": os.getenv("COURRIEL_ADMIN", "").strip()}
 
 
+def masquer(adresse: str) -> str:
+    """Adresse masquée pour les journaux locaux (« jean.dupont@chu-lille.fr » -> « j***@c***.fr ») : logs/veille.log et
+    logs/courriels gardaient les adresses des candidats en clair et sans limite (relecture critique du 2026-12-01,
+    securite 12 ; fonction pure)."""
+    local, _, domaine = (adresse or "").partition("@")
+    nom, point, extension = domaine.rpartition(".")
+    return f"{local[:1]}***@{nom[:1]}***{point}{extension}" if point else "***"
+
+
 def nom_fichier(destinataire: str, sujet: str, maintenant: datetime | None = None) -> str:
-    """Nom lisible et sûr : horodatage, destinataire, sujet abrégé (fonction pure)."""
+    """Nom lisible et sûr : horodatage, destinataire masqué, sujet abrégé (fonction pure)."""
     quand = (maintenant or datetime.now()).strftime("%Y-%m-%d_%H%M%S")
-    dest = re.sub(r"[^a-z0-9]+", "-", destinataire.lower()).strip("-")[:40]
+    dest = re.sub(r"[^a-z0-9]+", "-", masquer(destinataire).lower()).strip("-")[:40]
     suj = re.sub(r"[^a-z0-9]+", "-", sujet.lower()).strip("-")[:40]
     return f"{quand}_{dest}_{suj}.txt"
 
@@ -54,7 +63,7 @@ def nom_fichier(destinataire: str, sujet: str, maintenant: datetime | None = Non
 def ecrire_courriel(destinataire: str, sujet: str, texte: str, dossier: Path = DOSSIER_COURRIELS) -> Path:
     dossier.mkdir(parents=True, exist_ok=True)
     chemin = dossier / nom_fichier(destinataire, sujet)
-    chemin.write_text(f"À : {destinataire}\nObjet : {sujet}\n\n{texte}", encoding="utf-8")
+    chemin.write_text(f"À : {masquer(destinataire)}\nObjet : {sujet}\n\n{texte}", encoding="utf-8")
     return chemin
 
 
@@ -73,7 +82,7 @@ def envoyer(destinataire: str, sujet: str, texte: str, dry_run: bool = False) ->
     with smtplib.SMTP_SSL(config["hote"], config["port"], timeout=30) as smtp:
         smtp.login(config["utilisateur"], config["mot_de_passe"])
         smtp.send_message(message)
-    return f"envoyé à {destinataire}"
+    return f"envoyé à {masquer(destinataire)}"
 
 
 def main() -> int:

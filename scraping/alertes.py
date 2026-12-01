@@ -385,17 +385,22 @@ def envoyer_aux_candidats(candidats, fiches: list[dict], depuis: datetime, url: 
     `envoyer_vides` faux (relance de la veille dans la journée), un candidat sans aucun appel nouveau ne reçoit rien."""
     lignes = []
     for compte, profil, recherches in candidats:
+        # Adresse masquée dans les lignes du journal (logs/veille.log, gardé sans limite ; relecture critique du
+        # 2026-12-01, securite 12), message d'erreur compris
+        adresse = compte.get("email") or ""
+        masquee = courriel.masquer(adresse)
         try:
             retenues = fiches_nouvelles_pour(profil, fiches, depuis)
             sections = sections_recherches(recherches, fiches, depuis)
             if not envoyer_vides and not retenues and not any(s["fiches"] for s in sections):
-                lignes.append(f"candidat {compte['email']} : aucun appel nouveau depuis l'envoi du jour, pas de courriel vide")
+                lignes.append(f"candidat {masquee} : aucun appel nouveau depuis l'envoi du jour, pas de courriel vide")
                 continue
             sujet, texte = courriel_candidat(profil, retenues, url, sections=sections)
-            lignes.append(f"candidat {compte['email']} : {len(retenues)} appel(s), {len(sections)} recherche(s) en alerte ; "
+            lignes.append(f"candidat {masquee} : {len(retenues)} appel(s), {len(sections)} recherche(s) en alerte ; "
                           + courriel.envoyer(compte["email"], sujet, texte, dry_run))
         except Exception as e:  # noqa: BLE001 - une donnée imprévue ne doit priver personne d'autre de son courriel
-            lignes.append(f"candidat {compte.get('email')} : ÉCHEC {type(e).__name__} {e}")
+            erreur = str(e).replace(adresse, masquee) if adresse else str(e)
+            lignes.append(f"candidat {masquee} : ÉCHEC {type(e).__name__} {erreur}")
     return lignes
 
 

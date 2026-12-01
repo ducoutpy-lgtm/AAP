@@ -83,8 +83,8 @@ def test_etat_base_compte_nouvelles_a_controler_et_publiees():
 
 def test_courriel_ecrit_a_blanc_dans_un_fichier(tmp_path):
     chemin = c.ecrire_courriel("test@exemple.fr", "Objet : test", "Corps", dossier=tmp_path)
-    assert chemin.exists() and chemin.read_text(encoding="utf-8").startswith("À : test@exemple.fr\nObjet : Objet : test")
-    assert c.nom_fichier("a.b@c.fr", "Veille du 20/10", datetime(2026, 10, 20, 8, 0, 0)) == "2026-10-20_080000_a-b-c-fr_veille-du-20-10.txt"
+    assert chemin.exists() and chemin.read_text(encoding="utf-8").startswith("À : t***@e***.fr\nObjet : Objet : test")
+    assert c.nom_fichier("a.b@c.fr", "Veille du 20/10", datetime(2026, 10, 20, 8, 0, 0)) == "2026-10-20_080000_a-c-fr_veille-du-20-10.txt"
 
 
 # ---------------------------------------------------------------- filtrage commun (alertes-recherches-sauvegardees)
@@ -174,7 +174,7 @@ def test_un_candidat_en_erreur_n_arrete_pas_les_suivants(monkeypatch):
                  ({"email": "ok@x.fr"}, {"structureName": "B"}, [RECHERCHE_IDF])]
     lignes = a.envoyer_aux_candidats(candidats, _fiches_idf(), DEPUIS, "u", True)
     assert envoyes == ["ok@x.fr"]
-    assert any("casse@x.fr" in l and "ÉCHEC" in l for l in lignes)
+    assert any("c***@x***.fr" in l and "ÉCHEC" in l for l in lignes)
 
 
 
@@ -480,7 +480,7 @@ def test_courriel_vide_envoye_lors_du_passage_hebdomadaire(monkeypatch):
     assert envoyes == ["bretagne@x.fr", "normandie@x.fr"]
     envoyes.clear()
     lignes = a.envoyer_aux_candidats(candidats, fiches, DEPUIS, "u", False, envoyer_vides=False)
-    assert envoyes == ["normandie@x.fr"] and any("bretagne@x.fr" in ligne and "pas de courriel vide" in ligne for ligne in lignes)
+    assert envoyes == ["normandie@x.fr"] and any("b***@x***.fr" in ligne and "pas de courriel vide" in ligne for ligne in lignes)
 
 
 def test_le_bilan_annonce_le_nombre_de_textes_de_la_veille():
@@ -492,3 +492,42 @@ def test_le_bilan_annonce_le_nombre_de_textes_de_la_veille():
                                 {"nouvelles": 1, "nouvelles_validees": 0, "a_controler": 1, "publiees": 1}, "https://x")
     assert f"({veille_payante.TEXTES_PAR_VEILLE} au plus par veille)" in texte
     assert "40 au plus" not in texte
+
+
+def test_les_journaux_de_la_veille_ne_gardent_pas_les_adresses_en_clair(tmp_path, monkeypatch):
+    """Relecture critique du 2026-12-01 (securite 12) : chaque lundi, les lignes « candidat <adresse> : … envoyé à
+    <adresse> » étaient ajoutées à logs/veille.log sans limite, et un courriel écrit à blanc gardait l'adresse dans son nom
+    et son en-tête. L'adresse est masquée partout dans les journaux locaux, message d'erreur compris."""
+    import smtplib
+
+    assert c.masquer("jean.dupont@chu-lille.fr") == "j***@c***.fr"
+    chemin = c.ecrire_courriel("jean.dupont@chu-lille.fr", "Objet", "Corps", dossier=tmp_path)
+    assert "dupont" not in chemin.name and "jean.dupont" not in chemin.read_text(encoding="utf-8")
+
+    class FauxSMTP:
+        def __init__(self, *_a, **_k):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_a):
+            return False
+
+        def login(self, *_a):
+            pass
+
+        def send_message(self, message):
+            if message["To"].startswith("casse"):
+                raise smtplib.SMTPRecipientsRefused({message["To"]: (550, b"refus")})
+
+    monkeypatch.setattr(c, "charger_config", lambda: {"hote": "h", "port": 465, "utilisateur": "u", "mot_de_passe": "m",
+                                                       "expediteur": "e@x.fr", "admin": ""})
+    monkeypatch.setattr(c.smtplib, "SMTP_SSL", FauxSMTP)
+    candidats = [({"email": "casse.adresse@x.fr"}, {"structureName": "A"}, [RECHERCHE_IDF]),
+                 ({"email": "jean.dupont@chu-lille.fr"}, {"structureName": "B"}, [RECHERCHE_IDF])]
+    lignes = a.envoyer_aux_candidats(candidats, _fiches_idf(), DEPUIS, "u", False)
+    assert not any("casse.adresse" in ligne or "jean.dupont" in ligne for ligne in lignes)
+    assert any("c***@x***.fr" in ligne and "ÉCHEC" in ligne for ligne in lignes)
+    assert any(ligne.startswith("candidat j***@c***.fr") and "envoyé à j***@c***.fr" in ligne for ligne in lignes)
+    assert a.envoi_reussi(lignes)
