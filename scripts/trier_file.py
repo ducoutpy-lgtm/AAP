@@ -3,7 +3,8 @@
 Décision de Monsieur DUCOUT du 2026-11-18 : « tu dois me proposer uniquement les fiches où il y a un doute ». Pour chaque
 fiche « Proposée » :
   - doublon d'une autre fiche (publiée ou dans la file) : rejetée, la fiche gardée est choisie par doublons.a_garder ;
-    jamais un appel saisi par un financeur, laissé « Proposée » avec le doublon possible en motif ;
+    jamais un appel saisi par un financeur, laissé « Proposée » avec le doublon possible en motif ; jamais au profit
+    d'une fiche gardée elle-même douteuse (ni publiée et validée, ni publiée par ce tri) : les deux restent à relire ;
   - aucun motif de doute : publiée, validation « validee » par « contrôle du modèle (tri automatique) » ;
   - au moins un motif : reste « Proposée », motifs écrits dans validation.commentaire (affichés dans /admin/aaps).
 Une fiche relue par Monsieur DUCOUT n'est jamais touchée. Essai à blanc par défaut ; --reel écrit après sauvegarde.
@@ -81,10 +82,18 @@ def decisions(file: list[tuple[str, dict]], groupes: list[list[tuple[str, dict]]
     (fonction pure ; garder(groupe) -> (identifiant gardé, raison))."""
     relue = lambda d: (d.get("validation") or {}).get("par") == RELECTEUR  # noqa: E731
     dans_la_file = {i for i, _ in file}
+
+    def sure(i: str, d: dict) -> bool:
+        """Fiche gardée publiée et validée, ou publiée par ce même tri (dans la file, non relue, sans motif de doute)."""
+        if d.get("status") == "published" and (d.get("validation") or {}).get("statut") == "validee":
+            return True
+        return i in dans_la_file and not relue(d) and not motifs_de_doute(d, maintenant)
+
     resultat: dict[str, tuple[str, str]] = {}
     for groupe in groupes:
         garde, raison = garder(groupe)
         gardee = dict(groupe)[garde]
+        gardee_sure = sure(garde, gardee)
         for i, d in groupe:
             if i != garde and i in dans_la_file and not relue(d):
                 # Appel saisi par un financeur : seul l'administrateur le rejette, même pris pour un doublon (plan niveau
@@ -94,8 +103,14 @@ def decisions(file: list[tuple[str, dict]], groupes: list[list[tuple[str, dict]]
                     continue
                 # Rejet seulement si la fiche ressemble directement à la fiche gardée : un groupe se forme par ricochet
                 # (A ~ C, C ~ B), et B pouvait être un autre axe du même programme (corrections-chaine-du-lundi 1.7)
-                resultat[i] = (("rejeter", f"doublon de {garde} ({raison})") if doublons.meme_appel(d, gardee)
-                               else ("laisser", f"À relire : rapprochée de {garde} par une autre fiche, sans lui ressembler"))
+                if not doublons.meme_appel(d, gardee):
+                    resultat[i] = ("laisser", f"À relire : rapprochée de {garde} par une autre fiche, sans lui ressembler")
+                # Fiche gardée elle-même douteuse : si Monsieur DUCOUT la rejetait, l'appel disparaissait avec le doublon
+                # archivé (relecture critique du 2026-12-01, donnees-rgpd 7) ; les deux restent à relire
+                elif not gardee_sure:
+                    resultat[i] = ("laisser", f"À relire : doublon possible de {garde} ({raison}), fiche gardée à relire")
+                else:
+                    resultat[i] = ("rejeter", f"doublon de {garde} ({raison})")
     for i, d in file:
         if i in resultat or relue(d):
             continue

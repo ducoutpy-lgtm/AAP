@@ -171,3 +171,21 @@ def test_une_fiche_collectee_jamais_qualifiee_reste_dans_la_file():
     assert t.motifs_de_doute(fiche(qualification={"typeAppel": "appel-a-projets", "par": "qwen3:8b"}), MAINTENANT) == []
     saisi = {**sans_qualification, "financeurId": "uid-financeur", "source": "manual"}
     assert t.motifs_de_doute(saisi, MAINTENANT) == ["saisi par un financeur"]
+
+
+def test_un_doublon_n_est_pas_archive_au_profit_d_une_fiche_gardee_douteuse():
+    """Relecture critique du 2026-12-01 (donnees-rgpd 7) : A (source officielle) est gardée mais reste douteuse (hors
+    champ, jamais contrôlée) ; B (relais) ne pose aucun doute et était archivée « doublon de A ». Si Monsieur DUCOUT
+    rejette ensuite A, l'appel disparaît. Un doublon n'est rejeté qu'au profit d'une fiche publiée et validée, ou publiée
+    par ce même tri ; sinon les deux restent à relire."""
+    commun = {"title": "Appel à projets prévention des chutes", "financeurName": "ARS Normandie"}
+    a = ("officielle", fiche(**commun, scrapeMetadata={"champ": "hors-champ"}))
+    b = ("relais", fiche(**commun))
+    dec = t.decisions([a, b], [[a, b]], lambda g: ("officielle", "source officielle"), MAINTENANT)
+    assert dec["relais"][0] == "laisser" and "doublon possible de officielle" in dec["relais"][1]
+    assert dec["officielle"][0] == "laisser"
+    # Fiche gardée déjà publiée et validée : le doublon est rejeté, comme avant
+    publiee = ("officielle", fiche(**commun, status="published", validation={"statut": "validee", "par": "claude-haiku-5-5"},
+                                   scrapeMetadata={"champ": "hors-champ"}))
+    dec = t.decisions([b], [[publiee, b]], lambda g: ("officielle", "déjà publiée"), MAINTENANT)
+    assert dec["relais"] == ("rejeter", "doublon de officielle (déjà publiée)")
