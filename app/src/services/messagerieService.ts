@@ -122,6 +122,12 @@ export async function ouvrirConversation(c: CandidatureSource): Promise<string> 
 export async function envoyerMessage(conversation: Conversation, expediteur: string, contenu: string): Promise<void> {
   const destinataire = conversation.participants.find((p) => p !== expediteur);
   if (!destinataire || !contenuValide(contenu)) throw new Error('message invalide');
+  // Relecture finale du 2026-12-01 (donnees-rgpd 5) : un candidat supprimé reste participant (les règles figent la liste)
+  // ; sa candidature porte « compte-supprime ». Plus aucun message ne part vers ce compte inexistant
+  const candidature = await getDoc(doc(db, 'applications', conversation.applicationId));
+  if (candidature.exists() && candidature.data()?.porteurId === 'compte-supprime') {
+    throw new Error('le candidat a supprimé son compte');
+  }
   const lot = writeBatch(db);
   lot.set(doc(collection(db, 'messages')), {
     conversationId: conversation.id,

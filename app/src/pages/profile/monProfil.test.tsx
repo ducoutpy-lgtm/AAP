@@ -162,4 +162,13 @@ describe('Mon profil : suppression du compte d’un financeur', () => {
     expect(await screen.findByRole('button', { name: 'Confirmer' })).toBeInTheDocument();
     expect(screen.queryByText(/appels publiés seront clôturés/)).toBeNull();
   });
+
+  // Relecture finale du 2026-12-01 (donnees-rgpd 5) : « sans votre identifiant » était inexact pour la conversation liée
+  it('candidat : la confirmation dit que la conversation garde son identifiant technique, sans ses messages', async () => {
+    ouvrir();
+    fireEvent.click(await screen.findByRole('button', { name: 'Supprimer mon compte' }));
+    expect(
+      await screen.findByText(/conversations liées garderont votre identifiant technique, sans vos messages/),
+    ).toBeInTheDocument();
+  });
 });

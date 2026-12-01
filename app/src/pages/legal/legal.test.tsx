@@ -131,6 +131,8 @@ describe('pages légales', () => {
     );
     const durees = screen.getByRole('heading', { name: 'Durées de conservation' }).parentElement!;
     expect(durees).toHaveTextContent(/aperçu du dernier message de ses conversations est vidé/);
+    // Relecture finale du 2026-12-01 (donnees-rgpd 5) : la conversation garde l'identifiant du compte supprimé
+    expect(durees).toHaveTextContent(/conversation garde l'identifiant technique du compte supprimé/);
     expect(durees).toHaveTextContent(/Marques de vue : effacées avec le compte/);
     expect(durees).toHaveTextContent(/Recherches enregistrées, favoris et notifications : .*effacés avec le compte/);
     expect(durees).toHaveTextContent(/Trace de début d'essai : conservée après la suppression du compte/);

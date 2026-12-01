@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const f = vi.hoisted(() => ({
   lot: { set: vi.fn(), update: vi.fn(), commit: vi.fn(() => Promise.resolve()) },
   existe: false,
+  // Candidature de la conversation, lue avant l'envoi (relecture finale du 2026-12-01, donnees-rgpd 5)
+  candidature: { porteurId: 'p1', financeurId: 'f1' } as Record<string, unknown> | null,
   setDoc: vi.fn(() => Promise.resolve()),
   instantanes: [] as ((snap: unknown) => void)[],
   optionsLues: [] as unknown[],
@@ -14,7 +16,12 @@ vi.mock('../config/firebase', () => ({ db: {} }));
 vi.mock('firebase/firestore', () => ({
   collection: (_db: unknown, nom: string) => ({ nom }),
   doc: (_a: unknown, ...chemin: string[]) => ({ chemin: chemin.join('/') }),
-  getDoc: () => Promise.resolve({ exists: () => f.existe }),
+  getDoc: (ref: { chemin: string }) =>
+    Promise.resolve(
+      ref.chemin.startsWith('applications/')
+        ? { exists: () => f.candidature !== null, data: () => f.candidature }
+        : { exists: () => f.existe },
+    ),
   setDoc: f.setDoc,
   updateDoc: vi.fn(() => Promise.resolve()),
   writeBatch: () => f.lot,
@@ -77,6 +84,18 @@ describe('écritures', () => {
     await expect(envoyerMessage(CONVERSATION, 'f1', '   ')).rejects.toThrow();
     await expect(envoyerMessage(CONVERSATION, 'f1', 'a'.repeat(5001))).rejects.toThrow();
     expect(f.lot.commit).not.toHaveBeenCalled();
+  });
+
+  // Relecture finale du 2026-12-01 (donnees-rgpd 5) : le candidat supprimé restait participant de la conversation, et le
+  // financeur pouvait continuer à lui écrire, sans en être averti ; ses messages partaient vers un compte inexistant
+  it('envoi refusé sans écriture : le candidat de la conversation a supprimé son compte', async () => {
+    f.candidature = { porteurId: 'compte-supprime', financeurId: 'f1' };
+    try {
+      await expect(envoyerMessage(CONVERSATION, 'f1', 'Où en êtes-vous ?')).rejects.toThrow(/supprimé son compte/);
+      expect(f.lot.commit).not.toHaveBeenCalled();
+    } finally {
+      f.candidature = { porteurId: 'p1', financeurId: 'f1' };
+    }
   });
 
   it('ouverture : une conversation existante n’est pas réécrite, une absente est créée à la date du serveur', async () => {

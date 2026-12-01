@@ -140,10 +140,12 @@ export default function ConfidentialitePage() {
           Compte et profil : pendant la durée de l'abonnement, puis trois ans après la dernière connexion, sauf
           suppression demandée plus tôt. Candidatures et évaluations : cinq ans après la clôture de l'appel, au titre de
           la preuve. Messages : trois ans après le dernier échange ; ceux qu'un compte a envoyés sont effacés à sa
-          suppression, et l'aperçu du dernier message de ses conversations est vidé. Données de facturation : dix ans
-          (obligation comptable). Journaux de connexion et journal d'usage : un an. Compteur des diagnostics : un an ;
-          les lignes de plus d'un an sont supprimées automatiquement chaque lundi. Fiches d'appels à projets : tant que
-          l'appel est utile aux utilisateurs ; les coordonnées d'un contact sont retirées sur demande.
+          suppression, et l'aperçu du dernier message de ses conversations est vidé ; la conversation garde
+          l'identifiant technique du compte supprimé parmi ses participants ; quand c'est un candidat, l'application n'y
+          permet plus d'envoi. Données de facturation : dix ans (obligation comptable). Journaux de connexion et journal
+          d'usage : un an. Compteur des diagnostics : un an ; les lignes de plus d'un an sont supprimées automatiquement
+          chaque lundi. Fiches d'appels à projets : tant que l'appel est utile aux utilisateurs ; les coordonnées d'un
+          contact sont retirées sur demande.
         </p>
         {/* Point 12 de la note du 2026-11-29 : durées écrites d'après le code (services/suppressionService.ts,
             firestore.rules, pages/admin/ManageUsersPage.tsx). [À VALIDER — Monsieur DUCOUT, DPO] : durée maximale de la

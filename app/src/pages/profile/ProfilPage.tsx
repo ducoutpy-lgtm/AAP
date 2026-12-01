@@ -71,7 +71,8 @@ export default function ProfilPage() {
         : 'Supprimer définitivement votre compte ? Votre profil, vos recherches, vos favoris, vos notifications, vos ' +
           'messages envoyés et ' +
           'vos candidatures aux appels importés seront effacés ; les candidatures déjà reçues par un financeur resteront chez ' +
-          'lui, sans votre identifiant. Cette action est irréversible.';
+          'lui, sans votre identifiant ; les conversations liées garderont votre identifiant technique, sans vos ' +
+          'messages, et le financeur ne pourra plus vous y écrire. Cette action est irréversible.';
     if (!(await confirmer(message))) return;
     setSuppression('en-cours');
     try {
