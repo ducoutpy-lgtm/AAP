@@ -87,6 +87,13 @@ def mots_distinctifs(titre: str | None) -> frozenset[str]:
     return frozenset(m for m in normaliser(titre or "").split() if m not in GENERIQUES and len(m) > 1)
 
 
+def mots_du_financeur(d: dict) -> frozenset[str]:
+    """Mots du financeur affiché et du nom lu par le modèle (« Fondation Coallia Stéphane Hessel ») : ils ne distinguent
+    pas deux appels d'un même financeur (relecture critique du 2026-12-01, donnees-rgpd 4 ; fonction pure)."""
+    return (mots_distinctifs(d.get("financeurName"))
+            | mots_distinctifs((d.get("scrapeMetadata") or {}).get("financeurExtrait")))
+
+
 def annees(titre: str | None) -> set[str]:
     """Années d'édition lues dans le titre (« 2026-2027 » -> {"2026", "2027"})."""
     return set(re.findall(r"\b(?:19|20)\d\d\b", titre or ""))
@@ -141,7 +148,10 @@ def meme_appel(a: dict, b: dict) -> bool:
         return True
     if _cloture(a) is None or _cloture(a) != _cloture(b):
         return False
-    ma, mb = mots_distinctifs(a.get("title")), mots_distinctifs(b.get("title"))
+    # Mots du financeur des deux fiches retirés : deux appels d'une même fondation, de même clôture, partageaient
+    # « fondation coallia stephane hessel » et passaient pour un doublon (relecture critique du 2026-12-01)
+    financeur = mots_du_financeur(a) | mots_du_financeur(b)
+    ma, mb = mots_distinctifs(a.get("title")) - financeur, mots_distinctifs(b.get("title")) - financeur
     communs = ma & mb
     return len(communs) >= 2 and len(communs) >= 0.5 * min(len(ma), len(mb))
 
