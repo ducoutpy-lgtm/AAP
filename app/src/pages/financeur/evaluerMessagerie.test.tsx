@@ -32,6 +32,12 @@ vi.mock('../../services/messagerieService', async (original) => ({
 
 import EvaluateApplicationPage from './EvaluateApplicationPage';
 
+// Compartiment de stockage du projet (variable d'environnement) et adresse de téléchargement Firebase d'une pièce déposée
+// par le candidat p1 sous uploads/applications/p1/ (relecture finale du 2026-12-01, securite 7)
+vi.stubEnv('VITE_FIREBASE_STORAGE_BUCKET', 'projet-test.appspot.com');
+const STOCKAGE = (compte: string, fichier: string) =>
+  `https://firebasestorage.googleapis.com/v0/b/projet-test.appspot.com/o/uploads%2Fapplications%2F${compte}%2F${fichier}?alt=media&token=t`;
+
 const ouvrir = (candidature: Record<string, unknown>) => {
   etat.candidature = {
     aapId: 'a1',
@@ -76,7 +82,7 @@ describe('évaluation : pièces jointes', () => {
     ouvrir({
       documents: [
         { name: 'dossier.pdf', url: '', nonDeposee: true },
-        { name: 'budget.xlsx', url: 'https://exemple.fr/b' },
+        { name: 'budget.xlsx', url: STOCKAGE('p1', 'budget.xlsx') },
       ],
     });
     expect(await screen.findByText(/dossier\.pdf/)).toBeInTheDocument();
@@ -86,7 +92,24 @@ describe('évaluation : pièces jointes', () => {
     expect(ligne?.querySelector('button')).toBeNull();
     expect(ligne).toHaveTextContent(/non déposée/);
     const deposee = screen.getByText(/budget\.xlsx/).closest('div.flex.items-center.justify-between');
-    expect(deposee?.querySelector('a')).toHaveAttribute('href', 'https://exemple.fr/b');
+    expect(deposee?.querySelector('a')).toHaveAttribute('href', STOCKAGE('p1', 'budget.xlsx'));
+  });
+
+  // Relecture finale du 2026-12-01 (securite 7) : une adresse web quelconque, écrite dans la candidature par le kit
+  // Firebase, était présentée au financeur comme un fichier déposé, avec un bouton « Télécharger »
+  it('adresse hors du stockage du projet, ou d’un autre candidat : ni lien ni bouton, mention « non déposée »', async () => {
+    ouvrir({
+      documents: [
+        { name: 'Budget prévisionnel.pdf', url: 'https://site-piege.example/budget.pdf' },
+        { name: 'Statuts.pdf', url: STOCKAGE('p2', 'statuts.pdf') },
+      ],
+    });
+    for (const nom of [/Budget prévisionnel\.pdf/, /Statuts\.pdf/]) {
+      const ligne = (await screen.findByText(nom)).closest('div.flex.items-center.justify-between');
+      expect(ligne?.querySelector('a')).toBeNull();
+      expect(ligne).toHaveTextContent(/non déposée/);
+    }
+    expect(screen.queryByRole('link', { name: /Télécharger/ })).toBeNull();
   });
 });
 
@@ -153,9 +176,9 @@ describe('évaluation : lien de téléchargement', () => {
   afterEach(cleanup);
 
   it('le téléchargement est un lien nommé, sans bouton imbriqué', async () => {
-    ouvrir({ documents: [{ name: 'budget.xlsx', url: 'https://exemple.fr/b' }] });
+    ouvrir({ documents: [{ name: 'budget.xlsx', url: STOCKAGE('p1', 'budget.xlsx') }] });
     const lien = await screen.findByRole('link', { name: 'Télécharger budget.xlsx' });
-    expect(lien).toHaveAttribute('href', 'https://exemple.fr/b');
+    expect(lien).toHaveAttribute('href', STOCKAGE('p1', 'budget.xlsx'));
     expect(lien.querySelector('button')).toBeNull();
   });
 });

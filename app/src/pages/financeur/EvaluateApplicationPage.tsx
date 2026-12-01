@@ -13,6 +13,38 @@ import { annoncer } from '../../utils/annonces';
 import { ouvrirConversation, peutEcrire } from '../../services/messagerieService';
 import type { ApplicationStatus, CandidatureRecue } from '../../types';
 
+// Pièce déposée dans le stockage du projet (relecture finale du 2026-12-01, securite 7) : seule une adresse de
+// téléchargement Firebase du compartiment du projet, sous uploads/applications/<candidat>/ (chemin de
+// ApplicationFormPage), porte le bouton « Télécharger ». Toute autre adresse, écrite dans la candidature par le kit
+// Firebase, ouvrirait un site choisi par le candidat : elle est montrée comme non déposée. Candidat supprimé
+// (« compte-supprime ») : son ancien identifiant n'est plus connu, tout dossier de uploads/applications/ est admis.
+function pieceDeposee(url: string | undefined, porteurId: string): string | undefined {
+  const sure = lienSur(url);
+  const compartiment = import.meta.env.VITE_FIREBASE_STORAGE_BUCKET;
+  if (!sure || !compartiment) return undefined;
+  let adresse: URL;
+  try {
+    adresse = new URL(sure);
+  } catch {
+    return undefined;
+  }
+  const prefixe = `/v0/b/${compartiment}/o/`;
+  if (
+    adresse.protocol !== 'https:' ||
+    adresse.hostname !== 'firebasestorage.googleapis.com' ||
+    !adresse.pathname.startsWith(prefixe)
+  )
+    return undefined;
+  let chemin: string;
+  try {
+    chemin = decodeURIComponent(adresse.pathname.slice(prefixe.length));
+  } catch {
+    return undefined;
+  }
+  const dossier = porteurId === 'compte-supprime' ? 'uploads/applications/' : `uploads/applications/${porteurId}/`;
+  return chemin.startsWith(dossier) && !chemin.includes('..') ? sure : undefined;
+}
+
 export default function EvaluateApplicationPage() {
   const { aapId, applicationId } = useParams<{ aapId: string; applicationId: string }>();
   const navigate = useNavigate();
@@ -295,7 +327,7 @@ export default function EvaluateApplicationPage() {
                       <span className="text-gray-700">
                         {doc.name}
                         {/* Pièce non déposée (stockage fermé) : dite, sans bouton, comme sur le détail du candidat */}
-                        {(doc.nonDeposee || !lienSur(doc.url)) && (
+                        {(doc.nonDeposee || !pieceDeposee(doc.url, application.porteurId)) && (
                           <span className="text-sm text-warning-700">
                             {' '}
                             (non déposée : le candidat doit vous l’adresser directement)
@@ -303,9 +335,9 @@ export default function EvaluateApplicationPage() {
                         )}
                       </span>
                     </div>
-                    {!doc.nonDeposee && lienSur(doc.url) && (
+                    {!doc.nonDeposee && pieceDeposee(doc.url, application.porteurId) && (
                       <LienExterneBouton
-                        href={lienSur(doc.url)}
+                        href={pieceDeposee(doc.url, application.porteurId)}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
