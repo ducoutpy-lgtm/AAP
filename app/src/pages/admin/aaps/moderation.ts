@@ -55,6 +55,12 @@ export const ecritureRejetee = (motif: string, jour: string): Pick<AAP, 'validat
   status: 'archived',
 });
 
+// Fiche importée par la chaîne de scraping (relecture finale du 2026-12-01, securite 4) : effacée, elle serait recréée
+// en entier par l'import suivant, puis publiée par le tri ; « Supprimer » la rejette et l'archive à la place, verdict
+// que l'import ne réécrit jamais sur un document existant
+export const ficheImportee = (aap: Pick<AapAvecId, 'financeurId' | 'source'>): boolean =>
+  aap.financeurId === 'scraped' || aap.source === 'scraped';
+
 // Mise à jour en mémoire d'une fiche après une écriture réussie (note du 2026-11-29, point 1 : chaque verdict relisait
 // toute la collection aap) : champs écrits fusionnés dans la fiche, ou fiche retirée de la liste (null, suppression)
 export type AppliquerEcriture = (aapId: string, ecriture: Partial<AAP> | null) => void;

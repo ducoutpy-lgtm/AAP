@@ -9,7 +9,14 @@ import { db } from '../../../config/firebase';
 import type { AapAvecId } from '../../../types';
 import { horsChamp, messageHorsChamp } from '../../../utils/relecture';
 import { annoncer } from '../../../utils/annonces';
-import { ecritureRejetee, ecritureValidee, noteIgnorees, selectionModeree, type AppliquerEcriture } from './moderation';
+import {
+  ecritureRejetee,
+  ecritureValidee,
+  ficheImportee,
+  noteIgnorees,
+  selectionModeree,
+  type AppliquerEcriture,
+} from './moderation';
 
 // Date du jour du verdict (AAAA-MM-JJ)
 const aujourdHui = () => new Date().toISOString().slice(0, 10);
@@ -90,6 +97,26 @@ export function useModeration({ aaps, selection, setSelection, appliquer, confir
   };
 
   const supprimer = async (aapId: string) => {
+    // Fiche importée : rejetée et archivée au lieu d'être effacée (voir ficheImportee, relecture finale du 2026-12-01)
+    const fiche = aaps.find((a) => a.id === aapId);
+    if (fiche && ficheImportee(fiche)) {
+      if (
+        !(await confirmer(
+          "Fiche importée : supprimée, elle serait recréée par l'import suivant. Elle sera rejetée et archivée à la place, et l'import ne la republiera pas. Confirmer ?",
+        ))
+      )
+        return;
+      try {
+        const ecriture = ecritureRejetee("supprimée depuis l'administration", aujourdHui());
+        await updateDoc(doc(db, 'aap', aapId), ecriture);
+        appliquer(aapId, ecriture);
+        annoncer('Fiche importée rejetée et archivée');
+      } catch (err) {
+        console.error('Fiche importée non rejetée :', err);
+        annoncer('Erreur lors du rejet', 'erreur');
+      }
+      return;
+    }
     if (
       !(await confirmer('Êtes-vous sûr de vouloir supprimer définitivement cet AAP ? Cette action est irréversible.'))
     )
