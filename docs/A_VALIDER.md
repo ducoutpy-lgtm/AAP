@@ -133,6 +133,27 @@ appliqués sans nouvelle question ; à revoir quand il le souhaite.
     base ; sauvegarde des documents existants avant chaque import ; `--douter` durable, avec `--raison`.
   - Page Confidentialité : trois points marqués [À VALIDER — Monsieur DUCOUT, DPO] dans le code (article 82,
     base légale des appels saisis par un financeur, transfert vers Anthropic).
+- D25. Second tour des corrections du 1/12 (relecture adverse de chaque lot), choix par défaut, tous à revoir :
+  - Suppression du compte : une marque `comptesSupprimes/{uid}` (identifiant et date, gardée sans limite, à déclarer
+    dans la page Confidentialité) est posée avec l'effacement du document users ; sans elle, ni effacement des messages
+    et marques de vue, ni effacement du document ; avec elle, plus de recréation. Une suppression interrompue après
+    cette marque ne peut plus être reprise par le compte (renvoi au DPO ; reprise automatique à concevoir).
+  - Financeur supprimé : ses candidatures reçues passent à « compte-supprime », la page du candidat l'annonce et la
+    messagerie se ferme. Limite connue : la règle permet à un financeur de faire ce remplacement sans supprimer son
+    compte (il ne trompe que ses propres candidats) ; correction proposée : exiger la marque, dans la même écriture.
+  - Évaluation : le retour n'est montré au candidat qu'avec « Accepté », « Refusé » ou « Complément demandé » ; le
+    texte d'aide dit que le candidat peut lire ce champ (export de ses données). « Demander un complément » est
+    accepté sans commentaire.
+  - Import : doublons distincts seulement si, mots du financeur retirés, il reste des mots sans aucun commun ; la
+    version la plus récente (date de collecte) l'emporte, à date égale celle du connecteur ou de l'API ; renvoi
+    « à corriger » seulement sur une lecture plus récente ; verdict du fichier écarté annoncé.
+  - Journaux de la veille : adresses des candidats masquées (« j***@c***.fr ») ; deux candidats de même masque
+    s'écrasent dans les courriels écrits à blanc (identifiant du compte à journaliser plutôt) ; purge des journaux et
+    du journal des testeurs non faite.
+  - Restent ouverts (relectures adverses) : nouvel essai du parcours après un changement de rôle, filtres
+    « Présélectionnées » et « Complément demandé » de la page des candidatures d'un appel, logo masqué au clavier,
+    titres qui prennent le focus sans contour visible, carte « Fiches à contrôler » qui compte une fiche « Proposée »
+    archivée.
 - D8. Écritures et mises en ligne regroupées en deux boutons : 29/11 vers 19 h (poussée vers GitHub seulement) et
   30/11 vers 20 h (import et tri, vitrine, poussée, mise en ligne du site ; règles et index seulement s'ils ont changé).
 

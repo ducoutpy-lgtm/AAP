@@ -774,7 +774,15 @@ python ../scripts/trier_file.py [--reel] [--douter id,id]                       
   source `manual`) n'est jamais publié ni rejeté comme doublon par le tri : il attend la validation de
   l'administrateur ; la clôture y est comptée en jours du calendrier, comme dans l'application (relecture du
   2026-11-25). Lire l'essai à blanc avant `--reel` ; `--douter` garde dans la file ce qui ne semble
-  pas être un appel.
+  pas être un appel ; depuis le 2026-12-01, ce doute est durable (écrit sur la fiche, motif `--raison`) et posé avant
+  le calcul des doublons, pour qu'un doublon ne soit jamais rejeté au profit d'une fiche gardée douteuse.
+- Règles d'import ajoutées le 2026-12-01 (relecture critique finale, `docs/A_VALIDER.md` D24 et D25) : sauvegarde des
+  documents existants avant chaque import (`scripts/sauvegardes/import_<date>.json`) ; une fiche modifiée dans
+  l'application (marque `modifieeDansLApplicationLe`) garde ses champs ; les versions d'une même adresse sont fusionnées
+  avant le filtre des appels clos, la plus récente par date de collecte l'emportant ; une fiche validée par un modèle
+  dont la clôture change à une lecture plus récente repasse « à corriger » ; un verdict du fichier de verdicts plus
+  ancien que la décision en base est écarté et annoncé ; deux appels ne sont des doublons que si, mots du financeur
+  retirés, leurs titres gardent des mots en commun (et jamais avec deux références DG SANTE différentes).
 - Mesures : `LOCAL_CONTRE_HAIKU.md` (contrôle local fiable pour le tri, plus prudent ; qualification locale sans gain
   pour les recommandations) ; `EXACTITUDE_PDF_LOCALE.md` (58 fiches de PDF : 85,8 % de champs justes, 3 dates
   inventées, contre 91,7 % et aucune pour Haiku sur les pages web).

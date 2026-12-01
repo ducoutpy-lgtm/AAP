@@ -5,6 +5,24 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Corrigé (2026-12-01, relecture critique finale : 33 constats confirmés, deux tours de corrections relus)
+- Règles d'accès : dates de la base typées ou imposées par le serveur (inscription, envoi d'une candidature, journal,
+  retours, CGU, dates d'un appel) ; scores et points d'attention réservés au serveur ; CGU écrites une seule fois ;
+  marque de suppression du compte (`comptesSupprimes`) ; candidatures d'un financeur supprimé marquées. Lecture
+  tolérante des dates : une date illisible ne casse plus les pages d'administration.
+- Application : retour de l'évaluation montré au candidat seulement avec une décision ou une demande de complément,
+  texte d'aide exact ; brouillon d'un financeur hors de la file « à contrôler » ; fiche importée « supprimée » rejetée
+  et archivée ; suppression du compte d'un financeur (appels clôturés, brouillons supprimés, candidats avertis, compte
+  suspendu renvoyé au DPO) ; pièces : adresse quelconque refusée ; annonces aux lecteurs d'écran, champs de fichier
+  accessibles au clavier ; page Confidentialité complétée.
+- Import et tri : faux doublons (mots du financeur, références DG SANTE) sans perdre les vrais ; fusion des versions
+  par date de collecte avant le filtre des appels clos ; corrections de l'administrateur protégées
+  (`modifieeDansLApplicationLe`) et sauvegarde avant chaque import ; verdicts anciens écartés et annoncés ; `--douter`
+  durable et appliqué avant les décisions ; chiffres publics limités aux appels validés ; adresses masquées dans les
+  journaux de la veille.
+- Chaque correction avec un test en échec avant ; choix par défaut D24 et D25 dans `docs/A_VALIDER.md` ; résultat de
+  la relecture : `openspec/changes/troisieme-passe-niveau-a/relecture_finale_2026-12-01.json`.
+
 ### Corrigé (2026-11-30 après le bouton)
 - Doublons : deux références d'appel DG SANTE différentes (« OA-g-26-27 », « HS-g-26-16 ») ne sont jamais un doublon ;
   le tri du bouton avait rejeté à tort l'appel EU4Health « organisation of conferences » (`c3ddecf`, test en échec
