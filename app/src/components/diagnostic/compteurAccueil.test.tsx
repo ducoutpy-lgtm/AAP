@@ -100,3 +100,26 @@ describe('DiagnosticAccueil : compteur anonyme', () => {
     expect(compteur.compterDiagnostic).toHaveBeenCalledTimes(1);
   });
 });
+
+// Relecture finale du 2026-12-01 (interface 8) : avec « 9100 », l'erreur s'affichait sous le champ sans être lue (le
+// focus restait sur le bouton) ; le résultat s'ajoutait plus bas sans annonce. Le focus va sur le champ en erreur, puis
+// sur le titre du résultat.
+describe('DiagnosticAccueil : erreur et résultat annoncés par le focus', () => {
+  it('code postal invalide : le focus va sur le champ, qui porte l’erreur', () => {
+    afficher({ etat: 'lue', vitrine: vitrine(DEUX) });
+    repondre('9100');
+    const champ = screen.getByLabelText(/Code postal de l'établissement/);
+    expect(champ).toHaveFocus();
+    expect(champ).toHaveAccessibleDescription('Code postal à cinq chiffres attendu (exemple : 91000).');
+  });
+
+  it('résultat affiché : le focus va sur son titre ; sans appel trouvé, sur sa phrase', async () => {
+    afficher({ etat: 'lue', vitrine: vitrine(DEUX) });
+    repondre('91000');
+    expect(await screen.findByRole('heading', { name: /Pour votre structure/ })).toHaveFocus();
+    cleanup();
+    afficher({ etat: 'lue', vitrine: vitrine([]) });
+    repondre('98000');
+    expect(await screen.findByText(/Aucun appel ouvert/)).toHaveFocus();
+  });
+});

@@ -3,7 +3,7 @@
 // est lu une seule fois par l'accueil (LandingPage) et passé ici, pour que le bandeau de chiffres et le diagnostic ne
 // coûtent qu'une lecture (quota gratuit épuisé le 2026-11-26). Pourquoi un composant à part : l'accueil dépasserait
 // 300 lignes. Textes : section 5 de docs/BRIEF_DIAGNOSTIC_PUBLIC_2026-11-27.md, sauf la mention de l'essai (décision D8).
-import { FormEvent, useEffect, useId, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../ui/Button';
@@ -107,10 +107,13 @@ function Resultat({
   r,
   reponses,
   publieLe,
+  titreRef,
 }: {
   r: ResultatDiagnostic;
   reponses: ReponsesDiagnostic;
   publieLe: string;
+  // Titre du résultat, qui reçoit le focus à l'affichage (relecture finale du 2026-12-01, interface 8)
+  titreRef: RefObject<HTMLHeadingElement & HTMLParagraphElement>;
 }) {
   // Région inconnue (98000 par exemple) : seuls les appels nationaux sont comptés, et le titre le dit (spec)
   const region = r.region ? libelleTerritoire(r.region) : 'région non reconnue, appels nationaux seulement';
@@ -123,7 +126,7 @@ function Resultat({
   if (r.total === 0)
     return (
       <div className="mt-6 border-t border-gray-200 pt-6">
-        <p className="text-gray-700">
+        <p ref={titreRef} tabIndex={-1} className="text-gray-700 focus:outline-none">
           {`Aucun appel ouvert ne correspond aujourd'hui à votre structure (${structure}). La veille tourne chaque lundi : créez votre compte pour être prévenu dès qu'un appel paraît.`}
         </p>
         <ActionsCompte reponses={reponses} total={0} />
@@ -133,7 +136,11 @@ function Resultat({
   const x = r.clotureSous30Jours;
   return (
     <div className="mt-6 border-t border-gray-200 pt-6">
-      <h2 className="text-2xl font-bold text-gray-900">{`Pour votre structure (${structure}) : ${appelsOuverts(r.total)}`}</h2>
+      <h2
+        ref={titreRef}
+        tabIndex={-1}
+        className="text-2xl font-bold text-gray-900 focus:outline-none"
+      >{`Pour votre structure (${structure}) : ${appelsOuverts(r.total)}`}</h2>
       <ul className="mt-2 space-y-1 text-gray-700">
         <li>{`${x} clôture${x > 1 ? 'nt' : ''} dans les 30 jours`}</li>
         {r.montants && (
@@ -174,6 +181,12 @@ export function DiagnosticAccueil({ lecture }: { lecture: LectureVitrine }) {
   const [codePostal, setCodePostal] = useState('');
   const [erreurCp, setErreurCp] = useState('');
   const [soumises, setSoumises] = useState<ReponsesDiagnostic | null>(null);
+  // Relecture finale du 2026-12-01 (interface 8) : l'erreur et le résultat s'affichaient sans être lus (focus resté sur
+  // le bouton). Le focus va sur le champ en erreur, une fois l'erreur affichée (à chaque essai), puis sur le titre du
+  // résultat.
+  const champCp = useRef<HTMLInputElement>(null);
+  const titreResultat = useRef<HTMLHeadingElement & HTMLParagraphElement>(null);
+  const [essaiCp, setEssaiCp] = useState(0);
   const vitrine = lecture.etat === 'lue' ? lecture.vitrine : null;
   // Calcul sans autre lecture de la base ; réponses données pendant la lecture : résultat affiché dès son arrivée
   const resultat = useMemo(
@@ -192,12 +205,21 @@ export function DiagnosticAccueil({ lecture }: { lecture: LectureVitrine }) {
       });
   }, [resultat, soumises]);
 
+  useEffect(() => {
+    if (essaiCp > 0 && erreurCp) champCp.current?.focus();
+  }, [essaiCp, erreurCp]);
+
+  useEffect(() => {
+    if (resultat) titreResultat.current?.focus();
+  }, [resultat]);
+
   const voir = (e: FormEvent) => {
     e.preventDefault();
     const cp = codePostal.trim();
     if (!/^\d{5}$/.test(cp)) {
       setErreurCp(CP_INVALIDE);
       setSoumises(null);
+      setEssaiCp((n) => n + 1);
       return;
     }
     setErreurCp('');
@@ -245,6 +267,7 @@ export function DiagnosticAccueil({ lecture }: { lecture: LectureVitrine }) {
               required
             />
             <Input
+              ref={champCp}
               label="Code postal de l'établissement"
               value={codePostal}
               onChange={(e) => setCodePostal(e.target.value)}
@@ -260,7 +283,9 @@ export function DiagnosticAccueil({ lecture }: { lecture: LectureVitrine }) {
               </Button>
             </div>
           </form>
-          {resultat && soumises && vitrine && <Resultat r={resultat} reponses={soumises} publieLe={vitrine.publieLe} />}
+          {resultat && soumises && vitrine && (
+            <Resultat r={resultat} reponses={soumises} publieLe={vitrine.publieLe} titreRef={titreResultat} />
+          )}
         </>
       )}
     </div>
