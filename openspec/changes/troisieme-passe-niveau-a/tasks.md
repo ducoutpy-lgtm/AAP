@@ -35,7 +35,12 @@ son accord direct.
 - [x] 2.1 (2, 3) `veille.cmd` : dossier `logs` créé, codes d'erreur notés, bilan honnête.
   (`e21c1a7` : test statique en échec avant (3 sur 4) ; copie factice jouée par l'agent (codes notés, bilan juste).
   Limites : le code de sortie de la tâche Windows reste 0 ; `chaine_pdf_locale.cmd` a le même défaut du dossier logs.)
-- [ ] 2.2 (1) Preuve d'exécution complète (veille du 26/11, reprise du 27/11, rattrapage).
+- [x] 2.2 (1) Preuve d'exécution complète (veille du 26/11, reprise du 27/11, rattrapage).
+  (Lundi 30/11 : tâche planifiée lancée à 9 h 45 au démarrage du poste (`Get-ScheduledTaskInfo` : dernière exécution
+  30/11/2026 09:45:20, résultat 0, prochaine 07/12/2026 08:00), toutes les étapes jusqu'à « Veille terminee le
+  30/11/2026 12:18:26,30 » sans intervention, bilan de l'administrateur envoyé à 11 h 13 (`scraping/logs/veille.log`,
+  lignes 2595 à 3610). Une étape en échec partiel, dite honnêtement : `veille_payante.py --reel` code 3, trois
+  qualifications en délai dépassé, étapes suivantes jouées (import « à valider », tri). Constat noté le 1/12.)
 
 ## 3. Interface
 
