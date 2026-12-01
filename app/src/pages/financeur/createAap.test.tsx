@@ -11,7 +11,8 @@ import type { AAP } from '../../types';
 
 const doublures = vi.hoisted(() => ({
   compte: { currentUser: { uid: 'f1' }, userProfile: { userType: 'financeur', email: 'f1@exemple.fr' } },
-  updateAap: vi.fn<(id: string, donnees: Record<string, unknown>, revalider?: boolean) => Promise<void>>(),
+  updateAap:
+    vi.fn<(id: string, donnees: Record<string, unknown>, revalider?: boolean, brouillon?: boolean) => Promise<void>>(),
   publishAap: vi.fn<(id: string, revalider?: boolean) => Promise<void>>(),
   updateDoc: vi.fn<(ref: unknown, donnees: Record<string, unknown>) => Promise<void>>(),
   annoncer: vi.fn(),
@@ -24,8 +25,8 @@ vi.mock('firebase/firestore', () => ({
 }));
 vi.mock('../../services/aapService', () => ({
   aapService: {
-    updateAap: (id: string, donnees: Record<string, unknown>, revalider?: boolean) =>
-      doublures.updateAap(id, donnees, revalider),
+    updateAap: (id: string, donnees: Record<string, unknown>, revalider?: boolean, brouillon?: boolean) =>
+      doublures.updateAap(id, donnees, revalider, brouillon),
     publishAap: (id: string, revalider?: boolean) => doublures.publishAap(id, revalider),
     createAap: vi.fn(),
   },
@@ -92,6 +93,16 @@ describe('formulaire d’appel', () => {
     fireEvent.click(screen.getByRole('button', { name: "Publier l'AAP" }));
     await waitFor(() => expect(doublures.updateAap).toHaveBeenCalled());
     expect(doublures.updateAap.mock.calls[0][1].territoriesEligible).toEqual(['bretagne', 'la-reunion']);
+  });
+
+  // Relecture du lot « application » du 2026-12-01, problème 3 : le brouillon rouvert et enregistré par son auteur
+  // reprenait le commentaire « à valider avant publication »
+  it('« Sauvegarder en brouillon » sur un brouillon : le service sait que l’appel reste un brouillon', async () => {
+    ouvrir();
+    fireEvent.click(screen.getByRole('button', { name: 'Sauvegarder en brouillon' }));
+    await waitFor(() => expect(doublures.updateAap).toHaveBeenCalled());
+    expect(doublures.updateAap.mock.calls[0][2]).toBe(true);
+    expect(doublures.updateAap.mock.calls[0][3]).toBe(true);
   });
 
   it('l’administrateur qui publie le brouillon d’un financeur le valide : la fiche paraît dans la recherche', async () => {

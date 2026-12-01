@@ -118,7 +118,13 @@ export default function CreateAapPage({ aapExistant }: { aapExistant?: AAP } = {
 
       if (aapExistant?.id) {
         // Modification : l'appel garde son statut (brouillon ou publié) ; par le financeur, il repasse « Proposée »
-        await aapService.updateAap(aapExistant.id, aapData, userProfile.userType !== 'admin');
+        // (brouillon : sans le commentaire « à valider avant publication », relecture du 2026-12-01, problème 3)
+        await aapService.updateAap(
+          aapExistant.id,
+          aapData,
+          userProfile.userType !== 'admin',
+          aapExistant.status === 'draft',
+        );
         annoncer(userProfile.userType === 'admin' ? 'Appel mis à jour' : A_VALIDER);
         navigate(`/aap/${aapExistant.id}`);
         return;

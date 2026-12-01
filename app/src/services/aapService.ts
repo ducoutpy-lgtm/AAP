@@ -55,6 +55,7 @@ const aValider = (commentaire = 'Appel saisi par un financeur : à valider avant
   date: new Date().toISOString().slice(0, 10),
   commentaire,
 });
+const COMMENTAIRE_BROUILLON = 'Brouillon du financeur : pas encore soumis à la publication';
 
 export const aapService = {
   // Créer un AAP
@@ -76,7 +77,7 @@ export const aapService = {
       // Relecture finale du 2026-12-01 (interface 3) : un brouillon n'est pas soumis au contrôle ; « à valider avant
       // publication » n'est écrit qu'à la publication par l'auteur (publishAap). Les règles exigent « Proposée » dès la
       // création : seul le commentaire change
-      validation: aValider('Brouillon du financeur : pas encore soumis à la publication'),
+      validation: aValider(COMMENTAIRE_BROUILLON),
     };
 
     // Champs facultatifs vides omis par le réglage ignoreUndefinedProperties (config/firebase.ts)
@@ -117,10 +118,12 @@ export const aapService = {
 
   // Mettre à jour un AAP
   // revalider : modification par le financeur auteur, qui repasse l'appel « Proposée » (pas par l'administrateur)
-  async updateAap(aapId: string, data: Partial<CreateAapData>, revalider = false): Promise<void> {
+  // brouillon : l'appel reste un brouillon ; son commentaire n'est pas « à valider avant publication », réservé à la
+  // publication (relecture du lot « application » du 2026-12-01, problème 3)
+  async updateAap(aapId: string, data: Partial<CreateAapData>, revalider = false, brouillon = false): Promise<void> {
     const updateData: Record<string, unknown> = {
       ...data,
-      ...(revalider ? { validation: aValider() } : {}),
+      ...(revalider ? { validation: brouillon ? aValider(COMMENTAIRE_BROUILLON) : aValider() } : {}),
       updatedAt: Timestamp.now(),
     };
 
