@@ -75,7 +75,9 @@ class _FauxFirestore:
 
 
 def test_le_script_lit_l_adresse_et_ecarte_les_comptes_de_test(tmp_path, monkeypatch, capsys):
+    # Fiche validée : depuis la relecture critique du 2026-12-01 (securite 8), seule une fiche publiée et validée compte
     faux = _FauxFirestore({"users": UTILISATEURS, "aap": [{"status": "published", "financeurName": "ARS",
+                                                           "validation": {"statut": "validee"},
                                                            "scrapeMetadata": {"source": "ars_idf"}}]})
     module = types.SimpleNamespace(
         initialize_app=lambda *a: None,
@@ -156,3 +158,12 @@ def test_dry_run_l_emporte_sur_reel(tmp_path, monkeypatch, capsys):
     code, faux, _ = _lancer(["--reel", "--dry-run"], tmp_path, monkeypatch, capsys)
     assert code == 0
     assert faux.ecritures == []
+
+
+def test_les_chiffres_publics_ne_comptent_que_les_appels_de_la_vitrine():
+    """Relecture critique du 2026-12-01 (securite 8) : « appels suivis » et « financeurs recensés » comptaient toute fiche
+    publiée, même « Proposée » (appel saisi par un financeur en attente de contrôle) ou close ; un financeur inscrit
+    pouvait gonfler les deux chiffres avec des appels invisibles dans la recherche. Même règle que la vitrine : publiés,
+    validés, non clos."""
+    c = pc.chiffres([], APPELS, MAINTENANT)
+    assert c["appelsSuivis"] == 1 and c["financeursDistincts"] == 1 and c["sourcesSuivies"] == 1

@@ -45,9 +45,10 @@ def compte_de_test(email: str | None) -> bool:
 
 def chiffres(users: list[dict], aaps: list[dict], maintenant: datetime) -> dict:
     """Comptes a publier (fonction pure, testee) : etablissements = comptes porteurs hors comptes de test ; appels
-    suivis = fiches publiees (non archivees) ; financeurs = noms canoniques distincts des fiches publiees ; sources =
+    suivis = fiches publiees, validees et non closes (regle de la vitrine : une fiche « Proposee » ou close ne compte
+    pas, relecture critique du 2026-12-01, securite 8) ; financeurs = noms canoniques distincts de ces fiches ; sources =
     sites d'origine distincts."""
-    publies = [a for a in aaps if a.get("status") == "published"]
+    publies = [a for a in aaps if vitrine.retenue(a, maintenant.date())]
     return {
         "etablissementsInscrits": sum(1 for u in users
                                       if u.get("userType") == "porteur" and not compte_de_test(u.get("email"))),

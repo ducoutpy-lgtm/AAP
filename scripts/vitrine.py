@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scraping"))
@@ -57,20 +57,22 @@ def _appel(fiche: dict) -> dict:
     }
 
 
+def retenue(fiche: dict, aujourdhui: date) -> bool:
+    """Fiche publiée, validée, et dont la clôture n'est pas passée (ouverte tout son dernier jour, gardée sans date).
+    Règle commune à la vitrine et aux chiffres publics (relecture critique du 2026-12-01, securite 8)."""
+    if fiche.get("status") != "published" or (fiche.get("validation") or {}).get("statut") != "validee":
+        return False
+    cloture = _date(fiche.get("deadline"))
+    return not (cloture and jours_avant_cloture(cloture, aujourdhui) < 0)
+
+
 def vitrine(aaps: list[dict], maintenant: datetime) -> dict:
     """Document statistiquesPubliques/vitrine d'après les fiches lues (chacune avec son identifiant sous « id »).
 
     Retenue : fiche publiée, validée, et dont la clôture n'est pas passée (ouverte tout son dernier jour, gardée sans
     date). Financeurs : noms distincts des seuls appels retenus."""
     aujourdhui = maintenant.date()
-    retenues = []
-    for fiche in aaps:
-        if fiche.get("status") != "published" or (fiche.get("validation") or {}).get("statut") != "validee":
-            continue
-        cloture = _date(fiche.get("deadline"))
-        if cloture and jours_avant_cloture(cloture, aujourdhui) < 0:
-            continue
-        retenues.append(_appel(fiche))
+    retenues = [_appel(fiche) for fiche in aaps if retenue(fiche, aujourdhui)]
     return {
         "publieLe": maintenant.isoformat(),
         "financeurs": len({a["financeur"] for a in retenues if a["financeur"]}),
