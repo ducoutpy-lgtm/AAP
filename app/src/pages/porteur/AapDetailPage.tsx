@@ -155,14 +155,14 @@ export default function AapDetailPage() {
     }
   }, [aapId, loadAap]);
 
-  const formatDate = (date: Date | Timestamp): string => {
-    const dateObj = date instanceof Date ? date : date.toDate();
-    return dateObj.toLocaleDateString('fr-FR', {
+  // Date illisible (texte écrit avant le typage par les règles) : null, la ligne n'est pas affichée (second tour,
+  // relecture du lot « règles et dates », problème 3 : la fiche échouait à l'affichage)
+  const formatDate = (date: Date | Timestamp | undefined): string | null =>
+    enDate(date)?.toLocaleDateString('fr-FR', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
-    });
-  };
+    }) ?? null;
   // Clôture et ouverture : un jour du calendrier enregistré à minuit UTC, lu en UTC (relecture du 2026-11-25, constat 4 :
   // la fiche affichait la veille outre-mer) ; la publication, un instant réel, reste lue en heure locale
   const formatJour = (date: Date | Timestamp): string =>
@@ -618,7 +618,7 @@ export default function AapDetailPage() {
         <Card className="p-6">
           <h3 className="text-xl font-semibold text-gray-900 mb-4">Dates importantes</h3>
           <div className="space-y-3">
-            {aap.publishedAt && (
+            {formatDate(aap.publishedAt) && (
               <div className="flex justify-between">
                 <span className="text-gray-600">Date de publication:</span>
                 <span className="font-semibold text-gray-900">{formatDate(aap.publishedAt)}</span>

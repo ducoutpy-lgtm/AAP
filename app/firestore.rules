@@ -317,10 +317,16 @@ service cloud.firestore {
     // Dates d'un appel écrit par son financeur (relecture du 2026-12-01, constat 1) : clôture nulle ou de type date,
     // date de création de type date si présente. Un texte (« 2026-12-31 ») faisait échouer la page de contrôle des appels
     // de l'administrateur. Typage seulement pour createdAt : aapService l'écrit avec l'horloge du poste
+    // Second tour (relecture du lot « règles et dates », problème 3) : aussi les dates de publication, d'ouverture et de
+    // fin, nulles ou de type date ; un texte faisait échouer la fiche ouverte par l'administrateur
     function datesAppelValides() {
       let d = request.resource.data;
       return (d.get('deadline', null) == null || d.deadline is timestamp)
-        && (d.get('createdAt', null) == null || d.createdAt is timestamp);
+        && (d.get('createdAt', null) == null || d.createdAt is timestamp)
+        && (d.get('publishedAt', null) == null || d.publishedAt is timestamp)
+        && (d.get('startDate', null) == null || d.startDate is timestamp)
+        && (d.get('endDate', null) == null || d.endDate is timestamp)
+        && (d.get('publicationDate', null) == null || d.publicationDate is timestamp);
     }
 
     // AAP (appels à projets)

@@ -1816,6 +1816,17 @@ describe('dates typées : createdAt, deadline, journal et retours (relecture du 
     await assertSucceeds(updateDoc(doc(financeur(), 'aap/du-financeur'), { deadline: null, validation: A_VALIDER }));
   });
 
+  // Second tour (relecture du lot « règles et dates », problème 3) : les autres dates d'un appel restaient libres ; un
+  // texte en date de publication faisait échouer la fiche ouverte par l'administrateur depuis « Voir »
+  it('aap : dates de publication, d’ouverture et de fin nulles ou de type date, à la création et en modification', async () => {
+    for (const champ of ['publishedAt', 'startDate', 'endDate', 'publicationDate']) {
+      await assertFails(setDoc(doc(financeur(), `aap/texte-${champ}`), { ...appel, [champ]: 'x' }));
+      await assertFails(updateDoc(doc(financeur(), 'aap/du-financeur'), { [champ]: 'x', validation: A_VALIDER }));
+      await assertSucceeds(setDoc(doc(financeur(), `aap/date-${champ}`), { ...appel, [champ]: new Date(2026, 11, 1) }));
+      await assertSucceeds(updateDoc(doc(financeur(), 'aap/du-financeur'), { [champ]: null, validation: A_VALIDER }));
+    }
+  });
+
   it('journal : la date de la ligne est celle du serveur', async () => {
     const ligne = { userId: 'porteur1', role: 'porteur', action: 'fiche', cible: 'publie', libelle: 'Publié' };
     await assertFails(setDoc(doc(porteur(), 'journal/texte'), { ...ligne, le: 'x' }));

@@ -183,6 +183,16 @@ describe('fiche non visible du public', () => {
     ouvrir();
     expect(await screen.findByRole('heading', { name: 'Appel proposé' })).toBeInTheDocument();
   });
+
+  // Second tour (relecture du lot « règles et dates », problème 3) : une date de publication illisible (texte écrit par
+  // un financeur avant le typage par les règles) faisait échouer la fiche ouverte par l'administrateur
+  it('date de publication illisible : la fiche s’affiche, sans ligne de publication', async () => {
+    etat.compte = { ...etat.compte, currentUser: { uid: 'f1' }, userProfile: { userType: 'financeur' } };
+    etat.fiche = { ...etat.fiche, publishedAt: 'x' };
+    ouvrir();
+    expect(await screen.findByRole('heading', { name: 'Appel proposé' })).toBeInTheDocument();
+    expect(screen.queryByText('Date de publication:')).toBeNull();
+  });
 });
 
 // Liens sûrs (relecture du 2026-11-25, constat 46) : l'adresse d'une pièce jointe collectée passait telle quelle dans le
