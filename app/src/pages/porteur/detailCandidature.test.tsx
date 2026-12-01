@@ -100,6 +100,15 @@ describe('avis du financeur (décision 40 du 2026-11-24)', () => {
     ouvrir({ status: 'accepted', financeurFeedback: 'Dossier solide, budget à préciser.', documents: [] });
     expect(await screen.findByText('Dossier solide, budget à préciser.')).toBeInTheDocument();
   });
+
+  // Relecture finale du 2026-12-01 (interface 1) : le commentaire gardé par « Sauvegarder le brouillon », sans décision,
+  // était montré aussitôt au candidat comme « Retour du financeur »
+  it('candidature encore « Envoyée » : le commentaire en brouillon du financeur n’est pas montré', async () => {
+    ouvrir({ status: 'submitted', financeurFeedback: 'Dossier faible, budget gonflé.', documents: [] });
+    expect(await screen.findByText('Mon projet')).toBeInTheDocument();
+    expect(screen.queryByText('Dossier faible, budget gonflé.')).toBeNull();
+    expect(screen.queryByText('Retour du financeur')).toBeNull();
+  });
 });
 
 // Lecture en échec n'est pas « introuvable » (point 7 de la note du 2026-11-29) : une panne de lecture s'affichait

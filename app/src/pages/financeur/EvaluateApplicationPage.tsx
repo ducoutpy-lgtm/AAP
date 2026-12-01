@@ -358,9 +358,15 @@ export default function EvaluateApplicationPage() {
                 value={financeurFeedback}
                 onChange={(e) => setFinanceurFeedback(e.target.value)}
                 rows={6}
+                aria-describedby="commentaires-evaluation-aide"
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 placeholder="Votre évaluation détaillée de la candidature..."
               />
+              {/* Relecture finale du 2026-12-01 (interface 1) : le candidat lit ce texte sous « Retour du financeur » */}
+              <p id="commentaires-evaluation-aide" className="mt-1 text-sm text-gray-600">
+                Visible du candidat dès que vous changez le statut de la candidature (bloc « Décision ») ; tant
+                qu'aucune décision n'est prise, le brouillon reste interne.
+              </p>
             </div>
 
             <div className="flex gap-3">

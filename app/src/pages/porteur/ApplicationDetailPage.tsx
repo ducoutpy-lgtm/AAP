@@ -159,14 +159,18 @@ export default function ApplicationDetailPage() {
               </Button>
             </div>
           )}
-          {(dossier.financeurFeedback || dossier.financeurComments || dossier.financeurNotes) && (
-            <div className="mt-6 bg-gray-50 border border-gray-200 rounded-lg p-4">
-              <p className="font-medium text-gray-900 mb-1">Retour du financeur</p>
-              <p className="text-gray-700 whitespace-pre-wrap">
-                {dossier.financeurFeedback || dossier.financeurComments || dossier.financeurNotes}
-              </p>
-            </div>
-          )}
+          {/* Relecture finale du 2026-12-01 (interface 1) : le retour n'est montré qu'après une décision du financeur ;
+              un commentaire gardé par « Sauvegarder le brouillon », candidature encore envoyée, reste interne */}
+          {statut !== 'submitted' &&
+            statut !== 'draft' &&
+            (dossier.financeurFeedback || dossier.financeurComments || dossier.financeurNotes) && (
+              <div className="mt-6 bg-gray-50 border border-gray-200 rounded-lg p-4">
+                <p className="font-medium text-gray-900 mb-1">Retour du financeur</p>
+                <p className="text-gray-700 whitespace-pre-wrap">
+                  {dossier.financeurFeedback || dossier.financeurComments || dossier.financeurNotes}
+                </p>
+              </div>
+            )}
         </Card>
 
         {dossier.statusHistory && dossier.statusHistory.length > 0 && (

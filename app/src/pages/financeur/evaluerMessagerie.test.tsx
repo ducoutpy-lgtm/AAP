@@ -136,6 +136,15 @@ describe('évaluation : champs nommés', () => {
     expect(screen.getByRole('spinbutton', { name: "Score d'évaluation (0-100)" })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Commentaires et feedback' }).tagName).toBe('TEXTAREA');
   });
+
+  // Relecture finale du 2026-12-01 (interface 1) : rien n'avertissait le financeur que ce champ est lu par le candidat
+  it('les commentaires disent qu’ils sont visibles du candidat après la décision', async () => {
+    ouvrir({});
+    await screen.findByText('Ateliers équilibre');
+    expect(screen.getByRole('textbox', { name: 'Commentaires et feedback' })).toHaveAccessibleDescription(
+      /Visible du candidat/,
+    );
+  });
 });
 
 // Pièce déposée : un seul élément interactif, un lien nommé d'après la pièce (point 13 de la note du 2026-11-29 : un
