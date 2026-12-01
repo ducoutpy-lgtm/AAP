@@ -5,6 +5,11 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Mis en ligne (2026-12-01, 13 h 20 à 13 h 22, bouton unique, accord direct de Monsieur DUCOUT)
+- Sauvegarde complète de `aap` (1 251) ; 175 fiches mises à jour « à valider » ; tri : 3 publiées, 46 laissées ;
+  vitrine 295 appels ; site (`index-jZrHeNyz.js`) et règles Firestore en ligne ensemble ; 57 commits poussés
+  (`a2aebe3..64a0925`).
+
 ### Corrigé (2026-12-01, relecture critique finale : 33 constats confirmés, deux tours de corrections relus)
 - Règles d'accès : dates de la base typées ou imposées par le serveur (inscription, envoi d'une candidature, journal,
   retours, CGU, dates d'un appel) ; scores et points d'attention réservés au serveur ; CGU écrites une seule fois ;

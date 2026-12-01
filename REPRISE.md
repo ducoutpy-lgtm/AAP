@@ -521,6 +521,21 @@ avant chaque lot et au moins toutes les 15 minutes ; plafond du jour atteint : a
   file « à contrôler ». Global 71 % à 12 h 13. CORRECTIONS LANCÉES (workflow `wf_b77b9c84-1ff`) : trois lots aux
   fichiers disjoints (règles et dates, seul sur l'émulateur ; application ; import Python), test d'abord, un commit par
   constat, arrêt à 14 h, puis relecture adverse de chaque lot.
+  12 h 46 (global 77 %) : premier tour fait (21 commits), relectures adverses : 2 problèmes importants (règle des
+  doublons qui perdait 9 vrais doublons ; notes de l'évaluation encore lisibles par le candidat) et une douzaine de
+  mineurs ; SECOND TOUR (`wf_f97d7334-796`, 28 commits) relu : aucun constat important ; correction de suite par la
+  séance (`e01667c`, notes du financeur montrées seulement avec une décision ou un complément demandé). Laissés et notés
+  (D25) : financeur qui peut marquer ses candidatures « compte-supprime » sans supprimer son compte, suppression
+  interrompue après la marque sans reprise, collisions des courriels écrits à blanc, petits points d'interface.
+  Vérifications à 13 h 15 : lint, format, types, 865 tests de l'application, 118 règles Firestore, 8 Storage, build,
+  450 Python, ruff, mypy, tout vert. BOUTON (« Oui, tout lancer », accord direct ; 13 h 20 à 13 h 22, code 0) :
+  sauvegarde `aap_complete_2026-12-01_1321.json` (1 251) ; imports « à valider » veille 82, appelsprojetsrecherche 57,
+  PDF 36 mis à jour (sauvegarde par l'import) ; tri : 3 publiées (Ville de Paris « L'art d'être ensemble », Culture et
+  Santé Auvergne-Rhône-Alpes 2027, Culture et Santé Île-de-France 2027), 46 laissées ; nettoyage 0 ; vitrine 295
+  appels, 129 financeurs ; site `index-jZrHeNyz.js` et règles en ligne ensemble ; poussée `a2aebe3..64a0925` (57
+  commits). Contrôles sans compte : vitrine 200 ; essais, comptesSupprimes, users, applications, suspensions 403.
+  À dire aux testeurs : recharger les onglets ouverts (inscription, candidature, retour, CGU et suppression du compte
+  refusés sur l'ancienne version). Émulateur ressemé.
 - 2026-11-30, 10 h 40 (plan de finalisation de la séance de pilotage, « Oui, relance » de Monsieur DUCOUT ; plafond
   environ 9 points de quota, global 59 % au départ, 61 % à 10 h 40 ; au-delà de 94 % seulement bouton et clôture) :
   ordre : 1. qualification des 39 fiches (modèle local, sur secteur contrôlé par root\wmi BatteryStatus : PowerOnline
