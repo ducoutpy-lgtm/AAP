@@ -149,9 +149,14 @@ def meme_appel(a: dict, b: dict) -> bool:
     if _cloture(a) is None or _cloture(a) != _cloture(b):
         return False
     # Mots du financeur des deux fiches retirés : deux appels d'une même fondation, de même clôture, partageaient
-    # « fondation coallia stephane hessel » et passaient pour un doublon (relecture critique du 2026-12-01)
+    # « fondation coallia stephane hessel » et passaient pour un doublon (relecture critique du 2026-12-01). Distincts
+    # seulement s'il reste des mots dans les deux titres et aucun en commun : le titre d'un relais n'est souvent que le
+    # nom du financeur (« Fondation SILAB – Jean PAUFIQUE »), et sans mots restants la règle d'avant s'applique
     financeur = mots_du_financeur(a) | mots_du_financeur(b)
-    ma, mb = mots_distinctifs(a.get("title")) - financeur, mots_distinctifs(b.get("title")) - financeur
+    ma, mb = mots_distinctifs(a.get("title")), mots_distinctifs(b.get("title"))
+    ra, rb = ma - financeur, mb - financeur
+    if ra and rb and not ra & rb:
+        return False
     communs = ma & mb
     return len(communs) >= 2 and len(communs) >= 0.5 * min(len(ma), len(mb))
 

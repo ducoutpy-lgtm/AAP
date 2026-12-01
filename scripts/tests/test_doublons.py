@@ -61,3 +61,54 @@ def test_mots_du_financeur_ne_rapprochent_pas_deux_appels():
               "scrapeMetadata": {"financeurExtrait": "Institut de France – Fondation Coallia Stéphane Hessel"},
               "title": "Prix de l'innovation sociale 2026 - Fondation Coallia Stéphane Hessel"}
     assert d.meme_appel(prix, relaye)
+
+
+def test_relais_dont_le_titre_n_est_que_le_nom_du_financeur_reste_un_doublon():
+    """Relecture adverse du 2026-12-01 (lot import-python, problème 1) : retirer les mots du financeur vidait le titre des
+    relais, et neuf vrais doublons de la sauvegarde du 30/11 n'étaient plus reconnus. Deux appels ne sont distincts que
+    s'il reste des mots hors du nom du financeur dans les deux titres et qu'aucun n'est commun ; sinon, règle d'avant."""
+    from datetime import datetime, timezone
+    # CFPPA Aisne : titres identiques, même clôture, financeurs « Conseil départemental » et « Conseil départemental Aisne »
+    cloture = datetime(2026, 10, 30, tzinfo=timezone.utc)
+    portail = {"title": "Appel à projets CFPPA Aisne 2027", "financeurName": "Conseil départemental", "deadline": cloture,
+               "territoriesEligible": ["hauts-de-france"],
+               "externalUrl": "https://www.appelaprojets.org/appelprojet/display/4331",
+               "scrapeMetadata": {"financeurExtrait": "Conseil départemental"}}
+    aisne = {"title": "Appel à projets CFPPA Aisne 2027", "financeurName": "Conseil départemental Aisne",
+             "deadline": cloture, "territoriesEligible": ["hauts-de-france"],
+             "externalUrl": "https://www.aisne.com/actualites/appel-projets-cfppa-aisne-2027-0",
+             "scrapeMetadata": {"financeurExtrait": "Conseil départemental de l'Aisne — Commission des financeurs de la "
+                                                    "prévention de la perte d'autonomie (CFPPA) de l'Aisne"}}
+    assert d.meme_appel(portail, aisne)
+    # Fondation SILAB : même appel relayé par deux cancéropôles, titres faits du seul nom de la fondation
+    cloture = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    idf = {"title": "Fondation SILAB – Jean PAUFIQUE", "financeurName": "Fondation D'Entreprise Silab - Jean Paufique",
+           "deadline": cloture, "territoriesEligible": ["france"],
+           "externalUrl": "https://www.canceropole-idf.fr/aap/fondation-silab-jean-paufique/",
+           "scrapeMetadata": {"financeurExtrait": "Fondation SILAB – Jean PAUFIQUE (Fondation d'Entreprise SILAB – Jean "
+                                                  "PAUFIQUE), publié via le Cancéropôle Île-de-France"}}
+    clara = {"title": "AAP : Fondation SILAB – Jean PAUFIQUE",
+             "financeurName": "Fondation SILAB – Jean PAUFIQUE (diffusé par le Cancéropôle Lyon Auvergne Rhône-Alpes - "
+                              "CLARA)", "deadline": cloture, "territoriesEligible": ["auvergne-rhone-alpes"],
+             "externalUrl": "https://www.canceropole-clara.com/projects/aap-fondation-silab-jean-paufique/",
+             "scrapeMetadata": {"financeurExtrait": "Fondation SILAB – Jean PAUFIQUE (diffusé par le Cancéropôle Lyon "
+                                                    "Auvergne Rhône-Alpes - CLARA)"}}
+    paca = {"title": "Fondation SILAB – Jean PAUFIQUE : aide à la recherche",
+            "financeurName": "Fondation D'Entreprise Silab - Jean Paufique", "deadline": cloture,
+            "territoriesEligible": ["provence-alpes-cote-d-azur"],
+            "externalUrl": "https://canceropole-paca.com/appel-a-projet/fondation-silab-jean-paufique-aide-a-la-recherche/",
+            "scrapeMetadata": {"financeurExtrait": "Fondation d'Entreprise SILAB – Jean PAUFIQUE (diffusé par le "
+                                                   "Cancéropôle Provence-Alpes-Côte d'Azur)"}}
+    assert d.meme_appel(idf, clara)
+    assert d.meme_appel(idf, paca)
+    # Coallia (cas de la correction précédente) : restes non vides et disjoints, deux appels distincts
+    solidarite = {"title": "Appel à projets de solidarité internationale 2026 - Fondation Coallia Stéphane Hessel",
+                  "financeurName": "Institut de France", "deadline": cloture, "territoriesEligible": ["france"],
+                  "externalUrl": "https://fondations.institutdefrance.fr/appel-a-projets-solidarite-internationale-2026-"
+                                 "fondation-coallia-stephane-hessel",
+                  "scrapeMetadata": {"financeurExtrait": "Institut de France – Fondation Coallia Stéphane Hessel"}}
+    prix = {"title": "PRIX DE L'INNOVATION SOCIALE 2026 - FONDATION COALLIA STÉPHANE HESSEL",
+            "financeurName": "Fondation Coallia Stéphane Hessel", "deadline": cloture, "territoriesEligible": ["france"],
+            "externalUrl": "https://www.appelaprojets.org/appelprojet/display/4329",
+            "scrapeMetadata": {"financeurExtrait": "Fondation Coallia Stéphane Hessel"}}
+    assert not d.meme_appel(solidarite, prix)
