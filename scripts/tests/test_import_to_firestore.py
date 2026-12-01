@@ -893,3 +893,40 @@ def test_un_verdict_ancien_du_fichier_n_ecrase_pas_une_decision_plus_recente_de_
     ident, doc = document({"verdict": "aap-juste", "commentaire": "", "date": "2026-11-30 09:00"})
     imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
     assert col.magasin[ident]["status"] == "published" and col.magasin[ident]["validation"]["statut"] == "validee"
+
+
+def test_une_cloture_changee_a_la_source_renvoie_une_fiche_validee_par_un_modele_a_corriger():
+    """Relecture critique du 2026-12-01 (donnees-rgpd 2 a) : fiche publiée, validée par claude-haiku-5-5, clôture en base
+    le 2027-06-30 (« Pré-annonce ») ; la source donne maintenant le 2027-01-21. L'import gelait la fiche et elle annonçait
+    une clôture cinq mois trop tard. Elle sort de la recherche (« à corriger ») avec les deux dates en commentaire ; les
+    valeurs en base ne sont pas réécrites, car une correction faite à la main avant ce jour n'a pas laissé de trace."""
+    cloture_base = datetime(2027, 6, 30, tzinfo=timezone.utc)
+    modele = {"statut": "validee", "par": "claude-haiku-5-5", "date": "2026-11-20", "commentaire": ""}
+    ident, doc = document(titre="THCS – Appel transnational conjoint 2027", date_cloture="2027-01-21")
+    col = FauxCollection({ident: {"status": "published", "title": "Pré-annonce : THCS – Appel transnational conjoint 2027",
+                                  "deadline": cloture_base, "validation": dict(modele)}})
+    imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
+    stocke = col.magasin[ident]
+    assert stocke["validation"]["statut"] == "a_corriger" and stocke["validation"]["par"] != imp.RELECTEUR
+    assert "2027-01-21" in stocke["validation"]["commentaire"] and "2027-06-30" in stocke["validation"]["commentaire"]
+    assert stocke["deadline"] == cloture_base and stocke["title"].startswith("Pré-annonce")  # rien de réécrit
+    # Fiche validée par Monsieur DUCOUT, ou même date : rien ne change
+    for existant in ({"status": "published", "deadline": cloture_base,
+                      "validation": {"statut": "validee", "par": imp.RELECTEUR, "date": "2026-11-20"}},
+                     {"status": "published", "deadline": datetime(2027, 1, 21, tzinfo=timezone.utc), "validation": dict(modele)}):
+        col = FauxCollection({ident: existant})
+        imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
+        assert col.magasin[ident]["validation"]["statut"] == "validee"
+
+
+def test_une_fiche_renvoyee_pour_sa_cloture_garde_ses_valeurs_jusqu_a_la_decision():
+    """Suite du cas précédent : à l'import suivant, la fiche n'est plus « validee » ; sans cette règle, ses champs métier
+    étaient réécrits avec la valeur extraite avant que Monsieur DUCOUT ait tranché."""
+    cloture_base = datetime(2027, 6, 30, tzinfo=timezone.utc)
+    ident, doc = document(titre="THCS – Appel transnational conjoint 2027", date_cloture="2027-01-21")
+    col = FauxCollection({ident: {"status": "published", "title": "Pré-annonce : THCS", "deadline": cloture_base,
+                                  "validation": {"statut": "a_corriger", "par": imp.PAR_CLOTURE_CHANGEE,
+                                                 "commentaire": "clôture lue à la source : 2027-01-21"}}})
+    imp.ecrire_documents(col, FauxBatch, [(ident, doc)], MAINTENANT)
+    assert col.magasin[ident]["deadline"] == cloture_base and col.magasin[ident]["title"] == "Pré-annonce : THCS"
+    assert col.magasin[ident]["validation"]["statut"] == "a_corriger"

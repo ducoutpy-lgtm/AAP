@@ -267,6 +267,25 @@ def modifiee_dans_l_application(existant: dict | None) -> bool:
     return isinstance(modifie, datetime) and isinstance(importe, datetime) and modifie > importe
 
 
+# Auteur du renvoi « à corriger » d'une fiche dont la clôture a changé à la source : tant que Monsieur DUCOUT n'a pas
+# tranché, ses champs métier restent ceux de la base (relecture critique du 2026-12-01, donnees-rgpd 2 a)
+PAR_CLOTURE_CHANGEE = "import (clôture changée à la source)"
+
+
+def cloture_changee_a_la_source(doc: dict, existant: dict | None) -> bool:
+    """Fiche publiée et validée par un modèle (ni par Monsieur DUCOUT, ni corrigée dans l'application depuis le dernier
+    import), dont la clôture lue à la source et celle en base sont connues et diffèrent d'un jour au moins : une fiche
+    validée gardait une date fausse, ses champs métier étant gelés (relecture critique du 2026-12-01, donnees-rgpd 2 a ;
+    fonction pure)."""
+    e = existant or {}
+    v = e.get("validation") or {}
+    if (e.get("status") != "published" or v.get("statut") != "validee" or v.get("par") == RELECTEUR
+            or (doc.get("validation") or {}).get("par") == RELECTEUR or modifiee_dans_l_application(e)):
+        return False
+    avant, apres = e.get("deadline"), doc.get("deadline")
+    return isinstance(avant, datetime) and isinstance(apres, datetime) and avant.date() != apres.date()
+
+
 def verdict_depasse(doc: dict, existant: dict | None) -> bool:
     """Le verdict du fichier porté par doc.validation est-il du même jour ou antérieur à une décision de Monsieur DUCOUT
     déjà en base (rejet ou validation dans /admin/aaps) ? Comparaison au jour : le fichier note l'heure, l'application
@@ -300,7 +319,8 @@ def document_a_envoyer(doc: dict, existe: bool, existant: dict | None = None) ->
     # Fiche corrigée à la main sans être validée (« Proposée », « à corriger ») : ses champs métier étaient réécrits par
     # la valeur du modèle à l'import suivant (relecture critique du 2026-12-01, securite 5 et donnees-rgpd 2)
     modifiee = modifiee_dans_l_application(existant)
-    if doc.get("validation", {}).get("statut") == "validee" or valide_en_base or modifiee:
+    renvoyee = ((existant or {}).get("validation") or {}).get("par") == PAR_CLOTURE_CHANGEE
+    if doc.get("validation", {}).get("statut") == "validee" or valide_en_base or modifiee or renvoyee:
         proteges |= set(CHAMPS_METIER)
         # La qualification (jour 2 du plan MVP) complete une fiche validee sans la contredire : elle passe toujours,
         # sauf quand une qualification a ete ecrite a la main dans l'application (par = Monsieur DUCOUT)
@@ -314,6 +334,15 @@ def document_a_envoyer(doc: dict, existe: bool, existant: dict | None = None) ->
             and str(doc.get("financeurName") or "").startswith(financeurs.FINANCEUR_A_PRECISER)):
         proteges |= {"financeurName"}
     envoye = {k: v for k, v in doc.items() if k not in proteges}
+    if cloture_changee_a_la_source(doc, existant):
+        # La fiche sort de la recherche, « à corriger » : les valeurs en base ne sont pas réécrites, car une correction
+        # faite dans l'application avant le 2026-12-01 n'a pas laissé de trace (updatedAt remis par chaque import)
+        importe = (doc.get("scrapeMetadata") or {}).get("importedAt")
+        envoye["validation"] = {
+            "statut": "a_corriger", "par": PAR_CLOTURE_CHANGEE,
+            "date": importe.date().isoformat() if isinstance(importe, datetime) else "",
+            "commentaire": (f"clôture lue à la source : {doc['deadline'].date().isoformat()}, en base : "
+                            f"{(existant or {})['deadline'].date().isoformat()} ; titre lu : « {doc.get('title') or ''} »")}
     if modifiee and "scrapeMetadata" in envoye:
         meta = ((existant or {}).get("scrapeMetadata") or {})
         envoye["scrapeMetadata"] = {**envoye["scrapeMetadata"],
