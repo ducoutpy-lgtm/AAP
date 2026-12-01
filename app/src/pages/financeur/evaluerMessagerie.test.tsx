@@ -113,6 +113,43 @@ describe('évaluation : pièces jointes', () => {
   });
 });
 
+// Relecture du lot « application » du 2026-12-01, problème 2 : sous émulateur, une pièce réellement déposée a une
+// adresse http://localhost:9199/v0/b/... (kit Firebase du stockage) et s'affichait « non déposée », sans bouton
+describe('évaluation : pièces déposées sous émulateur', () => {
+  afterEach(() => {
+    cleanup();
+    vi.stubEnv('VITE_USE_EMULATORS', '');
+  });
+  const EMULATEUR = (origine: string, compte: string, fichier: string) =>
+    `${origine}/v0/b/projet-test.appspot.com/o/uploads%2Fapplications%2F${compte}%2F${fichier}?alt=media&token=t`;
+
+  it('application sur les émulateurs : localhost:9199 et 127.0.0.1:9199 acceptés, mêmes contrôles de chemin', async () => {
+    vi.stubEnv('VITE_USE_EMULATORS', 'true');
+    ouvrir({
+      documents: [
+        { name: 'budget.xlsx', url: EMULATEUR('http://localhost:9199', 'p1', 'budget.xlsx') },
+        { name: 'statuts.pdf', url: EMULATEUR('http://127.0.0.1:9199', 'p1', 'statuts.pdf') },
+        { name: 'autre.pdf', url: EMULATEUR('http://localhost:9199', 'p2', 'autre.pdf') },
+        { name: 'port.pdf', url: EMULATEUR('http://localhost:8080', 'p1', 'port.pdf') },
+      ],
+    });
+    expect(await screen.findByRole('link', { name: 'Télécharger budget.xlsx' })).toHaveAttribute(
+      'href',
+      EMULATEUR('http://localhost:9199', 'p1', 'budget.xlsx'),
+    );
+    expect(screen.getByRole('link', { name: 'Télécharger statuts.pdf' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Télécharger autre.pdf' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Télécharger port.pdf' })).toBeNull();
+  });
+
+  it('application hors émulateurs : une adresse localhost:9199 reste « non déposée »', async () => {
+    ouvrir({ documents: [{ name: 'budget.xlsx', url: EMULATEUR('http://localhost:9199', 'p1', 'budget.xlsx') }] });
+    const ligne = (await screen.findByText(/budget\.xlsx/)).closest('div.flex.items-center.justify-between');
+    expect(ligne?.querySelector('a')).toBeNull();
+    expect(ligne).toHaveTextContent(/non déposée/);
+  });
+});
+
 // Lecture en échec n'est pas « introuvable » (point 7 de la note du 2026-11-29) : une panne de lecture s'affichait
 // « Candidature non trouvée », comme si la candidature n'existait pas, sans proposer de réessayer
 describe('évaluation : candidature illisible', () => {

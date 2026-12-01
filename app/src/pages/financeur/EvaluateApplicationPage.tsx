@@ -29,12 +29,13 @@ function pieceDeposee(url: string | undefined, porteurId: string): string | unde
     return undefined;
   }
   const prefixe = `/v0/b/${compartiment}/o/`;
-  if (
-    adresse.protocol !== 'https:' ||
-    adresse.hostname !== 'firebasestorage.googleapis.com' ||
-    !adresse.pathname.startsWith(prefixe)
-  )
-    return undefined;
+  // Application sur les émulateurs (config/firebase.ts) : le stockage local rend http://localhost:9199/v0/b/...
+  // (relecture du lot « application » du 2026-12-01, problème 2) ; mêmes contrôles de chemin
+  const surEmulateurs = import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === 'true';
+  const origineAdmise =
+    (adresse.protocol === 'https:' && adresse.hostname === 'firebasestorage.googleapis.com') ||
+    (surEmulateurs && (adresse.origin === 'http://localhost:9199' || adresse.origin === 'http://127.0.0.1:9199'));
+  if (!origineAdmise || !adresse.pathname.startsWith(prefixe)) return undefined;
   let chemin: string;
   try {
     chemin = decodeURIComponent(adresse.pathname.slice(prefixe.length));
