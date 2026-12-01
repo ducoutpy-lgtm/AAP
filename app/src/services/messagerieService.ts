@@ -64,7 +64,8 @@ export function conversationDeCandidature(c: CandidatureSource) {
 }
 
 /** Une candidature envoyée par l'application ouvre une conversation ; ni un brouillon, ni un suivi externe, ni un
- * participant fantôme (fiche importée, compte supprimé, financeur absent : relecture du 2026-11-27). */
+ * participant fantôme (fiche importée, compte supprimé, financeur absent : relecture du 2026-11-27 ; financeur
+ * supprimé : second tour de la relecture finale du 2026-12-01). */
 export function peutEcrire(c: {
   status?: string;
   externe?: boolean;
@@ -77,6 +78,7 @@ export function peutEcrire(c: {
     !c.externe &&
     !!c.financeurId &&
     c.financeurId !== 'scraped' &&
+    c.financeurId !== 'compte-supprime' &&
     !!c.porteurId &&
     c.porteurId !== 'compte-supprime'
   );
@@ -127,6 +129,11 @@ export async function envoyerMessage(conversation: Conversation, expediteur: str
   const candidature = await getDoc(doc(db, 'applications', conversation.applicationId));
   if (candidature.exists() && candidature.data()?.porteurId === 'compte-supprime') {
     throw new Error('le candidat a supprimé son compte');
+  }
+  // Cas inverse (second tour, relecture du lot « application », problème 4) : le financeur supprimé reste participant ;
+  // ses candidatures reçues portent « compte-supprime » (services/suppressionService.ts)
+  if (candidature.exists() && candidature.data()?.financeurId === 'compte-supprime') {
+    throw new Error('le financeur a supprimé son compte');
   }
   const lot = writeBatch(db);
   lot.set(doc(collection(db, 'messages')), {

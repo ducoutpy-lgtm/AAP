@@ -34,6 +34,8 @@ describe('conversation d’une candidature', () => {
     // Relecture du 2026-11-27 : ni fiche importée, ni compte supprimé, ni financeur absent
     expect(peutEcrire({ status: 'submitted', porteurId: 'p1', financeurId: 'scraped' })).toBe(false);
     expect(peutEcrire({ status: 'submitted', porteurId: 'compte-supprime', financeurId: 'f1' })).toBe(false);
+    // Financeur supprimé (second tour, relecture du lot « application », problème 4)
+    expect(peutEcrire({ status: 'submitted', porteurId: 'p1', financeurId: 'compte-supprime' })).toBe(false);
     expect(peutEcrire({ status: 'submitted', porteurId: 'p1', financeurId: '' })).toBe(false);
     expect(peutEcrire({ status: 'submitted', porteurId: 'p1' })).toBe(false);
   });

@@ -1998,3 +1998,51 @@ describe('marque de suppression du compte (relecture du 2026-12-01, sécurité, 
     await assertSucceeds(supprimerLeCompte(porteur()));
   });
 });
+
+// Second tour, relecture du lot « application » (problème 4) : après la suppression du compte d'un financeur, ses
+// candidatures reçues gardaient son identifiant ; « Écrire au financeur » ouvrait une conversation avec un compte qui
+// n'existait plus. Il remplace son identifiant par « compte-supprime » sur ses candidatures reçues, rien d'autre, et
+// aucune conversation ne s'ouvre plus avec ce participant
+describe('suppression du compte d’un financeur : candidatures reçues (second tour, application 4)', () => {
+  it('sur une candidature reçue, le financeur ne peut que remplacer son identifiant par « compte-supprime »', async () => {
+    await assertFails(updateDoc(doc(financeur(), 'applications/c2'), { financeurId: 'autre' }));
+    await assertFails(
+      updateDoc(doc(financeur(), 'applications/c2'), { financeurId: 'compte-supprime', status: 'accepted' }),
+    );
+    await assertFails(updateDoc(doc(porteur2(), 'applications/c2'), { financeurId: 'compte-supprime' }));
+    // Brouillon : le financeur ne le lit pas, il n'y touche pas
+    await assertFails(updateDoc(doc(financeur(), 'applications/c1'), { financeurId: 'compte-supprime' }));
+    // Requête de suppressionService : ses candidatures envoyées seulement
+    await assertSucceeds(
+      getDocs(
+        query(
+          collection(financeur(), 'applications'),
+          where('financeurId', '==', 'f1'),
+          where('status', 'in', STATUTS_ENVOYES),
+        ),
+      ),
+    );
+    await assertSucceeds(updateDoc(doc(financeur(), 'applications/c2'), { financeurId: 'compte-supprime' }));
+  });
+
+  it('pas de conversation avec un financeur supprimé', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'applications/sans-financeur-inscrit'), {
+        porteurId: 'porteur1',
+        financeurId: 'compte-supprime',
+        status: 'submitted',
+      }),
+    );
+    await assertFails(
+      setDoc(doc(porteur(), 'conversations/sans-financeur-inscrit'), {
+        participants: ['porteur1', 'compte-supprime'],
+        applicationId: 'sans-financeur-inscrit',
+        titre: 'Projet de test',
+        appel: 'Appel de test',
+        lastMessage: '',
+        lastMessageAt: serverTimestamp(),
+        nonLuPar: null,
+      }),
+    );
+  });
+});

@@ -79,6 +79,15 @@ describe('détail d’une candidature', () => {
     expect(screen.queryByRole('button', { name: 'Écrire au financeur' })).toBeNull();
   });
 
+  // Second tour, relecture du lot « application » (problème 4) : après la suppression du compte du financeur, la page
+  // disait encore « Le financeur a reçu votre dossier » et offrait « Écrire au financeur » vers un compte inexistant
+  it('financeur supprimé : la page l’annonce, sans « dossier reçu » ni « Écrire au financeur »', async () => {
+    ouvrir({ financeurId: 'compte-supprime', documents: [] });
+    expect(await screen.findByText(/Le financeur a supprimé son compte/)).toBeInTheDocument();
+    expect(screen.queryByText(/Le financeur a reçu votre dossier/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Écrire au financeur' })).toBeNull();
+  });
+
   it('pièce non déposée : sans lien, avec la mention', async () => {
     ouvrir({
       documents: [

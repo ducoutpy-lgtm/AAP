@@ -444,7 +444,13 @@ service cloud.firestore {
         // Suppression du compte (question 25, 2026-11-19) : sur une candidature envoyée, le candidat ne peut que
         // remplacer son identifiant par « compte-supprime »
         (resource.data.porteurId == request.auth.uid && request.resource.data.porteurId == 'compte-supprime'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['porteurId']))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['porteurId'])) ||
+        // Suppression du compte d'un financeur (second tour, relecture du lot « application », problème 4) : sur une
+        // candidature reçue (jamais un brouillon, qu'il ne lit pas), il ne peut que remplacer son identifiant par
+        // « compte-supprime » ; le candidat écrivait sinon à un compte qui n'existait plus
+        (resource.data.financeurId == request.auth.uid && resource.data.status != 'draft'
+          && request.resource.data.financeurId == 'compte-supprime'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['financeurId']))
       );
 
       // Suppression : le porteur propriétaire, en brouillon, ou candidature à un appel importé (suivi tenu par lui seul ;
@@ -495,6 +501,8 @@ service cloud.firestore {
         // Relecture du 2026-11-27 : pas de participant fantôme (fiche importée, compte supprimé, financeur absent)
         && candidature.financeurId is string && candidature.financeurId.size() > 0
         && candidature.financeurId != 'scraped' && candidature.porteurId != 'compte-supprime'
+        // ni financeur supprimé (second tour, relecture du lot « application », problème 4)
+        && candidature.financeurId != 'compte-supprime'
         // Candidature envoyée par l'application : ni brouillon, ni suivi d'un dépôt fait sur le site du financeur
         && candidature.get('status', 'draft') != 'draft' && candidature.get('externe', false) != true
         && c.titre is string && c.titre.size() <= 300 && c.appel is string && c.appel.size() <= 300

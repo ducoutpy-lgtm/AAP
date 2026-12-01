@@ -16,6 +16,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import type { UserType } from '../types';
+import { STATUTS_ENVOYES } from '../utils/candidat';
 import { CLE_FICHES_CONSULTEES } from '../utils/recherche';
 import {
   ANONYME,
@@ -69,6 +70,14 @@ export async function supprimerMonCompte(utilisateur: User, role: UserType): Pro
       ...sort.cloturer.map((id) => updateDoc(doc(db, 'aap', id), { status: 'closed', updatedAt: Timestamp.now() })),
       ...sort.supprimer.map((id) => deleteDoc(doc(db, 'aap', id))),
     ]);
+    // Candidatures reçues (second tour, relecture du lot « application », problème 4) : elles gardaient son
+    // identifiant, et le candidat écrivait encore à ce compte inexistant. « compte-supprime » le remplace, seul
+    // changement que les règles lui permettent ; la page du candidat l'annonce. Candidatures envoyées seulement : le
+    // financeur ne lit pas les brouillons, et Firestore refuse une requête que les règles ne prouvent pas
+    const recues = await getDocs(
+      query(collection(db, 'applications'), where('financeurId', '==', uid), where('status', 'in', STATUTS_ENVOYES)),
+    );
+    await Promise.all(recues.docs.map((d) => updateDoc(d.ref, { financeurId: ANONYME })));
   }
   const candidatures = await getDocs(query(collection(db, 'applications'), where('porteurId', '==', uid)));
   const plan = planDeSuppression(

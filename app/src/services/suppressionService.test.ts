@@ -22,6 +22,9 @@ const BASE: Record<string, Fiche[]> = vi.hoisted(() => ({
     { ref: 'applications/imp1', donnees: { porteurId: 'p1', financeurId: 'scraped', status: 'submitted' } },
     { ref: 'applications/c2', donnees: { porteurId: 'p1', financeurId: 'f1', status: 'submitted' } },
     { ref: 'applications/autre', donnees: { porteurId: 'p2', financeurId: 'scraped', status: 'draft' } },
+    // Reçues par le compte p1 quand il est financeur (second tour, relecture du lot « application », problème 4)
+    { ref: 'applications/recue', donnees: { porteurId: 'p3', financeurId: 'p1', status: 'under_review' } },
+    { ref: 'applications/recue-brouillon', donnees: { porteurId: 'p3', financeurId: 'p1', status: 'draft' } },
   ],
   savedSearches: [
     { ref: 'savedSearches/s1', donnees: { userId: 'p1' } },
@@ -61,6 +64,7 @@ const BASE: Record<string, Fiche[]> = vi.hoisted(() => ({
 const respecte = (donnees: Record<string, unknown>, { champ, op, valeur }: Filtre): boolean => {
   if (op === '==') return donnees[champ] === valeur;
   if (op === 'array-contains') return Array.isArray(donnees[champ]) && (donnees[champ] as unknown[]).includes(valeur);
+  if (op === 'in') return (valeur as unknown[]).includes(donnees[champ]);
   throw new Error(`Opérateur non doublé : ${op}`);
 };
 
@@ -97,6 +101,7 @@ vi.mock('firebase/firestore', () => ({
 }));
 
 import { supprimerMonCompte } from './suppressionService';
+import { STATUTS_ENVOYES } from '../utils/candidat';
 
 // Compte dont le jeton renouvelé dit une connexion vieille de « ecartSecondes » (heures du serveur)
 const compte = (ecartSecondes: number) => {
@@ -206,6 +211,22 @@ describe('suppression du compte', () => {
     expect(etat.requetes).toContainEqual({
       source: 'aap',
       filtres: [{ champ: 'financeurId', op: '==', valeur: 'p1' }],
+    });
+  });
+
+  // Second tour, relecture du lot « application » (problème 4) : les candidatures reçues par un financeur supprimé
+  // gardaient son identifiant, et le candidat écrivait encore à ce compte inexistant. « compte-supprime » le remplace
+  // avant l'effacement de son document users ; un brouillon, que le financeur ne lit pas, n'est pas touché
+  it('financeur : ses candidatures reçues passent à « compte-supprime », avant users', async () => {
+    await supprimerMonCompte(compte(60) as never, 'financeur');
+    expect(rang('modifié applications/recue {"financeurId":"compte-supprime"}')).toBeLessThan(rang('effacé users/p1'));
+    expect(journal.filter((ligne) => ligne.includes('recue-brouillon'))).toEqual([]);
+    expect(etat.requetes).toContainEqual({
+      source: 'applications',
+      filtres: [
+        { champ: 'financeurId', op: '==', valeur: 'p1' },
+        { champ: 'status', op: 'in', valeur: STATUTS_ENVOYES },
+      ],
     });
   });
 

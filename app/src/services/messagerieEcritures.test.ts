@@ -98,6 +98,20 @@ describe('écritures', () => {
     }
   });
 
+  // Second tour, relecture du lot « application » (problème 4) : cas inverse, le financeur a supprimé son compte ; ses
+  // candidatures reçues portent « compte-supprime », et le candidat lui écrivait encore
+  it('envoi refusé sans écriture : le financeur de la conversation a supprimé son compte', async () => {
+    f.candidature = { porteurId: 'p1', financeurId: 'compte-supprime' };
+    try {
+      await expect(envoyerMessage(CONVERSATION, 'p1', 'Avez-vous lu mon dossier ?')).rejects.toThrow(
+        /financeur a supprimé son compte/,
+      );
+      expect(f.lot.commit).not.toHaveBeenCalled();
+    } finally {
+      f.candidature = { porteurId: 'p1', financeurId: 'f1' };
+    }
+  });
+
   it('ouverture : une conversation existante n’est pas réécrite, une absente est créée à la date du serveur', async () => {
     const candidature = { id: 'c2', porteurId: 'p1', financeurId: 'f1', projectTitle: 'Projet', aapTitle: 'Appel' };
     f.existe = true;

@@ -83,6 +83,7 @@ export default function ApplicationDetailPage() {
   }
 
   const statut = dossier.status;
+  const financeurSupprime = dossier.financeurId === 'compte-supprime';
   const sections: [string, string | undefined][] = [
     ['Description du projet', dossier.projectDescription],
     ['Objectifs', dossier.objectives],
@@ -129,7 +130,15 @@ export default function ApplicationDetailPage() {
               suivre vos démarches ; la réponse arrivera par le financeur.
             </p>
           )}
-          {statut === 'submitted' && !dossier.externe && (
+          {/* Second tour, relecture du lot « application » (problème 4) : financeur supprimé, ses candidatures reçues
+              portent « compte-supprime » (services/suppressionService.ts) ; plus de « dossier reçu » ni de messagerie */}
+          {financeurSupprime && (
+            <p className="mt-6 text-sm text-gray-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
+              Le financeur a supprimé son compte : votre dossier ne sera plus instruit sur la plateforme et vous ne
+              pouvez plus lui écrire ici. Pour la suite, adressez-vous directement à l'organisme qui a publié l'appel.
+            </p>
+          )}
+          {statut === 'submitted' && !dossier.externe && !financeurSupprime && (
             <p className="mt-6 text-sm text-gray-600 bg-primary-50 border border-primary-200 rounded-lg p-3">
               Le financeur a reçu votre dossier. Le statut passera à « En cours d'examen » quand il l'ouvrira, puis à «
               Acceptée », « Refusée » ou « Complément demandé » ; suivez-le sur cette page ou dans Mes candidatures.
