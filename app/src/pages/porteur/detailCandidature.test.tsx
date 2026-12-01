@@ -118,6 +118,22 @@ describe('avis du financeur (décision 40 du 2026-11-24)', () => {
     expect(screen.queryByText('Dossier faible, budget gonflé.')).toBeNull();
     expect(screen.queryByText('Retour du financeur')).toBeNull();
   });
+
+  // Relecture adverse du second tour (2026-12-01) : après « Mettre en examen » puis « Sauvegarder le brouillon », le
+  // candidat lisait encore les notes du financeur ; seules une décision ou une demande de complément les montrent
+  it.each(['under_review', 'shortlisted'])(
+    'candidature « %s » : les notes du financeur ne sont pas montrées',
+    async (status) => {
+      ouvrir({ status, financeurFeedback: 'Notes internes du financeur.', documents: [] });
+      expect(await screen.findByText('Mon projet')).toBeInTheDocument();
+      expect(screen.queryByText('Notes internes du financeur.')).toBeNull();
+    },
+  );
+
+  it('complément demandé : le retour du financeur est montré', async () => {
+    ouvrir({ status: 'pending_info', financeurFeedback: 'Merci de joindre le budget détaillé.', documents: [] });
+    expect(await screen.findByText('Merci de joindre le budget détaillé.')).toBeInTheDocument();
+  });
 });
 
 // Lecture en échec n'est pas « introuvable » (point 7 de la note du 2026-11-29) : une panne de lecture s'affichait

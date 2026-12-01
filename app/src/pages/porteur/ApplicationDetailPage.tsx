@@ -14,7 +14,7 @@ import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { MessageErreur } from '../../components/ui/MessageErreur';
 import type { Application, ApplicationStatus } from '../../types';
 import { enDate } from '../../utils/dates';
-import { LIBELLES_STATUT_CANDIDATURE } from '../../utils/candidat';
+import { LIBELLES_STATUT_CANDIDATURE, retourVisibleDuCandidat } from '../../utils/candidat';
 import { euros } from '../../utils/recherche';
 import { annoncer } from '../../utils/annonces';
 import { refusDesRegles } from '../../utils/erreurs';
@@ -169,9 +169,9 @@ export default function ApplicationDetailPage() {
             </div>
           )}
           {/* Relecture finale du 2026-12-01 (interface 1) : le retour n'est montré qu'après une décision du financeur ;
-              un commentaire gardé par « Sauvegarder le brouillon », candidature encore envoyée, reste interne */}
-          {statut !== 'submitted' &&
-            statut !== 'draft' &&
+              un commentaire gardé par « Sauvegarder le brouillon », candidature encore envoyée, reste interne. Second tour :
+              « Mettre en examen » ou « Présélectionner » ne publient pas non plus ces notes (retourVisibleDuCandidat) */}
+          {retourVisibleDuCandidat(statut) &&
             (dossier.financeurFeedback || dossier.financeurComments || dossier.financeurNotes) && (
               <div className="mt-6 bg-gray-50 border border-gray-200 rounded-lg p-4">
                 <p className="font-medium text-gray-900 mb-1">Retour du financeur</p>
