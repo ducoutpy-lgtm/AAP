@@ -73,6 +73,11 @@ def motifs_de_doute(f: dict, maintenant: datetime) -> list[str]:
     # décision 38 du 2026-11-24 ; relecture du 2026-11-25, constat 22)
     if cloture and cloture.astimezone(timezone.utc).date() < maintenant.astimezone().date():
         motifs.append("appel clos")
+    # Doute noté par une séance (--douter) : il reste un motif tant que Monsieur DUCOUT n'a pas tranché dans /admin/aaps,
+    # dont le verdict remplace tout le bloc validation (relecture critique du 2026-12-01, securite 10)
+    doute = (f.get("validation") or {}).get("douteSeance")
+    if doute:
+        motifs.append(f"doute de la séance : {doute}")
     return motifs
 
 
@@ -119,6 +124,17 @@ def decisions(file: list[tuple[str, dict]], groupes: list[list[tuple[str, dict]]
     return resultat
 
 
+def appliquer_doutes(dec: dict[str, tuple[str, str]], ids: list[str], raison: str) -> dict[str, str]:
+    """Option --douter : les fiches nommées que le tri publiait ou laissait restent à relire, avec la raison du doute
+    ajoutée au motif ; rend {identifiant: raison} à écrire dans validation.douteSeance, pour que le doute dure au-delà
+    de ce passage (relecture critique du 2026-12-01, securite 10 ; modifie dec)."""
+    doutes = {i: raison for i in ids if dec.get(i, ("",))[0] in ("publier", "laisser")}
+    for i in doutes:
+        motifs = [dec[i][1].removeprefix("À relire : ")] if dec[i][0] == "laisser" else []
+        dec[i] = ("laisser", "À relire : " + " ; ".join(motifs + [f"doute de la séance : {raison}"]))
+    return doutes
+
+
 def selection(docs: list[tuple[str, dict]]) -> tuple[list[tuple[str, dict]], list[tuple[str, dict]]]:
     """(fiches comparées pour les doublons, file à trier) (fonction pure). La file : les fiches « Proposée » encore en
     brouillon ou publiées, jamais une fiche archivée ou clôturée à la main dans /admin/aaps, qui garde « Proposée » mais
@@ -134,6 +150,8 @@ def main() -> int:
     parser.add_argument("--key", default=str(DEFAULT_KEY))
     parser.add_argument("--douter", default="", help="identifiants séparés par des virgules : fiches que la séance garde "
                                                        "dans la file après lecture de l'essai à blanc")
+    parser.add_argument("--raison", default="pas un appel de financement ouvert ?",
+                        help="raison du doute de la séance, écrite dans validation.douteSeance des fiches de --douter")
     args = parser.parse_args()
 
     import firebase_admin
@@ -147,9 +165,7 @@ def main() -> int:
     fiches, file = selection([(doc.id, doc.to_dict()) for doc in col.stream()])
     maintenant = datetime.now(timezone.utc)
     dec = decisions(file, doublons.groupes_file(fiches), lambda g: doublons.a_garder(g, relais), maintenant)
-    for i in filter(None, args.douter.split(",")):
-        if dec.get(i, ("",))[0] == "publier":
-            dec[i] = ("laisser", "À relire : doute de la séance à la lecture du tri (pas un appel de financement ouvert ?)")
+    doutes = appliquer_doutes(dec, list(filter(None, args.douter.split(","))), args.raison)
     par_id = dict(file)
     for action in ("rejeter", "publier", "laisser"):
         ids = [i for i, (a, _) in dec.items() if a == action]
@@ -177,7 +193,7 @@ def main() -> int:
             changes = {"status": "archived", "tags": etiqueter(d.get("tags") or [], "rejetee"),
                        "validation": {"statut": "rejetee", "par": PAR, "date": jour, "commentaire": motif}}
         else:
-            changes = {"validation.commentaire": motif}
+            changes = {"validation.commentaire": motif, **({"validation.douteSeance": doutes[i]} if i in doutes else {})}
         lot.update(col.document(i), changes)
         if n % 400 == 0:
             lot.commit()

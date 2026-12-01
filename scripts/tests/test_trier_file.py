@@ -189,3 +189,19 @@ def test_un_doublon_n_est_pas_archive_au_profit_d_une_fiche_gardee_douteuse():
                                    scrapeMetadata={"champ": "hors-champ"}))
     dec = t.decisions([b], [[publiee, b]], lambda g: ("officielle", "déjà publiée"), MAINTENANT)
     assert dec["relais"] == ("rejeter", "doublon de officielle (déjà publiée)")
+
+
+def test_le_doute_de_la_seance_dure_au_dela_d_un_passage():
+    """Relecture critique du 2026-12-01 (securite 10) : --douter ne changeait que la décision du passage et n'écrivait
+    qu'un commentaire ; le lundi suivant, le tri sans --douter publiait la fiche. Le doute est noté dans
+    validation.douteSeance, avec sa raison, et reste un motif tant que Monsieur DUCOUT n'a pas tranché."""
+    dec = {"sure": ("publier", ""), "douteuse": ("laisser", "À relire : jamais contrôlée"), "doublon": ("rejeter", "x")}
+    doutes = t.appliquer_doutes(dec, ["sure", "douteuse", "doublon", "absente"], "page d'information, pas un appel")
+    assert doutes == {"sure": "page d'information, pas un appel", "douteuse": "page d'information, pas un appel"}
+    assert dec["sure"] == ("laisser", "À relire : doute de la séance : page d'information, pas un appel")
+    assert dec["douteuse"] == ("laisser", "À relire : jamais contrôlée ; doute de la séance : page d'information, pas un appel")
+    assert dec["doublon"] == ("rejeter", "x")
+    # Passage suivant, sans --douter : la marque écrite en base garde la fiche dans la file
+    marquee = fiche(validation={"statut": "proposee", "par": "claude-haiku-5-5", "douteSeance": "pas un appel ?"})
+    assert t.motifs_de_doute(marquee, MAINTENANT) == ["doute de la séance : pas un appel ?"]
+    assert t.decisions([("x", marquee)], [], lambda g: ("", ""), MAINTENANT)["x"][0] == "laisser"
