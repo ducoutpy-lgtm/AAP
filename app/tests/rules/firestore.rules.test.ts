@@ -1876,6 +1876,28 @@ describe('candidatures : scores réservés au serveur et date d’envoi du serve
       updateDoc(doc(porteur(), 'applications/c1'), { status: 'submitted', submittedAt: serverTimestamp() }),
     );
   });
+
+  // Second tour (relecture du lot « règles et dates », problème 2) : la fonction serveur écrit aussi conformityFlags et
+  // suggestions, et le type déclare conformityScore et qualityScore ; le candidat se donnait « Dossier vérifié
+  // conforme » dans les points d'attention lus par le financeur
+  it('ni points d’attention, ni suggestions, ni scores de conformité ou de qualité écrits par le candidat', async () => {
+    const champs = [
+      { conformityFlags: ['Dossier vérifié conforme'] },
+      { suggestions: ['Aucune'] },
+      { conformityScore: 100 },
+      { qualityScore: 100 },
+    ];
+    for (const champ of champs) {
+      await assertFails(
+        setDoc(doc(porteur(), `applications/serveur-${Object.keys(champ)[0]}`), {
+          ...envoyee,
+          submittedAt: serverTimestamp(),
+          ...champ,
+        }),
+      );
+      await assertFails(updateDoc(doc(porteur(), 'applications/c1'), champ));
+    }
+  });
 });
 
 // Relecture critique finale du 2026-12-01 (sécurité, constat 9) : cguAccepteLe était un champ libre du propriétaire ; le

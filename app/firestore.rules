@@ -27,8 +27,11 @@ service cloud.firestore {
     // date d'envoi du serveur (relecture critique finale du 2026-12-01, sécurité, constat 2) : le candidat se donnait
     // « Score de préqualification 100/100 » et une date d'envoi de son choix, que le financeur prenait pour des données
     // de la plateforme. Une candidature envoyée porte la date du serveur ; un brouillon n'en porte pas
+    // Second tour : aussi les points d'attention et suggestions écrits par la même fonction, et les scores de
+    // conformité et de qualité déclarés dans le type (src/types/index.ts) ; le candidat se disait « conforme »
     function champsServeurCandidature() {
-      return ['prequalificationScore', 'completenessScore'];
+      return ['prequalificationScore', 'completenessScore', 'conformityFlags', 'suggestions', 'conformityScore',
+              'qualityScore'];
     }
 
     function dateEnvoiDuServeur() {
