@@ -78,7 +78,11 @@ def test_essai_a_blanc_n_ecrit_rien():
 
 
 def test_lancement_sauvegarde_avant_ecriture(monkeypatch, capsys, tmp_path):
-    db = _FauxFirestore(COMPTES)
+    # main() lit l'heure réelle : les fins d'essai sont décalées sur elle (intégration continue du 2026-12-07 : le compte
+    # « en-cours », fini le 2026-12-04 à la date fixe des tests, comptait parmi les essais terminés)
+    decalage = datetime.now(timezone.utc) - MAINTENANT
+    db = _FauxFirestore({uid: {**u, "trialEndsAt": u["trialEndsAt"] + decalage if u["trialEndsAt"] else None}
+                         for uid, u in COMPTES.items()})
     monkeypatch.setattr(pe, "client_firestore", lambda args: db)
     monkeypatch.setattr(pe, "SAUVEGARDES", tmp_path)
     monkeypatch.setattr(sys, "argv", ["prolonger_essais.py"])
