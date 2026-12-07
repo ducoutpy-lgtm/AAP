@@ -1,6 +1,14 @@
 // Comptage des appels de la vitrine par région (changement OpenSpec carte-des-appels, tâche 2.1)
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { classeDe, compterParRegion, financeursDe, REGIONS_CARTE } from './carte';
+import {
+  classeDe,
+  compterParRegion,
+  financeursDe,
+  OPTIONS_CARTE,
+  OPTIONS_FOND_IGN,
+  REGIONS_CARTE,
+  VUES,
+} from './carte';
 import type { AppelVitrine } from './diagnostic';
 
 const appel = (id: string, territoires: string[], cloture: string | null, financeur = 'ARS'): AppelVitrine => ({
@@ -96,5 +104,16 @@ describe('contours des régions', () => {
     };
     const ids = donnees.features.filter((f) => f.geometry.coordinates.length > 0).map((f) => f.properties.id);
     expect([...ids].sort()).toEqual([...REGIONS_CARTE].sort());
+  });
+});
+
+// Rectangle blanc autour de la France (capture de Monsieur DUCOUT, 2026-12-07) : la couche « Plan IGN v2 » n'est
+// définie par l'IGN qu'à partir du zoom 6 (GetCapabilities de data.geopf.fr) ; en dessous, ses images sont blanches
+// hors de la France. Leaflet doit donc demander des images de zoom 6 au moins et les réduire lui-même.
+describe('fond de carte IGN', () => {
+  it('images demandées à partir du zoom 6, carte bornée au zoom 5 au plus loin', () => {
+    expect(OPTIONS_FOND_IGN.minNativeZoom).toBe(6);
+    expect(OPTIONS_CARTE.minZoom).toBe(5);
+    expect(VUES.every((v) => v.zoom >= OPTIONS_CARTE.minZoom)).toBe(true);
   });
 });

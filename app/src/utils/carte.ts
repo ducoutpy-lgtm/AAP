@@ -69,3 +69,10 @@ export const VUES: { id: string; libelle: string; centre: [number, number]; zoom
 ];
 
 export const libelleNombre = (n: number) => `${n} appel${n > 1 ? 's' : ''} ouvert${n > 1 ? 's' : ''}`;
+
+// Niveaux de zoom (correction du 2026-12-07, rectangle blanc autour de la France) : la couche « Plan IGN v2 » n'existe
+// qu'à partir du zoom 6 (GetCapabilities de data.geopf.fr) ; en dessous, l'IGN renvoie des images blanches hors de la
+// France. Leaflet demande donc des images de zoom 6 au moins (minNativeZoom) et les réduit lui-même pour la vue
+// d'ensemble ; la carte ne descend pas sous le zoom 5, au-delà duquel les images à charger seraient trop nombreuses.
+export const OPTIONS_CARTE = { minZoom: 5, maxZoom: 12 };
+export const OPTIONS_FOND_IGN = { minNativeZoom: 6, maxZoom: 12 };

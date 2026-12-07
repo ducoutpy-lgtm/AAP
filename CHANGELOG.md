@@ -5,7 +5,12 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
-### Ajouté (2026-12-07, changement OpenSpec `carte-des-appels`, non mis en ligne)
+### Corrigé (2026-12-07, carte des appels)
+- Rectangle blanc autour de la France en vue d'ensemble : la couche « Plan IGN v2 » n'existe qu'à partir du zoom 6 ;
+  Leaflet demande désormais des images de zoom 6 au moins et les réduit (`minNativeZoom`), zoom minimal 5. Test en
+  échec avant ; contrôlé sur les émulateurs (25 images de zoom 6, aucun blanc).
+
+### Ajouté (2026-12-07, changement OpenSpec `carte-des-appels`, en ligne le 2026-12-07)
 - Page publique `/carte` : carte interactive Leaflet sur le fond gratuit « Plan IGN » (Géoplateforme, sans clé), les
   18 régions colorées selon le nombre d'appels ouverts de la vitrine (une seule lecture Firestore), détail d'une région
   au clic ou au clavier (appels triés par clôture, financeurs), appels nationaux à part, boutons métropole et

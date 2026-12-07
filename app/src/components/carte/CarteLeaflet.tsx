@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { classeDe, libelleNombre, TEINTES, VUES } from '../../utils/carte';
+import { classeDe, libelleNombre, OPTIONS_CARTE, OPTIONS_FOND_IGN, TEINTES, VUES } from '../../utils/carte';
 import { libelleTerritoire } from '../../utils/territoires';
 
 // Fond « Plan IGN v2 » en tuiles WMTS de la Géoplateforme
@@ -28,11 +28,11 @@ export default function CarteLeaflet({ comptes, onChoisir }: CarteLeafletProps) 
 
   useEffect(() => {
     if (!conteneur.current || carte.current) return;
-    const m = L.map(conteneur.current, { center: VUES[0].centre, zoom: VUES[0].zoom, minZoom: 3, maxZoom: 12 });
+    const m = L.map(conteneur.current, { center: VUES[0].centre, zoom: VUES[0].zoom, ...OPTIONS_CARTE });
     carte.current = m;
     L.tileLayer(FOND_IGN, {
       attribution: '&copy; <a href="https://www.ign.fr/">IGN</a> – Plan IGN, Géoplateforme',
-      maxZoom: 12,
+      ...OPTIONS_FOND_IGN,
     }).addTo(m);
     let annule = false;
     fetch('/data/regions.geojson')
