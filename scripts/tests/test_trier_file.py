@@ -226,3 +226,44 @@ def test_le_doute_de_la_seance_est_pose_avant_de_juger_les_doublons():
     # Sans --douter : décisions inchangées (le doublon d'une fiche sûre est rejeté)
     dec, doutes = t.decisions_de_la_seance([a, b], [[a, b]], garder, MAINTENANT, [], "pas un appel ?")
     assert doutes == {} and dec["relais"][0] == "rejeter" and dec["officielle"] == ("publier", "")
+
+
+# ------------------------------------------------ changement assouplir-tri-file (décision de Monsieur DUCOUT, 2026-12-07)
+
+def _controle(douteux, champ="sante"):
+    return {"champ": champ, "verification": {"estUnAppel": True, "douteux": douteux}}
+
+
+def test_un_doute_sur_la_seule_date_d_ouverture_ne_bloque_plus():
+    assert t.motifs_de_doute(fiche(scrapeMetadata=_controle(["date_ouverture", "description"])), MAINTENANT) == []
+    # Un autre doute reste un motif, sans citer la date d'ouverture
+    assert t.motifs_de_doute(fiche(scrapeMetadata=_controle(["date_ouverture", "montant_max"])), MAINTENANT) == [
+        "doute du contrôle : montant_max"]
+
+
+def test_la_date_d_ouverture_douteuse_est_effacee_a_la_publication():
+    d = fiche(startDate=MAINTENANT, qualification={"typeAppel": "appel-a-projets", "dateOuverture": "2026-01-01"},
+              scrapeMetadata=_controle(["date_ouverture"]))
+    changes = t.changements_publication(d, "2026-12-07", MAINTENANT)
+    assert changes["status"] == "published" and changes["validation"]["statut"] == "validee"
+    assert changes["startDate"] is None and changes["qualification.dateOuverture"] is None
+    # Sans doute sur la date d'ouverture : elle n'est pas touchée
+    sure = t.changements_publication(fiche(startDate=MAINTENANT), "2026-12-07", MAINTENANT)
+    assert "startDate" not in sure and "qualification.dateOuverture" not in sure
+
+
+def test_un_portail_officiel_n_est_plus_retenu_pour_jamais_controlee():
+    for source in ("portail-funding-tenders-commission-europeenne", "appelsprojetsrecherche-fr"):
+        assert t.motifs_de_doute(fiche(scrapeMetadata={"champ": "sante", "source": source}), MAINTENANT) == []
+    assert t.motifs_de_doute(fiche(scrapeMetadata={"champ": "sante", "source": "ars-bretagne"}), MAINTENANT) == [
+        "jamais contrôlée"]
+
+
+def test_un_mot_de_sante_dans_le_titre_leve_le_champ_incertain_jamais_le_hors_champ():
+    for titre in ("Labellisation de réseaux d'excellence clinique", "Call for proposals on healthcare workforce",
+                  "Résidence longue en établissement de santé", "Soins palliatifs à domicile"):
+        assert t.motifs_de_doute(fiche(title=titre, scrapeMetadata=_controle([], "incertain")), MAINTENANT) == [], titre
+    assert t.motifs_de_doute(fiche(title="Accélérer les transitions agroécologiques",
+                                   scrapeMetadata=_controle([], "incertain")), MAINTENANT) == ["champ incertain"]
+    assert t.motifs_de_doute(fiche(title="Santé au travail des PME", scrapeMetadata=_controle([], "hors-champ")),
+                             MAINTENANT) == ["hors champ"]

@@ -776,6 +776,10 @@ python ../scripts/trier_file.py [--reel] [--douter id,id]                       
   2026-11-25). Lire l'essai à blanc avant `--reel` ; `--douter` garde dans la file ce qui ne semble
   pas être un appel ; depuis le 2026-12-01, ce doute est durable (écrit sur la fiche, motif `--raison`) et posé avant
   le calcul des doublons, pour qu'un doublon ne soit jamais rejeté au profit d'une fiche gardée douteuse.
+  Depuis le 2026-12-07 (changement `assouplir-tri-file`) : un doute du contrôle sur la seule date d'ouverture ne bloque
+  plus (la date est effacée à la publication) ; une fiche du portail européen ou d'appelsprojetsrecherche.fr n'est
+  plus retenue pour « jamais contrôlée » ; un mot de santé dans le titre (santé, soins, médical, hôpital, patient,
+  clinique, health, healthcare...) lève « champ incertain », jamais « hors champ ».
 - Règles d'import ajoutées le 2026-12-01 (relecture critique finale, `docs/A_VALIDER.md` D24 et D25) : sauvegarde des
   documents existants avant chaque import (`scripts/sauvegardes/import_<date>.json`) ; une fiche modifiée dans
   l'application (marque `modifieeDansLApplicationLe`) garde ses champs ; les versions d'une même adresse sont fusionnées

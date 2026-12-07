@@ -5,6 +5,11 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Modifié (2026-12-07, changement OpenSpec `assouplir-tri-file`, décision de Monsieur DUCOUT)
+- Tri de la file « à valider » : doute sur la seule date d'ouverture levé (date effacée à la publication), portails
+  officiels non retenus pour « jamais contrôlée », mot de santé dans le titre qui lève « champ incertain » (jamais
+  « hors champ »). Quatre tests en échec avant ; effet au tri du lundi suivant (file vide le 2026-12-07).
+
 ### Corrigé (2026-12-07, carte des appels)
 - Rectangle blanc autour de la France en vue d'ensemble : la couche « Plan IGN v2 » n'existe qu'à partir du zoom 6 ;
   Leaflet demande désormais des images de zoom 6 au moins et les réduit (`minNativeZoom`), zoom minimal 5. Test en

@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+import unicodedata
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -29,6 +31,23 @@ from import_to_firestore import DEFAULT_KEY, RELECTEUR, SCRAPED_FINANCEUR_ID, et
 
 PAR = "contrôle du modèle (tri automatique)"
 SAUVEGARDES = ICI / "sauvegardes"
+
+# Changement assouplir-tri-file (décision de Monsieur DUCOUT du 2026-12-07, « Oui, les trois ») :
+# - portails officiels aux données structurées : leurs fiches ne sont pas retenues pour « jamais contrôlée » ;
+# - mot de santé dans le titre : lève « champ incertain », jamais « hors champ » (limite : « One Health » passe aussi).
+PORTAILS_OFFICIELS = frozenset({"portail-funding-tenders-commission-europeenne", "appelsprojetsrecherche-fr"})
+MOTS_SANTE = re.compile(r"\b(sante|soins?|medical|medicale|medicaux|medico-sociale?|medico-sociaux|hopital|hopitaux|"
+                        r"hospitalier|hospitaliere|patients?|clinique|cliniques|health|healthcare|medical|clinical)\b")
+
+
+def titre_de_sante(titre: str | None) -> bool:
+    sans_accents = unicodedata.normalize("NFKD", titre or "").encode("ascii", "ignore").decode().lower()
+    return bool(MOTS_SANTE.search(sans_accents))
+
+
+def date_ouverture_douteuse(f: dict) -> bool:
+    ver = (f.get("scrapeMetadata") or {}).get("verification") or {}
+    return "date_ouverture" in (ver.get("douteux") or [])
 
 
 def saisi_par_un_financeur(f: dict) -> bool:
@@ -51,11 +70,13 @@ def motifs_de_doute(f: dict, maintenant: datetime) -> list[str]:
     if not motifs and not f.get("qualification") and not sm.get("qualification"):
         motifs.append("jamais qualifiée")
     if not ver:
-        motifs.append("jamais contrôlée")
+        if sm.get("source") not in PORTAILS_OFFICIELS:
+            motifs.append("jamais contrôlée")
     else:
         if ver.get("estUnAppel") is False:
             motifs.append("pas un appel selon le contrôle")
-        douteux = sorted(x for x in (ver.get("douteux") or []) if x != "description")
+        # Date d'ouverture : un doute sur elle seule ne bloque plus, elle est effacée à la publication
+        douteux = sorted(x for x in (ver.get("douteux") or []) if x not in ("description", "date_ouverture"))
         if douteux:
             motifs.append("doute du contrôle : " + ", ".join(douteux))
     champ = sm.get("champ")
@@ -66,7 +87,7 @@ def motifs_de_doute(f: dict, maintenant: datetime) -> list[str]:
         # existant, l'import ne réécrit ni status ni validation et scrapeMetadata.champ garde le premier classement ;
         # seule l'étiquette en garde la trace (même règle que horsChamp dans app/src/utils/relecture.ts)
         motifs.append("hors champ (qualification)")
-    elif champ not in DANS_LE_CHAMP:
+    elif champ not in DANS_LE_CHAMP and not titre_de_sante(f.get("title")):
         motifs.append("champ incertain")
     cloture = f.get("deadline")
     # Jours du calendrier : appel ouvert tout son dernier jour (règle commune avec l'import, l'application et le courriel,
@@ -122,6 +143,19 @@ def decisions(file: list[tuple[str, dict]], groupes: list[list[tuple[str, dict]]
         motifs = motifs_de_doute(d, maintenant)
         resultat[i] = ("laisser", "À relire : " + " ; ".join(motifs)) if motifs else ("publier", "")
     return resultat
+
+
+def changements_publication(d: dict, jour: str, maintenant: datetime) -> dict:
+    """Écriture d'une fiche publiée par le tri (fonction pure). Une date d'ouverture jugée douteuse par le contrôle est
+    effacée : la fiche est publiée sans elle (changement assouplir-tri-file)."""
+    changes: dict = {"status": "published", "publishedAt": maintenant, "tags": etiqueter(d.get("tags") or [], "validee"),
+                     "validation": {"statut": "validee", "par": PAR, "date": jour,
+                                    "commentaire": "contrôlée par le modèle, aucun doute relevé"}}
+    if date_ouverture_douteuse(d):
+        changes["startDate"] = None
+        if d.get("qualification"):
+            changes["qualification.dateOuverture"] = None
+    return changes
 
 
 def appliquer_doutes(dec: dict[str, tuple[str, str]], ids: list[str], raison: str) -> dict[str, str]:
@@ -205,9 +239,7 @@ def main() -> int:
     for n, (i, (action, motif)) in enumerate(dec.items(), 1):
         d = par_id[i]
         if action == "publier":
-            changes = {"status": "published", "publishedAt": maintenant, "tags": etiqueter(d.get("tags") or [], "validee"),
-                       "validation": {"statut": "validee", "par": PAR, "date": jour,
-                                      "commentaire": "contrôlée par le modèle, aucun doute relevé"}}
+            changes = changements_publication(d, jour, maintenant)
         elif action == "rejeter":
             changes = {"status": "archived", "tags": etiqueter(d.get("tags") or [], "rejetee"),
                        "validation": {"statut": "rejetee", "par": PAR, "date": jour, "commentaire": motif}}
