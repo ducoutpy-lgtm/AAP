@@ -64,3 +64,17 @@ describe('pages publiques', () => {
     expect(liensControles).toBeGreaterThan(20);
   });
 });
+
+// Carte des appels (changement OpenSpec carte-des-appels, tâche 3.3) : lien depuis l'accueil, route déclarée
+describe('accueil : lien vers la carte des appels', () => {
+  it('« Carte des appels » mène à /carte, route de App.tsx', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <LandingPage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: /Carte des appels/ })).toHaveAttribute('href', '/carte');
+    expect(existe('/carte')).toBe(true);
+    unmount();
+  });
+});

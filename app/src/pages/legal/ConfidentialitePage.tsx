@@ -146,7 +146,10 @@ export default function ConfidentialitePage() {
           destinataire et le contenu du courriel. Aucune donnée n'est vendue ni cédée à des tiers à des fins
           commerciales. Lorsque l'éditeur s'en sert pour extraire les fiches d'appels à projets, Anthropic (interface de
           programmation de ses modèles, États-Unis) reçoit le texte des pages publiques collectées, qui peut contenir
-          les coordonnées d'un contact.
+          les coordonnées d'un contact. La carte des appels (page « Carte des appels ») affiche le fond de carte de
+          l'Institut national de l'information géographique et forestière (IGN, Géoplateforme, serveurs en France) :
+          votre navigateur le télécharge directement auprès de l'IGN, qui reçoit alors votre adresse IP, comme pour
+          toute image chargée depuis un site tiers.
         </p>
         {/* Relecture finale du 2026-12-01 (donnees-rgpd 9) : extraction par l'API d'Anthropic (scraping/extractor.py,
             V4 du 2026-10-19, extractions payantes sur accord). [À VALIDER — Monsieur DUCOUT, DPO] : entité contractante,

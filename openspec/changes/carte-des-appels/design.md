@@ -14,16 +14,19 @@
 
 1. **Région, pas département.** Les fiches ne portent que la région. Descendre au département changerait le type `AAP`,
    l'import et la lecture du territoire : hors périmètre, soumis à la validation de Monsieur DUCOUT.
-2. **SVG dessiné dans la page, sans bibliothèque de carte.** Pour 18 régions colorées, une bibliothèque comme MapLibre
-   ou Leaflet (plusieurs centaines de Ko) et un serveur de tuiles sont disproportionnés. Les tuiles OpenStreetMap
-   feraient en plus appeler un service tiers par le navigateur de chaque visiteur (adresse IP transmise). Un SVG est
-   léger, accessible (chaque région est un élément focusable avec un nom) et sans dépendance.
+2. **Vraie carte interactive : Leaflet et le fond de carte de l'IGN** (décision de Monsieur DUCOUT du 2026-12-07 :
+   « faut faire une intégration avec une api gratuite », au lieu du premier choix d'un dessin SVG fixe). Leaflet 1.9.4
+   (bibliothèque libre, environ 40 Ko compressés, sans clé) affiche le fond « Plan IGN » de la Géoplateforme
+   (`data.geopf.fr`, service public gratuit, sans clé ni inscription, hébergé en France) avec zoom et déplacement.
+   Pourquoi l'IGN plutôt qu'OpenStreetMap : le service de tuiles d'OpenStreetMap restreint l'usage par une application
+   et ses serveurs ne sont pas tenus d'être dans l'Union ; l'IGN est un service public français. Conséquence RGPD : le
+   navigateur du visiteur appelle `data.geopf.fr` (adresse IP transmise à l'IGN), à mentionner dans la page
+   Confidentialité.
 3. **Contours produits une fois, versionnés.** Un script Python lit les contours publics des régions (IGN Admin Express,
-   licence ouverte ; repli : le GeoJSON public de France GeoJSON, également sous licence ouverte), les simplifie,
-   les projette et écrit `app/src/data/regions.svg.json` (un tracé par identifiant de région). Les cinq régions
-   d'outre-mer sont placées dans des encarts sous la métropole, comme sur les cartes officielles. Le fichier final
-   doit rester sous 150 Ko. Pas de projection au moment de l'affichage : aucune dépendance de calcul géographique dans
-   l'application.
+   via le dépôt France GeoJSON), les simplifie et écrit `app/public/data/regions.geojson` (une entité par identifiant
+   de région, coordonnées en longitude et latitude, arrondies). Leaflet les colore par-dessus le fond de carte. Les
+   régions d'outre-mer sont à leur vraie place ; des boutons centrent la carte sur chacune. Le fichier doit rester sous
+   150 Ko et n'est chargé que par la page de la carte.
 4. **Comptage par fonction pure.** `compterParRegion(appels)` rend, par région, les appels ouverts qui la nomment, et à
    part les appels « france ». Testée sans navigateur.
 5. **Teintes par classes.** Cinq classes de nombres (0, 1 à 4, 5 à 14, 15 à 29, 30 et plus), dans la teinte principale
@@ -36,9 +39,10 @@
 flowchart LR
     L[Chaîne du lundi] -->|publier_chiffres.py| V[(statistiquesPubliques/vitrine)]
     V -->|une lecture par visite| P[Page /carte]
-    R[app/src/data/regions.svg.json] --> P
+    R[app/public/data/regions.geojson] --> P
+    T[Fond Plan IGN, data.geopf.fr] --> P
     P --> C[compterParRegion]
-    C --> S[SVG colorée + légende]
+    C --> S[Carte Leaflet colorée + légende]
     S -->|clic ou Entrée| D[Détail : appels et financeurs]
     D --> F[Fiche /aap/:id]
 ```

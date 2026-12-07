@@ -5,6 +5,15 @@ français). Le journal propre au volet scraping reste dans `scraping/CHANGELOG.m
 
 ## [Non publié]
 
+### Ajouté (2026-12-07, changement OpenSpec `carte-des-appels`, non mis en ligne)
+- Page publique `/carte` : carte interactive Leaflet sur le fond gratuit « Plan IGN » (Géoplateforme, sans clé), les
+  18 régions colorées selon le nombre d'appels ouverts de la vitrine (une seule lecture Firestore), détail d'une région
+  au clic ou au clavier (appels triés par clôture, financeurs), appels nationaux à part, boutons métropole et
+  outre-mer, liste des régions accessible. Lien « Carte des appels » dans le menu public et sur l'accueil ; page
+  Confidentialité complétée (fond de carte chargé depuis l'IGN).
+- Contours des régions `app/public/data/regions.geojson` (88 Ko), produits par `scripts/contours_regions.py` depuis
+  France GeoJSON (tracés IGN Admin Express, Licence Ouverte). Dépendance ajoutée : Leaflet 1.9.4.
+
 ### Mis en ligne (2026-12-01, 13 h 20 à 13 h 22, bouton unique, accord direct de Monsieur DUCOUT)
 - Sauvegarde complète de `aap` (1 251) ; 175 fiches mises à jour « à valider » ; tri : 3 publiées, 46 laissées ;
   vitrine 295 appels ; site (`index-jZrHeNyz.js`) et règles Firestore en ligne ensemble ; 57 commits poussés

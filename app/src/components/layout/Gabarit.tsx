@@ -90,6 +90,8 @@ function BoutonRetour({ versDefaut }: { versDefaut: string }) {
 // Pas de lien « Voir les appels » : la recherche demande un compte (décision de Monsieur DUCOUT du 2026-10-20)
 const LIENS_PUBLICS = [
   { libelle: 'Fonctionnalités', adresse: '/fonctionnalites' },
+  // Carte publique des appels ouverts par région (carte-des-appels, 2026-12-07)
+  { libelle: 'Carte des appels', adresse: '/carte' },
   { libelle: 'Financeurs', adresse: '/financeurs' },
   { libelle: 'Tarifs', adresse: '/tarifs' },
   { libelle: 'FAQ', adresse: '/faq' },

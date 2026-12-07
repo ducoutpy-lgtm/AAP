@@ -8,6 +8,7 @@ const TITRES: [string, string][] = [
   ['/fonctionnalites', 'Fonctionnalités'],
   ['/tarifs', 'Tarifs'],
   ['/financeurs', 'Financeurs'],
+  ['/carte', 'Carte des appels'],
   ['/faq', 'Questions fréquentes'],
   ['/a-propos', 'À propos'],
   ['/contact', 'Nous contacter'],

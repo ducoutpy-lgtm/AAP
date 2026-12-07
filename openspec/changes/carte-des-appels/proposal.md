@@ -44,7 +44,8 @@ Hors périmètre :
   le diagnostic de l'accueil. Il porte pour chaque appel ouvert et validé son titre, son financeur, sa clôture et ses
   territoires. Une seule lecture Firestore par visite : le quota de 50 000 lectures par jour n'est pas menacé.
 - Règles Firestore, import, chaîne du lundi : aucun changement.
-- Aucune dépendance nouvelle à l'exécution : la carte est dessinée en SVG dans la page, sans bibliothèque de carte ni
-  serveur de tuiles. Le navigateur du visiteur n'appelle donc aucun service tiers, ce qui évite un transfert de son
-  adresse IP hors de l'Union (RGPD).
+- Une dépendance nouvelle, Leaflet 1.9.4 (bibliothèque de cartes libre et gratuite, environ 40 Ko), et le fond de
+  carte gratuit « Plan IGN » de la Géoplateforme (service public français, sans clé), à la demande de Monsieur DUCOUT
+  (2026-12-07) : une vraie carte avec zoom plutôt qu'un dessin fixe. Le navigateur du visiteur appelle les serveurs de
+  l'IGN, en France : la page Confidentialité le mentionne.
 - Coût : zéro euro (aucun modèle, aucune API payante). Temps estimé : une à deux journées de développement.

@@ -421,6 +421,12 @@ fonctionne pas encore.
 - Profils personnalisés
 - Messagerie interne (`/messages`) : deux participants par conversation, le candidat et le financeur de la
   candidature ; messages envoyés effacés avec le compte (question 54, 2026-11-27)
+- Carte des appels (`/carte`, publique, changement OpenSpec `carte-des-appels`, 2026-12-07) : régions colorées selon le
+  nombre d'appels ouverts de la vitrine (une seule lecture Firestore), détail d'une région (appels, financeurs),
+  appels nationaux à part. Carte Leaflet 1.9.4 sur le fond gratuit « Plan IGN » de la Géoplateforme (`data.geopf.fr`,
+  sans clé), chargée avec cette page seulement. Contours : `public/data/regions.geojson`, produit par
+  `scripts/contours_regions.py` depuis France GeoJSON (tracés IGN Admin Express COG 2018, Licence Ouverte) :
+  `python scripts/contours_regions.py --metropole regions-version-simplifiee.geojson --outre-mer regions-avec-outre-mer.geojson`
 
 
 ## Déploiement

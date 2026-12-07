@@ -71,3 +71,11 @@
     display: none;
   }
 }
+
+/* Carte des appels (carte-des-appels, 2026-12-07) : la région atteinte au clavier est entourée d'un trait épais, le
+   contour de focus du navigateur ne s'affichant pas sur un tracé SVG */
+.leaflet-interactive:focus-visible {
+  outline: none;
+  stroke: #111827;
+  stroke-width: 4;
+}

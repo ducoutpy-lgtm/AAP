@@ -43,6 +43,7 @@ const ACCES: Record<string, [string, Acces]> = {
   '/fonctionnalites': ['FonctionnalitesPage', 'public'],
   '/tarifs': ['TarifsPage', 'public'],
   '/financeurs': ['FinanceursPage', 'public'],
+  '/carte': ['CartePage', 'public'],
   '/faq': ['FaqPage', 'public'],
   '/a-propos': ['AProposPage', 'public'],
   '/contact': ['ContactPage', 'public'],

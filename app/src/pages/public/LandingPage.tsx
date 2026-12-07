@@ -62,6 +62,12 @@ export default function LandingPage() {
               );
             })}
           </div>
+          <p className="text-center mt-8">
+            {/* Carte publique des appels ouverts par région (carte-des-appels, 2026-12-07) */}
+            <Link to="/carte" className="text-primary-700 font-medium hover:underline">
+              Carte des appels ouverts par région
+            </Link>
+          </p>
           <p className="text-center text-sm text-gray-600 mt-6">
             Déjà un compte ? <Link to="/login" className="text-primary-600 hover:underline">Se connecter</Link>
           </p>

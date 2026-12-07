@@ -68,10 +68,22 @@ afficher un message avec « Réessayer » si cette lecture échoue, sans carte v
 - **WHEN** la lecture de la vitrine échoue (réseau coupé ou quota épuisé)
 - **THEN** la page affiche un message d'erreur et un bouton « Réessayer », et aucune région n'affiche « 0 appel »
 
-#### Scenario: Pas de service tiers
+#### Scenario: Seuls la vitrine et le fond IGN sont appelés
 
 - **WHEN** Monsieur DUCOUT ouvre la carte avec l'onglet Réseau des outils du navigateur
-- **THEN** aucune requête ne part vers un service de cartes ou de tuiles : seule la vitrine est lue sur Firestore
+- **THEN** il voit une seule lecture Firestore (la vitrine), le fichier des contours, et les images du fond de carte
+  venues de `data.geopf.fr` (IGN), sans autre service tiers
+
+### Requirement: Carte interactive sur fond IGN
+
+La carte SHALL afficher le fond « Plan IGN » de la Géoplateforme, avec zoom et déplacement à la souris, au doigt et au
+clavier, la mention de la source « IGN » visible, et des boutons qui centrent la carte sur la métropole et sur chaque
+région d'outre-mer.
+
+#### Scenario: Zoom et outre-mer
+
+- **WHEN** un visiteur zoome sur la Bretagne, puis clique sur le bouton « Martinique »
+- **THEN** la carte s'agrandit sur la Bretagne, puis se centre sur la Martinique, colorée selon son nombre d'appels
 
 ### Requirement: Accès à la carte depuis le site
 

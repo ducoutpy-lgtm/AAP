@@ -79,3 +79,24 @@ describe('gabarit : titre de page et focus au changement de page', () => {
     expect(screen.getByRole('button', { name: 'Filtrer 2' })).toBe(document.activeElement);
   });
 });
+
+// Carte des appels (changement OpenSpec carte-des-appels, tâche 3.3) : lien dans le menu public, titre de l'onglet
+describe('carte des appels dans le menu public', () => {
+  afterEach(cleanup);
+
+  it('le menu public propose « Carte des appels » vers /carte', () => {
+    render(
+      <MemoryRouter initialEntries={['/faq']}>
+        <Routes>
+          <Route element={<Gabarit />}>
+            <Route path="/faq" element={<p>Page des questions</p>} />
+            <Route path="/carte" element={<p>Page de la carte</p>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getAllByRole('link', { name: 'Carte des appels' })[0]);
+    expect(screen.getByText('Page de la carte')).toBeInTheDocument();
+    expect(document.title).toBe('Carte des appels - AAP Santé');
+  });
+});

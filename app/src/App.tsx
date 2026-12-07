@@ -17,6 +17,8 @@ import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 // mégaoctet partait à la première visite ; le gabarit affiche l'attente pendant le chargement d'une page.
 // Profil et abonnement
 const CompleteProfile = lazy(() => import('./pages/profile/CompleteProfile'));
+// Carte des appels (carte-des-appels, 2026-12-07) : chargée à part, pour que Leaflet ne pèse que sur cette page
+const CartePage = lazy(() => import('./pages/public/CartePage'));
 const SelectPlanPage = lazy(() => import('./pages/subscription/SelectPlanPage'));
 const SubscriptionSuccess = lazy(() => import('./pages/subscription/SubscriptionSuccess'));
 const SubscriptionCancelled = lazy(() => import('./pages/subscription/SubscriptionCancelled'));
@@ -102,6 +104,7 @@ function App() {
             <Route path="/fonctionnalites" element={<FonctionnalitesPage />} />
             <Route path="/tarifs" element={<TarifsPage />} />
             <Route path="/financeurs" element={<FinanceursPage />} />
+            <Route path="/carte" element={<CartePage />} />
             <Route path="/faq" element={<FaqPage />} />
             <Route path="/a-propos" element={<AProposPage />} />
             <Route path="/contact" element={<ContactPage />} />
